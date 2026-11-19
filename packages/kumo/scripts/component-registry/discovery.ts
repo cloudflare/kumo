@@ -39,7 +39,6 @@ export const CATEGORY_MAP: Record<string, string> = {
   breadcrumbs: "Display",
   chart: "Data Visualization",
   "cloudflare-logo": "Display",
-  code: "Display",
   collapsible: "Display",
   empty: "Display",
   "layer-card": "Display",
@@ -55,7 +54,6 @@ export const CATEGORY_MAP: Record<string, string> = {
   checkbox: "Input",
   combobox: "Input",
   "date-picker": "Input",
-  "date-range-picker": "Input",
   field: "Input",
   input: "Input",
   "input-group": "Input",
@@ -68,11 +66,9 @@ export const CATEGORY_MAP: Record<string, string> = {
   "tag-input": "Input",
   // Layout
   grid: "Layout",
-  surface: "Layout",
   // Navigation
   "command-palette": "Navigation",
   link: "Navigation",
-  menubar: "Navigation",
   pagination: "Navigation",
   sidebar: "Navigation",
   "table-of-contents": "Navigation",
