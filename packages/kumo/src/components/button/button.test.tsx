@@ -6,11 +6,11 @@ import { Plus, type Icon } from "@phosphor-icons/react";
 import {
   Button,
   KUMO_BUTTON_VARIANTS,
-  LinkButton,
   RefreshButton,
   buttonVariants,
   type KumoButtonVariant,
 } from "./button";
+import { LinkProvider, type RouterLinkProps } from "../../utils/link-provider";
 
 describe("Button", () => {
   describe("children wrapper", () => {
@@ -441,47 +441,148 @@ describe("RefreshButton", () => {
   });
 });
 
-describe("LinkButton", () => {
+describe("Button with href", () => {
   it("renders as an <a> element", () => {
-    render(<LinkButton href="/home">Home</LinkButton>);
+    render(<Button href="/home">Home</Button>);
     const link = screen.getByRole("link");
     expect(link).toBeTruthy();
     expect(link.getAttribute("href")).toBe("/home");
   });
 
   it("allows text selection", () => {
-    render(<LinkButton href="/home">Home</LinkButton>);
+    render(<Button href="/home">Home</Button>);
     const link = screen.getByRole("link");
     expect(link.classList.contains("select-text")).toBe(true);
     expect(link.classList.contains("select-none")).toBe(false);
   });
 
-  it("external sets target='_blank' and rel='noopener noreferrer'", () => {
+  it("target='_blank' adds rel='noopener' and a new-tab cue", () => {
     render(
-      <LinkButton href="https://example.com" external>
+      <Button href="https://example.com" target="_blank">
         Docs
-      </LinkButton>,
+      </Button>,
     );
-    const link = screen.getByRole("link");
+    const link = screen.getByRole("link", {
+      name: "Docs (opens in a new tab)",
+    });
     expect(link.getAttribute("target")).toBe("_blank");
-    expect(link.getAttribute("rel")).toBe("noopener noreferrer");
+    expect(link.getAttribute("rel")).toBe("noopener");
+  });
+
+  it("defaults to the secondary variant, like Button", () => {
+    render(<Button href="/home">Home</Button>);
+    const link = screen.getByRole("link");
+    expect(link.getAttribute("data-kumo-component")).toBe("Button");
+    expect(link.getAttribute("data-kumo-part")).toBe("link");
+    expect(link.className).toContain(
+      buttonVariants({ variant: "secondary" }).split(" ")[0],
+    );
+  });
+
+  it("marks emphasis-variant links for the new-tab icon", () => {
+    render(
+      <Button href="https://example.com" target="_blank" variant="primary">
+        Docs
+      </Button>,
+    );
+    const link = screen.getByRole("link", {
+      name: "Docs (opens in a new tab)",
+    });
+    expect(link.hasAttribute("data-kumo-new-tab-icon")).toBe(true);
+  });
+
+  it("keeps icon-only link buttons square: announcement but no visible new-tab icon", () => {
+    render(
+      <Button
+        href="https://example.com"
+        target="_blank"
+        shape="square"
+        icon={Plus}
+        aria-label="Docs"
+      />,
+    );
+    const link = screen.getByRole("link", {
+      name: "Docs (opens in a new tab)",
+    });
+    expect(link.hasAttribute("data-kumo-new-tab-icon")).toBe(false);
+  });
+
+  it("names icon-only link buttons from title", () => {
+    render(
+      <Button href="/settings" shape="square" icon={Plus} title="Settings" />,
+    );
+    expect(screen.getByRole("link", { name: "Settings" })).toBeTruthy();
+  });
+
+  it("adds the new-tab announcement to a title-named icon-only link button", () => {
+    render(
+      <Button
+        href="https://example.com"
+        target="_blank"
+        shape="square"
+        icon={Plus}
+        title="Docs"
+      />,
+    );
+    expect(
+      screen.getByRole("link", { name: "Docs (opens in a new tab)" }),
+    ).toBeTruthy();
+  });
+
+  it("prefers aria-label over title on link buttons", () => {
+    render(
+      <Button
+        href="/settings"
+        shape="square"
+        icon={Plus}
+        aria-label="Open settings"
+        title="Settings"
+      />,
+    );
+    expect(screen.getByRole("link", { name: "Open settings" })).toBeTruthy();
+  });
+
+  it("shows the new-tab icon on icon-only link buttons with newTabIcon", () => {
+    render(
+      <Button
+        href="https://example.com"
+        target="_blank"
+        shape="square"
+        icon={Plus}
+        aria-label="Docs"
+        newTabIcon
+      />,
+    );
+    expect(
+      screen.getByRole("link").hasAttribute("data-kumo-new-tab-icon"),
+    ).toBe(true);
   });
 
   it("forwards ref to the <a> DOM node", () => {
     const ref = React.createRef<HTMLAnchorElement>();
     render(
-      <LinkButton ref={ref} href="/home">
+      <Button ref={ref} href="/home">
         Home
-      </LinkButton>,
+      </Button>,
     );
     expect(ref.current).toBe(screen.getByRole("link"));
   });
 
+  it("forwards ref to the <button> when disabled", () => {
+    const ref = React.createRef<HTMLButtonElement | HTMLAnchorElement>();
+    render(
+      <Button ref={ref} href="/home" disabled>
+        Home
+      </Button>,
+    );
+    expect(ref.current).toBe(screen.getByRole("button", { name: "Home" }));
+  });
+
   it("title prop wraps the anchor in a Tooltip and removes the native title attribute", () => {
     render(
-      <LinkButton href="/home" title="Go to the home page">
+      <Button href="/home" title="Go to the home page">
         Home
-      </LinkButton>,
+      </Button>,
     );
     const link = screen.getByRole("link", { name: "Home" });
     // title is intercepted by the Kumo Tooltip wrapper, not set as a native attribute
@@ -493,9 +594,9 @@ describe("LinkButton", () => {
   describe("disabled", () => {
     it("renders a disabled <button> instead of an <a>", () => {
       render(
-        <LinkButton href="/home" disabled>
+        <Button href="/home" disabled>
           Home
-        </LinkButton>,
+        </Button>,
       );
       const button = screen.getByRole("button", { name: "Home" });
       expect(button.tagName).toBe("BUTTON");
@@ -506,7 +607,7 @@ describe("LinkButton", () => {
 
     it("strips anchor-only attributes from the rendered button", () => {
       render(
-        <LinkButton
+        <Button
           href="/home"
           target="_blank"
           rel="noopener"
@@ -514,7 +615,7 @@ describe("LinkButton", () => {
           disabled
         >
           Home
-        </LinkButton>,
+        </Button>,
       );
       const button = screen.getByRole("button", { name: "Home" });
       expect(button.hasAttribute("href")).toBe(false);
@@ -523,21 +624,22 @@ describe("LinkButton", () => {
       expect(button.hasAttribute("download")).toBe(false);
     });
 
-    it("preserves the LinkButton data attribute", () => {
+    it("marks the disabled button as a Button link part", () => {
       render(
-        <LinkButton href="/home" disabled>
+        <Button href="/home" disabled>
           Home
-        </LinkButton>,
+        </Button>,
       );
       const button = screen.getByRole("button", { name: "Home" });
-      expect(button.getAttribute("data-kumo-component")).toBe("LinkButton");
+      expect(button.getAttribute("data-kumo-component")).toBe("Button");
+      expect(button.getAttribute("data-kumo-part")).toBe("link");
     });
 
     it("allows text selection", () => {
       render(
-        <LinkButton href="/home" disabled>
+        <Button href="/home" disabled>
           Home
-        </LinkButton>,
+        </Button>,
       );
       const button = screen.getByRole("button", { name: "Home" });
       expect(button.classList.contains("select-text")).toBe(true);
@@ -547,9 +649,9 @@ describe("LinkButton", () => {
     it("renders a titled disabled link as an aria-disabled button", () => {
       const reason = "You need edit access to continue";
       render(
-        <LinkButton href="/settings" disabled title={reason}>
+        <Button href="/settings" disabled title={reason}>
           Settings
-        </LinkButton>,
+        </Button>,
       );
 
       expect(screen.queryByRole("link")).toBeNull();
@@ -557,5 +659,42 @@ describe("LinkButton", () => {
       expect(button.getAttribute("aria-disabled")).toBe("true");
       expect(button.hasAttribute("href")).toBe(false);
     });
+  });
+});
+
+const RouterLink = React.forwardRef<HTMLAnchorElement, RouterLinkProps>(
+  function RouterLink(props, ref) {
+    // oxlint-disable-next-line anchor-has-content
+    return <a ref={ref} data-router="" {...props} />;
+  },
+);
+
+describe("Button href with LinkProvider", () => {
+  it("renders internal hrefs through the router with href", () => {
+    render(
+      <LinkProvider router={RouterLink}>
+        <Button href="/settings">Settings</Button>
+      </LinkProvider>,
+    );
+
+    const link = screen.getByRole("link", { name: "Settings" });
+    expect(link.hasAttribute("data-router")).toBe(true);
+    expect(link.getAttribute("href")).toBe("/settings");
+    expect(link.hasAttribute("to")).toBe(false);
+  });
+
+  it("announces external links and skips the router", () => {
+    render(
+      <LinkProvider router={RouterLink}>
+        <Button href="https://example.com" target="_blank">
+          Docs
+        </Button>
+      </LinkProvider>,
+    );
+
+    const link = screen.getByRole("link", {
+      name: "Docs (opens in a new tab)",
+    });
+    expect(link.hasAttribute("data-router")).toBe(false);
   });
 });
