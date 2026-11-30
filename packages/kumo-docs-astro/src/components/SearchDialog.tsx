@@ -61,6 +61,7 @@ const CHART_COMPONENTS_WITHOUT_OWN_PAGE = new Set(["Chart", "ChartLegend"]);
 const SLUG_OVERRIDES: Record<string, string> = {
   CodeHighlighted: "code-highlighted",
   DropdownMenu: "dropdown",
+  ResourceListPage: "resource-list",
   Toasty: "toast",
 };
 
@@ -193,6 +194,8 @@ const COMPONENT_DESCRIPTIONS: Record<string, string> = {
     "A vertically stacked set of interactive headings that each reveal content.",
   combobox:
     "A searchable select component for filtering and selecting from options.",
+  "delete-resource":
+    "A confirmation dialog for safely deleting resources, requiring users to type the resource name to confirm.",
   dialog: "A modal window overlaid on the primary window or another dialog.",
   dropdown: "Displays a menu of actions or functions triggered by a button.",
   input:
@@ -230,12 +233,14 @@ interface ComponentRegistryEntry {
   type: "component" | "block" | "layout";
   description: string;
   category: string;
+  files?: string[];
   props?: Record<string, unknown>;
 }
 
 interface ComponentRegistry {
   version: string;
-  components: Record<string, ComponentRegistryEntry>;
+  components?: Record<string, ComponentRegistryEntry>;
+  blocks?: Record<string, ComponentRegistryEntry>;
 }
 
 interface SearchItem {
@@ -244,6 +249,7 @@ interface SearchItem {
   description: string;
   category: string;
   url: string;
+  searchTerms?: string;
 }
 
 interface SearchGroup {
@@ -256,16 +262,31 @@ interface SearchDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
+/** Resolve docs page slug from a registry entry's name (and block files when present) */
+function getComponentSlug(name: string, files?: string[]): string {
+  if (SLUG_OVERRIDES[name]) {
+    return SLUG_OVERRIDES[name];
+  }
+
+  // Blocks live in src/blocks/<slug>/<slug>.tsx, so the directory name matches
+  // the docs route even when the exported symbol name differs.
+  const firstFile = files?.[0];
+  if (firstFile?.includes("/")) {
+    const dirName = firstFile.split("/")[0];
+    if (dirName) return dirName;
+  }
+
+  return name.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
+}
+
 /** Build URL path from component type and name */
-function getComponentUrl(type: string, name: string): string {
+function getComponentUrl(type: string, name: string, files?: string[]): string {
   // Chart components are documented under /charts/*, not /components/*.
   if (CHART_COMPONENT_URLS[name]) {
     return CHART_COMPONENT_URLS[name];
   }
 
-  const slug =
-    SLUG_OVERRIDES[name] ??
-    name.replace(/([a-z])([A-Z])/g, "$1-$2").toLowerCase();
+  const slug = getComponentSlug(name, files);
 
   switch (type) {
     case "block":
@@ -278,31 +299,54 @@ function getComponentUrl(type: string, name: string): string {
 }
 
 /** Get better description from mapping, falling back to registry */
-function getDescription(name: string, registryDescription: string): string {
-  const slug =
-    SLUG_OVERRIDES[name] ??
-    name.replace(/([a-z])([A-Z])/g, "$1-$2").toLowerCase();
+function getDescription(
+  name: string,
+  registryDescription: string,
+  files?: string[],
+): string {
+  const slug = getComponentSlug(name, files);
   return COMPONENT_DESCRIPTIONS[slug] || registryDescription;
+}
+
+function buildSearchTerms(name: string, slug: string): string {
+  const spacedName = name.replace(/([a-z0-9])([A-Z])/g, "$1 $2");
+  const spacedSlug = slug.replace(/-/g, " ");
+  return spacedName.toLowerCase() === spacedSlug
+    ? spacedName
+    : `${spacedName} ${spacedSlug}`;
 }
 
 /** Find all matching ranges in text for a query (for highlighting) */
 function findHighlightRanges(text: string, query: string): HighlightRange[] {
-  if (!query.trim()) return [];
+  const trimmed = query.trim();
+  if (!trimmed) return [];
 
-  const ranges: HighlightRange[] = [];
   const textLower = text.toLowerCase();
-  const queryLower = query.toLowerCase();
+  const findTermRanges = (term: string): HighlightRange[] => {
+    const ranges: HighlightRange[] = [];
+    const termLower = term.toLowerCase();
+    let startIndex = 0;
+    while (true) {
+      const index = textLower.indexOf(termLower, startIndex);
+      if (index === -1) break;
+      // HighlightRange is [start, end] tuple (end is inclusive)
+      ranges.push([index, index + termLower.length - 1]);
+      startIndex = index + 1;
+    }
+    return ranges;
+  };
 
-  let startIndex = 0;
-  while (true) {
-    const index = textLower.indexOf(queryLower, startIndex);
-    if (index === -1) break;
-    // HighlightRange is [start, end] tuple (end is inclusive)
-    ranges.push([index, index + queryLower.length - 1]);
-    startIndex = index + 1;
+  const exactRanges = findTermRanges(trimmed);
+  if (exactRanges.length > 0) {
+    return exactRanges;
   }
 
-  return ranges;
+  const tokens = trimmed.split(/\s+/).filter(Boolean);
+  if (tokens.length > 1) {
+    return tokens.flatMap((token) => findTermRanges(token));
+  }
+
+  return [];
 }
 
 /** Group items by category (used when browsing without a query) */
@@ -317,11 +361,12 @@ function groupByCategory(items: SearchItem[]): SearchGroup[] {
     groups[category].push(item);
   }
 
-  // Define category order: Getting Started and Guides first, Block/Layout last
+  // Define category order: Getting Started and Guides first, Layout and Blocks last
   const categoryOrder = (cat: string): number => {
     if (cat === "Getting Started") return 0;
     if (cat === "Guides") return 1;
-    if (cat === "Block" || cat === "Layout") return 100;
+    if (cat === "Layout") return 100;
+    if (cat === "Block" || cat === "Blocks") return 101;
     return 50; // Component categories in the middle
   };
 
@@ -407,7 +452,7 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
     }
   }, [open, registry]);
 
-  // Convert registry to searchable items and include static pages
+  // Convert registry (components + blocks) to searchable items and include static pages
   const allItems = useMemo<SearchItem[]>(() => {
     // Always include static pages
     const staticItems: SearchItem[] = STATIC_PAGES.map((page) => ({
@@ -416,42 +461,87 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
       description: page.description,
       category: page.category,
       url: page.url,
+      searchTerms: page.name.replace(/([a-z0-9])([A-Z])/g, "$1 $2"),
     }));
 
-    if (!registry?.components) return staticItems;
+    if (!registry) return staticItems;
 
-    const componentItems = Object.values(registry.components)
+    const componentItems: SearchItem[] = Object.values(
+      registry.components ?? {},
+    )
       .filter(
         (component) =>
           !COMPONENTS_WITHOUT_DOCS.has(component.name) &&
           !CHART_COMPONENTS_WITHOUT_OWN_PAGE.has(component.name),
       )
-      .map((component) => ({
-        name: component.name,
-        type: component.type,
-        description: getDescription(component.name, component.description),
-        category: component.category,
-        url: getComponentUrl(component.type, component.name),
-      }));
+      .map((component) => {
+        const slug = getComponentSlug(component.name, component.files);
+        return {
+          name: component.name,
+          type: component.type,
+          description: getDescription(
+            component.name,
+            component.description,
+            component.files,
+          ),
+          category: component.type === "block" ? "Blocks" : component.category,
+          url: getComponentUrl(component.type, component.name, component.files),
+          searchTerms: buildSearchTerms(component.name, slug),
+        };
+      });
 
-    return [...staticItems, ...componentItems];
+    const blockItems: SearchItem[] = Object.values(registry.blocks ?? {})
+      .filter((block) => !COMPONENTS_WITHOUT_DOCS.has(block.name))
+      .map((block) => {
+        const slug = getComponentSlug(block.name, block.files);
+        return {
+          name: block.name,
+          type: "block",
+          description: getDescription(
+            block.name,
+            block.description,
+            block.files,
+          ),
+          category: "Blocks",
+          url: getComponentUrl("block", block.name, block.files),
+          searchTerms: buildSearchTerms(block.name, slug),
+        };
+      });
+
+    return [...staticItems, ...componentItems, ...blockItems];
   }, [registry]);
 
   // Filter and group items based on query using match-sorter
   const filteredGroups = useMemo<SearchGroup[]>(() => {
-    if (!query.trim()) {
+    const trimmed = query.trim();
+    if (!trimmed) {
       return groupByCategory(allItems);
     }
 
-    const filtered = matchSorter(allItems, query, {
-      keys: [
-        { key: "name", threshold: matchSorter.rankings.CONTAINS },
-        { key: "description", threshold: matchSorter.rankings.CONTAINS },
-        { key: "category", threshold: matchSorter.rankings.CONTAINS },
-      ],
-    });
+    const keys = [
+      { key: "name", threshold: matchSorter.rankings.CONTAINS },
+      { key: "searchTerms", threshold: matchSorter.rankings.CONTAINS },
+      { key: "description", threshold: matchSorter.rankings.CONTAINS },
+      { key: "category", threshold: matchSorter.rankings.CONTAINS },
+    ];
 
-    return asSearchResults(filtered);
+    const filtered = matchSorter(allItems, trimmed, { keys });
+    if (filtered.length > 0) {
+      return asSearchResults(filtered);
+    }
+
+    // Fall back to matching every whitespace-separated word so multi-word queries
+    // like "delete resources" or "delete block" still find relevant items.
+    const tokens = trimmed.split(/\s+/).filter(Boolean);
+    if (tokens.length > 1) {
+      const tokenMatches = tokens.reduce(
+        (results, token) => matchSorter(results, token, { keys }),
+        allItems,
+      );
+      return asSearchResults(tokenMatches);
+    }
+
+    return [];
   }, [allItems, query]);
 
   // Get flat list of all filtered items for keyboard navigation
@@ -531,7 +621,7 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
                 <CommandPalette.Items>
                   {(item: SearchItem) => (
                     <CommandPalette.Item<SearchItem>
-                      key={item.name}
+                      key={item.url}
                       value={item}
                       onClick={(e: React.MouseEvent) => {
                         const newTab = e.metaKey || e.ctrlKey;
