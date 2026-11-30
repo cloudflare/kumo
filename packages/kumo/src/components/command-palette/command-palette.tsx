@@ -18,6 +18,7 @@ import {
 import { LayerCard } from "../layer-card";
 import { Loader } from "../loader";
 import { cn } from "../../utils";
+import { usePreventIOSInputZoom } from "../../utils/use-prevent-ios-input-zoom";
 import {
   usePortalContainer,
   type PortalContainer,
@@ -735,6 +736,7 @@ function PanelInput({
 }: CommandPaletteInputProps) {
   const { onInputKeyDown } = useContext(PanelContext);
   const { onClose } = useContext(DialogContext);
+  usePreventIOSInputZoom();
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLInputElement>) => {

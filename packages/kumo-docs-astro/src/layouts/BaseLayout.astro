@@ -34,28 +34,6 @@ const buildDate =
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <script is:inline>
-      // iOS zooms the page when a text field under 16px gets focus, and Kumo
-      // inputs use 12-14px text. maximum-scale=1 stops that zoom. iOS browsers
-      // ignore maximum-scale for pinch-zoom, so users can still zoom in.
-      // -webkit-touch-callout only exists on iOS, which keeps the cap away
-      // from Android, where maximum-scale would block pinch-zoom.
-      (function () {
-        if (!CSS.supports("-webkit-touch-callout", "none")) return;
-
-        function capFocusZoom() {
-          const viewport = document.querySelector('meta[name="viewport"]');
-          if (!viewport.content.includes("maximum-scale")) {
-            viewport.content += ", maximum-scale=1";
-          }
-        }
-
-        capFocusZoom();
-        // ClientRouter replaces <head> on navigation, which restores the
-        // original tag, and does not re-run this script.
-        document.addEventListener("astro:after-swap", capFocusZoom);
-      })();
-    </script>
     <meta name="kumo-version" content={kumoVersion} />
     <meta name="docs-version" content={docsVersion} />
     <meta name="build-commit" content={buildCommit} />
