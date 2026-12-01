@@ -500,7 +500,7 @@
     "@vitest/browser-playwright": "catalog:",
     "@vitest/ui": "catalog:",
     "esbuild": "0.28.1",
-    "glob": "14.0.2",
+    "glob": "14.0.6",
     "happy-dom": "catalog:",
     "playwright": "catalog:",
     "plop": "4.0.4",
