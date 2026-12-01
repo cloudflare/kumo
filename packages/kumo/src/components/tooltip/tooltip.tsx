@@ -174,10 +174,8 @@ export function Tooltip({
           // Defensive resets when rendering as button wrapper (not render/asChild)
           // These prevent global button styles from polluting the trigger
           // Consumer styles passed via className will override these.
-          // max-w-full lets truncating children (e.g. <Text truncate>) shrink
-          // instead of the inline-flex wrapper growing past its container.
           !shouldUseRender &&
-            "m-0 inline-flex h-auto min-h-0 max-w-full items-center border-none bg-transparent p-0 shadow-none",
+            "m-0 inline-flex h-auto min-h-0 items-center border-none bg-transparent p-0 shadow-none",
           // Tooltip triggers are disclosure elements, not actions — override
           // cursor: pointer (e.g. from Button used via render prop) so the
           // trigger doesn't appear clickable
