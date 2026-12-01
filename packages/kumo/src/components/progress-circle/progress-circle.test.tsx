@@ -30,6 +30,20 @@ describe("ProgressCircle", () => {
     expect(icon?.querySelectorAll("path.stroke-kumo-fill")).toHaveLength(4);
   });
 
+  it("keeps the completed count before the total in right-to-left layouts", () => {
+    render(
+      <div dir="rtl">
+        <ProgressCircle
+          completedCount={3}
+          totalCount={12}
+          aria-label="Onboarding progress"
+        />
+      </div>,
+    );
+
+    expect(screen.getByText("3 / 12").getAttribute("dir")).toBe("ltr");
+  });
+
   it.each([
     [1, 1],
     [99, 5],

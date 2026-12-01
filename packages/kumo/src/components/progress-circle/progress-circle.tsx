@@ -178,7 +178,7 @@ export function ProgressCircle({
     >
       {icon}
       {variantConfig.showCount ? (
-        <span aria-hidden>
+        <span aria-hidden dir="ltr">
           {completed} / {total}
         </span>
       ) : null}
