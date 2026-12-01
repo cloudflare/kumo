@@ -26,3 +26,8 @@ const Flow = Object.assign(FlowDiagram, {
 });
 
 export { Flow };
+export {
+  KUMO_FLOW_VARIANTS,
+  KUMO_FLOW_DEFAULT_VARIANTS,
+  type KumoFlowColor,
+} from "./flow-colors";

@@ -18,6 +18,7 @@ import {
 } from "motion/react";
 import { cn } from "../../utils/cn";
 import { FlowConnectors } from "./connectors";
+import type { KumoFlowColor } from "./flow-colors";
 import {
   DescendantsProvider,
   useDescendantIndex,
@@ -81,6 +82,12 @@ interface FlowDiagramProps {
    * Called with `{ x: boolean, y: boolean }` indicating overflow in each axis.
    */
   onOverflowChange?: (overflow: { x: boolean; y: boolean }) => void;
+  /**
+   * Default color for connector lines and arrowheads. A destination node's
+   * `color` overrides this value for its incoming connectors.
+   * @default "default"
+   */
+  color?: KumoFlowColor;
   className?: string;
   children?: ReactNode;
 }
@@ -91,6 +98,7 @@ export function FlowDiagram({
   align = "start",
   padding: requestedPadding,
   onOverflowChange,
+  color,
   className,
   children,
 }: FlowDiagramProps) {
@@ -127,22 +135,14 @@ export function FlowDiagram({
   >(new Map());
 
   const reportNode = useCallback(
-    (
-      id: string,
-      props: {
-        width: number;
-        height: number;
-        disabled?: boolean;
-        startAnchorOffset?: number;
-        endAnchorOffset?: number;
-      },
-    ) => {
+    (id: string, props: FlowState["nodes"][string]) => {
       setNodes((prev) => {
         const existing = prev[id];
         if (
           existing?.width === props.width &&
           existing?.height === props.height &&
           existing?.disabled === props.disabled &&
+          existing?.color === props.color &&
           existing?.startAnchorOffset === props.startAnchorOffset &&
           existing?.endAnchorOffset === props.endAnchorOffset
         )
@@ -395,6 +395,7 @@ export function FlowDiagram({
           <FlowNodeList>{children}</FlowNodeList>
           <div className="pointer-events-none absolute inset-0">
             <FlowConnectors
+              color={color}
               edges={edges}
               nodePositions={nodePositions}
               nodes={flowState.nodes}
@@ -443,16 +444,7 @@ export type NodeData =
 // ============================================================================
 
 type FlowStateContextValue = {
-  reportNode: (
-    id: string,
-    props: {
-      width: number;
-      height: number;
-      disabled?: boolean;
-      startAnchorOffset?: number;
-      endAnchorOffset?: number;
-    },
-  ) => void;
+  reportNode: (id: string, props: FlowState["nodes"][string]) => void;
   removeNode: (id: string) => void;
   /**
    * Report immediate descendants from a list/parallel node.

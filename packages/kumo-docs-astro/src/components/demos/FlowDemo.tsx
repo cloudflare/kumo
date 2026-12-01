@@ -88,6 +88,29 @@ export function FlowParallelDemo() {
   );
 }
 
+/** Flow diagram with brand-colored connector lines and arrowheads. */
+export function FlowConnectorStylingDemo() {
+  return (
+    <Flow color="brand">
+      <Flow.Node>Step 1</Flow.Node>
+      <Flow.Node>Step 2</Flow.Node>
+      <Flow.Node>Step 3</Flow.Node>
+    </Flow>
+  );
+}
+
+/** Each node's color applies to its incoming connector line and arrowhead. */
+export function FlowNodeColorDemo() {
+  return (
+    <Flow color="brand">
+      <Flow.Node>Start</Flow.Node>
+      <Flow.Node color="danger">Check</Flow.Node>
+      <Flow.Node color="info">Process</Flow.Node>
+      <Flow.Node>Finish</Flow.Node>
+    </Flow>
+  );
+}
+
 /** Flow diagram with custom node styling using render prop */
 export function FlowCustomContentDemo() {
   return (
