@@ -46,6 +46,9 @@ allowBuilds:
 overrides:
   "vite@*": "catalog:"
   "vitest@*": "catalog:"
+  # One happy-dom for the whole workspace: it is an optional peer of vitest,
+  # and mismatched versions split vitest into two instances (breaks expect.element types).
+  "happy-dom@*": "catalog:"
 peerDependencyRules:
   allowAny:
     - vite
