@@ -392,6 +392,7 @@ export const GlobeMap = forwardRef<HTMLDivElement, GlobeMapProps>(
             Use the arrow keys to rotate the globe.
           </span>
         ) : null}
+        {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- draggable globe: focusable, keyboard + pointer rotation */}
         <svg
           ref={svgRef}
           role="group"

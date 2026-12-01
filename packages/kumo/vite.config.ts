@@ -191,6 +191,11 @@ export default defineConfig({
       "jsx-a11y/no-noninteractive-element-interactions": "error",
       "jsx-a11y/no-noninteractive-element-to-interactive-role": "error",
       "jsx-a11y/control-has-associated-label": "warn",
+      // Newly enforced/stricter in oxlint 1.88 (vite-plus 1.3). Downgraded to
+      // warn so the toolchain bump stays behavior-neutral; triage separately.
+      "jsx-a11y/prefer-tag-over-role": "warn",
+      "jsx-a11y/anchor-has-content": "warn",
+      "jsx-a11y/no-noninteractive-tabindex": "warn",
       "vite-plus/prefer-vite-plus-imports": "error",
     },
     options: {
