@@ -6,7 +6,8 @@ import { Tooltip } from "./tooltip";
 describe("Tooltip visual contracts", () => {
   test("keeps a truncating Text trigger visible", async () => {
     const { getByTestId } = await render(
-      <div className="w-24" data-testid="tooltip-text-trigger">
+      // w-16 (64px) is narrower than the label, so the trigger must truncate.
+      <div className="w-16" data-testid="tooltip-text-trigger">
         <Tooltip content="Network range details">
           <Text as="span" size="sm" truncate>
             192.0.2.0/24
@@ -14,6 +15,11 @@ describe("Tooltip visual contracts", () => {
         </Tooltip>
       </div>,
     );
+
+    const label = getByTestId("tooltip-text-trigger")
+      .getByText("192.0.2.0/24")
+      .element();
+    expect(label.scrollWidth).toBeGreaterThan(label.clientWidth);
 
     await expect
       .element(getByTestId("tooltip-text-trigger"))
