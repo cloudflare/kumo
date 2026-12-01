@@ -1,5 +1,74 @@
 # @cloudflare/kumo
 
+## 2.19.1
+
+### Patch Changes
+
+- da3095f: fix(badge): lighten the secondary badge background with a dedicated `kumo-badge-secondary` token instead of the shared `kumo-fill`
+- 0d67ba1: fix(layer-dialog): remove the top/bottom fade mask from the scrollable body
+- eb12be5: Fix `Sidebar.SlidingViews` showing the wrong view, shifted sideways, after the sidebar collapses and expands. `Sidebar.Collapsible` with `autoScrollOnOpen` now scrolls only the sidebar's own scroll area, vertically, and only when the section itself opens. Sections that are already open when they mount, or when the sidebar expands, no longer scroll.
+- 5fb25c7: Document on `Dialog.Root` that `role="alertdialog"` should not include a header close button.
+- 6bbcb03: Fix Tabs overflow controls in right-to-left layouts. The scroll buttons and edge fades now sit on the side where tabs are clipped, the buttons scroll toward the hidden tabs, and the default button labels name the side each button is on.
+- 46917b4: Document and test that copy `Text` variants can render heading elements, for example `<Text as="h2" variant="secondary" size="base" bold>`.
+- 36a96e5: `Text` sizes now use the line height from their `--text-*` token instead of inheriting it from the parent. `--text-sm` (13px) now uses Tailwind v4's default line-height ratio (`calc(1.25 / 0.875)`).
+- 3de47f8: Fix Toasty positioning, close button placement, and swipe direction in RTL layouts.
+
+## 2.19.0
+
+### Minor Changes
+
+- b8b2f8d: Add a `breadcrumbs` section to `KumoLocaleProvider` (`label`, `copy`, `copyTooltip`) and an `aria-label` prop to `Breadcrumbs`, so its built-in labels can be translated. In right-to-left layouts the separator now flips and the end margin moves to the left, so use `me-0` instead of `mr-0` to remove it.
+
+### Patch Changes
+
+- eaa9e17: fix(flow): disable panning, drag cursors, and text-selection blocking when `canvas={false}`
+
+## 2.18.1
+
+### Patch Changes
+
+- 8729c71: fix(dialog): let flex column dialogs shrink a scrollable body again
+
+  2.18.0 added `*:shrink-0` to every `Dialog`, which stopped dialogs built as `flex flex-col max-h-[…] overflow-hidden` with a `flex-1 min-h-0 overflow-y-auto` body from scrolling: the body kept its full height and the footer was clipped out of reach. `Dialog` no longer sets `flex-shrink` on its children. `LayerCard.Primary` and `LayerCard.Secondary` now carry `shrink-0` themselves, so layered dialogs still keep their sections from being squashed, and a section can opt back into shrinking with `className="min-h-0 flex-1"`.
+
+  If you added `*:shrink` to a `Dialog` to work around 2.18.0, it is no longer needed and can be removed.
+
+- 63d0398: Fix `kumo migrate` so that stdout stays valid JSON when no token migrations are pending. The "No pending token migrations." text now goes to stderr, and stdout is a JSON object with an empty `classes` map. `--classes` output is unchanged.
+- aede2c3: Remove the inherited resting background from ghost buttons so translucent parent surfaces do not appear darker beneath them.
+- 68ead88: Name `Radio.Group`'s radiogroup with its legend.
+
+  `Radio.Group` rendered an unnamed `role="radiogroup"` element around a `<fieldset>` that the legend named, so assistive technology announced a radiogroup with no name. The radiogroup now renders as the fieldset itself, so there is one element, `<fieldset role="radiogroup">`, named by its `legend` or `Radio.Legend`. Queries like `getByRole("group", { name })` for a radio group's legend become `getByRole("radiogroup", { name })`.
+
+- 27f8615: Select: a visible `label` now names the trigger whatever its type. A ReactNode label, such as a translated `<Trans>` element, used to leave the trigger unnamed or named by its placeholder. The trigger now points `aria-labelledby` at the rendered label, which also keeps the name when `render` sets the trigger's `id`. A consumer `aria-labelledby` next to a visible label is now honored.
+- ac1cbbf: Fix `SensitiveInput` not forwarding `required` to the native input. The prop only decorated the label, so an empty required field did not block form submission.
+- 8c058ff: Fix Badge height inconsistencies by setting an explicit line-height instead of relying on the parent or consumer typography theme.
+
+## 2.18.0
+
+### Minor Changes
+
+- 9d8b6e5: Add a `variant="sketch"` option to `SkeletonLine`: a wireframe-style placeholder with a rounded fill and sliding shimmer, a 1px outline, and construction strokes that overshoot each corner by 4px.
+- 085332b: Add `href` to `Banner.Action` so actions can render as links. Link actions use `LinkButton`, so they respect `LinkProvider` and support `external`.
+
+### Patch Changes
+
+- 39d33de: Keep keyboard focus visible in forced-colors mode when browsers suppress box-shadow rings. Controls retain a system-color outline, including the shared focus containers used by InputGroup, TagInput, and Slider. Keep tab outlines inside the scrolling tab list so all four edges remain visible.
+- 99e73d6: `Button` and `LinkButton` labels are now vertically centered regardless of where the button sits on the page. The bottom-padding text lift is removed, and `base` and `lg` buttons use a 20px line height (`leading-5`) so the gap between the label and the button edge is a whole pixel. With the old 21px line height that gap was 7.5px, and browsers rounded the text up or down depending on the button's position, so labels could render 1px high. `Select` triggers use the same size classes and get the same fix. The reduced leading padding for icon + text buttons is unchanged.
+- 12cd0fa: Fix several catalog runtime bugs:
+
+  - `setByPath` replaces `null` intermediate values instead of throwing, and ignores `__proto__`/`constructor`/`prototype` segments
+  - `getByPath` and `setByPath` decode JSON Pointer escapes (`~1` → `/`, `~0` → `~`)
+  - `{ auth }` conditions now work inside `and`/`or`/`not` visibility expressions (evaluator, `LogicExpression` type, and Zod schema). Unrecognised `auth` values now hide the element instead of showing it
+  - `resolveProps` resolves `{ path }` references inside arrays
+  - `hasAction` no longer reports `Object.prototype` names such as `toString` as registered actions
+
+- d8a668e: Loosen and balance choice descriptions: `Radio.Item` and `Checkbox.Item` card descriptions, and the `Radio.Group`, `Checkbox.Group`, and `Switch.Group` descriptions, now use `leading-snug` (matching `Field` and `Select` descriptions) and `text-pretty`, so multi-line descriptions are easier to read and don't end on a single orphaned word.
+- a813d01: Forward trigger props (`aria-label`, `aria-labelledby`, `aria-describedby`, `id`, handlers, etc.) from `Combobox.TriggerValue` to its trigger button instead of dropping them on `Value`, so comboboxes without a visible `label` can have an accessible name. `Combobox.TriggerMultipleWithInput` now accepts `aria-label`, `aria-labelledby` and `aria-describedby` for its input.
+- 3450917: Guard `Combobox.TriggerValue`'s `placeholder` prop type so it stays `ReactNode` and can't be narrowed to `string` by the forwarded trigger (button) props.
+- 1c85bb3: fix(date-picker): reset day button background, border, padding and margin, and the weekday header background, so host app button and table styles don't leak into the calendar
+- cbb7fe8: `Button`, `LinkButton`, `Badge`, `DropdownMenu` items, `Sidebar.MenuButton` and `InputGroup.Button` no longer crash with React error #306 when `icon` is an element passed from a React Server Component. React can deliver such an element as a lazy reference, which Kumo now unwraps before deciding whether to render `icon` as an element or a component (#891).
+- 33bdabd: Keep Dialog and alertdialog content within the dynamic viewport and allow tall content to scroll. Preserve the natural height of LayerCard sections so long forms and their final actions remain reachable on small screens.
+
 ## 2.17.0
 
 ### Minor Changes

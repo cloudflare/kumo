@@ -1,5 +1,57 @@
 # @cloudflare/figma-plugin
 
+## 0.3.59
+
+### Patch Changes
+
+- Updated dependencies [da3095f]
+- Updated dependencies [0d67ba1]
+- Updated dependencies [eb12be5]
+- Updated dependencies [5fb25c7]
+- Updated dependencies [6bbcb03]
+- Updated dependencies [46917b4]
+- Updated dependencies [36a96e5]
+- Updated dependencies [3de47f8]
+  - @cloudflare/kumo@2.19.1
+
+## 0.3.58
+
+### Patch Changes
+
+- Updated dependencies [b8b2f8d]
+- Updated dependencies [eaa9e17]
+  - @cloudflare/kumo@2.19.0
+
+## 0.3.57
+
+### Patch Changes
+
+- Updated dependencies [8729c71]
+- Updated dependencies [63d0398]
+- Updated dependencies [aede2c3]
+- Updated dependencies [68ead88]
+- Updated dependencies [27f8615]
+- Updated dependencies [ac1cbbf]
+- Updated dependencies [8c058ff]
+  - @cloudflare/kumo@2.18.1
+
+## 0.3.56
+
+### Patch Changes
+
+- Updated dependencies [39d33de]
+- Updated dependencies [99e73d6]
+- Updated dependencies [12cd0fa]
+- Updated dependencies [d8a668e]
+- Updated dependencies [a813d01]
+- Updated dependencies [3450917]
+- Updated dependencies [1c85bb3]
+- Updated dependencies [cbb7fe8]
+- Updated dependencies [9d8b6e5]
+- Updated dependencies [33bdabd]
+- Updated dependencies [085332b]
+  - @cloudflare/kumo@2.18.0
+
 ## 0.3.55
 
 ### Patch Changes

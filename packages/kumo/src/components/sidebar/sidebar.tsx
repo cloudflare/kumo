@@ -18,6 +18,7 @@ import { ScrollArea as ScrollAreaBase } from "@base-ui/react/scroll-area";
 import { CaretRightIcon, XIcon } from "@phosphor-icons/react";
 import { cn } from "../../utils/cn";
 import { useLinkComponent } from "../../utils/link-provider";
+import { unwrapLazyElement } from "../../utils/unwrap-lazy-element";
 import { SkeletonLine } from "../loader/skeleton-line";
 import { Tooltip, TooltipProvider } from "../tooltip";
 import { Button } from "../button";
@@ -262,6 +263,62 @@ export interface SidebarScrollToItemOptions {
   behavior?: "auto" | "smooth";
 }
 
+/**
+ * Vertically scrolls the sidebar viewport that contains `target`.
+ *
+ * Assigns `scrollTop` on the viewport instead of calling `scrollIntoView`,
+ * which walks the ancestor chain and scrolls every scrollable ancestor on both
+ * axes, including the `overflow-hidden` SlidingViews track and the document.
+ */
+function scrollWithinViewport(
+  target: HTMLElement,
+  { align = "auto", behavior = "auto" }: SidebarScrollToItemOptions = {},
+) {
+  const viewport = target.closest<HTMLElement>('[data-sidebar="viewport"]');
+  if (!viewport) return;
+
+  const targetRect = target.getBoundingClientRect();
+  const viewportRect = viewport.getBoundingClientRect();
+  const viewportScaleY =
+    viewport.offsetHeight > 0 && viewportRect.height > 0
+      ? viewportRect.height / viewport.offsetHeight
+      : 1;
+  const itemScrollOffset =
+    (targetRect.top - viewportRect.top) / viewportScaleY + viewport.scrollTop;
+
+  let desired: number;
+  if (align === "center") {
+    desired =
+      itemScrollOffset - (viewport.clientHeight - target.offsetHeight) / 2;
+  } else if (align === "end") {
+    desired = itemScrollOffset - (viewport.clientHeight - target.offsetHeight);
+  } else if (align === "auto") {
+    const itemBottom = itemScrollOffset + target.offsetHeight;
+    const viewBottom = viewport.scrollTop + viewport.clientHeight;
+    if (itemScrollOffset < viewport.scrollTop) {
+      desired = itemScrollOffset;
+    } else if (itemBottom > viewBottom) {
+      desired = itemBottom - viewport.clientHeight;
+    } else {
+      return;
+    }
+  } else {
+    desired = itemScrollOffset;
+  }
+
+  const clamped = Math.max(
+    0,
+    Math.min(desired, viewport.scrollHeight - viewport.clientHeight),
+  );
+  const reducedMotion =
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  viewport.scrollTo({
+    top: clamped,
+    behavior: reducedMotion ? "auto" : behavior,
+  });
+}
+
 const SidebarContext = createContext<SidebarContextValue | null>(null);
 
 /**
@@ -463,56 +520,9 @@ function SidebarProvider({
 
   const scrollToItem = useCallback(
     (id: string, options: SidebarScrollToItemOptions = {}) => {
-      const { align = "auto", behavior = "auto" } = options;
       const target = itemsRef.current.get(id);
       if (!target) return;
-      const viewport = target.closest<HTMLElement>('[data-sidebar="viewport"]');
-      if (!viewport) return;
-
-      // Manual scrollTop assignment on the viewport avoids `scrollIntoView`,
-      // which walks the ancestor chain and scrolls the document too.
-      const targetRect = target.getBoundingClientRect();
-      const viewportRect = viewport.getBoundingClientRect();
-      const viewportScaleY =
-        viewport.offsetHeight > 0 && viewportRect.height > 0
-          ? viewportRect.height / viewport.offsetHeight
-          : 1;
-      const itemScrollOffset =
-        (targetRect.top - viewportRect.top) / viewportScaleY +
-        viewport.scrollTop;
-
-      let desired: number;
-      if (align === "center") {
-        desired =
-          itemScrollOffset - (viewport.clientHeight - target.offsetHeight) / 2;
-      } else if (align === "end") {
-        desired =
-          itemScrollOffset - (viewport.clientHeight - target.offsetHeight);
-      } else if (align === "auto") {
-        const itemBottom = itemScrollOffset + target.offsetHeight;
-        const viewBottom = viewport.scrollTop + viewport.clientHeight;
-        if (itemScrollOffset < viewport.scrollTop) {
-          desired = itemScrollOffset;
-        } else if (itemBottom > viewBottom) {
-          desired = itemBottom - viewport.clientHeight;
-        } else {
-          return;
-        }
-      } else {
-        desired = itemScrollOffset;
-      }
-
-      const clamped = Math.max(
-        0,
-        Math.min(desired, viewport.scrollHeight - viewport.clientHeight),
-      );
-      const reducedMotion =
-        typeof window !== "undefined" &&
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      viewport.scrollTo({
-        top: clamped,
-        behavior: reducedMotion ? "auto" : behavior,
-      });
+      scrollWithinViewport(target, options);
     },
     [],
   );
@@ -1500,9 +1510,10 @@ const SidebarMenuButton = forwardRef<HTMLButtonElement, SidebarMenuButtonProps>(
 
     // Render icon — supports both component types and React elements
     const iconNode = (() => {
-      if (!IconProp) return null;
-      if (React.isValidElement(IconProp)) return IconProp;
-      const Comp = IconProp as React.ComponentType<{ className?: string }>;
+      const icon = unwrapLazyElement(IconProp);
+      if (!icon) return null;
+      if (React.isValidElement(icon)) return icon;
+      const Comp = icon as React.ComponentType<{ className?: string }>;
       return (
         <Comp
           className={cn(
@@ -1553,7 +1564,7 @@ const SidebarMenuButton = forwardRef<HTMLButtonElement, SidebarMenuButtonProps>(
       // When a child sub-button is active, don't show active styling on the parent trigger
       "has-[[data-active]]:bg-transparent has-[[data-active]]:hover:bg-(--sidebar-active-bg)",
       // Focus
-      "focus:outline-none focus-visible:bg-(--sidebar-active-bg) focus-visible:text-kumo-strong",
+      "focus:outline-hidden focus-visible:bg-(--sidebar-active-bg) focus-visible:text-kumo-strong",
       className,
     );
 
@@ -1784,7 +1795,7 @@ const SidebarMenuSubButton = forwardRef<
     "text-kumo-default transition-[color] duration-150",
     !active && "hover:bg-(--sidebar-active-bg)",
     active && "bg-(--sidebar-active-bg)",
-    "focus:outline-none focus-visible:bg-(--sidebar-active-bg) focus-visible:text-kumo-strong",
+    "focus:outline-hidden focus-visible:bg-(--sidebar-active-bg) focus-visible:text-kumo-strong",
     className,
   );
 
@@ -1942,7 +1953,7 @@ const SidebarTrigger = forwardRef<
       className={cn(
         "flex size-8.5 shrink-0 cursor-pointer items-center justify-center rounded-lg",
         "text-kumo-subtle hover:bg-(--sidebar-active-bg) hover:text-kumo-default",
-        "focus:outline-none focus-visible:ring-2 focus-visible:ring-kumo-brand focus-visible:ring-inset",
+        "focus:outline-hidden focus-visible:ring-2 focus-visible:ring-kumo-brand focus-visible:ring-inset",
         className,
       )}
       onClick={(e) => {
@@ -2179,7 +2190,7 @@ const SidebarResizeHandle = forwardRef<
         "after:absolute after:inset-y-0 after:w-0.5",
         "after:bg-transparent after:transition-colors",
         "hover:after:bg-kumo-hairline focus-visible:after:bg-kumo-hairline active:after:bg-kumo-hairline",
-        "focus:outline-none",
+        "focus:outline-hidden",
         side === "left" && "right-0 after:right-0",
         side === "right" && "left-0 after:left-0",
         className,
@@ -2232,7 +2243,12 @@ export interface SidebarCollapsibleProps extends ComponentPropsWithoutRef<"div">
    * sidebar expands or collapses an open section, including the mobile drawer.
    */
   onOpenChangeComplete?: (open: boolean) => void;
-  /** Scroll the expanded content into view after opening. @default false */
+  /**
+   * After the section opens, scroll the sidebar vertically so its content is
+   * visible. Only the sidebar's own scroll area moves. Sections that are
+   * already open when they mount, or when the sidebar expands, don't scroll.
+   * @default false
+   */
   autoScrollOnOpen?: boolean;
 }
 
@@ -2417,21 +2433,36 @@ const SidebarCollapsibleContent = forwardRef<
 
   const isContentShown = isCollapsibleContentShown(isCollapsibleOpen, sidebar);
 
+  // Auto-scroll once per closed → open change of the collapsible itself.
+  // Mounting open or expanding the sidebar also reveals sections, but neither
+  // may scroll: with several open sections the viewport would jump to
+  // whichever rendered last.
+  const scrollPendingRef = useRef(false);
+  const wasCollapsibleOpenRef = useRef(isCollapsibleOpen);
+
   useEffect(() => {
-    if (!isContentShown || !autoScrollOnOpen) return;
+    if (isCollapsibleOpen && !wasCollapsibleOpenRef.current) {
+      scrollPendingRef.current = true;
+    } else if (!isCollapsibleOpen) {
+      scrollPendingRef.current = false;
+    }
+    wasCollapsibleOpenRef.current = isCollapsibleOpen;
+  }, [isCollapsibleOpen]);
+
+  useEffect(() => {
+    if (!isContentShown || !autoScrollOnOpen || !scrollPendingRef.current) {
+      return;
+    }
 
     const timeout = window.setTimeout(() => {
-      const prefersReducedMotion = window.matchMedia(
-        "(prefers-reduced-motion: reduce)",
-      ).matches;
-      contentRef.current?.scrollIntoView({
-        block: "nearest",
-        behavior: prefersReducedMotion ? "auto" : "smooth",
-      });
+      scrollPendingRef.current = false;
+      if (contentRef.current) {
+        scrollWithinViewport(contentRef.current, { behavior: "smooth" });
+      }
     }, animationDuration);
 
     return () => window.clearTimeout(timeout);
-  }, [isContentShown, autoScrollOnOpen, animationDuration]);
+  }, [isCollapsibleOpen, isContentShown, autoScrollOnOpen, animationDuration]);
 
   // Imperatively set inert — React 18 doesn't reliably forward
   // the inert attribute as a JSX prop on initial mount.
