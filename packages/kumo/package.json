@@ -486,7 +486,6 @@
   },
   "devDependencies": {
     "@arethetypeswrong/core": "^0.18.5",
-    "@oxlint/plugins": "catalog:",
     "@tailwindcss/cli": "catalog:",
     "@tailwindcss/vite": "catalog:",
     "@testing-library/react": "16.3.1",
@@ -514,7 +513,7 @@
     "vite": "catalog:",
     "vite-plus": "catalog:",
     "vitest": "catalog:",
-    "vitest-browser-react": "^2.0.5",
+    "vitest-browser-react": "^2.3.0",
     "wrangler": "catalog:",
     "zod": "^4.0.0"
   },

@@ -13,6 +13,11 @@ export default defineConfig({
     },
   },
   test: {
+    // Vitest 5 compatibility: keep the v4 defaults until tests are reviewed.
+    clearMocks: false,
+    fakeTimers: { toNotFake: ["Temporal"] },
+    // Vitest 5 compatibility: inline projects get their own Vite server, as in v4.
+    sharedViteServer: false,
     coverage: {
       provider: "v8",
       reporter: ["text", "json", "html"],
@@ -22,6 +27,8 @@ export default defineConfig({
     projects: [
       // Unit tests
       {
+        // Vitest 5 compatibility: don't inherit the root config (v4 behavior).
+        extends: false,
         resolve: {
           alias: {
             "@": resolve(__dirname, "src"),

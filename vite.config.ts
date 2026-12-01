@@ -37,33 +37,39 @@ export default defineConfig({
     tasks: {
       "gen:demos": {
         command: "pnpm --filter @cloudflare/kumo-docs-astro codegen:demos",
-        input: demoInputs,
-        output: ["packages/kumo-docs-astro/dist/demo-metadata.json"],
+        cache: {
+          input: demoInputs,
+          output: ["packages/kumo-docs-astro/dist/demo-metadata.json"],
+        },
       },
       "gen:registry": {
         command: "tsx packages/kumo/scripts/component-registry/index.ts",
         dependsOn: ["gen:demos"],
-        input: registryInputs,
-        // Restore the memo too: the package build invokes codegen a second time.
-        output: [
-          "packages/kumo/ai/**",
-          "packages/kumo/.cache/component-registry-cache.json",
-        ],
+        cache: {
+          input: registryInputs,
+          // Restore the memo too: the package build invokes codegen a second time.
+          output: [
+            "packages/kumo/ai/**",
+            "packages/kumo/.cache/component-registry-cache.json",
+          ],
+        },
       },
       "build:kumo": {
         command: "pnpm --filter @cloudflare/kumo build",
         // Pre-warms the registry memo so the in-build codegen pass is incremental.
         dependsOn: ["gen:registry"],
-        input: [
-          ...demoInputs,
-          ".gitignore",
-          "packages/kumo/**",
-          "!packages/kumo/node_modules/**",
-          "!packages/kumo/ai/**",
-          "!packages/kumo/dist/**",
-          "!packages/kumo/.cache/**",
-          "!packages/kumo/**/*.tsbuildinfo",
-        ],
+        cache: {
+          input: [
+            ...demoInputs,
+            ".gitignore",
+            "packages/kumo/**",
+            "!packages/kumo/node_modules/**",
+            "!packages/kumo/ai/**",
+            "!packages/kumo/dist/**",
+            "!packages/kumo/.cache/**",
+            "!packages/kumo/**/*.tsbuildinfo",
+          ],
+        },
       },
       "gen:figma-data": {
         command: "pnpm --filter @cloudflare/kumo-figma build:data",
@@ -72,13 +78,15 @@ export default defineConfig({
         command: "pnpm --filter @cloudflare/kumo-docs-astro build",
         // The docs site consumes the built kumo package.
         dependsOn: ["build:kumo"],
-        // The build regenerates these itself; outputs, not inputs.
-        input: [
-          { auto: true },
-          "!packages/kumo-docs-astro/.astro/**",
-          "!packages/kumo-docs-astro/public/skill.md",
-          "!packages/kumo-docs-astro/dist/**",
-        ],
+        cache: {
+          // The build regenerates these itself; outputs, not inputs.
+          input: [
+            { auto: true },
+            "!packages/kumo-docs-astro/.astro/**",
+            "!packages/kumo-docs-astro/public/skill.md",
+            "!packages/kumo-docs-astro/dist/**",
+          ],
+        },
       },
     },
   },
