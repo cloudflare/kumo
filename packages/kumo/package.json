@@ -500,8 +500,8 @@
     "@vitejs/plugin-react": "~6.0.3",
     "@vitest/browser-playwright": "catalog:",
     "@vitest/ui": "catalog:",
-    "esbuild": "0.27.2",
-    "glob": "13.0.0",
+    "esbuild": "0.28.1",
+    "glob": "14.0.2",
     "happy-dom": "catalog:",
     "playwright": "catalog:",
     "plop": "4.0.4",
@@ -523,7 +523,7 @@
     "echarts": "^6.0.0",
     "react": "^18.0.0 || ^19.0.0",
     "react-dom": "^18.0.0 || ^19.0.0",
-    "zod": "^4.6.6"
+    "zod": "^4.0.0"
   },
   "peerDependenciesMeta": {
     "zod": {
