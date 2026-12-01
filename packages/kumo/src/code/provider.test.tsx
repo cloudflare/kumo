@@ -25,6 +25,11 @@ vi.mock("shiki/engine/oniguruma", () => ({
   createOnigurumaEngine: vi.fn().mockReturnValue({ type: "wasm-engine" }),
 }));
 
+// The provider passes `import("shiki/wasm")` to the (mocked) engine factory.
+// Mock it too so the real WASM loader never runs: it relies on
+// `Response.prototype.bytes()`, which happy-dom's Response does not implement.
+vi.mock("shiki/wasm", () => ({ default: {} }));
+
 vi.mock("@shikijs/themes/github-light", () => ({
   default: { name: "github-light" },
 }));
