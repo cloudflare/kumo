@@ -126,8 +126,12 @@ describe("Banner", () => {
 
   it("routes link actions through LinkProvider", () => {
     const AppLink = forwardRef<HTMLAnchorElement, LinkComponentProps>(
-      function AppLink({ to: _to, ...props }, ref) {
-        return <a ref={ref} data-app-link="" {...props} />;
+      function AppLink({ to: _to, children, ...props }, ref) {
+        return (
+          <a ref={ref} data-app-link="" {...props}>
+            {children}
+          </a>
+        );
       },
     );
     render(
