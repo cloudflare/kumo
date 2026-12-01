@@ -1,4 +1,10 @@
-import { Tooltip, TooltipProvider, Button } from "@cloudflare/kumo";
+import {
+  Badge,
+  Button,
+  Text,
+  Tooltip,
+  TooltipProvider,
+} from "@cloudflare/kumo";
 import { Info, PlusIcon, TranslateIcon } from "@phosphor-icons/react";
 
 export function TooltipHeroDemo() {
@@ -134,6 +140,27 @@ export function TooltipDelayDemo() {
         >
           Instant + 1s close
         </Tooltip>
+      </div>
+    </TooltipProvider>
+  );
+}
+
+export function TooltipTruncatedTriggerDemo() {
+  const host = "api-gateway.internal.example.com";
+  return (
+    <TooltipProvider>
+      <div className="flex flex-col gap-4">
+        <div className="w-48">
+          <Tooltip content={host}>
+            <Text truncate>{host}</Text>
+          </Tooltip>
+        </div>
+        <div className="flex w-64 items-center gap-2">
+          <Tooltip content={host} className="min-w-0">
+            <Text truncate>{host}</Text>
+          </Tooltip>
+          <Badge>Active</Badge>
+        </div>
       </div>
     </TooltipProvider>
   );

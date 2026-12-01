@@ -1,3 +1,4 @@
+import { Info } from "@phosphor-icons/react";
 import { describe, expect, test } from "vite-plus/test";
 import { render } from "vitest-browser-react";
 import { Badge } from "../badge/badge";
@@ -32,15 +33,15 @@ describe("Tooltip visual contracts", () => {
       .toMatchScreenshot("truncating-text-trigger");
   });
 
-  test("truncates a Text trigger between siblings in a flex row", async () => {
+  test("truncates a Text trigger in a flex row with className min-w-0", async () => {
     const { getByTestId } = await render(
-      // The trigger is a flex item here, so it also needs min-w-0 to shrink.
+      // Documented opt-in: flex items need min-w-0 to shrink below content.
       <div
         className="flex w-32 items-center gap-1"
         data-testid="tooltip-flex-trigger"
       >
         <span className="size-2 shrink-0 rounded-full bg-kumo-brand" />
-        <Tooltip content="Network range details">
+        <Tooltip content="Network range details" className="min-w-0">
           <Text as="span" size="sm" truncate>
             {LABEL}
           </Text>
@@ -59,5 +60,30 @@ describe("Tooltip visual contracts", () => {
     expect(badgeRight).toBeLessThanOrEqual(rowRight);
 
     await expect.element(row).toMatchScreenshot("truncating-flex-trigger");
+  });
+
+  test("keeps an icon trigger full size next to a truncating label", async () => {
+    const { getByTestId } = await render(
+      // Default triggers must not shrink in flex rows (guards against adding
+      // min-w-0 to the default trigger classes).
+      <div
+        className="flex w-24 items-center gap-1"
+        data-testid="tooltip-icon-trigger"
+      >
+        <Tooltip content="More info">
+          <Info data-testid="tooltip-icon" size={16} />
+        </Tooltip>
+        <Text as="span" size="sm" truncate>
+          {LABEL} and more
+        </Text>
+      </div>,
+    );
+
+    const row = getByTestId("tooltip-icon-trigger");
+    expect(
+      row.getByTestId("tooltip-icon").element().getBoundingClientRect().width,
+    ).toBe(16);
+
+    await expect.element(row).toMatchScreenshot("icon-trigger-flex-row");
   });
 });

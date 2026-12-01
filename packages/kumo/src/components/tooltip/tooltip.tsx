@@ -101,7 +101,10 @@ export type TooltipProps = BaseTooltipProps &
      * @example `<Tooltip render={<Button />}>Label</Tooltip>` instead of `<Tooltip asChild><Button>Label</Button></Tooltip>`
      */
     asChild?: boolean;
-    /** Additional CSS classes merged via `cn()`. */
+    /**
+     * Additional CSS classes merged via `cn()`. For a truncating trigger
+     * (e.g. `<Text truncate>`) inside a flex row, pass `min-w-0` so it can shrink.
+     */
     className?: string;
     /** Content to display inside the tooltip popup. */
     content: ReactNode;
@@ -174,11 +177,12 @@ export function Tooltip({
           // Defensive resets when rendering as button wrapper (not render/asChild)
           // These prevent global button styles from polluting the trigger
           // Consumer styles passed via className will override these.
-          // min-w-0 + max-w-full keep the wrapper within its container (as a
-          // flex item and as an inline box), so truncating children such as
-          // <Text truncate> shrink instead of overflowing.
+          // max-w-full keeps the wrapper within its container so truncating
+          // children such as <Text truncate> can shrink. min-w-0 is deliberately
+          // NOT set: it would let icon triggers shrink in flex rows. Consumers
+          // opt in with className="min-w-0" for truncating triggers in a flex row.
           !shouldUseRender &&
-            "m-0 inline-flex h-auto min-h-0 max-w-full min-w-0 items-center border-none bg-transparent p-0 shadow-none",
+            "m-0 inline-flex h-auto min-h-0 max-w-full items-center border-none bg-transparent p-0 shadow-none",
           // Tooltip triggers are disclosure elements, not actions — override
           // cursor: pointer (e.g. from Button used via render prop) so the
           // trigger doesn't appear clickable

@@ -15,6 +15,7 @@ import {
   TooltipMultipleDemo,
   TooltipDelayDemo,
   TooltipOverflowDemo,
+  TooltipTruncatedTriggerDemo,
 } from "~/components/demos/TooltipDemo";
 
 {/* Hero Demo */}
@@ -94,6 +95,19 @@ For delay grouping across multiple tooltips, see [TooltipProvider](#tooltipprovi
 </p>
 <ComponentExample demo="TooltipOverflowDemo">
   <TooltipOverflowDemo client:load />
+</ComponentExample>
+
+### Truncated Trigger
+
+<p>
+  A truncating child such as `<Text truncate>` truncates inside a fixed-width
+  container. When the Tooltip sits in a flex row next to other items, also pass
+  `className="min-w-0"` so the trigger can shrink below its content width. Only
+  add it to triggers that truncate: an icon trigger with `min-w-0` can be
+  squeezed by its neighbours.
+</p>
+<ComponentExample demo="TooltipTruncatedTriggerDemo">
+  <TooltipTruncatedTriggerDemo client:load />
 </ComponentExample>
 
 ### Delay Control
