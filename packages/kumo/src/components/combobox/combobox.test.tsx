@@ -366,5 +366,48 @@ describe("Combobox", () => {
 
       expect(screen.getByRole("combobox", { name: "Fruits" })).toBeTruthy();
     });
+
+    it("applies focus-within styling to the TriggerMultipleWithInput container and suppresses inner input outline", () => {
+      const { rerender } = render(
+        <Combobox items={fruits} multiple>
+          <Combobox.TriggerMultipleWithInput
+            aria-label="Fruits"
+            placeholder="Add fruits"
+            renderItem={(item: string) => (
+              <Combobox.Chip key={item}>{item}</Combobox.Chip>
+            )}
+          />
+        </Combobox>,
+      );
+
+      const container = screen.getByRole("group");
+      const input = screen.getByRole("combobox", { name: "Fruits" });
+
+      expect(container.className).toContain("focus-within:ring-kumo-focus/50");
+      expect(container.className).toContain("focus-within:ring-[1.5px]");
+      expect(input.className).toContain("outline-none");
+
+      rerender(
+        <Combobox items={fruits} multiple error="Required">
+          <Combobox.TriggerMultipleWithInput
+            aria-label="Fruits"
+            inputSide="top"
+            placeholder="Add fruits"
+            renderItem={(item: string) => (
+              <Combobox.Chip key={item}>{item}</Combobox.Chip>
+            )}
+          />
+        </Combobox>,
+      );
+
+      const errorContainer = screen.getByRole("group");
+      const topInput = screen.getByRole("combobox", { name: "Fruits" });
+
+      expect(errorContainer.className).toContain("ring-kumo-danger");
+      expect(errorContainer.className).toContain(
+        "focus-within:ring-kumo-danger/50",
+      );
+      expect(topInput.className).toContain("outline-none");
+    });
   });
 });
