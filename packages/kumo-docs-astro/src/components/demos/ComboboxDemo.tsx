@@ -337,7 +337,7 @@ export function ComboboxMultipleDemo() {
           )}
           inputSide="right"
         />
-        <Combobox.Content className="max-h-[200px] min-w-auto overflow-y-auto">
+        <Combobox.Content className="max-h-[200px] overflow-y-auto">
           <Combobox.Empty />
           <Combobox.List>
             {(item: BotItem) => (
