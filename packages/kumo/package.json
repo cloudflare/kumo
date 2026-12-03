@@ -192,6 +192,10 @@
       "types": "./dist/components/popover.d.ts",
       "import": "./dist/components/popover.js"
     },
+    "./components/progress-circle": {
+      "types": "./dist/components/progress-circle.d.ts",
+      "import": "./dist/components/progress-circle.js"
+    },
     "./components/radio": {
       "types": "./dist/components/radio.d.ts",
       "import": "./dist/components/radio.js"

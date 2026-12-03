@@ -8,6 +8,8 @@
 
 import { describe, it, expect } from "vite-plus/test";
 import { detectComponentExportsFromIndex } from "./discovery.js";
+import { ADDITIONAL_COMPONENT_PROPS } from "./metadata.js";
+import { generateSchemasFile } from "./schema-generator.js";
 
 // =============================================================================
 // Tests for string transformation utilities
@@ -1071,5 +1073,38 @@ describe("SUB_COMPONENT_OVERRIDES", () => {
         ).toBe(true);
       }
     }
+  });
+});
+
+describe("generateSchemasFile", () => {
+  it("quotes hyphenated prop names in the emitted Zod schema", () => {
+    const schemas = generateSchemasFile({
+      version: "1.0.0",
+      components: {
+        ProgressCircle: {
+          name: "ProgressCircle",
+          type: "component",
+          description: "Checklist progress indicator.",
+          importPath: "@cloudflare/kumo/components/progress-circle",
+          category: "Feedback",
+          props: {
+            completedCount: { type: "number", required: true },
+            ...ADDITIONAL_COMPONENT_PROPS.ProgressCircle,
+          },
+          examples: [],
+          colors: [],
+        },
+      },
+      search: {
+        byCategory: {},
+        byName: [],
+        byType: { component: [], block: [] },
+      },
+    });
+
+    expect(schemas).toContain("  completedCount: z.number(),");
+    expect(schemas).toContain('  "aria-label": z.string().optional(),');
+    expect(schemas).toContain('  "aria-labelledby": z.string().optional(),');
+    expect(schemas).toContain('  "aria-valuetext": z.string().optional(),');
   });
 });

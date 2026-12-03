@@ -12,7 +12,7 @@
  * **Component categories:**
  * - **Action:** Button, ClipboardText, InlineCopyText
  * - **Display:** Badge, Breadcrumbs, Code, Empty, LayerCard, Meter, Surface (deprecated), Text
- * - **Feedback:** Banner, Loader, Toast
+ * - **Feedback:** Banner, Loader, ProgressCircle, Toast
  * - **Input:** Checkbox, Combobox, DateRangePicker, Field, Input, Radio, Select, SensitiveInput, Switch
  * - **Layout:** Grid, Surface
  * - **Navigation:** CommandPalette, MenuBar (deprecated), Pagination, Tabs
@@ -383,6 +383,14 @@ export {
   type KumoSliderSize,
   type KumoSliderVariantsProps,
 } from "./components/slider";
+export {
+  ProgressCircle,
+  KUMO_PROGRESS_CIRCLE_VARIANTS,
+  KUMO_PROGRESS_CIRCLE_DEFAULT_VARIANTS,
+  type ProgressCircleProps,
+  type KumoProgressCircleSize,
+  type KumoProgressCircleVariant,
+} from "./components/progress-circle";
 // PLOP_INJECT_EXPORT
 
 // Utils
