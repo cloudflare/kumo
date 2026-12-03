@@ -19,6 +19,27 @@ const extraTabs = [
 ];
 
 describe("Tabs", () => {
+  it("names the tab list and disables a tab", () => {
+    render(
+      <Tabs
+        aria-label="Project sections"
+        tabs={[
+          { value: "overview", label: "Overview" },
+          { value: "billing", label: "Billing", disabled: true },
+        ]}
+      />,
+    );
+
+    expect(
+      screen.getByRole("tablist", { name: "Project sections" }),
+    ).toBeTruthy();
+    expect(
+      screen
+        .getByRole("tab", { name: "Billing" })
+        .getAttribute("aria-disabled"),
+    ).toBe("true");
+  });
+
   it("forwards nativeButton=false for link-rendered tabs", () => {
     const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
 
