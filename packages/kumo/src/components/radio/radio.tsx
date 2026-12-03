@@ -543,16 +543,13 @@ function RadioGroup<Value = string>({
   inputRef,
   className,
 }: RadioGroupProps<Value>) {
-  const segmentedChildren =
-    appearance === "segmented" ? Children.toArray(children) : null;
-  const composableLegends = segmentedChildren?.filter(
-    (child) => isValidElement(child) && child.type === RadioLegend,
-  );
-  const itemChildren = segmentedChildren
-    ? segmentedChildren.filter(
-        (child) => !(isValidElement(child) && child.type === RadioLegend),
-      )
-    : children;
+  // Lift Radio.Legend out of the items container: card and segmented groups
+  // draw a border around it, and the legend belongs to the fieldset.
+  const childArray = Children.toArray(children);
+  const isLegend = (child: ReactNode) =>
+    isValidElement(child) && child.type === RadioLegend;
+  const composableLegends = childArray.filter(isLegend);
+  const itemChildren = childArray.filter((child) => !isLegend(child));
 
   return (
     <RadioGroupContext.Provider
