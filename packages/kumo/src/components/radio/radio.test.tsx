@@ -8,6 +8,19 @@ import {
 } from "./radio";
 
 describe("Radio", () => {
+  it("blocks form submission until a required group has a value", () => {
+    const { container } = render(
+      <form>
+        <Radio.Group legend="Plan" name="plan" required>
+          <Radio.Item label="Free" value="free" />
+          <Radio.Item label="Pro" value="pro" />
+        </Radio.Group>
+      </form>,
+    );
+
+    expect(container.querySelector("form")?.checkValidity()).toBe(false);
+  });
+
   it("renders a radio group with legend and items", () => {
     const { container } = render(
       <Radio.Group legend="Choose option" defaultValue="a">

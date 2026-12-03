@@ -262,6 +262,14 @@ export interface RadioGroupProps<Value = string> {
   controlPosition?: RadioControlPosition;
   /** Form submission name for the radio group */
   name?: string;
+  /** Whether the user must choose a value before submitting the form. */
+  required?: boolean;
+  /** Whether the user can see but not change the selected value. */
+  readOnly?: boolean;
+  /** Id of the form the radio group belongs to, when it sits outside it. */
+  form?: BaseRadioGroupNamespace.Props["form"];
+  /** Ref to the hidden input that holds the selected value. */
+  inputRef?: BaseRadioGroupNamespace.Props["inputRef"];
   /** Additional CSS classes */
   className?: string;
 }
@@ -529,6 +537,10 @@ function RadioGroup<Value = string>({
   disabled,
   controlPosition,
   name,
+  required,
+  readOnly,
+  form,
+  inputRef,
   className,
 }: RadioGroupProps<Value>) {
   const segmentedChildren =
@@ -560,6 +572,10 @@ function RadioGroup<Value = string>({
             }
             disabled={disabled}
             name={name}
+            required={required}
+            readOnly={readOnly}
+            form={form}
+            inputRef={inputRef}
           />
         }
         disabled={disabled}
