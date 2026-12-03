@@ -4,7 +4,7 @@ import type { CDPSession } from "vite-plus/test/browser-playwright";
 import { render } from "vitest-browser-react";
 import { parseSVG, makeAbsolute } from "svg-path-parser";
 import { forwardRef, useState, type ReactNode } from "react";
-import { Flow } from ".";
+import { Flow, type KumoFlowColor } from ".";
 
 describe("Flow Integration", () => {
   test("renders a sequence of nodes", async () => {
@@ -18,6 +18,232 @@ describe("Flow Integration", () => {
       expect.element(getByText("Node 1")).toBeVisible(),
       expect.element(getByText("Node 2")).toBeVisible(),
     ]);
+  });
+
+  test.each(["horizontal", "vertical"] as const)(
+    "updates %s incoming connector colors across branches and merges",
+    async (orientation) => {
+      const colorClasses = {
+        default: "text-kumo-placeholder",
+        brand: "text-kumo-brand",
+        info: "text-kumo-info",
+        success: "text-kumo-success",
+        warning: "text-kumo-warning",
+        danger: "text-kumo-danger",
+      } satisfies Record<KumoFlowColor, string>;
+      const diagram = (
+        rootColor?: KumoFlowColor,
+        branchColor?: KumoFlowColor,
+        mergeColor?: KumoFlowColor,
+      ) => (
+        <div className="text-kumo-default">
+          {Object.entries(colorClasses).map(([color, className]) => (
+            <span
+              key={color}
+              data-testid={`${color}-color`}
+              className={className}
+            >
+              {color}
+            </span>
+          ))}
+          <Flow orientation={orientation} color={rootColor}>
+            <Flow.Node id="start">
+              <svg
+                data-testid="node-icon"
+                width="16"
+                height="16"
+                viewBox="0 0 16 16"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path d="M2 2h12v12H2z" />
+              </svg>
+              Start
+            </Flow.Node>
+            <Flow.Parallel>
+              <Flow.List>
+                <Flow.Node id="branch-a" color={branchColor}>
+                  Branch A
+                </Flow.Node>
+                <Flow.Node id="branch-a-end">Branch A end</Flow.Node>
+              </Flow.List>
+              <Flow.List>
+                <Flow.Node id="branch-b" color="default" disabled>
+                  Branch B
+                </Flow.Node>
+              </Flow.List>
+            </Flow.Parallel>
+            <Flow.Node id="merge" color={mergeColor}>
+              Merge
+            </Flow.Node>
+            <Flow.Node id="end">End</Flow.Node>
+          </Flow>
+        </div>
+      );
+      const { container, getByTestId, rerender } = await render(diagram());
+      await expect.element(getByTestId("end")).toBeVisible();
+      await expect
+        .poll(() => container.querySelectorAll("path[data-index]").length)
+        .toBe(6);
+
+      const colors = Object.fromEntries(
+        Object.keys(colorClasses).map((color) => [
+          color,
+          getComputedStyle(getByTestId(`${color}-color`).element()).color,
+        ]),
+      ) as Record<KumoFlowColor, string>;
+      expect(new Set(Object.values(colors)).size).toBe(6);
+      const nodeAppearance = () => ({
+        nodes: Array.from(container.querySelectorAll("[data-node-id]")).map(
+          (node) => {
+            const style = getComputedStyle(node);
+            return { color: style.color, background: style.backgroundColor };
+          },
+        ),
+        iconFill: getComputedStyle(getByTestId("node-icon").element()).fill,
+      });
+      const initialNodeAppearance = nodeAppearance();
+
+      const assertConnectorColors = async (
+        rootColor: KumoFlowColor = "default",
+        branchColor: KumoFlowColor = rootColor,
+        mergeColor: KumoFlowColor = rootColor,
+      ) => {
+        const edges = [
+          ["start", "branch-a", branchColor],
+          ["branch-a", "branch-a-end", rootColor],
+          ["start", "branch-b", "default"],
+          ["branch-a-end", "merge", mergeColor],
+          ["branch-b", "merge", mergeColor],
+          ["merge", "end", rootColor],
+        ] as const;
+
+        for (const [from, to, color] of edges) {
+          const line = getByTestId(`${from}-${to}`).element();
+          await expect
+            .poll(() => getConnectorColors(container, `${from}-${to}`))
+            .toEqual({ stroke: colors[color], fill: colors[color] });
+          expect(getComputedStyle(line.parentElement!).opacity).toBe(
+            from === "branch-b" || to === "branch-b" ? "0.4" : "1",
+          );
+        }
+
+        expect(nodeAppearance()).toEqual(initialNodeAppearance);
+      };
+
+      await assertConnectorColors();
+      for (const nextColors of [
+        ["brand", "success", "danger"],
+        ["info", "warning", "success"],
+        ["brand", undefined, undefined],
+        [undefined, undefined, undefined],
+      ] as const) {
+        await rerender(diagram(...nextColors));
+        await assertConnectorColors(...nextColors);
+      }
+    },
+  );
+
+  test("preserves an existing SVG color override when color props are omitted", async () => {
+    const { container, getByTestId } = await render(
+      <div className="text-kumo-default">
+        <span data-testid="brand-color" className="text-kumo-brand">
+          Brand
+        </span>
+        <span data-testid="node-color">Node text</span>
+        <Flow className="[&_svg]:text-kumo-brand">
+          <Flow.Node id="start">Start</Flow.Node>
+          <Flow.Node id="middle">Middle</Flow.Node>
+          <Flow.Node id="end">End</Flow.Node>
+        </Flow>
+      </div>,
+    );
+    await expect.element(getByTestId("end")).toBeVisible();
+    const brandColor = getComputedStyle(
+      getByTestId("brand-color").element(),
+    ).color;
+    const nodeColor = getComputedStyle(
+      getByTestId("node-color").element(),
+    ).color;
+    expect(brandColor).not.toBe(nodeColor);
+
+    for (const edge of ["start-middle", "middle-end"]) {
+      expect(getConnectorColors(container, edge)).toEqual({
+        stroke: brandColor,
+        fill: brandColor,
+      });
+    }
+
+    for (const id of ["start", "middle", "end"]) {
+      expect(getComputedStyle(getByTestId(id).element()).color).toBe(nodeColor);
+    }
+  });
+
+  test("keeps the latest incoming color when an anchor resizes", async () => {
+    const diagram = (color: KumoFlowColor, anchorHeight: number) => (
+      <div>
+        <span data-testid="success-color" className="text-kumo-success">
+          Success
+        </span>
+        <span data-testid="danger-color" className="text-kumo-danger">
+          Danger
+        </span>
+        <Flow color="brand">
+          <Flow.Node id="start">Start</Flow.Node>
+          <Flow.Node
+            id="end"
+            color={color}
+            render={<div style={{ width: 140, height: 80 }} />}
+          >
+            <Flow.Anchor
+              render={
+                <div data-testid="anchor" style={{ height: anchorHeight }} />
+              }
+            >
+              End
+            </Flow.Anchor>
+          </Flow.Node>
+        </Flow>
+      </div>
+    );
+    const { container, getByTestId, rerender } = await render(
+      diagram("success", 20),
+    );
+    await expect.element(getByTestId("end")).toBeVisible();
+
+    const connectorColors = () => getConnectorColors(container, "start-end");
+    const successColor = getComputedStyle(
+      getByTestId("success-color").element(),
+    ).color;
+    const dangerColor = getComputedStyle(
+      getByTestId("danger-color").element(),
+    ).color;
+    await expect
+      .poll(connectorColors)
+      .toEqual({ stroke: successColor, fill: successColor });
+
+    await rerender(diagram("danger", 20));
+    await expect
+      .poll(connectorColors)
+      .toEqual({ stroke: dangerColor, fill: dangerColor });
+    const nodeSize = getByTestId("end").element().getBoundingClientRect();
+
+    await rerender(diagram("danger", 40));
+    await expect
+      .poll(
+        () => getByTestId("anchor").element().getBoundingClientRect().height,
+      )
+      .toBe(40);
+    await waitForNextFrame();
+    await waitForNextFrame();
+
+    const resizedNode = getByTestId("end").element().getBoundingClientRect();
+    expect(resizedNode.width).toBe(nodeSize.width);
+    expect(resizedNode.height).toBe(nodeSize.height);
+    expect(connectorColors()).toEqual({
+      stroke: dangerColor,
+      fill: dangerColor,
+    });
   });
 
   describe("paths", () => {
@@ -638,6 +864,21 @@ const ExpandableNode = forwardRef<
 
 const waitForNextFrame = async () =>
   new Promise((p) => requestAnimationFrame(p));
+
+function getConnectorColors(container: Element, edge: string) {
+  const line = container.querySelector(`path[data-testid="${edge}"]`);
+  expect(line, `expected connector ${edge}`).not.toBeNull();
+  const markerId = line!.getAttribute("marker-end")?.match(/#(.+)\)$/)?.[1];
+  expect(markerId).toBeTruthy();
+  const arrowhead = container.querySelector(
+    `marker#${CSS.escape(markerId!)} path`,
+  );
+  expect(arrowhead, `expected arrowhead for ${edge}`).not.toBeNull();
+  return {
+    stroke: getComputedStyle(line!).stroke,
+    fill: getComputedStyle(arrowhead!).fill,
+  };
+}
 
 /**
  * Parse an SVG path's `d` attribute and return the absolute start and end
