@@ -4,6 +4,7 @@ import { createContext, useContext, type ReactNode } from "react";
 import { inputVariants, KUMO_INPUT_VARIANTS } from "../input/input";
 import { cn } from "../../utils/cn";
 import { resolveVariant } from "../../utils/resolve-variant";
+import { usePreventIOSInputZoom } from "../../utils/use-prevent-ios-input-zoom";
 import { Field, type FieldErrorMatch } from "../field/field";
 
 const AutocompleteContext = createContext<{ hasError: boolean }>({
@@ -154,6 +155,7 @@ function InputGroup({
   placeholder?: string;
 }) {
   const { hasError } = useContext(AutocompleteContext);
+  usePreventIOSInputZoom();
   return (
     <AutocompleteBase.Input
       className={cn(
