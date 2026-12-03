@@ -147,15 +147,15 @@ function Root<ItemValue>({
 function InputGroup({
   className,
   size = KUMO_AUTOCOMPLETE_DEFAULT_VARIANTS.size,
-  placeholder,
-}: {
+  ...props
+}: Omit<AutocompleteBase.Input.Props, "className" | "size"> & {
   className?: string;
   size?: KumoAutocompleteSize;
-  placeholder?: string;
 }) {
   const { hasError } = useContext(AutocompleteContext);
   return (
     <AutocompleteBase.Input
+      {...props}
       className={cn(
         inputVariants({
           size,
@@ -165,7 +165,6 @@ function InputGroup({
         "w-full",
         className,
       )}
-      placeholder={placeholder}
     />
   );
 }
@@ -177,6 +176,13 @@ function Content({
   sideOffset = 4,
   alignOffset,
   side,
+  anchor,
+  positionMethod,
+  collisionAvoidance,
+  collisionBoundary,
+  collisionPadding,
+  sticky,
+  disableAnchorTracking,
 }: {
   children?: ReactNode;
   className?: string;
@@ -184,6 +190,13 @@ function Content({
   alignOffset?: AutocompleteBase.Positioner.Props["alignOffset"];
   side?: AutocompleteBase.Positioner.Props["side"];
   sideOffset?: AutocompleteBase.Positioner.Props["sideOffset"];
+  anchor?: AutocompleteBase.Positioner.Props["anchor"];
+  positionMethod?: AutocompleteBase.Positioner.Props["positionMethod"];
+  collisionAvoidance?: AutocompleteBase.Positioner.Props["collisionAvoidance"];
+  collisionBoundary?: AutocompleteBase.Positioner.Props["collisionBoundary"];
+  collisionPadding?: AutocompleteBase.Positioner.Props["collisionPadding"];
+  sticky?: AutocompleteBase.Positioner.Props["sticky"];
+  disableAnchorTracking?: AutocompleteBase.Positioner.Props["disableAnchorTracking"];
 }) {
   return (
     <AutocompleteBase.Portal>
@@ -193,6 +206,13 @@ function Content({
         sideOffset={sideOffset}
         alignOffset={alignOffset}
         side={side}
+        anchor={anchor}
+        positionMethod={positionMethod}
+        collisionAvoidance={collisionAvoidance}
+        collisionBoundary={collisionBoundary}
+        collisionPadding={collisionPadding}
+        sticky={sticky}
+        disableAnchorTracking={disableAnchorTracking}
       >
         <AutocompleteBase.Popup
           className={(state: AutocompleteBase.Popup.State) =>

@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vite-plus/test";
 import {
   Autocomplete,
@@ -42,6 +42,43 @@ describe("Autocomplete", () => {
   });
 
   // Variants export
+
+  it("forwards input props to the input", () => {
+    render(
+      <Autocomplete items={countries}>
+        <Autocomplete.InputGroup aria-label="Country" name="country" disabled />
+      </Autocomplete>,
+    );
+
+    const input = screen.getByRole("combobox", { name: "Country" });
+    expect(input.getAttribute("name")).toBe("country");
+    expect((input as HTMLInputElement).disabled).toBe(true);
+  });
+
+  it("forwards positioning props to the positioner", async () => {
+    render(
+      <Autocomplete items={countries} defaultOpen>
+        <Autocomplete.InputGroup aria-label="Country" />
+        <Autocomplete.Content positionMethod="fixed">
+          <Autocomplete.List>
+            {(item: string) => (
+              <Autocomplete.Item key={item} value={item}>
+                {item}
+              </Autocomplete.Item>
+            )}
+          </Autocomplete.List>
+        </Autocomplete.Content>
+      </Autocomplete>,
+    );
+
+    // Base UI renders the positioner fixed until it has measured, then
+    // switches to the position method. Wait for the measured transform.
+    const positioner = screen
+      .getByRole("listbox")
+      .closest<HTMLElement>('[style*="position"]');
+    await waitFor(() => expect(positioner?.style.transform).not.toBe(""));
+    expect(positioner?.style.position).toBe("fixed");
+  });
 
   it("exports KUMO_AUTOCOMPLETE_VARIANTS with size axis", () => {
     expect(KUMO_AUTOCOMPLETE_VARIANTS.size.xs).toBeDefined();
