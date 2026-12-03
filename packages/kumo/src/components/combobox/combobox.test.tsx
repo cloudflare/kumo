@@ -1,4 +1,5 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
+import { createRef } from "react";
 import { describe, expect, it } from "vite-plus/test";
 import {
   Combobox,
@@ -120,6 +121,28 @@ describe("Combobox", () => {
   });
 
   // Variants export
+
+  it("focuses the initialFocus target when content opens", async () => {
+    const searchRef = createRef<HTMLButtonElement>();
+    render(
+      <Combobox items={fruits} defaultOpen>
+        <Combobox.TriggerValue aria-label="Fruit" />
+        <Combobox.Content initialFocus={searchRef}>
+          <button type="button">First</button>
+          <button ref={searchRef} type="button">
+            Target
+          </button>
+          <Combobox.List>
+            {(item: string) => (
+              <Combobox.Item value={item}>{item}</Combobox.Item>
+            )}
+          </Combobox.List>
+        </Combobox.Content>
+      </Combobox>,
+    );
+
+    await waitFor(() => expect(document.activeElement).toBe(searchRef.current));
+  });
 
   it("exports KUMO_COMBOBOX_VARIANTS with size and inputSide axes", () => {
     expect(KUMO_COMBOBOX_VARIANTS.size.xs).toBeDefined();
