@@ -2,7 +2,7 @@
 "@cloudflare/kumo": patch
 ---
 
-Forward focus props that Base UI supports but Kumo dropped:
+Forward focus props that Base UI supports but Kumo dropped. They pass straight through to the Base UI popup, and the default focus behaviour is unchanged:
 
 - `Dialog`: `initialFocus` and `finalFocus`, to choose which element gets focus when the dialog opens and closes.
 - `Combobox.Content`: `initialFocus` and `finalFocus`.
