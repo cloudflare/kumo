@@ -5,7 +5,9 @@ import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
-  optimizeDeps: { include: ["@base-ui/react/slider"] },
+  optimizeDeps: {
+    include: ["@base-ui/react/slider", "react-dom/client", "react-dom/server"],
+  },
   test: {
     // Vitest 5 compatibility: keep the v4 defaults until tests are reviewed.
     clearMocks: false,
