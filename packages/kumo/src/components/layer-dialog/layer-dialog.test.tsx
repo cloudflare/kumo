@@ -828,4 +828,22 @@ describe("LayerDialog dismissal", () => {
       "This action cannot be undone.",
     );
   });
+
+  it("applies text-pretty to the dialog title", () => {
+    const { getByRole } = render(
+      <LayerDialog.Root open>
+        <LayerDialog.Content>
+          <LayerDialog.Title>
+            Delete custom hostname configuration
+          </LayerDialog.Title>
+          <LayerDialog.Body>Body</LayerDialog.Body>
+        </LayerDialog.Content>
+      </LayerDialog.Root>,
+    );
+
+    const heading = getByRole("heading", {
+      name: "Delete custom hostname configuration",
+    });
+    expect(heading.className).toContain("text-pretty");
+  });
 });

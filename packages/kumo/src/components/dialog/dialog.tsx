@@ -375,7 +375,16 @@ function DialogTitle({ className, ...props }: DialogTitleProps) {
   const role = useDialogRole();
   const BaseTitle =
     role === "alertdialog" ? AlertDialogBase.Title : DialogBase.Title;
-  return <BaseTitle className={className} {...props} />;
+  return (
+    <BaseTitle
+      className={
+        typeof className === "function"
+          ? (state) => cn("text-pretty", className(state))
+          : cn("text-pretty", className)
+      }
+      {...props}
+    />
+  );
 }
 
 DialogTitle.displayName = "Dialog.Title";

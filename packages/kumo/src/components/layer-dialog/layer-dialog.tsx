@@ -347,7 +347,7 @@ function LayerDialogTitle({ children }: LayerDialogTitleProps) {
       {...props}
       as="h2"
       variant="heading"
-      DANGEROUS_className="font-medium"
+      DANGEROUS_className="font-medium text-pretty"
     >
       {children}
     </Text>
