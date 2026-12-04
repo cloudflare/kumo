@@ -129,6 +129,31 @@ A control can be the first element in `Body`. Here an unlabeled search input sit
 </ComponentSection>
 
 <ComponentSection>
+## Focus
+
+When the dialog opens, focus moves to the popup itself, so screen readers start at the title and a mobile sheet does not open the on-screen keyboard. When a dialog exists to collect one value, pass `initialFocus` to `Content` to focus that field instead. When the dialog closes, focus returns to the trigger; use `finalFocus` to send it somewhere else.
+
+```tsx
+const nameRef = useRef<HTMLInputElement>(null);
+
+<LayerDialog.Root>
+  <LayerDialog.Trigger render={<Button>Rename</Button>} />
+  <LayerDialog.Content initialFocus={nameRef}>
+    <LayerDialog.Title>Rename project</LayerDialog.Title>
+    <LayerDialog.Body>
+      <Input ref={nameRef} label="Name" />
+    </LayerDialog.Body>
+    <LayerDialog.Actions>
+      <LayerDialog.Action>Rename</LayerDialog.Action>
+    </LayerDialog.Actions>
+  </LayerDialog.Content>
+</LayerDialog.Root>;
+```
+
+Both props accept the same values as Base UI's `Drawer.Popup`: a ref, a boolean, or a function that receives the interaction type (`mouse`, `touch`, `pen`, or `keyboard`) and returns the element to focus.
+</ComponentSection>
+
+<ComponentSection>
 ## Dividing body content
 
 Use `LayerDialog.Separator` between sections in `LayerDialog.Body`. The divider extends through the body's horizontal padding to span the full content surface.
