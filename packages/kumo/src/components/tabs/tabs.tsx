@@ -100,6 +100,8 @@ export type TabsItem = {
    * @default true
    */
   nativeButton?: TabsTab.Props["nativeButton"];
+  /** Whether the tab is disabled. Keyboard navigation skips it. */
+  disabled?: TabsTab.Props["disabled"];
 };
 
 /**
@@ -139,6 +141,10 @@ export type TabsProps = KumoTabsVariantsProps & {
   indicatorClassName?: string;
   /** Labels for internationalization of aria-labels. All labels have English defaults. */
   labels?: TabsLabels;
+  /** Accessible name for the tab list, when no visible heading names it. */
+  "aria-label"?: string;
+  /** Id of the element that names the tab list. */
+  "aria-labelledby"?: string;
 };
 
 /**
@@ -167,6 +173,8 @@ export function Tabs({
   labels: labelsProp,
   variant = KUMO_TABS_DEFAULT_VARIANTS.variant,
   size = KUMO_TABS_DEFAULT_VARIANTS.size,
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledby,
 }: TabsProps) {
   const items: TabsItem[] = tabs ?? [];
 
@@ -223,6 +231,8 @@ export function Tabs({
       )}
       <TabsPrimitive.List
         ref={listRef}
+        aria-label={ariaLabel}
+        aria-labelledby={ariaLabelledby}
         activateOnFocus={activateOnFocus}
         data-overflowing={isOverflowing ? "" : undefined}
         data-overflow-start={canScrollStart ? "" : undefined}
@@ -247,6 +257,7 @@ export function Tabs({
             value={tab.value}
             render={tab.render}
             nativeButton={tab.nativeButton}
+            disabled={tab.disabled}
             onClick={(e) => {
               e.currentTarget.scrollIntoView({
                 behavior: "smooth",
