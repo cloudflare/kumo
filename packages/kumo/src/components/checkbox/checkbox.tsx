@@ -146,7 +146,17 @@ const CheckboxGroupContext = createContext<{
  *   <Checkbox.Item value="sms" label="SMS notifications" />
  * </Checkbox.Group>
  */
-export type CheckboxProps = {
+export type CheckboxProps = Pick<
+  BaseCheckbox.Root.Props,
+  | "aria-describedby"
+  | "defaultChecked"
+  | "form"
+  | "id"
+  | "inputRef"
+  | "readOnly"
+  | "uncheckedValue"
+  | "value"
+> & {
   /** Visual variant: "default" or "error" for validation failures (visual only, no error text) */
   variant?: CheckboxVariant;
   /** Label content for the checkbox (enables built-in Field wrapper) - can be a string or any React node */
@@ -165,7 +175,10 @@ export type CheckboxProps = {
   onCheckedChange?: BaseCheckbox.Root.Props["onCheckedChange"];
   /** Name for form submission */
   name?: string;
-  /** Whether the field is required */
+  /**
+   * Whether the checkbox must be checked before the form submits. When
+   * explicitly `false`, shows "(optional)" text after the label.
+   */
   required?: boolean;
   /** Additional class name */
   className?: string;
@@ -322,6 +335,7 @@ const CheckboxBase = forwardRef<HTMLButtonElement, CheckboxProps>(
         ref={ref}
         data-kumo-component="Checkbox"
         name={name}
+        required={required}
         checked={checked}
         indeterminate={indeterminate}
         disabled={disabled}

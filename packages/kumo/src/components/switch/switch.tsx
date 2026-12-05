@@ -116,29 +116,45 @@ const SwitchGroupContext = createContext<{ controlFirst: boolean }>({
  * @property {string} label - Label text for the switch (Field wrapper is built-in)
  * @property {boolean} [controlFirst] - When true (default), switch appears before label
  */
+/**
+ * Form props that belong on Base UI's `Switch.Root`, which renders the hidden
+ * input a form submits. On the visible `<button>` they would do nothing.
+ */
+type SwitchFormProps = Pick<
+  BaseSwitch.Root.Props,
+  | "defaultChecked"
+  | "form"
+  | "inputRef"
+  | "name"
+  | "readOnly"
+  | "uncheckedValue"
+  | "value"
+>;
+
 export type SwitchProps = Omit<
   ButtonHTMLAttributes<HTMLButtonElement>,
-  "children"
-> & {
-  /** Visual variant: "default" (pill, brand color) or "neutral" (squircle, monochrome) */
-  variant?: SwitchVariant;
-  /** Label content for the switch (Field wrapper is built-in) - can be a string or any React node. Optional when used standalone for visual-only purposes. */
-  label?: ReactNode;
-  /** Tooltip content to display next to the label via an info icon */
-  labelTooltip?: ReactNode;
-  /**
-   * Whether the switch is required.
-   * When explicitly false, shows "(optional)" text after the label.
-   */
-  required?: boolean;
-  /** When true (default), switch appears before label. When false, label appears before switch. */
-  controlFirst?: boolean;
-  size?: KumoSwitchSize;
-  checked?: boolean;
-  disabled?: boolean;
-  onCheckedChange?: (checked: boolean) => void;
-  transitioning?: boolean;
-};
+  "children" | keyof SwitchFormProps
+> &
+  SwitchFormProps & {
+    /** Visual variant: "default" (pill, brand color) or "neutral" (squircle, monochrome) */
+    variant?: SwitchVariant;
+    /** Label content for the switch (Field wrapper is built-in) - can be a string or any React node. Optional when used standalone for visual-only purposes. */
+    label?: ReactNode;
+    /** Tooltip content to display next to the label via an info icon */
+    labelTooltip?: ReactNode;
+    /**
+     * Whether the switch must be on before the form submits.
+     * When explicitly false, shows "(optional)" text after the label.
+     */
+    required?: boolean;
+    /** When true (default), switch appears before label. When false, label appears before switch. */
+    controlFirst?: boolean;
+    size?: KumoSwitchSize;
+    checked?: boolean;
+    disabled?: boolean;
+    onCheckedChange?: (checked: boolean) => void;
+    transitioning?: boolean;
+  };
 
 /**
  * Switch group component props (with built-in Fieldset)
@@ -198,7 +214,7 @@ export interface SwitchGroupProps {
 /**
  * Individual switch item within a group
  */
-export type SwitchItemProps = {
+export type SwitchItemProps = Pick<SwitchFormProps, "name" | "value"> & {
   /** Visual variant: "default" or "error" for validation failures */
   variant?: SwitchVariant;
   /** Label text displayed next to switch */
@@ -228,6 +244,13 @@ const SwitchBase = forwardRef<HTMLButtonElement, SwitchProps>(
       onCheckedChange,
       transitioning,
       id,
+      defaultChecked,
+      form,
+      inputRef,
+      name,
+      readOnly,
+      uncheckedValue,
+      value,
       ...props
     },
     ref,
@@ -239,7 +262,15 @@ const SwitchBase = forwardRef<HTMLButtonElement, SwitchProps>(
         ref={ref}
         id={id}
         checked={checked}
+        defaultChecked={defaultChecked}
         disabled={disabled}
+        form={form}
+        inputRef={inputRef}
+        name={name}
+        readOnly={readOnly}
+        required={required}
+        uncheckedValue={uncheckedValue}
+        value={value}
         onCheckedChange={onCheckedChange}
         nativeButton
         render={(rootProps, state) => {
@@ -369,8 +400,10 @@ const SwitchItem = forwardRef<HTMLButtonElement, SwitchItemProps>(
       size = "base",
       variant = "default",
       label,
+      name,
       onCheckedChange,
       transitioning,
+      value,
     },
     ref,
   ) => {
@@ -393,6 +426,8 @@ const SwitchItem = forwardRef<HTMLButtonElement, SwitchItemProps>(
           ref={ref}
           checked={checked}
           disabled={disabled}
+          name={name}
+          value={value}
           onCheckedChange={onCheckedChange}
           nativeButton
           render={(rootProps, state) => {
