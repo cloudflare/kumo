@@ -64,6 +64,40 @@ describe("DropdownMenu", () => {
     });
   });
 
+  describe("Content alignment", () => {
+    it("aligns to the end by default, accepts overrides, and keeps submenus at start", () => {
+      const { unmount } = render(
+        <DropdownMenu open>
+          <DropdownMenu.Trigger>Open</DropdownMenu.Trigger>
+          <DropdownMenu.Content>
+            <DropdownMenu.Sub open>
+              <DropdownMenu.SubTrigger>More</DropdownMenu.SubTrigger>
+              <DropdownMenu.SubContent>
+                <DropdownMenu.Item>Nested</DropdownMenu.Item>
+              </DropdownMenu.SubContent>
+            </DropdownMenu.Sub>
+          </DropdownMenu.Content>
+        </DropdownMenu>,
+      );
+      const [menu, submenu] = document.querySelectorAll(
+        '[data-kumo-part="positioner"]',
+      );
+      expect(menu.getAttribute("data-align")).toBe("end");
+      expect(submenu.getAttribute("data-align")).toBe("start");
+      unmount();
+
+      render(
+        <DropdownMenu open>
+          <DropdownMenu.Trigger>Open</DropdownMenu.Trigger>
+          <DropdownMenu.Content align="start">
+            <DropdownMenu.Item>Item</DropdownMenu.Item>
+          </DropdownMenu.Content>
+        </DropdownMenu>,
+      );
+      expect(part("positioner").getAttribute("data-align")).toBe("start");
+    });
+  });
+
   describe("SubTrigger", () => {
     it("stays highlighted while its submenu is open", () => {
       render(

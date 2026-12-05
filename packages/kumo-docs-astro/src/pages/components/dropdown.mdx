@@ -192,7 +192,9 @@ export default function Example() {
 <p>
   The menu popup. Combines `Portal`, `Positioner` and `Popup`: positioning
   props such as `side`, `align`, `sideOffset` and `alignOffset` go to the
-  Positioner, and `className` goes to the Popup.
+  Positioner, and `className` goes to the Popup. The menu aligns with the
+  trigger's end edge by default; pass `align="start"` or `align="center"` to
+  override.
 </p>
 <PropsTable component="DropdownMenu.Content" />
 
