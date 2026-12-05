@@ -274,6 +274,75 @@ describe("CommandPalette", () => {
     });
   });
 
+  describe("Highlight contrast", () => {
+    async function highlightedOption(): Promise<HTMLElement> {
+      const user = userEvent.setup();
+      const input = screen.getByPlaceholderText("Search commands...");
+      await user.click(input);
+      await user.keyboard("{ArrowDown}");
+
+      return waitFor(() => {
+        const highlighted = document.querySelector(
+          '[role="option"][data-highlighted]',
+        );
+        expect(highlighted).toBeInstanceOf(HTMLElement);
+        return highlighted as HTMLElement;
+      });
+    }
+
+    function expectVisibleHighlight(element: HTMLElement) {
+      expect(element.className).toContain("data-[highlighted]:bg-kumo-fill");
+      expect(element.className).not.toContain("bg-kumo-overlay");
+    }
+
+    it("highlighted Item uses bg-kumo-fill and not bg-kumo-overlay", async () => {
+      renderCommandPalette();
+
+      expectVisibleHighlight(await highlightedOption());
+    });
+
+    it("highlighted ResultItem uses bg-kumo-fill and not bg-kumo-overlay", async () => {
+      const onSelect = vi.fn();
+      render(
+        <CommandPalette.Root
+          open
+          onOpenChange={vi.fn()}
+          items={mockGroups}
+          value=""
+          onValueChange={vi.fn()}
+          itemToStringValue={(group: TestGroup) => group.label}
+          onSelect={onSelect}
+          getSelectableItems={getSelectableItems}
+        >
+          <CommandPalette.Input placeholder="Search commands..." />
+          <CommandPalette.List>
+            <Autocomplete.List>
+              {(group: TestGroup) => (
+                <CommandPalette.Group key={group.id} items={group.items}>
+                  <CommandPalette.GroupLabel>
+                    {group.label}
+                  </CommandPalette.GroupLabel>
+                  <Autocomplete.Collection>
+                    {(item: TestItem) => (
+                      <CommandPalette.ResultItem
+                        key={item.id}
+                        title={item.title}
+                        value={item}
+                        onClick={() => onSelect(item, { newTab: false })}
+                      />
+                    )}
+                  </Autocomplete.Collection>
+                </CommandPalette.Group>
+              )}
+            </Autocomplete.List>
+          </CommandPalette.List>
+        </CommandPalette.Root>,
+      );
+
+      expectVisibleHighlight(await highlightedOption());
+    });
+  });
+
   describe("Keyboard Navigation", () => {
     it("navigates items with arrow keys", async () => {
       const user = userEvent.setup();
