@@ -742,6 +742,9 @@ function PanelInput({
       onKeyDownProp?.(e);
       if (e.defaultPrevented) return;
 
+      // Leave keys to an IME that is still composing (keyCode 229 covers Safari).
+      if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+
       // Handle Escape to close the dialog
       if (e.key === "Escape" && onClose) {
         e.preventDefault();
