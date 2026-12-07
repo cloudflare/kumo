@@ -213,6 +213,31 @@ describe("CommandPalette", () => {
         expect(event.defaultPrevented).toBe(false);
       },
     );
+
+    it("does not call the consumer onKeyDown while an IME is composing", () => {
+      const onKeyDown = vi.fn();
+      render(
+        <CommandPalette.Root
+          open
+          onOpenChange={() => {}}
+          items={[]}
+          value=""
+          onValueChange={() => {}}
+        >
+          <CommandPalette.Input
+            placeholder="Search commands..."
+            onKeyDown={onKeyDown}
+          />
+        </CommandPalette.Root>,
+      );
+      const input = screen.getByPlaceholderText("Search commands...");
+
+      fireEvent.keyDown(input, { key: "Escape", isComposing: true });
+      expect(onKeyDown).not.toHaveBeenCalled();
+
+      fireEvent.keyDown(input, { key: "Escape" });
+      expect(onKeyDown).toHaveBeenCalledTimes(1);
+    });
   });
 
   describe("Input", () => {
