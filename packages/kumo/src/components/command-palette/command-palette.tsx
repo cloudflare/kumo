@@ -738,6 +738,11 @@ function PanelInput({
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLInputElement>) => {
+      // Leave keys to an IME that is still composing (keyCode 229 covers Safari).
+      // Checked before the consumer handler so custom Escape/Backspace logic
+      // doesn't fire when the user is only cancelling a conversion.
+      if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+
       // Let consumer handle first (e.g., for custom Escape/Backspace behavior)
       onKeyDownProp?.(e);
       if (e.defaultPrevented) return;

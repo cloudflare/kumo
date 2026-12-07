@@ -1,5 +1,11 @@
 import { describe, expect, it, vi } from "vite-plus/test";
-import { render, screen, waitFor } from "@testing-library/react";
+import {
+  createEvent,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { CommandPalette } from "./command-palette";
 import { Autocomplete } from "@base-ui/react/autocomplete";
@@ -166,6 +172,71 @@ describe("CommandPalette", () => {
           expect(onOpenChange).toHaveBeenCalledWith(false);
         });
       }
+    });
+
+    it("calls onOpenChange(false) when Escape is pressed in the input", () => {
+      const onOpenChange = vi.fn();
+      renderCommandPalette({ open: true, onOpenChange });
+      const input = screen.getByPlaceholderText("Search commands...");
+
+      const event = createEvent.keyDown(input, {
+        key: "Escape",
+        cancelable: true,
+      });
+      fireEvent(input, event);
+
+      expect(onOpenChange).toHaveBeenCalledWith(false);
+      expect(event.defaultPrevented).toBe(true);
+    });
+
+    it.each([
+      ["isComposing", false, { isComposing: true }],
+      // Safari fires compositionend before keydown, so only keyCode 229 is set.
+      ["keyCode 229", true, { keyCode: 229 }],
+    ])(
+      "keeps the dialog open on Escape while an IME is composing (%s)",
+      (_, endsFirst, init) => {
+        const onOpenChange = vi.fn();
+        renderCommandPalette({ open: true, onOpenChange });
+        const input = screen.getByPlaceholderText("Search commands...");
+
+        fireEvent.compositionStart(input);
+        if (endsFirst) fireEvent.compositionEnd(input);
+        const event = createEvent.keyDown(input, {
+          key: "Escape",
+          cancelable: true,
+          ...init,
+        });
+        fireEvent(input, event);
+
+        expect(onOpenChange).not.toHaveBeenCalled();
+        expect(event.defaultPrevented).toBe(false);
+      },
+    );
+
+    it("does not call the consumer onKeyDown while an IME is composing", () => {
+      const onKeyDown = vi.fn();
+      render(
+        <CommandPalette.Root
+          open
+          onOpenChange={() => {}}
+          items={[]}
+          value=""
+          onValueChange={() => {}}
+        >
+          <CommandPalette.Input
+            placeholder="Search commands..."
+            onKeyDown={onKeyDown}
+          />
+        </CommandPalette.Root>,
+      );
+      const input = screen.getByPlaceholderText("Search commands...");
+
+      fireEvent.keyDown(input, { key: "Escape", isComposing: true });
+      expect(onKeyDown).not.toHaveBeenCalled();
+
+      fireEvent.keyDown(input, { key: "Escape" });
+      expect(onKeyDown).toHaveBeenCalledTimes(1);
     });
   });
 
