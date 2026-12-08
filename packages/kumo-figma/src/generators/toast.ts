@@ -125,10 +125,10 @@ async function createToastComponent(): Promise<ComponentNode> {
   component.counterAxisSizingMode = "FIXED";
   component.resize(TOAST_WIDTH, 100); // Height will auto-adjust
   component.itemSpacing = SPACING.xs; // gap-1 = 4px, small gap between header and description
-  component.paddingLeft = themeData.tailwind.spacing.scale["4"]; // p-4 = 16px
+  component.paddingLeft = themeData.tailwind.spacing.scale["4"]; // px-4 = 16px
   component.paddingRight = themeData.tailwind.spacing.scale["4"];
-  component.paddingTop = themeData.tailwind.spacing.scale["4"];
-  component.paddingBottom = themeData.tailwind.spacing.scale["4"];
+  component.paddingTop = themeData.tailwind.spacing.scale["3"]; // py-3 = 12px
+  component.paddingBottom = themeData.tailwind.spacing.scale["3"];
   component.cornerRadius = BORDER_RADIUS.lg; // rounded-lg = 8px
 
   // Apply background fill (bg-kumo-control)
@@ -370,6 +370,7 @@ export function getContainerConfig() {
     raw: styling.container,
     width: styling.container.width,
     padding: styling.container.padding,
+    paddingY: styling.container.paddingY,
     borderRadius: styling.container.borderRadius,
     background: styling.container.background,
     border: styling.container.border,
