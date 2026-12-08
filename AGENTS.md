@@ -37,35 +37,31 @@ kumo/
 
 ## CONVENTIONS
 
-### Styling (CRITICAL)
+### Styling
 
-- **ONLY semantic tokens**: `bg-kumo-base`, `text-kumo-default`, `border-kumo-line`, `ring-kumo-hairline`
-- **NEVER raw Tailwind colors**: `bg-blue-500`, `text-gray-900` → fails lint
-- **NEVER `dark:` variant**: dark mode automatic via `light-dark()` in CSS custom properties
-- **Exceptions**: `bg-white`, `bg-black`, `text-white`, `text-black`, `transparent`
-- **`cn()` utility**: Always compose classNames via `cn("base", conditional && "extra", className)`
-- **Surface hierarchy**: `bg-kumo-base` → `bg-kumo-elevated` → `bg-kumo-recessed`
-- **Mode/theme**: `data-mode="light"|"dark"` + `data-theme="fedramp"` on parent element
+Kumo themes every surface through semantic tokens, so a raw color breaks light/dark mode and the FedRAMP theme, and lint rejects it.
 
-### Portal stacking (CRITICAL)
+- Use semantic tokens such as `bg-kumo-base`, `text-kumo-default`, `border-kumo-line`, `ring-kumo-hairline`, not raw Tailwind colors like `bg-blue-500` or `text-gray-900`. Exceptions: `bg-white`, `bg-black`, `text-white`, `text-black`, `transparent`.
+- Skip the `dark:` variant: tokens switch automatically through `light-dark()` in the CSS custom properties.
+- Compose classNames with `cn("base", conditional && "extra", className)`.
+- Surface hierarchy: `bg-kumo-base` → `bg-kumo-elevated` → `bg-kumo-recessed`.
+- Mode/theme: `data-mode="light"|"dark"` + `data-theme="fedramp"` on a parent element.
 
-- Kumo floating components portal to `document.body`. Consumers should create an
-  app-root stacking context with `isolation: isolate` (Tailwind:
-  `className="isolate"`).
-- Do **not** fix a popup that appears below consumer content by adding `z-index`
-  to Kumo popup components, targeting Base UI internal data attributes, or
-  applying `isolation` to `<body>`.
+### Portal stacking
+
+- Kumo floating components portal to `document.body`. Consumers create an app-root stacking context with `isolation: isolate` (Tailwind: `className="isolate"`).
+- A popup that appears below consumer content is a consumer stacking problem: fix it there, not with `z-index` on Kumo popups, Base UI data attributes, or `isolation` on `<body>`.
 
 ### Components
 
-- **Scaffold new**: `pnpm --filter @cloudflare/kumo new:component` (never create manually)
-- **Registry first**: Always check `component-registry.json` before using/modifying a component
-- See `packages/kumo/AGENTS.md` for component conventions (variants, forwardRef, displayName)
+- Scaffold new components with `pnpm --filter @cloudflare/kumo new:component`; it also updates vite, package.json and the index.
+- Check `component-registry.json` before using or changing a component.
+- See `packages/kumo/AGENTS.md` for component conventions (variants, forwardRef, displayName).
 
 ### Imports
 
-- **No cross-package relative imports**: Use `@cloudflare/kumo` not `../../kumo/src/...` (lint-enforced)
-- **ESM-only**: `"type": "module"` throughout. No CJS.
+- Import other packages as `@cloudflare/kumo`, not `../../kumo/src/...` (lint-enforced).
+- ESM only: `"type": "module"` throughout.
 
 ### Changesets
 
