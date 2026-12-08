@@ -222,4 +222,88 @@ describe("Toasty", () => {
 
     expect(root.getAttribute("data-kumo-swipe-direction")).toBe("down left");
   });
+  it("tints the description and actions to match the toast variant", async () => {
+    const mgr = createKumoToastManager();
+
+    render(
+      <Toasty toastManager={mgr}>
+        <div />
+      </Toasty>,
+    );
+
+    act(() => {
+      mgr.add({
+        title: "Deployment failed",
+        description: "Your Worker could not be deployed.",
+        variant: "error",
+        actions: [
+          { children: "View logs", variant: "secondary" },
+          { children: "Retry", variant: "primary" },
+          { children: "Dismiss", variant: "ghost", size: "xs" },
+        ],
+      });
+    });
+
+    await screen.findByText("Deployment failed");
+    const secondary = screen.getByRole("button", { name: "View logs" });
+    const primary = screen.getByRole("button", { name: "Retry" });
+    const ghost = screen.getByRole("button", { name: "Dismiss" });
+
+    expect(secondary.className).toContain("text-kumo-danger");
+    expect(secondary.className).toContain("ring-kumo-danger/50");
+    expect(
+      primary.style.getPropertyValue("--kumo-button-emphasis-gradient-end"),
+    ).toBe("var(--color-kumo-danger)");
+    expect(ghost.className).not.toContain("kumo-danger");
+    expect(ghost.className).toContain("h-5");
+
+    const title = screen.getByText("Deployment failed");
+    const surface = surfaceOf("Deployment failed");
+    expect(title.className).toContain("font-semibold");
+    expect(title.hasAttribute("data-toast-title")).toBe(true);
+    expect(
+      screen
+        .getByText("Your Worker could not be deployed.")
+        .hasAttribute("data-toast-description"),
+    ).toBe(true);
+    expect(surface?.className).toContain(
+      "[&_[data-toast-description]]:text-kumo-danger",
+    );
+  });
+
+  it("renders default toast actions as standard small buttons", async () => {
+    const mgr = createKumoToastManager();
+
+    render(
+      <Toasty toastManager={mgr}>
+        <div />
+      </Toasty>,
+    );
+
+    act(() => {
+      mgr.add({
+        title: "Need help?",
+        description: "Get assistance.",
+        actions: [
+          { children: "Support", variant: "secondary" },
+          { children: "Ask AI", variant: "primary" },
+        ],
+      });
+    });
+
+    await screen.findByText("Need help?");
+    const secondary = screen.getByRole("button", { name: "Support" });
+
+    expect(secondary.className).toContain("ring-kumo-line");
+    expect(secondary.className).toContain("h-6.5");
+    expect(screen.getByText("Get assistance.").className).toContain(
+      "text-kumo-subtle",
+    );
+    expect(secondary.className).not.toContain("kumo-info");
+    expect(
+      screen
+        .getByRole("button", { name: "Ask AI" })
+        .style.getPropertyValue("--kumo-button-emphasis-gradient-end"),
+    ).toBe("var(--color-kumo-brand)");
+  });
 });
