@@ -1,0 +1,78 @@
+---
+layout: ~/layouts/MdxDocLayout.astro
+title: "Oxlint Preset"
+description: "Catch Kumo color token, dark-mode, deprecated prop, and accessibility issues at lint time with @cloudflare/kumo/oxlint."
+---
+
+`@cloudflare/kumo/oxlint` ships an [Oxlint](https://oxc.rs/docs/guide/usage/linter.html) plugin and preset with zero runtime dependencies. It checks one file at a time, and component rules only fire on components imported from `@cloudflare/kumo` (or `@cloudflare/kumo/components/*` / `@cloudflare/kumo/primitives/*`).
+
+## Installation
+
+`@cloudflare/kumo/oxlint` is included in `@cloudflare/kumo`. No extra package is needed beyond Oxlint (or Vite+).
+
+### `oxlint.config.ts`
+
+```ts
+import { preset } from "@cloudflare/kumo/oxlint";
+import { defineConfig } from "oxlint";
+
+export default defineConfig({
+  extends: [preset],
+});
+```
+
+### Vite+ (`vite.config.ts`)
+
+```ts
+import { preset } from "@cloudflare/kumo/oxlint";
+import { defineConfig } from "vite-plus";
+
+export default defineConfig({
+  lint: {
+    extends: [preset],
+  },
+});
+```
+
+### `.oxlintrc.json`
+
+```json
+{
+  "extends": ["./node_modules/@cloudflare/kumo/dist/oxlint.preset.json"]
+}
+```
+
+## Rules
+
+All six rules are enabled as `"error"` in the preset:
+
+| Rule | What it catches | Use instead |
+| --- | --- | --- |
+| `kumo/no-primitive-colors` | Raw Tailwind palette colors (`bg-blue-500`, `text-gray-900`) and undefined color tokens | Kumo semantic tokens (`bg-kumo-base`, `text-kumo-default`, `border-kumo-line`) |
+| `kumo/no-tailwind-dark-variant` | Tailwind `dark:*` utilities (`dark:bg-black`) | Kumo semantic tokens, which adapt automatically via `light-dark()` |
+| `kumo/no-deprecated-props` | Deprecated props on Kumo components (e.g. `Banner.text`, `Select.hideLabel`, `DropdownMenu.Item.href`, `Tooltip.asChild`) | Replacement prop named in the diagnostic message |
+| `kumo/no-onclick-navigation` | A `<Button>` whose `onClick` handler only navigates (`navigate("/...")`, `router.push(...)`, `window.open(...)`, `location.href = ...`) | `<LinkButton href={...}>` or `<Link href={...}>` |
+| `kumo/tooltip-no-interactive-content` | Links, buttons, inputs, or clickable elements inside `<Tooltip content={...}>` or `<Tooltip.Popup>` | `<Popover>` for interactive content |
+| `kumo/no-list-child-spacing` | Non-zero Tailwind margin classes (`mr-2`, `ml-auto`, `ms-1.5`) on direct children of `DropdownMenu.*Item`, `Select.Option`, `Combobox.Item`, `Autocomplete.Item`, or `CommandPalette.Item` | Rely on the row's built-in `gap` spacing |
+
+## Customizing rules
+
+Override any rule severity in your own config after extending the preset:
+
+```ts
+import { preset } from "@cloudflare/kumo/oxlint";
+import { defineConfig } from "oxlint";
+
+export default defineConfig({
+  extends: [preset],
+  rules: {
+    "kumo/no-primitive-colors": "warn",
+  },
+});
+```
+
+To disable a rule on a single line, use a standard disable comment with a reason:
+
+```tsx
+// oxlint-disable-next-line kumo/no-onclick-navigation -- triggers analytics before redirect
+```
