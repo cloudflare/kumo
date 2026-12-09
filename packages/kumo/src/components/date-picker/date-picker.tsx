@@ -76,12 +76,12 @@ const dayButtonClassName = cn(
   "m-0 border-0 bg-transparent p-0",
   "flex size-(--cell-size) items-center justify-center rounded-md text-base text-kumo-default tabular-nums transition-colors outline-none focus-visible:outline-hidden",
   "cursor-pointer hover:bg-kumo-tint",
-  "focus-visible:relative focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-kumo-brand",
+  "focus-visible:relative focus-visible:z-10 focus-visible:ring-(length:--kumo-ring-width-focus) focus-visible:ring-kumo-brand",
   "[td[data-day][data-disabled]_&]:cursor-not-allowed [td[data-day][data-disabled]_&]:text-kumo-inactive [td[data-day][data-disabled]_&]:hover:bg-transparent",
   // Days from other months are as quiet as disabled ones.
   "[td[data-day][data-outside]:not([data-selected])_&]:text-kumo-inactive",
   // Today keeps its weight when disabled, so it can still be found.
-  "[td[data-day][data-today]:not([data-selected],[data-outside])_&]:font-semibold [td[data-day][data-today]:not([data-selected],[data-outside],[data-disabled])_&]:text-kumo-link",
+  "[td[data-day][data-today]:not([data-selected],[data-outside])_&]:font-(weight:--font-weight-kumo-heading) [td[data-day][data-today]:not([data-selected],[data-outside],[data-disabled])_&]:text-kumo-link",
   // Selected days are filled, except the days inside a range, which show the
   // band painted on their cells.
   "[td[data-day][data-selected]:not([data-range-middle])_&]:bg-kumo-contrast [td[data-day][data-selected]:not([data-range-middle])_&]:text-kumo-inverse [td[data-day][data-selected]:not([data-range-middle])_&]:hover:bg-kumo-contrast",
@@ -221,17 +221,17 @@ export function DatePicker({
         // navLayout="around" flips its own.
         nav: cn(
           defaults.nav,
-          "absolute end-0.5 top-0 z-1 flex items-center gap-1 rtl:[&_svg]:rotate-180",
+          "absolute end-0.5 top-0 z-(--kumo-z-sticky) flex items-center gap-1 rtl:[&_svg]:rotate-180",
         ),
         button_previous: cn(
           defaults.button_previous,
           navButtonClassName,
-          hasNavAround && "absolute start-0.5 top-0 z-1",
+          hasNavAround && "absolute start-0.5 top-0 z-(--kumo-z-sticky)",
         ),
         button_next: cn(
           defaults.button_next,
           navButtonClassName,
-          hasNavAround && "absolute end-0.5 top-0 z-1",
+          hasNavAround && "absolute end-0.5 top-0 z-(--kumo-z-sticky)",
         ),
         month_caption: cn(
           defaults.month_caption,
@@ -240,14 +240,14 @@ export function DatePicker({
         ),
         caption_label: cn(
           defaults.caption_label,
-          "text-base font-medium text-kumo-default",
+          "text-base font-(weight:--font-weight-kumo-emphasis) text-kumo-default",
           hasDropdowns &&
             "flex h-7 items-center gap-1 rounded-md ps-2 pe-1 [&>svg]:text-kumo-subtle",
         ),
         dropdowns: cn(defaults.dropdowns, "flex items-center gap-1.5"),
         dropdown_root: cn(
           defaults.dropdown_root,
-          "relative rounded-md ring ring-kumo-line has-focus-visible:ring-2 has-focus-visible:ring-kumo-brand",
+          "relative rounded-md ring ring-kumo-line has-focus-visible:ring-(length:--kumo-ring-width-focus) has-focus-visible:ring-kumo-brand",
         ),
         dropdown: cn(
           defaults.dropdown,

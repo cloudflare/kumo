@@ -160,7 +160,7 @@ export const Button = forwardRef<
           // Container-zone buttons: use a subtle ring as focus indicator
           // The base Button also retains a forced-colors outline.
           !isIndividual &&
-            "focus-visible:ring-[1.5px] focus-visible:ring-kumo-focus/50",
+            "focus-visible:ring-(length:--kumo-ring-width-input) focus-visible:ring-kumo-focus/50",
           // Individual mode: each button owns its own border and focus indicator
           isIndividual && [
             // Own border replaces the container's shared ring; force full height
@@ -168,9 +168,9 @@ export const Button = forwardRef<
             "first:rounded-l-[inherit] last:rounded-r-[inherit]",
             // Negative margin (not border-l-0) so the border is still paintable on focus
             "not-first:-ml-px",
-            "hover:z-1",
-            // z-2 lifts above hovered siblings so focus border isn't clipped
-            "focus:z-2",
+            "hover:z-(--kumo-z-sticky)",
+            // z-raised (2) lifts above hovered siblings so focus border isn't clipped
+            "focus:z-(--kumo-z-raised)",
             "focus-visible:border-kumo-focus/50",
             "disabled:bg-kumo-overlay disabled:text-kumo-inactive!",
           ],

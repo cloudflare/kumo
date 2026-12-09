@@ -91,7 +91,7 @@ describe("Banner", () => {
     expect(link.getAttribute("href")).toBe("/billing");
     expect(link.getAttribute("data-kumo-component")).toBe("LinkButton");
     expect(link.className).toContain("extra");
-    expect(link.className).toContain("h-6.5");
+    expect(link.className).toContain("h-(--spacing-kumo-control-sm)");
     expect(
       link.style.getPropertyValue("--kumo-button-emphasis-gradient-end"),
     ).toBe("var(--color-kumo-warning)");
@@ -121,7 +121,7 @@ describe("Banner", () => {
     expect(link.getAttribute("target")).toBe("_blank");
     expect(link.getAttribute("rel")).toBe("noopener noreferrer");
     expect(link.className).toContain("ring-kumo-danger/50");
-    expect(link.className).toContain("h-5");
+    expect(link.className).toContain("h-(--spacing-kumo-control-xs)");
   });
 
   it("routes link actions through LinkProvider", () => {
@@ -200,7 +200,7 @@ describe("Banner", () => {
     );
 
     const cta = screen.getByTestId("cta");
-    expect(cta.className).toContain("h-6.5");
+    expect(cta.className).toContain("h-(--spacing-kumo-control-sm)");
     expect(cta.className).toContain("px-2");
     expect(cta.getAttribute("aria-label")).toBe("Dismiss");
     expect(screen.getByTestId("icon")).toBeTruthy();
@@ -216,7 +216,7 @@ describe("Banner", () => {
     );
 
     const cta = screen.getByTestId("cta");
-    expect(cta.className).toContain("h-6.5");
+    expect(cta.className).toContain("h-(--spacing-kumo-control-sm)");
     expect(cta.className).toContain("px-2");
     expect(cta.className).toContain("text-xs");
   });
@@ -245,8 +245,8 @@ describe("Banner", () => {
     );
 
     const cta = screen.getByTestId("cta");
-    // Inherits the banner's size => xs (h-5), not the standalone sm default (h-6.5).
-    expect(cta.className).toContain("h-5");
+    // Inherits the banner's size => xs (h-(--spacing-kumo-control-xs)), not the standalone sm default.
+    expect(cta.className).toContain("h-(--spacing-kumo-control-xs)");
     expect(cta.className).toContain("px-1.5");
   });
 
@@ -267,7 +267,7 @@ describe("Banner", () => {
     );
 
     const cta = screen.getByTestId("cta");
-    expect(cta.className).toContain("h-5");
+    expect(cta.className).toContain("h-(--spacing-kumo-control-xs)");
     expect(cta.className).toContain("px-1.5");
     expect(cta.className).not.toContain("size-3.5");
   });

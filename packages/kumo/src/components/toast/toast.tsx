@@ -54,25 +54,25 @@ export const KUMO_TOAST_VARIANTS = {
     },
     success: {
       classes:
-        "ring-[0.3px] ring-kumo-success bg-kumo-base [&_[data-toast-icon]]:text-kumo-success [&_[data-toast-title]]:text-kumo-success [&_[data-toast-description]]:text-kumo-success",
+        "ring-(length:--kumo-ring-width-hairline) ring-kumo-success bg-kumo-base [&_[data-toast-icon]]:text-kumo-success [&_[data-toast-title]]:text-kumo-success [&_[data-toast-description]]:text-kumo-success",
       description: "Success toast for confirmations and positive outcomes",
       icon: CheckCircleIcon,
     },
     error: {
       classes:
-        "ring-[0.3px] ring-kumo-danger bg-kumo-base [&_[data-toast-icon]]:text-kumo-danger [&_[data-toast-title]]:text-kumo-danger [&_[data-toast-description]]:text-kumo-danger",
+        "ring-(length:--kumo-ring-width-hairline) ring-kumo-danger bg-kumo-base [&_[data-toast-icon]]:text-kumo-danger [&_[data-toast-title]]:text-kumo-danger [&_[data-toast-description]]:text-kumo-danger",
       description: "Error toast for critical issues",
       icon: WarningOctagonIcon,
     },
     warning: {
       classes:
-        "ring-[0.3px] ring-kumo-warning bg-kumo-base [&_[data-toast-icon]]:text-kumo-warning [&_[data-toast-title]]:text-kumo-warning [&_[data-toast-description]]:text-kumo-warning",
+        "ring-(length:--kumo-ring-width-hairline) ring-kumo-warning bg-kumo-base [&_[data-toast-icon]]:text-kumo-warning [&_[data-toast-title]]:text-kumo-warning [&_[data-toast-description]]:text-kumo-warning",
       description: "Warning toast for cautionary messages",
       icon: WarningIcon,
     },
     info: {
       classes:
-        "ring-[0.3px] ring-kumo-info bg-kumo-control [&_[data-toast-icon]]:text-kumo-info [&_[data-toast-title]]:text-kumo-info [&_[data-toast-description]]:text-kumo-info",
+        "ring-(length:--kumo-ring-width-hairline) ring-kumo-info bg-kumo-control [&_[data-toast-icon]]:text-kumo-info [&_[data-toast-title]]:text-kumo-info [&_[data-toast-description]]:text-kumo-info",
       description: "Info toast for neutral informational messages",
       icon: InfoIcon,
     },
@@ -132,7 +132,7 @@ export function toastVariants({
 }: KumoToastVariantsProps = {}) {
   return cn(
     // Base styles for the toast surface
-    "rounded-xl ring ring-kumo-line bg-clip-padding px-4 py-3 shadow-lg",
+    "rounded-(--radius-kumo-dialog) ring ring-kumo-line bg-clip-padding px-4 py-3 shadow-(--shadow-kumo-overlay)",
     // Apply variant styles from KUMO_TOAST_VARIANTS
     resolveVariant(
       KUMO_TOAST_VARIANTS.variant,
@@ -361,7 +361,7 @@ export function Toasty({
     <Toast.Provider toastManager={toastManager}>
       {children}
       <Toast.Portal container={container}>
-        <Toast.Viewport className="fixed top-auto end-4 bottom-4 z-1 mx-auto flex w-[calc(100%-2rem)] sm:end-8 sm:bottom-8 sm:w-[340px]">
+        <Toast.Viewport className="fixed top-auto end-4 bottom-4 z-(--kumo-z-sticky) mx-auto flex w-[calc(100%-2rem)] sm:end-8 sm:bottom-8 sm:w-[340px]">
           <ToastList />
         </Toast.Viewport>
       </Toast.Portal>
@@ -410,7 +410,7 @@ function ToastList() {
         ? { "data-kumo-swipe-direction": swipeDirection.join(" ") }
         : undefined)}
       className={cn(
-        "absolute end-0 bottom-0 start-auto z-[calc(1000-var(--toast-index))] me-0 h-[var(--height)] w-full origin-bottom rounded-xl select-none motion-reduce:[transition-property:opacity]",
+        "absolute end-0 bottom-0 start-auto z-[calc(1000-var(--toast-index))] me-0 h-[var(--height)] w-full origin-bottom rounded-(--radius-kumo-dialog) select-none motion-reduce:[transition-property:opacity]",
         "[--gap:0.75rem] [--height:var(--toast-frontmost-height,var(--toast-height))] [--offset-y:calc(var(--toast-offset-y)*-1+calc(var(--toast-index)*var(--gap)*-1)+var(--toast-swipe-movement-y))] [--peek:0.75rem] [--scale:calc(max(0,1-(var(--toast-index)*0.1)))] [--shrink:calc(1-var(--scale))]",
         "[transform:translateX(var(--toast-swipe-movement-x))_translateY(calc(var(--toast-swipe-movement-y)-(var(--toast-index)*var(--peek))-(var(--shrink)*var(--height))))_scale(var(--scale))] [transition:transform_0.5s_cubic-bezier(0.22,1,0.36,1),opacity_0.5s,height_0.15s]",
         "after:absolute after:top-full after:start-0 after:h-[calc(var(--gap)+1px)] after:w-full after:content-['']",

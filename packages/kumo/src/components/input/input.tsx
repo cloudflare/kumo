@@ -16,29 +16,35 @@ import {
 export const KUMO_INPUT_VARIANTS = {
   size: {
     xs: {
-      classes: "h-5 gap-1 rounded-sm px-1.5 text-xs",
+      classes:
+        "h-(--spacing-kumo-control-xs) gap-1 rounded-(--radius-kumo-control-xs) px-1.5 text-xs",
       description: "Extra small input for compact UIs",
     },
     sm: {
-      classes: "h-6.5 gap-1 rounded-md px-2 text-xs",
+      classes:
+        "h-(--spacing-kumo-control-sm) gap-1 rounded-(--radius-kumo-control-sm) px-2 text-xs",
       description: "Small input for secondary fields",
     },
     base: {
-      classes: "h-9 gap-1.5 rounded-lg px-3 text-base",
+      classes:
+        "h-(--spacing-kumo-control-base) gap-1.5 rounded-(--radius-kumo-control) px-3 text-base",
       description: "Default input size",
     },
     lg: {
-      classes: "h-10 gap-2 rounded-lg px-4 text-base",
+      classes:
+        "h-(--spacing-kumo-control-lg) gap-2 rounded-(--radius-kumo-control) px-4 text-base",
       description: "Large input for prominent fields",
     },
   },
   variant: {
     default: {
-      classes: "focus:ring-kumo-focus/50 focus:ring-[1.5px]",
+      classes:
+        "focus:ring-kumo-focus/50 focus:ring-(length:--kumo-ring-width-input)",
       description: "Default input appearance",
     },
     error: {
-      classes: "!ring-kumo-danger focus:ring-kumo-danger/50 focus:ring-[1.5px]",
+      classes:
+        "!ring-kumo-danger focus:ring-kumo-danger/50 focus:ring-(length:--kumo-ring-width-input)",
       description: "Error state for validation failures",
     },
   },
@@ -131,12 +137,12 @@ export function inputVariants({
     // Focus state handling
     parentFocusIndicator &&
       (variant === "error"
-        ? "focus-within:ring-[1.5px] focus-within:ring-kumo-danger/50"
-        : "focus-within:ring-[1.5px] focus-within:ring-kumo-focus/50"),
+        ? "focus-within:ring-(length:--kumo-ring-width-input) focus-within:ring-kumo-danger/50"
+        : "focus-within:ring-(length:--kumo-ring-width-input) focus-within:ring-kumo-focus/50"),
     focusIndicator &&
       (variant === "error"
-        ? "focus:ring-[1.5px] focus:ring-kumo-danger/50"
-        : "focus:ring-[1.5px] focus:ring-kumo-focus/50"),
+        ? "focus:ring-(length:--kumo-ring-width-input) focus:ring-kumo-danger/50"
+        : "focus:ring-(length:--kumo-ring-width-input) focus:ring-kumo-focus/50"),
   );
 }
 

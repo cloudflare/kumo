@@ -211,9 +211,11 @@ export function Tabs({
     <TabsPrimitive.Root
       {...rootProps}
       className={cn(
-        "relative isolate min-w-0 font-medium",
+        "relative isolate min-w-0 font-(weight:--font-weight-kumo-emphasis)",
         isSegmented &&
-          (isSm ? "h-6.5 rounded-md" : "h-9 rounded-lg") +
+          (isSm
+            ? "h-(--spacing-kumo-control-sm) rounded-(--radius-kumo-control-sm)"
+            : "h-(--spacing-kumo-control-base) rounded-(--radius-kumo-control)") +
             " ring ring-kumo-hairline/70",
         className,
       )}
@@ -230,7 +232,9 @@ export function Tabs({
           data-kumo-part="track"
           className={cn(
             "pointer-events-none absolute inset-x-0 top-1/2 z-0 -translate-y-1/2 bg-kumo-recessed",
-            isSm ? "h-6.5 rounded-md" : "h-9 rounded-lg",
+            isSm
+              ? "h-(--spacing-kumo-control-sm) rounded-(--radius-kumo-control-sm)"
+              : "h-(--spacing-kumo-control-base) rounded-(--radius-kumo-control)",
           )}
         />
       )}
@@ -255,8 +259,8 @@ export function Tabs({
           // list's padding changes (#1055).
           isSegmented &&
             (isSm
-              ? "-top-1 -mx-0.5 h-8.5 rounded-md px-0.5 py-1"
-              : "-top-1 -mx-0.5 h-11 rounded-lg px-0.5 py-1"),
+              ? "-top-1 -mx-0.5 h-[calc(var(--spacing-kumo-control-sm)+0.5rem)] rounded-(--radius-kumo-control-sm) px-0.5 py-1"
+              : "-top-1 -mx-0.5 h-[calc(var(--spacing-kumo-control-base)+0.5rem)] rounded-(--radius-kumo-control) px-0.5 py-1"),
           // When the tabs fit, the list's padding reaches past the root; let
           // clicks there through to neighbouring content. Only while it fits,
           // so an overflowing list still takes wheel, touch and drag scrolling.
@@ -264,7 +268,7 @@ export function Tabs({
           isOverflowing && "cursor-grab active:cursor-grabbing",
           isRtl && "[--scroll-fade-direction:to_left]",
           isUnderline && "gap-4 border-b border-kumo-hairline pb-2",
-          isUnderline && (isSm ? "h-6.5" : "h-7.5"),
+          isUnderline && (isSm ? "h-(--spacing-kumo-control-sm)" : "h-7.5"),
           listClassName,
         )}
       >
@@ -281,7 +285,7 @@ export function Tabs({
               scrollTabIntoList(listRef.current, e.currentTarget, isRtl);
             }}
             className={cn(
-              "pointer-events-auto relative z-2 flex items-center rounded bg-transparent whitespace-nowrap focus:ring-kumo-focus/50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-kumo-brand",
+              "pointer-events-auto relative z-(--kumo-z-raised) flex items-center rounded bg-transparent whitespace-nowrap focus:ring-kumo-focus/50 focus:outline-hidden focus-visible:ring-(length:--kumo-ring-width-focus) focus-visible:ring-kumo-brand",
               // The scrolling list clips external outlines; keep the forced-colors
               // fallback inside the tab, like the segmented variant's focus ring.
               "forced-colors:focus-visible:-outline-offset-2",
@@ -292,9 +296,12 @@ export function Tabs({
               isSm ? "text-xs" : "text-base",
               isSegmented &&
                 "text-kumo-subtle hover:not-data-disabled:text-kumo-default focus-visible:ring-inset aria-selected:text-kumo-default",
-              isSegmented && (isSm ? "rounded-md px-2" : "rounded-lg px-2.5"),
+              isSegmented &&
+                (isSm
+                  ? "rounded-(--radius-kumo-control-sm) px-2"
+                  : "rounded-(--radius-kumo-control) px-2.5"),
               isUnderline &&
-                "text-kumo-subtle hover:not-data-disabled:bg-kumo-tint hover:not-data-disabled:text-kumo-default aria-selected:font-medium aria-selected:text-kumo-default aria-selected:hover:not-data-disabled:bg-kumo-tint",
+                "text-kumo-subtle hover:not-data-disabled:bg-kumo-tint hover:not-data-disabled:text-kumo-default aria-selected:font-(weight:--font-weight-kumo-emphasis) aria-selected:text-kumo-default aria-selected:hover:not-data-disabled:bg-kumo-tint",
               isUnderline && (isSm ? "px-1.5 py-2.5" : "px-2 py-3"),
               tab.className,
             )}
@@ -309,12 +316,14 @@ export function Tabs({
               data-kumo-component="Tabs"
               data-kumo-part="indicator"
               className={cn(
-                "absolute left-0 z-1",
-                "w-(--active-tab-width) translate-x-(--active-tab-left) transition-all duration-200",
+                "absolute left-0 z-(--kumo-z-sticky)",
+                "w-(--active-tab-width) translate-x-(--active-tab-left) transition-all duration-(--kumo-duration-base)",
                 isSegmented &&
                   cn(
-                    "top-(--active-tab-top) h-(--active-tab-height) bg-kumo-base shadow-sm ring ring-kumo-line",
-                    isSm ? "rounded-md" : "rounded-lg",
+                    "top-(--active-tab-top) h-(--active-tab-height) bg-kumo-base shadow-(--shadow-kumo-elevated) ring ring-kumo-line",
+                    isSm
+                      ? "rounded-(--radius-kumo-control-sm)"
+                      : "rounded-(--radius-kumo-control)",
                   ),
                 isUnderline && "bottom-0 h-0.5 bg-kumo-brand",
                 indicatorClassName,
@@ -381,7 +390,7 @@ function TabsOverflowControl({
       tabIndex={visible ? 0 : -1}
       onClick={onClick}
       className={cn(
-        "absolute inset-y-0 z-3 flex items-center border-0 bg-transparent p-0 transition-opacity duration-150 focus:outline-hidden focus-visible:[&>span]:ring-2 focus-visible:[&>span]:ring-kumo-brand",
+        "absolute inset-y-0 z-3 flex items-center border-0 bg-transparent p-0 transition-opacity duration-(--kumo-duration-fast) focus:outline-hidden focus-visible:[&>span]:ring-(length:--kumo-ring-width-focus) focus-visible:[&>span]:ring-kumo-brand",
         isLeft
           ? "left-0 justify-start bg-linear-to-r"
           : "right-0 justify-end bg-linear-to-l",
@@ -391,7 +400,10 @@ function TabsOverflowControl({
         isSegmented
           ? "from-kumo-recessed via-kumo-recessed/95 to-transparent"
           : "from-kumo-base via-kumo-base/95 to-transparent",
-        isSegmented && (size === "sm" ? "w-8 rounded-md" : "w-10 rounded-lg"),
+        isSegmented &&
+          (size === "sm"
+            ? "w-8 rounded-(--radius-kumo-control-sm)"
+            : "w-10 rounded-(--radius-kumo-control)"),
         !isSegmented && "w-8",
       )}
     >

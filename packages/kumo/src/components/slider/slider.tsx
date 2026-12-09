@@ -137,7 +137,7 @@ export function Slider<Value extends SliderValue = SliderValue>({
                 // stretches it over the whole thumb, so it fills the track at
                 // either end of the range. `box-content` is forced because global
                 // `* { box-sizing: border-box }` resets would otherwise win.
-                "box-content! bg-kumo-overlay pr-2 shadow-sm ring ring-kumo-line",
+                "box-content! bg-kumo-overlay pr-2 shadow-(--shadow-kumo-elevated) ring ring-kumo-line",
                 isRange && "-ml-2 pl-2",
                 innerRadius,
               )}
@@ -148,7 +148,7 @@ export function Slider<Value extends SliderValue = SliderValue>({
                 index={isRange ? index : undefined}
                 getAriaLabel={getAriaLabel}
                 className={cn(
-                  "group h-full w-4 cursor-grab outline-none has-focus-visible:ring-2 has-focus-visible:ring-kumo-focus has-focus-visible:outline-hidden data-disabled:cursor-not-allowed data-dragging:cursor-grabbing",
+                  "group h-full w-4 cursor-grab outline-none has-focus-visible:ring-(length:--kumo-ring-width-focus) has-focus-visible:ring-kumo-focus has-focus-visible:outline-hidden data-disabled:cursor-not-allowed data-dragging:cursor-grabbing",
                   innerRadius,
                 )}
               >
