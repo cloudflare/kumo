@@ -100,6 +100,8 @@ export type TabsItem = {
    * @default true
    */
   nativeButton?: TabsTab.Props["nativeButton"];
+  /** Whether the tab is disabled. Remains focusable for keyboard navigation, but cannot be activated. */
+  disabled?: TabsTab.Props["disabled"];
 };
 
 /**
@@ -139,6 +141,10 @@ export type TabsProps = KumoTabsVariantsProps & {
   indicatorClassName?: string;
   /** Labels for internationalization of aria-labels. All labels have English defaults. */
   labels?: TabsLabels;
+  /** Accessible name for the tab list, when no visible heading names it. */
+  "aria-label"?: string;
+  /** Id of the element that names the tab list. */
+  "aria-labelledby"?: string;
 };
 
 /**
@@ -167,6 +173,8 @@ export function Tabs({
   labels: labelsProp,
   variant = KUMO_TABS_DEFAULT_VARIANTS.variant,
   size = KUMO_TABS_DEFAULT_VARIANTS.size,
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledby,
 }: TabsProps) {
   const items: TabsItem[] = tabs ?? [];
 
@@ -174,7 +182,8 @@ export function Tabs({
     return null;
   }
 
-  const fallbackValue = items[0]?.value;
+  const fallbackValue =
+    items.find((item) => !item.disabled)?.value ?? items[0]?.value;
   const isControlled = value !== undefined;
   const rootProps = {
     value: isControlled ? value : undefined,
@@ -223,6 +232,8 @@ export function Tabs({
       )}
       <TabsPrimitive.List
         ref={listRef}
+        aria-label={ariaLabel}
+        aria-labelledby={ariaLabelledby}
         activateOnFocus={activateOnFocus}
         data-overflowing={isOverflowing ? "" : undefined}
         data-overflow-start={canScrollStart ? "" : undefined}
@@ -247,6 +258,7 @@ export function Tabs({
             value={tab.value}
             render={tab.render}
             nativeButton={tab.nativeButton}
+            disabled={tab.disabled}
             onClick={(e) => {
               e.currentTarget.scrollIntoView({
                 behavior: "smooth",
@@ -262,12 +274,13 @@ export function Tabs({
               isOverflowing
                 ? "cursor-grab active:cursor-grabbing"
                 : "cursor-pointer",
+              "data-disabled:cursor-not-allowed data-disabled:opacity-50",
               isSm ? "text-xs" : "text-base",
               isSegmented &&
-                "my-0.5 text-kumo-subtle hover:text-kumo-default focus-visible:ring-inset aria-selected:text-kumo-default",
+                "my-0.5 text-kumo-subtle hover:not-data-disabled:text-kumo-default focus-visible:ring-inset aria-selected:text-kumo-default",
               isSegmented && (isSm ? "rounded-sm px-2" : "rounded-md px-2.5"),
               isUnderline &&
-                "text-kumo-subtle hover:bg-kumo-tint hover:text-kumo-default aria-selected:font-medium aria-selected:text-kumo-default aria-selected:hover:bg-kumo-tint",
+                "text-kumo-subtle hover:not-data-disabled:bg-kumo-tint hover:not-data-disabled:text-kumo-default aria-selected:font-medium aria-selected:text-kumo-default aria-selected:hover:not-data-disabled:bg-kumo-tint",
               isUnderline && (isSm ? "px-1.5 py-2.5" : "px-2 py-3"),
               tab.className,
             )}

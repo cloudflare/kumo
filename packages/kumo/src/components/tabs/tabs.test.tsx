@@ -19,6 +19,49 @@ const extraTabs = [
 ];
 
 describe("Tabs", () => {
+  it("names the tab list and disables a tab", () => {
+    render(
+      <Tabs
+        aria-label="Project sections"
+        tabs={[
+          { value: "overview", label: "Overview" },
+          { value: "billing", label: "Billing", disabled: true },
+        ]}
+      />,
+    );
+
+    expect(
+      screen.getByRole("tablist", { name: "Project sections" }),
+    ).toBeTruthy();
+    const billingTab = screen.getByRole("tab", { name: "Billing" });
+    expect(billingTab.getAttribute("aria-disabled")).toBe("true");
+    expect(billingTab.hasAttribute("data-disabled")).toBe(true);
+    expect(billingTab.className).toContain("data-disabled:cursor-not-allowed");
+    expect(billingTab.className).toContain("data-disabled:opacity-50");
+  });
+
+  it("skips a disabled first tab when selecting the uncontrolled default", () => {
+    render(
+      <Tabs
+        tabs={[
+          { value: "overview", label: "Overview", disabled: true },
+          { value: "billing", label: "Billing" },
+        ]}
+      />,
+    );
+
+    expect(
+      screen
+        .getByRole("tab", { name: "Overview" })
+        .getAttribute("aria-selected"),
+    ).toBe("false");
+    expect(
+      screen
+        .getByRole("tab", { name: "Billing" })
+        .getAttribute("aria-selected"),
+    ).toBe("true");
+  });
+
   it("forwards nativeButton=false for link-rendered tabs", () => {
     const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
 
