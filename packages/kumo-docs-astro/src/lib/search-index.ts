@@ -135,6 +135,13 @@ export const STATIC_PAGES: Array<{
     category: "Guides",
   },
   {
+    name: "Oxlint Preset",
+    description:
+      "Consumer Oxlint plugin and preset (@cloudflare/kumo/oxlint) for Kumo color, dark-mode, deprecated prop, and accessibility rules.",
+    url: "/oxlint",
+    category: "Guides",
+  },
+  {
     name: "Streaming",
     description: "Server-side rendering and streaming support in Kumo.",
     url: "/streaming",

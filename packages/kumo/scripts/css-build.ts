@@ -1,4 +1,11 @@
-import { copyFileSync, mkdirSync, existsSync, readdirSync, statSync } from "fs";
+import {
+  copyFileSync,
+  mkdirSync,
+  existsSync,
+  readdirSync,
+  statSync,
+  writeFileSync,
+} from "fs";
 import { join, dirname } from "path";
 import { fileURLToPath } from "url";
 import { execSync } from "child_process";
@@ -103,3 +110,24 @@ function copyBlockFiles(srcDir: string, destDir: string): void {
 
 copyBlockFiles(blocksSrcDir, blocksDistDir);
 console.log("✅ Block source files copied");
+
+// Write Oxlint JSON preset for .oxlintrc.json consumers
+writeFileSync(
+  join(__dirname, "../dist/oxlint.preset.json"),
+  JSON.stringify(
+    {
+      jsPlugins: ["./oxlint.js"],
+      rules: {
+        "kumo/no-primitive-colors": "error",
+        "kumo/no-tailwind-dark-variant": "error",
+        "kumo/no-deprecated-props": "error",
+        "kumo/no-onclick-navigation": "error",
+        "kumo/tooltip-no-interactive-content": "error",
+        "kumo/no-list-child-spacing": "error",
+      },
+    },
+    null,
+    2,
+  ) + "\n",
+);
+console.log("✓ Wrote dist/oxlint.preset.json");
