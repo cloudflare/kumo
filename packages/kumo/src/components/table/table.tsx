@@ -1,7 +1,11 @@
-import { forwardRef } from "react";
+import { forwardRef, useCallback } from "react";
+import { CheckIcon, CopyIcon } from "@phosphor-icons/react";
 import { cn } from "../../utils";
 import { resolveVariant } from "../../utils/resolve-variant";
+import { useCopyFeedback } from "../../utils/use-copy-feedback";
+import { Button } from "../button";
 import { Checkbox, type CheckboxChangeEventDetails } from "../checkbox";
+import { SkeletonLine } from "../loader/skeleton-line";
 
 /** Table layout and row variant definitions mapping names to their Tailwind classes. */
 export const KUMO_TABLE_VARIANTS = {
@@ -388,6 +392,193 @@ const TableCheckHead = forwardRef<
   },
 );
 
+export interface TableCopyCellProps extends Omit<
+  React.TdHTMLAttributes<HTMLTableCellElement>,
+  "onCopy"
+> {
+  /** The string copied to the clipboard when the copy button is clicked. */
+  value: string;
+  /** Optional custom display content. Defaults to `value`. */
+  children?: React.ReactNode;
+  /** Pin this cell to the left or right edge of the scroll container. */
+  sticky?: KumoTableStickyColumn;
+  /** Render the displayed value in a monospace font (useful for IDs and keys). @default false */
+  mono?: boolean;
+  /** Truncate the displayed value with an ellipsis when it overflows the cell. @default false */
+  truncate?: boolean;
+  /**
+   * Hide the copy button until the cell is hovered or focused.
+   * Uses opacity rather than `visibility: hidden` so the button stays keyboard-focusable.
+   * @default true
+   */
+  revealOnHover?: boolean;
+  /** Accessible label for the copy button. @default "Copy to clipboard" */
+  copyLabel?: string;
+  /** Accessible status announced after copying. @default "Copied to clipboard" */
+  copiedLabel?: string;
+  /** Callback fired after `value` is copied to the clipboard. */
+  onCopy?: () => void;
+}
+
+/**
+ * Table cell with an inline copy-to-clipboard button and confirmation feedback.
+ */
+const TableCopyCell = forwardRef<HTMLTableCellElement, TableCopyCellProps>(
+  (
+    {
+      value,
+      children,
+      sticky,
+      mono = false,
+      truncate = false,
+      revealOnHover = true,
+      copyLabel = "Copy to clipboard",
+      copiedLabel = "Copied to clipboard",
+      onCopy,
+      className,
+      ...props
+    },
+    ref,
+  ) => {
+    const { copied, runCopy } = useCopyFeedback(1500);
+
+    const handleCopy = useCallback(
+      async (event: React.MouseEvent<HTMLButtonElement>) => {
+        event.stopPropagation();
+        const ok = await runCopy(
+          () => navigator.clipboard.writeText(value),
+          (error) => console.warn("Clipboard copy failed", error),
+        );
+        if (ok) {
+          onCopy?.();
+        }
+      },
+      [value, runCopy, onCopy],
+    );
+
+    return (
+      <TableCell
+        ref={ref}
+        sticky={sticky}
+        {...props}
+        className={cn("group/copy", className)}
+      >
+        <div className="flex min-w-0 items-center gap-1">
+          <span
+            className={cn(
+              "min-w-0",
+              mono && "font-mono",
+              truncate && "truncate",
+            )}
+          >
+            {children ?? value}
+          </span>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            shape="square"
+            aria-label={copyLabel}
+            onClick={handleCopy}
+            icon={
+              copied ? (
+                <CheckIcon size={14} className="text-kumo-success" />
+              ) : (
+                <CopyIcon size={14} />
+              )
+            }
+            className={cn(
+              "shrink-0 text-kumo-subtle hover:text-kumo-default",
+              revealOnHover &&
+                !copied &&
+                "opacity-0 transition-opacity group-hover/copy:opacity-100 focus-visible:opacity-100 motion-reduce:transition-none",
+              copied && "opacity-100",
+            )}
+          />
+          <span className="sr-only" aria-live="polite" aria-atomic="true">
+            {copied ? copiedLabel : ""}
+          </span>
+        </div>
+      </TableCell>
+    );
+  },
+);
+
+export interface TableEmptyCellProps extends React.TdHTMLAttributes<HTMLTableCellElement> {
+  /** Pin this cell to the left or right edge of the scroll container. */
+  sticky?: KumoTableStickyColumn;
+  /** Accessible label for screen readers when rendering the default em-dash. @default "No value" */
+  label?: string;
+}
+
+/**
+ * Table cell for missing or empty values. Renders a muted em-dash (`—`) with an accessible label.
+ */
+const TableEmptyCell = forwardRef<HTMLTableCellElement, TableEmptyCellProps>(
+  ({ sticky, label = "No value", children, className, ...props }, ref) => {
+    return (
+      <TableCell
+        ref={ref}
+        sticky={sticky}
+        {...props}
+        className={cn("text-kumo-subtle", className)}
+      >
+        {children !== undefined ? (
+          children
+        ) : (
+          <>
+            <span aria-hidden="true">—</span>
+            <span className="sr-only">{label}</span>
+          </>
+        )}
+      </TableCell>
+    );
+  },
+);
+
+export interface TableSkeletonRowsProps {
+  /** Number of placeholder rows to render. @default 5 */
+  rows?: number;
+  /**
+   * Column count, or an array of optional Tailwind class names (e.g. widths
+   * like `["w-36", "w-24", "w-20"]`) applied to each column's `SkeletonLine`.
+   */
+  columns: number | ReadonlyArray<string | null | undefined>;
+  /** Additional classes for each placeholder `Table.Row`. */
+  rowClassName?: string;
+  /** Additional classes for each placeholder `Table.Cell`. */
+  cellClassName?: string;
+}
+
+/**
+ * Repeated skeleton placeholder rows for loading states inside `Table.Body`.
+ */
+function TableSkeletonRows({
+  rows = 5,
+  columns,
+  rowClassName,
+  cellClassName,
+}: TableSkeletonRowsProps) {
+  const columnClasses: ReadonlyArray<string | null | undefined> =
+    typeof columns === "number"
+      ? Array.from({ length: columns }, () => undefined)
+      : columns;
+
+  return (
+    <>
+      {Array.from({ length: rows }, (_, rowIndex) => (
+        <TableRow key={rowIndex} aria-hidden="true" className={rowClassName}>
+          {columnClasses.map((colClass, colIndex) => (
+            <TableCell key={colIndex} className={cellClassName}>
+              <SkeletonLine className={colClass ?? undefined} />
+            </TableCell>
+          ))}
+        </TableRow>
+      ))}
+    </>
+  );
+}
+
 TableRoot.displayName = "Table";
 TableBody.displayName = "Table.Body";
 TableHead.displayName = "Table.Head";
@@ -398,12 +589,16 @@ TableHeader.displayName = "Table.Header";
 TableResizeHandle.displayName = "Table.ResizeHandle";
 TableCheckCell.displayName = "Table.CheckCell";
 TableCheckHead.displayName = "Table.CheckHead";
+TableCopyCell.displayName = "Table.CopyCell";
+TableEmptyCell.displayName = "Table.EmptyCell";
+TableSkeletonRows.displayName = "Table.SkeletonRows";
 
 /**
  * Table — semantic HTML table with styled rows, cells, and selection support.
  *
  * Compound component: `Table` (Root), `.Header`, `.Head`, `.Body`, `.Row`,
- * `.Cell`, `.Footer`, `.CheckCell`, `.CheckHead`, `.ResizeHandle`.
+ * `.Cell`, `.Footer`, `.CheckCell`, `.CheckHead`, `.CopyCell`, `.EmptyCell`,
+ * `.SkeletonRows`, `.ResizeHandle`.
  *
  * @example
  * ```tsx
@@ -433,6 +628,9 @@ export const Table = Object.assign(TableRoot, {
   Cell: TableCell,
   CheckCell: TableCheckCell,
   CheckHead: TableCheckHead,
+  CopyCell: TableCopyCell,
+  EmptyCell: TableEmptyCell,
+  SkeletonRows: TableSkeletonRows,
   Footer: TableFooter,
   ResizeHandle: TableResizeHandle,
 });
