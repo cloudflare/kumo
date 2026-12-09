@@ -59,6 +59,13 @@ describe("markdown pages integration", () => {
     expect(content).toContain("This file is a curated index for LLMs");
     expect(content).toContain("https://kumo-ui.com/installation.md");
     expect(content).toContain("https://kumo-ui.com/components/button.md");
+    expect(content).toContain("[Code](https://kumo-ui.com/components/code.md)");
+    expect(content).toContain(
+      "[CodeHighlighted](https://kumo-ui.com/components/code-highlighted.md)",
+    );
+    expect(content).toContain(
+      "[Field](https://kumo-ui.com/components/field.md)",
+    );
     expect(content).toContain("https://kumo-ui.com/blocks/resource-list.md");
   });
 });

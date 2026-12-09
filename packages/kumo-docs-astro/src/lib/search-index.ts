@@ -10,10 +10,7 @@ import { matchSorter } from "match-sorter";
  * 3. Add its description to COMPONENT_DESCRIPTIONS below
  */
 export const COMPONENTS_WITHOUT_DOCS = new Set([
-  "Code", // Deprecated: use CodeHighlighted from @cloudflare/kumo/code
-  "CodeBlock", // Deprecated: use CodeHighlighted from @cloudflare/kumo/code
   "DateRangePicker", // Deprecated: use DatePicker with mode="range"
-  "Field",
   "Icon",
   "MenuBar", // Deprecated; use Tabs with variant="segmented" instead
   "Surface", // Deprecated compatibility export; no dedicated docs page
@@ -182,6 +179,7 @@ export const COMPONENT_DESCRIPTIONS: Record<string, string> = {
   checkbox:
     "A control that allows the user to toggle between checked and not checked.",
   "clipboard-text": "A text component with a copy-to-clipboard button.",
+  code: "Deprecated plain code display with Code and CodeBlock.",
   "inline-copy-text":
     "A compact, borderless copy control for short inline values.",
   collapsible:
@@ -192,6 +190,8 @@ export const COMPONENT_DESCRIPTIONS: Record<string, string> = {
     "A confirmation dialog for safely deleting resources, requiring users to type the resource name to confirm.",
   dialog: "A modal window overlaid on the primary window or another dialog.",
   dropdown: "Displays a menu of actions or functions triggered by a button.",
+  field:
+    "Wraps a form control with a label, helper text, and validation message.",
   input:
     "A text input field with built-in label, description, and error support.",
   "input-area":

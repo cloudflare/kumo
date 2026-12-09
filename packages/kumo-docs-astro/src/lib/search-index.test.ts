@@ -31,6 +31,12 @@ const sampleRegistry: ComponentRegistry = {
       description: "Deprecated code component",
       category: "Display",
     },
+    Field: {
+      name: "Field",
+      type: "component",
+      description: "Form field wrapper",
+      category: "Form",
+    },
   },
   blocks: {
     DeleteResource: {
@@ -94,6 +100,21 @@ describe("search-index", () => {
           "A layout for displaying resource lists with title and sidebar.",
       }),
     ]);
+  });
+
+  it("links Field and Code to their own docs in search", () => {
+    const items = buildSearchItems(sampleRegistry);
+
+    expect(items).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ name: "Code", url: "/components/code" }),
+        expect.objectContaining({
+          name: "CodeHighlighted",
+          url: "/components/code-highlighted",
+        }),
+        expect.objectContaining({ name: "Field", url: "/components/field" }),
+      ]),
+    );
   });
 
   it("derives block URLs from files directory when export name differs from folder", () => {

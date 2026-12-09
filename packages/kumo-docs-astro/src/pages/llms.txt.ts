@@ -11,7 +11,6 @@ const chartDocPages = import.meta.glob("./charts/*.{astro,mdx}");
 
 // Add an override when the registry component name does not match its docs page slug.
 const registryRouteOverrides: Record<string, string> = {
-  Code: "code-highlighted",
   DropdownMenu: "dropdown",
   ResourceListPage: "resource-list",
   Toasty: "toast",
