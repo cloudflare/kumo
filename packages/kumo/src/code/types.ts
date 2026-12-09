@@ -1,10 +1,10 @@
+import type { ReactNode } from "react";
+
 /**
  * Supported languages for syntax highlighting.
  *
- * Kumo bundles a curated subset of Shiki languages to keep bundle size small.
- * These cover the most common use cases for documentation and code snippets.
- *
- * If you need additional languages, use Shiki directly with fine-grained imports.
+ * Kumo bundles a curated subset of languages to keep client bundle size small.
+ * Pass `languages="all"` to `CodeProvider` to support all built-in languages.
  */
 export type SupportedLanguage =
   | "javascript"
@@ -31,9 +31,6 @@ export type SupportedLanguage =
  *
  * Markdown code fences often use short aliases (e.g., `js`, `ts`, `sh`) that
  * don't match the canonical grammar names but should resolve to them.
- *
- * Note: `mdx` is intentionally omitted because it has a distinct grammar
- * (Markdown + JSX) that would lose JSX highlighting if mapped to `markdown`.
  */
 export const LANGUAGE_ALIASES = {
   js: "javascript",
@@ -53,126 +50,240 @@ export const LANGUAGE_ALIASES = {
 /** A known alias that maps to a SupportedLanguage. */
 export type LanguageAlias = keyof typeof LANGUAGE_ALIASES;
 
-/** Any language identifier accepted by ShikiProvider and highlight(). */
+/** Any language identifier accepted by CodeProvider and highlight functions. */
 export type LanguageInput = SupportedLanguage | LanguageAlias;
 
 /**
- * Shiki engine choice for syntax highlighting.
- * - `"javascript"` — Smaller bundle (~50KB), slightly less accurate
- * - `"wasm"` — Larger bundle (~180KB), VS Code-accurate highlighting
+ * A single styled token within a line of highlighted code.
+ * Engine-agnostic and JSON-serializable for server-to-client transfer.
  */
-export type ShikiEngine = "javascript" | "wasm";
+export interface CodeToken {
+  /** Token text without line breaks. */
+  content: string;
+  /** Inline CSS properties (camelCase) for this token. */
+  style?: Record<string, string>;
+}
 
 /**
- * Localized labels for the copy button.
+ * Pre-highlighted code result produced by `@cloudflare/kumo/code/server`
+ * or `useCodeHighlighter().tokenize()`, accepted by `<CodeBlock highlighted={...} />`.
  */
-export interface CodeHighlightedLabels {
+export interface HighlightedCode {
+  /** Tokenized lines in source order, one array per line. */
+  lines: CodeToken[][];
+  /** Language identifier used for highlighting. */
+  lang?: string;
+}
+
+/** A 1-indexed line number or inclusive `[start, end]` range. */
+export type LineRange = number | [number, number];
+
+/** 1-indexed line numbers or ranges to mark as added or removed in a diff view. */
+export interface CodeBlockDiffLines {
+  /** Lines marked as added (`+` gutter marker and screen-reader cue). */
+  added?: LineRange[];
+  /** Lines marked as removed (`-` gutter marker and screen-reader cue). */
+  removed?: LineRange[];
+}
+
+/** Visual appearance of `<CodeBlock>`. */
+export type CodeBlockVariant = "default" | "plain";
+
+/**
+ * Localized labels for code block UI elements.
+ */
+export interface CodeBlockLabels {
   /** Label for copy button (default: "Copy") */
   copy?: string;
   /** Label shown after copying (default: "Copied!") */
   copied?: string;
+  /** Accessible label for the scrollable code region */
+  regionLabel?: string;
+  /** Screen-reader prefix for added diff lines (default: "Added line") */
+  diffAdded?: string;
+  /** Screen-reader prefix for removed diff lines (default: "Removed line") */
+  diffRemoved?: string;
 }
 
 /**
- * Props for ShikiProvider component.
+ * Props for CodeProvider component.
  */
-export interface ShikiProviderProps {
+export interface CodeProviderProps {
   /**
-   * Highlighting engine choice.
-   * - `"javascript"` — Smaller, faster to load (~50KB gzipped)
-   * - `"wasm"` — Larger but more accurate (~180KB gzipped)
+   * Languages to support.
+   * - Pass an array of language names/aliases to lazy-load only those modules.
+   * - Pass `"all"` to load all built-in languages.
+   * @default ["typescript", "tsx", "javascript", "jsx", "bash", "json", "css", "html"]
    */
-  engine: ShikiEngine;
+  languages?: LanguageInput[] | "all";
 
   /**
-   * Languages to support. Only these languages will be loaded.
-   * Accepts canonical names (`'javascript'`) or common aliases (`'js'`).
-   * @example ['tsx', 'ts', 'bash', 'json']
-   */
-  languages: LanguageInput[];
-
-  /**
-   * Localized labels for UI elements (copy button, etc.).
+   * Localized labels for UI elements (copy button, region label, diff cues).
    * Can be overridden at the component level.
    * @example { copy: "Copier", copied: "Copié!" }
    */
-  labels?: CodeHighlightedLabels;
+  labels?: CodeBlockLabels;
 
   /** React children */
-  children: React.ReactNode;
+  children: ReactNode;
 }
 
 /**
- * Return value from useShikiHighlighter hook.
+ * Return value from `useCodeHighlighter` hook.
  */
-export interface UseShikiHighlighterResult {
+export interface UseCodeHighlighterResult {
   /**
-   * Highlight code and return HTML string.
-   * Returns `null` if highlighter is not ready or highlighting fails.
-   * When `null` is returned, render the code as plain text.
-   *
-   * Accepts language aliases (e.g., 'js', 'ts', 'sh') which are automatically
-   * normalized to their canonical SupportedLanguage names.
+   * Tokenize code into structured lines for custom rendering or `<CodeBlock highlighted={...} />`.
+   * Returns `null` if the highlighter is not ready or highlighting fails.
+   */
+  tokenize: (
+    code: string,
+    lang: LanguageInput | (string & {}),
+  ) => HighlightedCode | null;
+
+  /**
+   * Highlight code and return an HTML string.
+   * Returns `null` if the highlighter is not ready or highlighting fails.
    */
   highlight: (
     code: string,
     lang: LanguageInput | (string & {}),
   ) => string | null;
 
-  /** True while Shiki is loading */
+  /** True while the syntax highlighter is loading. */
   isLoading: boolean;
 
-  /** True when highlight() is safe to call */
+  /** True when `tokenize()` and `highlight()` are ready to call. */
   isReady: boolean;
 
-  /** Error if Shiki initialization failed */
+  /** Error if highlighter initialization failed. */
   error: Error | null;
 
-  /** Localized labels from provider */
+  /** Localized labels from provider. */
+  labels: CodeBlockLabels;
+}
+
+/**
+ * Props for the unified `<CodeBlock>` component.
+ */
+export interface CodeBlockProps {
+  /** Raw source code (used for copy-to-clipboard, fallback, and client highlighting). */
+  code: string;
+
+  /**
+   * Language name or alias (e.g. `"tsx"`, `"ts"`, `"bash"`, `"jsonc"`, `"hcl"`).
+   * Omit or pass `"plain"` / `"text"` for unhighlighted monospace text.
+   */
+  lang?: LanguageInput | (string & {});
+
+  /**
+   * Optional pre-highlighted result from `@cloudflare/kumo/code/server`.
+   * When provided, skips client-side WASM highlighting and works without `<CodeProvider>`.
+   */
+  highlighted?: HighlightedCode;
+
+  /** Optional header filename or title (e.g. `"wrangler.jsonc"`). */
+  title?: string;
+
+  /** Appearance: bordered card (`"default"`) or frameless (`"plain"`). @default "default" */
+  variant?: CodeBlockVariant;
+
+  /** Show line numbers gutter (`aria-hidden`, excluded from copy). @default false */
+  showLineNumbers?: boolean;
+
+  /** Starting line number when `showLineNumbers` is true. @default 1 */
+  startLine?: number;
+
+  /** 1-indexed lines or `[start, end]` ranges to visually emphasize. */
+  highlightLines?: LineRange[];
+
+  /** 1-indexed lines to mark as added/removed (with `+`/`-` markers and screen-reader cues). */
+  diffLines?: CodeBlockDiffLines;
+
+  /** 1-indexed lines or `[start, end]` ranges to focus (dims all other lines until hover/focus). */
+  focusLines?: LineRange[];
+
+  /** Show copy-to-clipboard button. @default true for variant="default", false for "plain" */
+  showCopyButton?: boolean;
+
+  /** Soft-wrap long lines instead of horizontal scroll. @default false */
+  wrap?: boolean;
+
+  /** Override provider labels for this instance. */
+  labels?: CodeBlockLabels;
+
+  /** Additional CSS classes for the outer container. */
+  className?: string;
+}
+
+// ============================================================================
+// Deprecated Shiki-era types (kept for backwards compatibility; no major bump)
+// ============================================================================
+
+/**
+ * @deprecated Engine selection is no longer needed; `CodeProvider` uses a single fast WASM engine.
+ */
+export type ShikiEngine = "javascript" | "wasm";
+
+/**
+ * @deprecated Use `CodeBlockLabels` instead.
+ */
+export type CodeHighlightedLabels = CodeBlockLabels;
+
+/**
+ * @deprecated Use `CodeProviderProps` instead.
+ */
+export interface ShikiProviderProps {
+  /** @deprecated Ignored; `CodeProvider` no longer requires an engine choice. */
+  engine?: ShikiEngine;
+  /** Languages to support. */
+  languages: LanguageInput[];
+  /** Localized labels for UI elements. */
+  labels?: CodeHighlightedLabels;
+  /** React children */
+  children: ReactNode;
+}
+
+/**
+ * @deprecated Use `UseCodeHighlighterResult` instead.
+ */
+export interface UseShikiHighlighterResult {
+  highlight: (
+    code: string,
+    lang: LanguageInput | (string & {}),
+  ) => string | null;
+  isLoading: boolean;
+  isReady: boolean;
+  error: Error | null;
   labels: CodeHighlightedLabels;
 }
 
 /**
- * Props for CodeHighlighted component.
+ * @deprecated Use `CodeBlockVariant` instead.
  */
-export type CodeHighlightedVariant = "default" | "plain";
+export type CodeHighlightedVariant = CodeBlockVariant;
 
+/**
+ * @deprecated Use `CodeBlockProps` instead.
+ */
 export interface CodeHighlightedProps {
   /** Source code to display */
   code: string;
-
-  /**
-   * Language identifier for syntax highlighting.
-   * Accepts canonical names or common aliases (e.g., 'js', 'ts').
-   * Must be included in the ShikiProvider's `languages` array.
-   */
+  /** Language identifier for syntax highlighting */
   lang: LanguageInput | (string & {});
-
   /** Display line numbers */
   showLineNumbers?: boolean;
-
-  /**
-   * Lines to visually emphasize (1-indexed).
-   * @example [1, 5, 6]
-   */
-  highlightLines?: number[];
-
-  /**
-   * Override provider labels for this instance.
-   * @example { copy: "Copy code", copied: "Done!" }
-   */
+  /** Lines to visually emphasize (1-indexed) */
+  highlightLines?: LineRange[];
+  /** Override provider labels for this instance */
   labels?: CodeHighlightedLabels;
-
   /** Additional CSS classes */
   className?: string;
-
   /** Code block appearance. @default "default" */
   variant?: CodeHighlightedVariant;
-
-  /** Show copy-to-clipboard button */
+  /** Show copy-to-clipboard button. @default false */
   showCopyButton?: boolean;
 }
 
-// Re-export for backwards compatibility (deprecated, use SupportedLanguage instead)
 /** @deprecated Use SupportedLanguage instead */
 export type BundledLanguage = SupportedLanguage;
