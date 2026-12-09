@@ -1,6 +1,6 @@
 import { Autocomplete as AutocompleteBase } from "@base-ui/react/autocomplete";
 import { CheckIcon } from "@phosphor-icons/react";
-import { createContext, useContext, type ReactNode } from "react";
+import { createContext, forwardRef, useContext, type ReactNode } from "react";
 import { inputVariants, KUMO_INPUT_VARIANTS } from "../input/input";
 import { cn } from "../../utils/cn";
 import { resolveVariant } from "../../utils/resolve-variant";
@@ -144,17 +144,20 @@ function Root<ItemValue>({
   return control;
 }
 
-function InputGroup({
-  className,
-  size = KUMO_AUTOCOMPLETE_DEFAULT_VARIANTS.size,
-  ...props
-}: Omit<AutocompleteBase.Input.Props, "className" | "size"> & {
-  className?: string;
-  size?: KumoAutocompleteSize;
-}) {
+const InputGroup = forwardRef<
+  HTMLInputElement,
+  Omit<AutocompleteBase.Input.Props, "className" | "size" | "ref"> & {
+    className?: string;
+    size?: KumoAutocompleteSize;
+  }
+>(function InputGroup(
+  { className, size = KUMO_AUTOCOMPLETE_DEFAULT_VARIANTS.size, ...props },
+  ref,
+) {
   const { hasError } = useContext(AutocompleteContext);
   return (
     <AutocompleteBase.Input
+      ref={ref}
       {...props}
       className={cn(
         inputVariants({
@@ -167,7 +170,7 @@ function InputGroup({
       )}
     />
   );
-}
+});
 
 function Content({
   children,

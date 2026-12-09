@@ -1,3 +1,4 @@
+import { createRef } from "react";
 import { render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vite-plus/test";
 import {
@@ -53,6 +54,18 @@ describe("Autocomplete", () => {
     const input = screen.getByRole("combobox", { name: "Country" });
     expect(input.getAttribute("name")).toBe("country");
     expect((input as HTMLInputElement).disabled).toBe(true);
+  });
+
+  it("forwards ref to the input element", () => {
+    const ref = createRef<HTMLInputElement>();
+    render(
+      <Autocomplete items={countries}>
+        <Autocomplete.InputGroup ref={ref} aria-label="Country" />
+      </Autocomplete>,
+    );
+
+    expect(ref.current).toBeInstanceOf(HTMLInputElement);
+    expect(ref.current).toBe(screen.getByRole("combobox", { name: "Country" }));
   });
 
   it("forwards positioning props to the positioner", async () => {
