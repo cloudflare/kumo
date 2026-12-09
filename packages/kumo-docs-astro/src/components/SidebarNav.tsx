@@ -69,6 +69,7 @@ const componentItems: NavItem[] = [
   { label: "Link", href: "/components/link" },
   { label: "Loader", href: "/components/loader" },
   { label: "Meter", href: "/components/meter" },
+  { label: "Number Input", href: "/components/number-input" },
   { label: "Pagination", href: "/components/pagination" },
   { label: "Popover", href: "/components/popover" },
   { label: "Radio", href: "/components/radio" },
