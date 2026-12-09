@@ -185,6 +185,8 @@ export const COMPONENT_DESCRIPTIONS: Record<string, string> = {
     "A compact, borderless copy control for short inline values.",
   collapsible:
     "A vertically stacked set of interactive headings that each reveal content.",
+  "context-menu":
+    "Displays a menu at the pointer—such as actions for a selected item or region—triggered by right-clicking or long-pressing.",
   combobox:
     "A searchable select component for filtering and selecting from options.",
   "delete-resource":
