@@ -1,4 +1,11 @@
-import { forwardRef, createContext, useContext, type ReactNode } from "react";
+import {
+  Children,
+  forwardRef,
+  createContext,
+  isValidElement,
+  useContext,
+  type ReactNode,
+} from "react";
 import { CheckIcon, MinusIcon } from "@phosphor-icons/react";
 import { cn } from "../../utils/cn";
 import { resolveVariant } from "../../utils/resolve-variant";
@@ -575,6 +582,10 @@ function CheckboxLegend({ children, className }: CheckboxLegendProps) {
 
 CheckboxLegend.displayName = "Checkbox.Legend";
 
+function isCheckboxLegend(child: ReactNode) {
+  return isValidElement(child) && child.type === CheckboxLegend;
+}
+
 // Checkbox.Group with built-in Fieldset and CheckboxGroup
 function CheckboxGroup({
   legend,
@@ -591,6 +602,12 @@ function CheckboxGroup({
   controlFirst,
   className,
 }: CheckboxGroupProps) {
+  // Lift Checkbox.Legend out of the items container: card groups draw a
+  // border around it, and the legend belongs to the fieldset.
+  const childArray = Children.toArray(children);
+  const composableLegends = childArray.filter(isCheckboxLegend);
+  const itemChildren = childArray.filter((child) => !isCheckboxLegend(child));
+
   return (
     <CheckboxGroupContext.Provider
       value={{ controlFirst, appearance, orientation }}
@@ -615,7 +632,10 @@ function CheckboxGroup({
               {legend}
             </Fieldset.Legend>
           )}
+          {composableLegends}
           <div
+            data-kumo-component="Checkbox"
+            data-kumo-part="items"
             className={cn(
               orientation === "vertical"
                 ? appearance === "card"
@@ -626,7 +646,7 @@ function CheckboxGroup({
                   : "flex flex-row flex-wrap gap-2",
             )}
           >
-            {children}
+            {itemChildren}
           </div>
           {error && <p className="text-sm text-kumo-danger">{error}</p>}
           {description && (
