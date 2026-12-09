@@ -1,0 +1,64 @@
+---
+layout: ~/layouts/MdxDocLayout.astro
+title: Forms
+description: Shared anatomy, field selection, validation, and layout rules for building forms with Kumo.
+---
+
+Kumo form controls (`Input`, `InputArea`, `Select`, `Combobox`, `Checkbox`, `Radio.Group`, `Switch`, `SensitiveInput`, `TagInput`, and `DatePicker`) accept `label`, `description`, `error`, and `required` directly, wiring up Base UI `Field` accessibility automatically.
+
+```tsx
+import { Button, Input } from "@cloudflare/kumo";
+
+export function SiteForm() {
+  return (
+    <form className="flex max-w-md flex-col gap-4">
+      <Input
+        name="site"
+        label="Site name"
+        placeholder="my-worker"
+        description="Shown in the dashboard and URLs."
+        required
+      />
+      <div className="flex justify-end gap-2">
+        <Button variant="secondary" type="button">
+          Cancel
+        </Button>
+        <Button variant="primary" type="submit">
+          Save
+        </Button>
+      </div>
+    </form>
+  );
+}
+```
+
+Use `<Field>` directly when you need a custom control layout that does not ship with a built-in `label` prop.
+
+## Which field
+
+Read the component page before writing a complex field.
+
+| Value | Component | Reference |
+| --- | --- | --- |
+| Single line: text, email, URL, search | `Input` | [Input](/components/input) |
+| Input with leading/trailing prefix, suffix, or action | `InputGroup` | [InputGroup](/components/input-group) |
+| Secret, password, or API token with reveal toggle | `SensitiveInput` | [Sensitive Input](/components/sensitive-input) |
+| Multiple lines of text | `InputArea` | [InputArea](/components/input-area) |
+| Multiple tags or tokens | `TagInput` | [Tag Input](/components/tag-input) |
+| One day or a date range (`mode="range"`) | `DatePicker` | [Date Picker](/components/date-picker) |
+| One or more values from a static list | `Select` | [Select](/components/select) |
+| Filterable list picked by typing | `Combobox` or `Autocomplete` | [Combobox](/components/combobox), [Autocomplete](/components/autocomplete) |
+| Independent yes/no options | `Checkbox` / `Checkbox.Group` | [Checkbox](/components/checkbox) |
+| Exactly one of a few visible options | `Radio.Group` | [Radio](/components/radio) |
+| Compact segmented choice | `Radio.Group` (`appearance="segmented"`) or `Tabs` (`variant="segmented"`) | [Radio](/components/radio), [Tabs](/components/tabs) |
+| One setting that applies immediately | `Switch` / `Switch.Group` | [Switch](/components/switch) |
+| Numeric value on a continuous track | `Slider` | [Slider](/components/slider) |
+
+## Rules for every field
+
+- **Always name the control.** Pass `label` on Kumo fields. When a design has no visible label (such as a table filter), pass `aria-label` on the control.
+- **Label groups with `legend`.** `Checkbox.Group`, `Radio.Group`, and `Switch.Group` render a `<fieldset>` — pass `legend` (or `legendSrOnly` when a surrounding heading already labels the group).
+- **Show errors after blur or submit, not on every keystroke.** Pass `error="Message"` for controlled validation state, or `error={{ message: "Enter a hostname", match: "valueMissing" }}` to match native `ValidityState` constraints. Put form-level submission failures in an inline `Banner` above or below the fields rather than only in a toast.
+- **Keep required information out of tooltips.** Use `description` for anything the user needs to complete the field; label tooltips (`labelTooltip` / `Label tooltip`) are supplemental because they are harder to reach on touch or disabled controls.
+- **Use `loading` on submit buttons.** Pass `loading={isSubmitting}` on the submit `Button` instead of rendering a manual `Loader` inside it. Keep async-gated submit buttons disabled until validation succeeds for the current input.
+- **Use Kumo spacing and semantic tokens for layout.** Arrange rows with standard Tailwind flex/grid utilities (`grid gap-4`, `grid-cols-2 gap-3`) and Kumo color tokens (`border-kumo-line`, `bg-kumo-base`) rather than raw Tailwind color scales.

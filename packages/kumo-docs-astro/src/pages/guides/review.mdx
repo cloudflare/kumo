@@ -1,0 +1,62 @@
+---
+layout: ~/layouts/MdxDocLayout.astro
+title: Review
+description: How to review a UI against Kumo's lint rules, component conventions, and design skill.
+---
+
+Use this guide before handing off UI work or when reviewing a diff that uses `@cloudflare/kumo`.
+
+For visual design rules (14px content text, sentence-case headings, `font-semibold` vs `font-bold`, hover transitions, shadow rings, concentric radii, icon alignment, `LayerCard` nesting, and dialog rendering), treat the [Design skill](/skill) (`/skill.md`, generated from `skills/kumo-design/SKILL.md`) as the source of truth.
+
+## What lint already covers
+
+Kumo ships custom Oxlint rules (`@cloudflare/kumo/lint`):
+
+- `kumo/no-primitive-colors` — flags raw Tailwind color classes (`bg-blue-500`, `text-gray-900`) instead of semantic `*-kumo-*` tokens.
+- `kumo/no-tailwind-dark-variant` — flags `dark:` classes (Kumo tokens adapt automatically via `light-dark()`).
+- `kumo/no-deprecated-props` — flags deprecated Kumo component props.
+- `kumo/no-cross-package-imports` — enforces `@cloudflare/kumo` package imports over relative cross-package paths.
+- `kumo/no-flow-node-custom-render` — prevents custom node render overrides in `Flow`.
+- `kumo/enforce-variant-standard` — enforces Kumo variant conventions inside the library.
+
+Run lint first and read its output instead of manually searching for what it already reports. Focus manual review on component choice, prop usage, accessibility, overlays, and the visual rules in `/skill.md`.
+
+## Flag on sight
+
+| Pattern | Rule |
+| --- | --- |
+| Raw Tailwind colors (`bg-gray-100`, `text-blue-600`) or hardcoded hex values | Use semantic `*-kumo-*` tokens ([Colors](/colors)). |
+| `dark:` Tailwind classes | Remove; Kumo tokens adapt automatically to `data-mode="dark"`. |
+| `{open && <Dialog.Root open>}` or `{open && <LayerDialog.Root open>}` | Keep the root mounted and toggle `open` ([Overlays](/guides/overlays), `dialog-rendering` in `/skill.md`). |
+| `<LayerCard>` nested inside `<LayerCard>` | Flatten to one `LayerCard` per section (`layer-card-nesting` in `/skill.md`). |
+| `z-index` overrides on Kumo popups or `isolate` on `<body>` | Put `className="isolate"` on the app root container ([Overlays](/guides/overlays)). |
+| Raw `<button>`, `<input>`, `<select>`, `<textarea>`, or `role="dialog"` | Use the matching Kumo component unless there is a documented reason. |
+| `<Button shape="square">` without `aria-label` | Every icon-only control needs an accessible name ([Accessibility](/accessibility)). |
+| Deprecated components (`Code`, `CodeBlock`, `DateRangePicker`, `MenuBar`, `Surface`) | Replace with `CodeHighlighted`, `DatePicker mode="range"`, `Tabs variant="segmented"`, or `LayerCard`. |
+| `Dialog.Close` rendering a `primary` or `destructive` button that awaits an async call | Use a plain `Button` with `loading={pending}` and close via state after the request succeeds ([Overlays](/guides/overlays)). |
+| `Tooltip` containing links, buttons, or copy actions | Move interactive content to a `Popover` or inline ([Overlays](/guides/overlays)). |
+| `className` overriding Kumo component size, padding, or variant colors | Route look and content through Kumo props (`variant`, `size`, `shape`, `icon`). |
+
+## Review checklist
+
+### Styling and tokens
+
+- Surfaces follow the Kumo hierarchy: `bg-kumo-base` -> `bg-kumo-elevated` -> `bg-kumo-recessed`.
+- Text uses `text-kumo-default`, `text-kumo-subtle`, or semantic state tokens (`text-kumo-danger`, `text-kumo-success`).
+- Borders and dividers use `border-kumo-line`, `border-kumo-hairline`, or `ring-kumo-line` (with shadows, use `ring ring-kumo-line` per `shadow-borders` in `/skill.md`).
+
+### Component choice and props
+
+- Form controls match the [Forms](/guides/forms) table and use built-in `label`, `description`, and `error` props rather than hand-wired `<label>` wrappers.
+- Overlays match the [Overlays](/guides/overlays) table, keep roots mounted, and compose triggers with `render` rather than nesting buttons.
+- Destructive actions use `variant="destructive"` on `Button` and `variant="danger"` on `DropdownMenu.Item`.
+
+### Accessibility
+
+- Every input, checkbox/radio/switch group, icon-only button, and dialog/popover has an accessible name (`label`, `legend`, `Title`, or `aria-label`).
+- Interactive elements are reachable by keyboard and preserve visible `:focus-visible` rings.
+- Async-gated actions (such as name availability checks) stay disabled while pending, debouncing, failed, or stale, and surface errors with a retry path.
+
+### Visual design rules
+
+- Check the diff against the 15 rules in the [Design skill](/skill) (`/skill.md`), especially `content-text-size`, `heading-case`, `font-weight`, `hover-color-transitions`, `shadow-borders`, `concentric-border-radius`, and `icon-alignment`.

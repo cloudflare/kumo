@@ -6,22 +6,72 @@ import { htmlToMarkdown } from "./html-to-markdown.js";
 
 interface MarkdownPagesOptions {
   passthroughPaths?: string[];
+  siteUrl?: string;
+}
+
+const LLMS_FULL_EXCLUDED_PATHS = new Set(["/changelog.md", "/404.md"]);
+
+function llmsFullSectionOrder(mdPath: string): number {
+  if (mdPath.startsWith("/guides/")) return 1;
+  if (mdPath.startsWith("/components/")) return 2;
+  if (mdPath === "/charts.md" || mdPath.startsWith("/charts/")) return 3;
+  if (mdPath.startsWith("/blocks/")) return 4;
+  return 0;
+}
+
+export function buildLlmsFullTxt(
+  pages: ReadonlyMap<string, string>,
+  siteUrl = "https://kumo-ui.com",
+): string {
+  const normalizedSiteUrl = siteUrl.replace(/\/+$/, "");
+  const entries = [...pages.entries()]
+    .filter(
+      ([mdPath]) =>
+        !LLMS_FULL_EXCLUDED_PATHS.has(mdPath) && !mdPath.startsWith("/tests/"),
+    )
+    .toSorted(([a], [b]) => {
+      const sectionDiff = llmsFullSectionOrder(a) - llmsFullSectionOrder(b);
+      if (sectionDiff !== 0) return sectionDiff;
+      if (a === "/installation.md") return -1;
+      if (b === "/installation.md") return 1;
+      if (a === "/charts.md") return -1;
+      if (b === "/charts.md") return 1;
+      return a.localeCompare(b);
+    });
+
+  const header = [
+    "# Kumo",
+    "",
+    `> Cloudflare's React component library for building product interfaces. Full documentation in one file. Index: ${normalizedSiteUrl}/llms.txt. Design skill: ${normalizedSiteUrl}/skill.md. Agent skills discovery: ${normalizedSiteUrl}/.well-known/agent-skills/index.json.`,
+  ].join("\n");
+
+  const body = entries
+    .map(
+      ([mdPath, markdown]) =>
+        `> Source: ${normalizedSiteUrl}${mdPath}\n\n${markdown.trim()}`,
+    )
+    .join("\n\n---\n\n");
+
+  return body ? `${header}\n\n${body}\n` : `${header}\n`;
 }
 
 /**
- * Astro integration that serves and generates Markdown versions of doc pages.
+ * Astro integration that serves and generates Markdown versions of doc pages
+ * and bundles them into /llms-full.txt at build time.
  *
  * Dev mode: Vite middleware intercepts .md requests, fetches the corresponding
  * HTML page from the dev server, and converts it to Markdown on the fly.
  *
  * Build: After the build completes, reads each generated HTML file from the
- * output directory and writes a corresponding .md file (e.g., dist/components/badge.md).
+ * output directory, writes a corresponding .md file (e.g., dist/components/badge.md),
+ * and writes dist/llms-full.txt with all doc pages concatenated in deterministic order.
  *
  * These .md files are used by the "Copy page" and "View as Markdown" features,
  * as well as Claude/ChatGPT integration URLs.
  */
 export function markdownPages({
   passthroughPaths = [],
+  siteUrl = "https://kumo-ui.com",
 }: MarkdownPagesOptions = {}): AstroIntegration {
   const passthroughPathSet = new Set(passthroughPaths);
 
@@ -77,6 +127,7 @@ export function markdownPages({
         const outDir = dir.pathname;
         let generated = 0;
         let skipped = 0;
+        const generatedPages = new Map<string, string>();
 
         // Find all index.html files in the output directory
         const htmlFiles: string[] = [];
@@ -125,6 +176,7 @@ export function markdownPages({
               continue;
             }
             await writeFile(mdFile, markdown, "utf-8");
+            generatedPages.set(mdPath, markdown);
             generated++;
           } catch (error) {
             logger.warn(
@@ -134,8 +186,11 @@ export function markdownPages({
           }
         }
 
+        const llmsFullTxt = buildLlmsFullTxt(generatedPages, siteUrl);
+        await writeFile(join(outDir, "llms-full.txt"), llmsFullTxt, "utf-8");
+
         logger.info(
-          `Generated ${generated} markdown pages (${skipped} skipped)`,
+          `Generated ${generated} markdown pages (${skipped} skipped) and llms-full.txt`,
         );
       },
     },

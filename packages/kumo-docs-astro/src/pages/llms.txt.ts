@@ -106,6 +106,33 @@ const coreDocs: LlmLink[] = [
   },
 ];
 
+const guides: LlmLink[] = [
+  {
+    title: "Forms",
+    path: "/guides/forms.md",
+    description:
+      "Shared anatomy, field selection, validation, and layout rules for Kumo forms.",
+  },
+  {
+    title: "Overlays",
+    path: "/guides/overlays.md",
+    description:
+      "Which overlay component to pick and rules for mounting, portal stacking, triggers, and actions.",
+  },
+  {
+    title: "Review",
+    path: "/guides/review.md",
+    description:
+      "How to review a UI against Kumo's lint rules, component conventions, and design skill.",
+  },
+  {
+    title: "Design Skill",
+    path: "/skill.md",
+    description:
+      "Cloudflare product design guidance for building and reviewing Kumo interfaces (source of truth: skills/kumo-design/SKILL.md).",
+  },
+];
+
 function slugFromPagePath(pagePath: string) {
   return pagePath
     .replace(/^\.\/(components|blocks|charts)\//, "")
@@ -238,11 +265,13 @@ function formatSection(title: string, links: LlmLink[]) {
 const content = [
   "# Kumo",
   "",
-  "> Cloudflare's React component library for building product interfaces.",
+  `> Cloudflare's React component library for building product interfaces. Every page below is plain Markdown. All docs in one file: ${SITE_URL}/llms-full.txt. Agent skills discovery: ${SITE_URL}/.well-known/agent-skills/index.json. Design skill: ${SITE_URL}/skill.md.`,
   "",
   "This file is a curated index for LLMs. It links to markdown versions of Kumo docs pages instead of embedding the full documentation inline.",
   "",
   formatSection("Core Docs", coreDocs),
+  "",
+  formatSection("Guides", guides),
   "",
   formatSection("Components", components),
   "",
