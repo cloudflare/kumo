@@ -92,7 +92,7 @@ export const KUMO_DIALOG_STYLING = {
     background: "color-surface",
     text: "text-color-surface",
     borderRadius: 12,
-    shadow: "shadow-m",
+    shadow: "shadow-md",
   },
   backdrop: {
     background: "color-surface-secondary",
@@ -146,7 +146,7 @@ export function dialogVariants({
     // Don't set flex-shrink on children here: a consumer flex column with a
     // scrollable body needs that body to shrink. LayerCard sections opt out of
     // shrinking themselves.
-    "shadow-m ring ring-kumo-line fixed top-8 left-1/2 sm:top-16 w-full max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-4rem)] sm:max-h-[calc(100dvh-6rem)] -translate-x-1/2 overflow-x-hidden overflow-y-auto overscroll-contain rounded-xl bg-kumo-base text-kumo-default duration-150 data-ending-style:scale-90 data-ending-style:opacity-0 data-starting-style:scale-90 data-starting-style:opacity-0",
+    "shadow-md ring ring-kumo-line fixed top-8 left-1/2 sm:top-16 w-full max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-4rem)] sm:max-h-[calc(100dvh-6rem)] -translate-x-1/2 overflow-x-hidden overflow-y-auto overscroll-contain rounded-xl bg-kumo-base text-kumo-default duration-150 data-ending-style:scale-90 data-ending-style:opacity-0 data-starting-style:scale-90 data-starting-style:opacity-0",
     // Apply size from KUMO_DIALOG_VARIANTS
     resolveVariant(
       KUMO_DIALOG_VARIANTS.size,
@@ -256,16 +256,11 @@ function DialogContent({
           <BasePopup initialFocus={initialFocus} finalFocus={finalFocus} />
         }
         className={cn(dialogVariants({ size }), className)}
-        style={
-          {
-            transitionProperty: "scale, opacity",
-            transitionTimingFunction:
-              "var(--default-transition-timing-function)",
-            "--tw-shadow":
-              "0 20px 25px -5px rgb(0 0 0 / 0.03), 0 8px 10px -6px rgb(0 0 0 / 0.03)",
-            ...style,
-          } as CSSProperties
-        }
+        style={{
+          transitionProperty: "scale, opacity",
+          transitionTimingFunction: "var(--default-transition-timing-function)",
+          ...style,
+        }}
       >
         {children}
       </LayerCard>

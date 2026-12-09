@@ -565,7 +565,7 @@ function DateRangeDayCell({
         sizeConfig.cellHeight,
         sizeConfig.cellWidth,
         sizeConfig.textSize,
-        "cursor-pointer text-center text-kumo-default transition-all duration-[50]",
+        "cursor-pointer text-center text-kumo-default transition-all duration-50",
         `leading-[${sizeConfig.cellHeight.replace("h-[", "").replace("]", "")}]`,
         mode !== DateRangeCellMode.OUT_OF_RANGE &&
           mode !== DateRangeCellMode.SELECTED_OUT_OF_RANGE
