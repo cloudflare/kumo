@@ -448,7 +448,9 @@ export function TableFullDemo() {
             <Table.Head>Subject</Table.Head>
             <Table.Head>From</Table.Head>
             <Table.Head>Date</Table.Head>
-            <Table.Head></Table.Head>
+            <Table.Head>
+              <span className="sr-only">Actions</span>
+            </Table.Head>
           </Table.Row>
         </Table.Header>
         <Table.Body>

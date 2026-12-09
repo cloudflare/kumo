@@ -158,6 +158,23 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+  a11y:
+    timeout-minutes: 5
+    # Pinned: Playwright 1.57 can't install deps on ubuntu-latest (26.04). Unpin after upgrading Playwright.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: ./.github/actions/install-dependencies
+        with:
+          filter: "@cloudflare/kumo-docs-astro..."
+      - name: Install Chromium
+        working-directory: packages/kumo-docs-astro
+        run: vp exec playwright install --with-deps chromium
+      - name: Run axe accessibility checks
+        run: vp run --filter @cloudflare/kumo-docs-astro test:a11y
+
   test-react-compatibility:
     needs: build
     timeout-minutes: 5

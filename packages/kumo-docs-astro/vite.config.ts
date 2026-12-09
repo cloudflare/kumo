@@ -1,6 +1,9 @@
 import { defineConfig } from "vite-plus";
 
 export default defineConfig({
+  test: {
+    exclude: ["**/*.browser.test.{ts,tsx}", "**/node_modules/**"],
+  },
   lint: {
     jsPlugins: [
       "../../lint/kumo-plugin.js",
