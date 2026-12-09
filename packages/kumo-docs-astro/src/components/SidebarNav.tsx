@@ -40,6 +40,7 @@ const staticPages: NavItem[] = [
 
 const componentItems: NavItem[] = [
   { label: "Autocomplete", href: "/components/autocomplete" },
+  { label: "Avatar", href: "/components/avatar" },
   { label: "Badge", href: "/components/badge" },
   { label: "Banner", href: "/components/banner" },
   { label: "Breadcrumbs", href: "/components/breadcrumbs" },

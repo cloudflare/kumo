@@ -1,0 +1,17 @@
+export {
+  Avatar,
+  avatarVariants,
+  KUMO_AVATAR_BASE_STYLES,
+  KUMO_AVATAR_VARIANTS,
+  KUMO_AVATAR_DEFAULT_VARIANTS,
+  type AvatarProps,
+  type AvatarRootProps,
+  type AvatarImageProps,
+  type AvatarFallbackProps,
+  type AvatarGroupProps,
+  type AvatarOverflowProps,
+  type KumoAvatarSize,
+  type KumoAvatarShape,
+  type KumoAvatarVariant,
+  type KumoAvatarVariantsProps,
+} from "./avatar";

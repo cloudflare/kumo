@@ -32,6 +32,7 @@ const packEntries = {
   // Dynamically add primitive entries
   ...getPrimitiveEntries(),
   // Component entry points
+  "components/avatar": resolve(__dirname, "src/components/avatar/index.ts"),
   "components/badge": resolve(__dirname, "src/components/badge/index.ts"),
   "components/banner": resolve(__dirname, "src/components/banner/index.ts"),
   "components/button": resolve(__dirname, "src/components/button/index.ts"),

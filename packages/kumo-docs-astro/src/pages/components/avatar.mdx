@@ -1,0 +1,119 @@
+---
+layout: ~/layouts/MdxDocLayout.astro
+title: "Avatar"
+description: "Displays a user or workspace image with automatic fallback to initials or an icon."
+sourceFile: "components/avatar"
+baseUIComponent: "avatar"
+---
+
+import ComponentExample from "~/components/docs/ComponentExample.astro";
+import ComponentSection from "~/components/docs/ComponentSection.astro";
+import PropsTable from "~/components/docs/PropsTable.astro";
+import {
+  AvatarHeroDemo,
+  AvatarSizesDemo,
+  AvatarShapesVariantsDemo,
+  AvatarFallbackDemo,
+  AvatarGroupDemo,
+} from "~/components/demos/AvatarDemo";
+
+<ComponentSection>
+  <ComponentExample demo="AvatarHeroDemo" vrSection="hero" vrTitle="Hero">
+    <AvatarHeroDemo client:visible />
+  </ComponentExample>
+</ComponentSection>
+
+<ComponentSection>
+
+## Installation
+
+### Barrel
+
+```tsx
+import { Avatar } from "@cloudflare/kumo";
+```
+
+### Granular
+
+```tsx
+import { Avatar } from "@cloudflare/kumo/components/avatar";
+```
+
+</ComponentSection>
+
+<ComponentSection>
+
+## Usage
+
+Render both `Avatar.Image` and `Avatar.Fallback` inside `Avatar`. Base UI keeps the `<img>` unmounted until it loads, so the fallback displays immediately while loading or if the image fails.
+
+```tsx
+import { Avatar } from "@cloudflare/kumo";
+
+export default function Example() {
+  return (
+    <Avatar aria-label="Ada Lovelace">
+      <Avatar.Image src="/ada.jpg" />
+      <Avatar.Fallback>AL</Avatar.Fallback>
+    </Avatar>
+  );
+}
+```
+
+Pass `aria-label` when the avatar stands alone (Kumo sets `role="img"` automatically). Omit `aria-label` when adjacent text already names the person or workspace so screen readers do not announce it twice.
+
+</ComponentSection>
+
+<ComponentSection>
+
+## Examples
+
+### Sizes
+
+Five sizes (`xs`, `sm`, `base`, `lg`, `xl`) from 20px to 48px.
+
+<ComponentExample demo="AvatarSizesDemo" vrSection="sizes" vrTitle="Sizes">
+  <AvatarSizesDemo client:visible />
+</ComponentExample>
+
+### Shapes and Variants
+
+Use `shape="circle"` for people and `shape="rounded"` for workspaces or organizations. `variant` controls the fallback surface (`default`, `subtle`, `brand`).
+
+<ComponentExample
+  demo="AvatarShapesVariantsDemo"
+  vrSection="shapes-variants"
+  vrTitle="Shapes and Variants"
+>
+  <AvatarShapesVariantsDemo client:visible />
+</ComponentExample>
+
+### Image and Fallback
+
+When an image fails to load or no `Avatar.Image` is provided, `Avatar.Fallback` renders initials or a Phosphor icon.
+
+<ComponentExample
+  demo="AvatarFallbackDemo"
+  vrSection="fallback"
+  vrTitle="Image and Fallback"
+>
+  <AvatarFallbackDemo client:visible />
+</ComponentExample>
+
+### Group with Overflow
+
+`Avatar.Group` overlaps avatars with a cutout ring, propagates `size` and `shape` to children, and collapses items past `max` into `Avatar.Overflow` (or a custom `renderOverflow` element).
+
+<ComponentExample demo="AvatarGroupDemo" vrSection="group" vrTitle="Group">
+  <AvatarGroupDemo client:visible />
+</ComponentExample>
+
+</ComponentSection>
+
+<ComponentSection>
+
+## API Reference
+
+<PropsTable component="Avatar" />
+
+</ComponentSection>

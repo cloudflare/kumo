@@ -60,6 +60,10 @@
       "types": "./dist/components/autocomplete.d.ts",
       "import": "./dist/components/autocomplete.js"
     },
+    "./components/avatar": {
+      "types": "./dist/components/avatar.d.ts",
+      "import": "./dist/components/avatar.js"
+    },
     "./components/badge": {
       "types": "./dist/components/badge.d.ts",
       "import": "./dist/components/badge.js"
