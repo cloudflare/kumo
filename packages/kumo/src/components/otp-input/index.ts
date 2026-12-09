@@ -1,0 +1,16 @@
+export {
+  OTPInput,
+  otpInputVariants,
+  KUMO_OTP_INPUT_VARIANTS,
+  KUMO_OTP_INPUT_DEFAULT_VARIANTS,
+  type OTPInputProps,
+  type OTPInputSlotProps,
+  type OTPInputSeparatorProps,
+  type OTPInputValidationType,
+  type OTPInputChangeEventDetails,
+  type OTPInputCompleteEventDetails,
+  type OTPInputInvalidEventDetails,
+  type KumoOTPInputSize,
+  type KumoOTPInputVariant,
+  type KumoOTPInputVariantsProps,
+} from "./otp-input";
