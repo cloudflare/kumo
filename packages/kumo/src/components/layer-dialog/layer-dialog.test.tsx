@@ -10,6 +10,7 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
+import { createRef } from "react";
 import { describe, expect, it, vi } from "vite-plus/test";
 import { KumoPortalProvider } from "../../utils/portal-provider";
 import { KumoLocaleProvider } from "../../utils/locale-provider";
@@ -542,6 +543,69 @@ describe("LayerDialog.Body edge clipping", () => {
     expect(viewport.className).toMatch(/(^|\s)no-scrollbar(\s|$)/);
 
     cleanup();
+  });
+});
+
+describe("LayerDialog focus", () => {
+  it("focuses the popup by default and the initialFocus target when given", async () => {
+    const inputRef = createRef<HTMLInputElement>();
+    const dialog = (initialFocus?: typeof inputRef) => (
+      <LayerDialog.Root open>
+        <LayerDialog.Content initialFocus={initialFocus}>
+          <LayerDialog.Title>Rename</LayerDialog.Title>
+          <LayerDialog.Body>
+            <button type="button">Help</button>
+            <input ref={inputRef} aria-label="Name" />
+          </LayerDialog.Body>
+        </LayerDialog.Content>
+      </LayerDialog.Root>
+    );
+
+    const first = render(dialog());
+    await waitFor(() =>
+      expect(document.activeElement).toBe(first.getByRole("dialog")),
+    );
+    first.unmount();
+
+    const second = render(dialog(inputRef));
+    await waitFor(() =>
+      expect(document.activeElement).toBe(second.getByLabelText("Name")),
+    );
+  });
+
+  it("moves focus to the finalFocus target when it closes", async () => {
+    const targetRef = createRef<HTMLButtonElement>();
+    const { getByRole, rerender } = render(
+      <>
+        <button ref={targetRef} type="button">
+          Next step
+        </button>
+        <LayerDialog.Root open>
+          <LayerDialog.Content finalFocus={targetRef}>
+            <LayerDialog.Title>Saved</LayerDialog.Title>
+            <LayerDialog.Body>Done.</LayerDialog.Body>
+          </LayerDialog.Content>
+        </LayerDialog.Root>
+      </>,
+    );
+    await waitFor(() =>
+      expect(document.activeElement).toBe(getByRole("dialog")),
+    );
+
+    rerender(
+      <>
+        <button ref={targetRef} type="button">
+          Next step
+        </button>
+        <LayerDialog.Root open={false}>
+          <LayerDialog.Content finalFocus={targetRef}>
+            <LayerDialog.Title>Saved</LayerDialog.Title>
+            <LayerDialog.Body>Done.</LayerDialog.Body>
+          </LayerDialog.Content>
+        </LayerDialog.Root>
+      </>,
+    );
+    await waitFor(() => expect(document.activeElement).toBe(targetRef.current));
   });
 });
 
