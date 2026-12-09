@@ -414,7 +414,7 @@ function generatePropsFromType(
     // Convert each property
     for (const [propName, propDef] of Object.entries(allProperties)) {
       // Skip internal React props and inherited DOM props we don't want to expose
-      if (shouldSkipProp(propName, CLI_FLAGS)) {
+      if (shouldSkipProp(propName, CLI_FLAGS, config.name)) {
         continue;
       }
 
