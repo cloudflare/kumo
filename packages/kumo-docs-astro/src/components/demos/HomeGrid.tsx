@@ -1,5 +1,6 @@
 import { useState } from "react";
 import {
+  Accordion,
   Autocomplete,
   Badge,
   Banner,
@@ -57,6 +58,7 @@ import {
 } from "@phosphor-icons/react";
 
 const componentRoutes: Record<string, string> = {
+  accordion: "/components/accordion",
   badge: "/components/badge",
   banner: "/components/banner",
   breadcrumbs: "/components/breadcrumbs",
@@ -364,6 +366,28 @@ export function HomeGrid() {
             <DropdownMenu.Item>Pages</DropdownMenu.Item>
           </DropdownMenu.Content>
         </DropdownMenu>
+      ),
+    },
+    {
+      name: "Accordion",
+      id: "accordion",
+      Component: (
+        <div className="w-56">
+          <Accordion.Root variant="card" size="sm" defaultValue={["item-1"]}>
+            <Accordion.Item value="item-1">
+              <Accordion.Header>
+                <Accordion.Trigger>What is Kumo?</Accordion.Trigger>
+              </Accordion.Header>
+              <Accordion.Panel>Cloudflare's design system.</Accordion.Panel>
+            </Accordion.Item>
+            <Accordion.Item value="item-2">
+              <Accordion.Header>
+                <Accordion.Trigger>Is it accessible?</Accordion.Trigger>
+              </Accordion.Header>
+              <Accordion.Panel>Built on Base UI primitives.</Accordion.Panel>
+            </Accordion.Item>
+          </Accordion.Root>
+        </div>
       ),
     },
     {
