@@ -8,8 +8,13 @@ baseUIComponent: "input"
 
 import ComponentExample from "~/components/docs/ComponentExample.astro";
 import ComponentSection from "~/components/docs/ComponentSection.astro";
+import ComponentGuidance from "~/components/docs/ComponentGuidance.astro";
+import ComponentAnatomy from "~/components/docs/ComponentAnatomy.astro";
+import ComponentAccessibility from "~/components/docs/ComponentAccessibility.astro";
 import CodeBlock from "~/components/docs/CodeBlock.astro";
 import PropsTable from "~/components/docs/PropsTable.astro";
+import { InputPlayground } from "~/components/docs/ComponentPlaygrounds";
+import { getRegistryVariantControls } from "~/lib/component-registry";
 import {
   InputBasicDemo,
   InputWithLabelDemo,
@@ -28,12 +33,86 @@ import {
   InputControlledOnValueChangeDemo,
 } from "~/components/demos/InputDemo";
 
-{/* Hero Demo */}
+export const inputVariantControls = getRegistryVariantControls("Input", [
+  "size",
+  "variant",
+]);
+
+{/* Playground */}
 
 <ComponentSection>
-  <ComponentExample demo="InputBasicDemo">
-    <InputBasicDemo client:visible />
-  </ComponentExample>
+  <InputPlayground variantControls={inputVariantControls} client:load />
+</ComponentSection>
+
+{/* Use for / Not for */}
+
+<ComponentSection>
+
+## Use for / Not for
+
+<ComponentGuidance
+  useFor={[
+    "Single-line text entry such as names, emails, hostnames, URLs, and search queries.",
+    "Form fields that need a built-in label, helper description, and validation error message.",
+  ]}
+  notFor={[
+    {
+      text: "Multi-line text such as descriptions, JSON, or certificates",
+      alternative: { label: "InputArea", href: "/components/input-area" },
+    },
+    {
+      text: "Picking from a fixed set of known options",
+      alternative: { label: "Select", href: "/components/select" },
+    },
+    {
+      text: "Secrets or API tokens that need a show/hide toggle",
+      alternative: { label: "SensitiveInput", href: "/components/sensitive-input" },
+    },
+    {
+      text: "Choosing from a large filterable list",
+      alternative: { label: "Combobox", href: "/components/combobox" },
+    },
+  ]}
+/>
+
+</ComponentSection>
+
+{/* Anatomy */}
+
+<ComponentSection>
+
+## Anatomy
+
+<ComponentAnatomy
+  code={`import { Input } from "@cloudflare/kumo";
+
+<Input
+  label="Email"
+  description="We'll never share your email."
+  error="Enter a valid email address."
+  placeholder="you@example.com"
+/>`}
+  parts={[
+    {
+      name: "Input",
+      description: "Styled text input primitive. Automatically wraps itself in Field when label, description, or error is provided.",
+      required: true,
+    },
+    {
+      name: "label",
+      description: "Visible field label rendered above the input and wired via htmlFor/id.",
+    },
+    {
+      name: "description",
+      description: "Helper text linked to the input via aria-describedby.",
+    },
+    {
+      name: "error",
+      description: "Validation error string or match object; switches the input to the error variant and announces to assistive tech.",
+    },
+  ]}
+/>
+
 </ComponentSection>
 
 {/* Installation */}
@@ -291,38 +370,23 @@ export default function Example() {
   </div>
 </ComponentSection>
 
-{/* Accessibility */}
+{/* Accessibility and keyboard */}
 
 <ComponentSection>
 
-## Accessibility
+## Accessibility and keyboard
 
-  <div class="space-y-4 text-sm">
-    <div>
+<ComponentAccessibility
+  notes={[
+    "Every Input requires an accessible name via label (recommended), aria-label, or aria-labelledby. Missing accessible names trigger a development warning.",
+    "Do not rely on placeholder alone as a label — placeholders disappear as soon as the user types.",
+    "Passing error automatically sets aria-invalid and links the error message via ARIA attributes so screen readers announce validation feedback.",
+    "Set required={false} to display \"(optional)\" alongside the label without marking the field required.",
+  ]}
+  keyboard={[
+    { keys: ["Tab", "Shift + Tab"], action: "Move focus into and out of the input." },
+    { keys: ["Enter"], action: "Submit the enclosing form (when inside a <form>)." },
+  ]}
+/>
 
-      ### Label Requirement
-
-      <p>
-        Inputs require an accessible name via one of:
-      </p>
-      <ul class="mt-2 ml-4 list-disc space-y-1">
-        <li>`label` prop (recommended)</li>
-        <li>`placeholder` + `aria-label` for bare inputs</li>
-        <li>`aria-labelledby` for custom label association</li>
-      </ul>
-      <p class="mt-2">
-        Missing accessible names trigger console warnings in development.
-      </p>
-    </div>
-    <div>
-
-      ### Error Association
-
-      <p>
-        Error messages are automatically associated with the input via ARIA
-        attributes for screen reader announcement.
-      </p>
-    </div>
-
-  </div>
 </ComponentSection>

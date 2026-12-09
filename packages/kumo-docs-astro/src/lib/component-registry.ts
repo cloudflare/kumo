@@ -13,6 +13,7 @@ import type {
   PropSchema,
   SubComponentSchema,
 } from "@cloudflare/kumo";
+import type { PlaygroundEnumControl } from "./playground-variants";
 
 // Re-export types for convenience
 export type { PropSchema, SubComponentSchema as SubComponentData };
@@ -120,4 +121,45 @@ export function formatDefault(prop: PropSchema): string {
     return String(prop.default);
   }
   return "-";
+}
+
+/**
+ * Derive playground enum controls from the registry's `KUMO_*_VARIANTS`-extracted
+ * enum props for a component (or sub-component like "Dialog.Root").
+ *
+ * When `propNames` is provided, controls are returned in that exact order.
+ * Otherwise, all enum props that have a default value are included.
+ */
+export function getRegistryVariantControls(
+  componentName: string,
+  propNames?: readonly string[],
+): PlaygroundEnumControl[] {
+  const data = getComponentData(componentName);
+  if (!data) return [];
+
+  const names =
+    propNames ??
+    Object.entries(data.props)
+      .filter(([, prop]) => prop.type === "enum" && prop.default !== undefined)
+      .map(([name]) => name);
+
+  const controls: PlaygroundEnumControl[] = [];
+
+  for (const name of names) {
+    const prop = data.props[name];
+    if (!prop || prop.type !== "enum" || !prop.values?.length) continue;
+
+    controls.push({
+      name,
+      type: "enum",
+      options: prop.values.map((value) => ({
+        value,
+        description: prop.descriptions?.[value],
+      })),
+      defaultValue:
+        prop.default !== undefined ? `${prop.default}` : prop.values[0],
+    });
+  }
+
+  return controls;
 }

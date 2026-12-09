@@ -7,7 +7,11 @@ sourceFile: "components/table"
 
 import ComponentExample from "~/components/docs/ComponentExample.astro";
 import ComponentSection from "~/components/docs/ComponentSection.astro";
+import ComponentGuidance from "~/components/docs/ComponentGuidance.astro";
+import ComponentAnatomy from "~/components/docs/ComponentAnatomy.astro";
+import ComponentAccessibility from "~/components/docs/ComponentAccessibility.astro";
 import PropsTable from "~/components/docs/PropsTable.astro";
+import { TablePlayground } from "~/components/docs/ComponentPlaygrounds";
 import {
   TableBasicDemo,
   TableWithCheckboxDemo,
@@ -19,12 +23,101 @@ import {
   TableFullDemo,
 } from "~/components/demos/TableDemo";
 
-{/* Hero Demo */}
+{/* Playground */}
 
 <ComponentSection>
-  <ComponentExample demo="TableBasicDemo">
-    <TableBasicDemo client:visible />
-  </ComponentExample>
+  <TablePlayground client:load />
+</ComponentSection>
+
+{/* Use for / Not for */}
+
+<ComponentSection>
+
+## Use for / Not for
+
+<ComponentGuidance
+  useFor={[
+    "Structured, scannable datasets where users compare values across columns (DNS records, Workers routes, audit logs).",
+    "Tabular views that need row selection, fixed column widths, sticky headers/columns, or TanStack Table integration.",
+  ]}
+  notFor={[
+    {
+      text: "Page layout or aligning arbitrary form controls",
+      alternative: { label: "Grid", href: "/components/grid" },
+    },
+    {
+      text: "Visualizing trends or distributions over time",
+      alternative: { label: "Meter", href: "/components/meter" },
+    },
+    {
+      text: "Empty states without rows — render an empty state inside or in place of the table",
+      alternative: { label: "Empty", href: "/components/empty" },
+    },
+  ]}
+/>
+
+</ComponentSection>
+
+{/* Anatomy */}
+
+<ComponentSection>
+
+## Anatomy
+
+<ComponentAnatomy
+  code={`import { Table } from "@cloudflare/kumo";
+
+<Table layout="auto">
+  <Table.Header>
+    <Table.Row>
+      <Table.CheckHead aria-label="Select all" />
+      <Table.Head>Name</Table.Head>
+    </Table.Row>
+  </Table.Header>
+  <Table.Body>
+    <Table.Row>
+      <Table.CheckCell aria-label="Select row" />
+      <Table.Cell>api-gateway</Table.Cell>
+    </Table.Row>
+  </Table.Body>
+</Table>`}
+  parts={[
+    {
+      name: "Table",
+      description: "Root <table> element supporting auto and fixed layouts.",
+      required: true,
+    },
+    {
+      name: "Table.Header",
+      description: "<thead> wrapper supporting default or compact header density and sticky positioning.",
+      required: true,
+    },
+    {
+      name: "Table.Body",
+      description: "<tbody> container for data rows.",
+      required: true,
+    },
+    {
+      name: "Table.Row",
+      description: "<tr> element supporting default striped and selected row variants.",
+      required: true,
+    },
+    {
+      name: "Table.Head / Table.Cell",
+      description: "<th> and <td> cells with optional sticky=\"left\" or sticky=\"right\" pinning.",
+      required: true,
+    },
+    {
+      name: "Table.CheckHead / Table.CheckCell",
+      description: "Selection checkbox cells for select-all and per-row selection.",
+    },
+    {
+      name: "Table.ResizeHandle",
+      description: "Draggable column resize handle for use with TanStack Table.",
+    },
+  ]}
+/>
+
 </ComponentSection>
 
 {/* Installation */}
@@ -298,31 +391,22 @@ function DataTable({ data, columns }) {
 
 </ComponentSection>
 
-{/* Accessibility */}
+{/* Accessibility and keyboard */}
 
 <ComponentSection>
 
-## Accessibility
+## Accessibility and keyboard
 
-### Semantic HTML
-
-<p>
-  Table uses semantic `<table>`, `<thead>`, `<tbody>`, `<th>`, and `<td>` elements for proper screen reader navigation.
-</p>
-
-### Checkbox Labels
-
-<p>
-  Always provide `aria-label` for `Table.CheckHead` and `Table.CheckCell` to
-  describe their purpose.
-</p>
-
-### Keyboard Navigation
-
-<p>
-  <kbd class="rounded bg-kumo-control px-1.5 py-0.5">Tab</kbd> moves focus
-  through interactive elements. Checkboxes respond to{" "}
-  <kbd class="rounded bg-kumo-control px-1.5 py-0.5">Space</kbd>.
-</p>
+<ComponentAccessibility
+  notes={[
+    "Uses semantic <table>, <thead>, <tbody>, <th>, and <td> elements so screen readers can announce row and column headers.",
+    "Always provide an aria-label on Table.CheckHead (e.g. \"Select all rows\") and Table.CheckCell (identifying the row).",
+    "Wrap horizontally scrolling tables in a focusable or overflow-x-auto container so keyboard users can reach off-screen columns.",
+  ]}
+  keyboard={[
+    { keys: ["Tab", "Shift + Tab"], action: "Move focus across interactive controls inside cells (checkboxes, links, buttons)." },
+    { keys: ["Space"], action: "Toggle a focused Table.CheckHead or Table.CheckCell checkbox." },
+  ]}
+/>
 
 </ComponentSection>

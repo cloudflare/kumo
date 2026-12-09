@@ -8,7 +8,11 @@ baseUIComponent: "switch"
 
 import ComponentExample from "~/components/docs/ComponentExample.astro";
 import ComponentSection from "~/components/docs/ComponentSection.astro";
+import ComponentGuidance from "~/components/docs/ComponentGuidance.astro";
+import ComponentAnatomy from "~/components/docs/ComponentAnatomy.astro";
+import ComponentAccessibility from "~/components/docs/ComponentAccessibility.astro";
 import PropsTable from "~/components/docs/PropsTable.astro";
+import { SwitchPlayground } from "~/components/docs/ComponentPlaygrounds";
 import {
   SwitchBasicDemo,
   SwitchOffDemo,
@@ -24,12 +28,74 @@ import {
   SwitchLegendCustomDemo,
 } from "~/components/demos/SwitchDemo";
 
-{/* Hero Demo */}
+{/* Playground */}
 
 <ComponentSection>
-  <ComponentExample demo="SwitchBasicDemo">
-    <SwitchBasicDemo client:visible />
-  </ComponentExample>
+  <SwitchPlayground client:load />
+</ComponentSection>
+
+{/* Use for / Not for */}
+
+<ComponentSection>
+
+## Use for / Not for
+
+<ComponentGuidance
+  useFor={[
+    "Binary settings that take effect immediately when toggled (such as enabling a feature flag or routing rule).",
+    "Grouped settings panels with shared legend and description (Switch.Group).",
+  ]}
+  notFor={[
+    {
+      text: "Choices that are only applied after clicking a Save or Submit button",
+      alternative: { label: "Checkbox", href: "/components/checkbox" },
+    },
+    {
+      text: "Choosing one option from two or more named modes",
+      alternative: { label: "Radio", href: "/components/radio" },
+    },
+  ]}
+/>
+
+</ComponentSection>
+
+{/* Anatomy */}
+
+<ComponentSection>
+
+## Anatomy
+
+<ComponentAnatomy
+  code={`import { Switch } from "@cloudflare/kumo";
+
+{/* Standalone */}
+<Switch label="Automatic HTTPS rewrites" checked={checked} onCheckedChange={setChecked} />
+
+{/* Grouped */}
+<Switch.Group legend="Security" description="Apply instantly.">
+  <Switch.Item label="Always Use HTTPS" checked={https} onCheckedChange={setHttps} />
+</Switch.Group>`}
+  parts={[
+    {
+      name: "Switch",
+      description: "Standalone two-state toggle (role=\"switch\") with built-in label support and sm/base/lg sizes.",
+      required: true,
+    },
+    {
+      name: "Switch.Group",
+      description: "Fieldset container grouping related switches with a shared legend, description, and error message.",
+    },
+    {
+      name: "Switch.Legend",
+      description: "Composable <legend> element for custom styling or sr-only visibility.",
+    },
+    {
+      name: "Switch.Item",
+      description: "Individual switch control inside a Switch.Group.",
+    },
+  ]}
+/>
+
 </ComponentSection>
 
 {/* Installation */}
@@ -172,6 +238,26 @@ export default function Example() {
 <ComponentExample demo="SwitchLegendCustomDemo">
   <SwitchLegendCustomDemo client:visible />
 </ComponentExample>
+
+</ComponentSection>
+
+{/* Accessibility and keyboard */}
+
+<ComponentSection>
+
+## Accessibility and keyboard
+
+<ComponentAccessibility
+  notes={[
+    "Renders with role=\"switch\" and aria-checked via Base UI Switch.",
+    "Always provide a label prop or aria-label so assistive technology announces what the switch controls.",
+    "Passing a custom id forwards it to the underlying control so clicking the associated label still toggles the switch.",
+  ]}
+  keyboard={[
+    { keys: ["Tab", "Shift + Tab"], action: "Move focus to and from the switch." },
+    { keys: ["Space", "Enter"], action: "Toggle the switch between on and off." },
+  ]}
+/>
 
 </ComponentSection>
 

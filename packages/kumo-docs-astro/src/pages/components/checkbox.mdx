@@ -8,8 +8,12 @@ baseUIComponent: "checkbox"
 
 import ComponentExample from "~/components/docs/ComponentExample.astro";
 import ComponentSection from "~/components/docs/ComponentSection.astro";
+import ComponentGuidance from "~/components/docs/ComponentGuidance.astro";
+import ComponentAnatomy from "~/components/docs/ComponentAnatomy.astro";
+import ComponentAccessibility from "~/components/docs/ComponentAccessibility.astro";
 import CodeBlock from "~/components/docs/CodeBlock.astro";
 import PropsTable from "~/components/docs/PropsTable.astro";
+import { CheckboxPlayground } from "~/components/docs/ComponentPlaygrounds";
 import {
   CheckboxBasicDemo,
   CheckboxDefaultDemo,
@@ -26,12 +30,76 @@ import {
   CheckboxLegendCustomDemo,
 } from "~/components/demos/CheckboxDemo";
 
-{/* Hero Demo */}
+{/* Playground */}
 
 <ComponentSection>
-  <ComponentExample demo="CheckboxBasicDemo">
-    <CheckboxBasicDemo client:visible />
-  </ComponentExample>
+  <CheckboxPlayground client:load />
+</ComponentSection>
+
+{/* Use for / Not for */}
+
+<ComponentSection>
+
+## Use for / Not for
+
+<ComponentGuidance
+  useFor={[
+    "Independent on/off choices submitted as part of a form.",
+    "Multi-select lists where zero, one, or many options can be checked (Checkbox.Group).",
+    "Parent \"select all\" controls that support an indeterminate state.",
+  ]}
+  notFor={[
+    {
+      text: "A single setting that takes effect immediately on toggle",
+      alternative: { label: "Switch", href: "/components/switch" },
+    },
+    {
+      text: "Mutually exclusive choices where only one option can be selected",
+      alternative: { label: "Radio", href: "/components/radio" },
+    },
+  ]}
+/>
+
+</ComponentSection>
+
+{/* Anatomy */}
+
+<ComponentSection>
+
+## Anatomy
+
+<ComponentAnatomy
+  code={`import { Checkbox } from "@cloudflare/kumo";
+
+{/* Standalone */}
+<Checkbox label="Accept terms" checked={checked} onCheckedChange={setChecked} />
+
+{/* Grouped */}
+<Checkbox.Group legend="Notifications" value={values} onValueChange={setValues}>
+  <Checkbox.Item value="email" label="Email" />
+  <Checkbox.Item value="sms" label="SMS" />
+</Checkbox.Group>`}
+  parts={[
+    {
+      name: "Checkbox",
+      description: "Standalone checkbox with built-in horizontal label layout, indeterminate state, and error ring.",
+      required: true,
+    },
+    {
+      name: "Checkbox.Group",
+      description: "Semantic <fieldset> wrapper managing multi-value state, legend, description, error message, and card appearance.",
+    },
+    {
+      name: "Checkbox.Legend",
+      description: "Composable <legend> sub-component when you need custom styling or sr-only visibility.",
+    },
+    {
+      name: "Checkbox.Item",
+      description: "Individual checkbox option inside a Checkbox.Group.",
+    },
+  ]}
+/>
+
 </ComponentSection>
 
 {/* Installation */}
@@ -220,42 +288,22 @@ export default function Example() {
   <PropsTable component="Checkbox.Item" />
 </ComponentSection>
 
-{/* Accessibility */}
+{/* Accessibility and keyboard */}
 
 <ComponentSection>
 
-## Accessibility
+## Accessibility and keyboard
 
-  <div class="space-y-4 text-sm">
-    <div>
+<ComponentAccessibility
+  notes={[
+    "Single checkboxes require a label prop or aria-label; missing accessible names log a warning in development.",
+    "Checkbox.Group renders a semantic <fieldset> and <legend> so screen readers announce the group name alongside each option.",
+    "Use Checkbox.Legend with className=\"sr-only\" when a surrounding heading already labels the group visually.",
+  ]}
+  keyboard={[
+    { keys: ["Tab", "Shift + Tab"], action: "Move focus between checkboxes." },
+    { keys: ["Space"], action: "Toggle the focused checkbox between checked and unchecked." },
+  ]}
+/>
 
-      ### Label Requirement
-
-      <p>
-        Single checkboxes require a `label` prop or `aria-label` for accessibility.
-        Missing labels trigger console warnings in development.
-      </p>
-    </div>
-    <div>
-
-      ### Keyboard Navigation
-
-      <p>
-        <kbd class="rounded bg-kumo-control px-1.5 py-0.5">Space</kbd> toggles
-        the checkbox.
-        <kbd class="rounded bg-kumo-control px-1.5 py-0.5">Tab</kbd> moves focus
-        between checkboxes.
-      </p>
-    </div>
-    <div>
-
-      ### Screen Readers
-
-      <p>
-        Checkbox.Group uses semantic `<fieldset>` and `<legend>` elements for
-        proper grouping announcement.
-      </p>
-    </div>
-
-  </div>
 </ComponentSection>

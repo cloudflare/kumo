@@ -7,7 +7,12 @@ sourceFile: "components/toast"
 
 import ComponentExample from "~/components/docs/ComponentExample.astro";
 import ComponentSection from "~/components/docs/ComponentSection.astro";
+import ComponentGuidance from "~/components/docs/ComponentGuidance.astro";
+import ComponentAnatomy from "~/components/docs/ComponentAnatomy.astro";
+import ComponentAccessibility from "~/components/docs/ComponentAccessibility.astro";
 import PropsTable from "~/components/docs/PropsTable.astro";
+import { ToastPlayground } from "~/components/docs/ComponentPlaygrounds";
+import { getRegistryVariantControls } from "~/lib/component-registry";
 import {
   ToastBasicDemo,
   ToastTitleOnlyDemo,
@@ -24,12 +29,82 @@ import {
   ToastFunctionalUpdateDemo,
 } from "~/components/demos/ToastDemo";
 
-{/* Hero Demo */}
+export const toastVariantControls = getRegistryVariantControls("Toasty", [
+  "variant",
+]);
+
+{/* Playground */}
 
 <ComponentSection>
-  <ComponentExample demo="ToastBasicDemo">
-    <ToastBasicDemo client:visible />
-  </ComponentExample>
+  <ToastPlayground variantControls={toastVariantControls} client:load />
+</ComponentSection>
+
+{/* Use for / Not for */}
+
+<ComponentSection>
+
+## Use for / Not for
+
+<ComponentGuidance
+  useFor={[
+    "Brief, non-blocking feedback after an action completes (saved, copied, deployed, or failed).",
+    "Async status progression via toastManager.promise() for loading, success, and error states.",
+  ]}
+  notFor={[
+    {
+      text: "Persistent warnings or inline page status messages that must remain visible",
+      alternative: { label: "Banner", href: "/components/banner" },
+    },
+    {
+      text: "Confirmations or critical errors that require an explicit user decision",
+      alternative: { label: "Dialog", href: "/components/dialog" },
+    },
+    {
+      text: "Inline field validation errors",
+      alternative: { label: "Input", href: "/components/input" },
+    },
+  ]}
+/>
+
+</ComponentSection>
+
+{/* Anatomy */}
+
+<ComponentSection>
+
+## Anatomy
+
+<ComponentAnatomy
+  code={`import { Toasty, useKumoToastManager } from "@cloudflare/kumo";
+
+// 1. Mount once at the app root
+<Toasty>{children}</Toasty>
+
+// 2. Trigger from any descendant
+const toastManager = useKumoToastManager();
+toastManager.add({
+  title: "Deployment succeeded",
+  description: "Your Worker is live.",
+  variant: "success",
+});`}
+  parts={[
+    {
+      name: "Toasty",
+      description: "Provider and portaled toast viewport mounted once near your application root.",
+      required: true,
+    },
+    {
+      name: "useKumoToastManager()",
+      description: "Hook returning add(), update(), close(), and promise() methods to manage active toasts.",
+      required: true,
+    },
+    {
+      name: "actions",
+      description: "Optional ButtonProps array rendered inside the toast with variant-matched accent colors.",
+    },
+  ]}
+/>
+
 </ComponentSection>
 
 {/* Installation */}
@@ -228,6 +303,27 @@ export function Layout({ children }) {
 <ComponentExample demo="ToastPromiseDemo">
   <ToastPromiseDemo client:visible />
 </ComponentExample>
+
+</ComponentSection>
+
+{/* Accessibility and keyboard */}
+
+<ComponentSection>
+
+## Accessibility and keyboard
+
+<ComponentAccessibility
+  notes={[
+    "Built on Base UI Toast, which announces notifications to screen readers via a live region without stealing keyboard focus.",
+    "Hovering or focusing a toast pauses its auto-dismiss timer so users have time to read or click action buttons.",
+    "Avoid putting essential multi-step workflows inside a toast; if an action must not be missed, use Banner or Dialog.",
+  ]}
+  keyboard={[
+    { keys: ["F6"], action: "Jump focus to the active toast viewport." },
+    { keys: ["Tab", "Shift + Tab"], action: "Move focus between toast action buttons and the close button." },
+    { keys: ["Escape"], action: "Dismiss the focused toast." },
+  ]}
+/>
 
 </ComponentSection>
 
