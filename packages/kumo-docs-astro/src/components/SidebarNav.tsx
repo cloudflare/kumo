@@ -28,6 +28,7 @@ function isActivePath(activePath: string, href: string) {
 const staticPages: NavItem[] = [
   { label: "Home", href: "/" },
   { label: "Installation", href: "/installation" },
+  { label: "Components vs Blocks", href: "/components-vs-blocks" },
   { label: "Contributing", href: "/contributing" },
   { label: "Colors", href: "/colors" },
   { label: "Accessibility", href: "/accessibility" },
@@ -35,6 +36,7 @@ const staticPages: NavItem[] = [
   { label: "CLI", href: "/cli" },
   { label: "Design skill", href: "/skill" },
   { label: "Registry", href: "/registry" },
+  { label: "Streaming UI", href: "/streaming" },
   { label: "Changelog", href: "/changelog" },
 ];
 
