@@ -56,6 +56,10 @@
       "types": "./dist/code/server.d.ts",
       "import": "./dist/code/server.js"
     },
+    "./components/accordion": {
+      "types": "./dist/components/accordion.d.ts",
+      "import": "./dist/components/accordion.js"
+    },
     "./components/autocomplete": {
       "types": "./dist/components/autocomplete.d.ts",
       "import": "./dist/components/autocomplete.js"

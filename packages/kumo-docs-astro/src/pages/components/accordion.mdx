@@ -1,0 +1,175 @@
+---
+layout: ~/layouts/MdxDocLayout.astro
+title: "Accordion"
+description: "Stacked disclosure sections with coordinated open state and animated panels."
+sourceFile: "components/accordion"
+baseUIComponent: "accordion"
+---
+
+import ComponentExample from "~/components/docs/ComponentExample.astro";
+import ComponentSection from "~/components/docs/ComponentSection.astro";
+import PropsTable from "~/components/docs/PropsTable.astro";
+import {
+  AccordionBasicDemo,
+  AccordionVariantsDemo,
+  AccordionSizesDemo,
+  AccordionMultipleDemo,
+  AccordionControlledDemo,
+  AccordionDisabledDemo,
+} from "~/components/demos/AccordionDemo";
+
+{/* Hero Demo */}
+
+<ComponentSection>
+  <ComponentExample demo="AccordionBasicDemo">
+    <AccordionBasicDemo client:load />
+  </ComponentExample>
+</ComponentSection>
+
+{/* When to use */}
+
+<ComponentSection>
+
+## When to use
+
+- **Use Accordion** for stacked, related disclosure sections such as FAQs, settings groups, and grouped details.
+- **Use [Collapsible](/components/collapsible)** for a single standalone show/hide section.
+- **Use [Tabs](/components/tabs)** for peer views where one panel should always be visible.
+
+</ComponentSection>
+
+{/* Installation */}
+
+<ComponentSection>
+
+## Installation
+
+### Barrel
+
+```tsx
+import { Accordion } from "@cloudflare/kumo";
+```
+
+### Granular
+
+```tsx
+import { Accordion } from "@cloudflare/kumo/components/accordion";
+```
+
+</ComponentSection>
+
+{/* Usage */}
+
+<ComponentSection>
+
+## Usage
+
+`Accordion` wraps [Base UI's Accordion](https://base-ui.com/react/components/accordion) with Kumo styling and compound parts: `Root > Item > (Header > Trigger) + Panel`.
+
+```tsx
+import { Accordion } from "@cloudflare/kumo";
+
+export default function Example() {
+  return (
+    <Accordion.Root defaultValue={["what-is-kumo"]}>
+      <Accordion.Item value="what-is-kumo">
+        <Accordion.Header>
+          <Accordion.Trigger>What is Kumo?</Accordion.Trigger>
+        </Accordion.Header>
+        <Accordion.Panel>
+          Kumo is Cloudflare's design system built on Base UI and Tailwind CSS v4.
+        </Accordion.Panel>
+      </Accordion.Item>
+    </Accordion.Root>
+  );
+}
+```
+
+</ComponentSection>
+
+{/* Examples */}
+
+<ComponentSection>
+
+## Examples
+
+### Variants
+
+Choose between `default` (hairline dividers), `card` (one grouped card surface), and `separated` (individual cards).
+
+<ComponentExample demo="AccordionVariantsDemo">
+  <AccordionVariantsDemo client:visible />
+</ComponentExample>
+
+### Sizes
+
+Use `size="sm"` for dense dashboard panels.
+
+<ComponentExample demo="AccordionSizesDemo">
+  <AccordionSizesDemo client:visible />
+</ComponentExample>
+
+### Multiple Open
+
+Pass `multiple` to allow more than one section to stay expanded at the same time.
+
+<ComponentExample demo="AccordionMultipleDemo">
+  <AccordionMultipleDemo client:visible />
+</ComponentExample>
+
+### Controlled
+
+Pass `value` and `onValueChange` to control which items are open. Values are always arrays, even when `multiple` is `false`.
+
+<ComponentExample demo="AccordionControlledDemo">
+  <AccordionControlledDemo client:visible />
+</ComponentExample>
+
+### Disabled
+
+Set `disabled` on an individual `Accordion.Item` (or on `Accordion.Root` to disable every item).
+
+<ComponentExample demo="AccordionDisabledDemo">
+  <AccordionDisabledDemo client:visible />
+</ComponentExample>
+
+</ComponentSection>
+
+{/* Accessibility */}
+
+<ComponentSection>
+
+## Accessibility
+
+- **Keyboard**: <kbd>Tab</kbd> / <kbd>Shift+Tab</kbd> moves between triggers and focusable elements inside open panels; <kbd>Enter</kbd> and <kbd>Space</kbd> toggle the focused item.
+- **Heading outline**: `Accordion.Header` renders an `<h3>` by default. Use Base UI's `render` prop (e.g. `render={<h2 />}`) when your page outline needs a different heading level.
+- **Reduced motion**: Panel height and caret rotation transitions automatically disable under `prefers-reduced-motion: reduce`.
+- **Disabled items**: Disabled triggers use the native `disabled` attribute so keyboard navigation skips them.
+
+</ComponentSection>
+
+{/* Sub-components */}
+
+<ComponentSection>
+
+## Sub-components
+
+| Component | Description |
+|-----------|-------------|
+| `Accordion.Root` | Coordinates open state, `variant`, and `size` across all items. |
+| `Accordion.Item` | Groups an `Accordion.Header` and `Accordion.Panel` with a `value`. |
+| `Accordion.Header` | Heading element (`<h3>` by default) wrapping the trigger. |
+| `Accordion.Trigger` | Full-width button with a rotating caret indicator (`indicator={null}` to hide). |
+| `Accordion.Panel` | Height-animated collapsible body for the item content. |
+
+</ComponentSection>
+
+{/* API Reference */}
+
+<ComponentSection>
+
+## API Reference
+
+<PropsTable component="Accordion" />
+
+</ComponentSection>
