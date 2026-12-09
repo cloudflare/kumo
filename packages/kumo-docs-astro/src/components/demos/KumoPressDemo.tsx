@@ -315,26 +315,32 @@ function WPTopBar({
           size="sm"
           className="w-[200px]"
         />
-        <Tooltip content={darkMode ? "Light mode" : "Dark mode"}>
-          <Button
-            variant="ghost"
-            size="sm"
-            shape="square"
-            aria-label={darkMode ? "Light mode" : "Dark mode"}
-            onClick={onToggleDarkMode}
-          >
-            {darkMode ? <Sun size={16} /> : <Moon size={16} />}
-          </Button>
+        <Tooltip
+          content={darkMode ? "Light mode" : "Dark mode"}
+          render={
+            <Button
+              variant="ghost"
+              size="sm"
+              shape="square"
+              aria-label={darkMode ? "Light mode" : "Dark mode"}
+              onClick={onToggleDarkMode}
+            />
+          }
+        >
+          {darkMode ? <Sun size={16} /> : <Moon size={16} />}
         </Tooltip>
-        <Tooltip content="View site">
-          <Button
-            variant="ghost"
-            size="sm"
-            shape="square"
-            aria-label="View site"
-          >
-            <Eye size={16} />
-          </Button>
+        <Tooltip
+          content="View site"
+          render={
+            <Button
+              variant="ghost"
+              size="sm"
+              shape="square"
+              aria-label="View site"
+            />
+          }
+        >
+          <Eye size={16} />
         </Tooltip>
         <Button
           variant="ghost"
@@ -554,11 +560,14 @@ export function KumoPressDemo() {
                       <Table.Head>Tags</Table.Head>
                       <Table.Head>
                         <span className="flex items-center gap-1">
-                          <ChatCircle size={14} />
+                          <ChatCircle size={14} aria-hidden="true" />
+                          <span className="sr-only">Comments</span>
                         </span>
                       </Table.Head>
                       <Table.Head>Date</Table.Head>
-                      <Table.Head />
+                      <Table.Head>
+                        <span className="sr-only">Actions</span>
+                      </Table.Head>
                     </Table.Row>
                   </Table.Header>
                   <Table.Body>

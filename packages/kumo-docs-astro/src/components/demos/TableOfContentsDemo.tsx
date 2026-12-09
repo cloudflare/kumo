@@ -148,7 +148,7 @@ const scrollspySections = [
  * item follows; click an item to jump.
  */
 export function TableOfContentsScrollspyDemo() {
-  const [root, setRoot] = useState<HTMLDivElement | null>(null);
+  const [root, setRoot] = useState<HTMLElement | null>(null);
 
   const { activeId, selectSection } = useTableOfContentsActiveId({
     ids: scrollspySections.map((s) => s.id),
@@ -180,8 +180,11 @@ export function TableOfContentsScrollspyDemo() {
           </TableOfContents.List>
         </TableOfContents>
       </div>
-      <div
+      <section
         ref={setRoot}
+        aria-label="Scrollable article content"
+        // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- scrollable region needs keyboard access
+        tabIndex={0}
         className="h-64 flex-1 overflow-y-auto rounded-lg border border-kumo-hairline p-4"
       >
         {scrollspySections.map((section) => (
@@ -202,7 +205,7 @@ export function TableOfContentsScrollspyDemo() {
           </section>
         ))}
         <div className="h-40" />
-      </div>
+      </section>
     </div>
   );
 }

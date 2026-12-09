@@ -294,7 +294,7 @@ export function BannerCompactWithCtaDemo() {
       action={
         <>
           <Banner.Action>Manage DNS</Banner.Action>
-          <Banner.Action variant="ghost">
+          <Banner.Action variant="ghost" aria-label="Dismiss">
             <X />
           </Banner.Action>
         </>
