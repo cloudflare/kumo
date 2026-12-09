@@ -436,7 +436,7 @@ function _RadioItem<T = string>(
           value={value}
           disabled={disabled}
           className={cn(
-            "relative mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-0 bg-kumo-base ring focus:ring-kumo-focus focus:outline-hidden focus-visible:ring-2 focus-visible:ring-kumo-brand",
+            "relative mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-0 bg-kumo-base ring focus:ring-kumo-focus focus:outline-hidden focus-visible:ring-(length:--kumo-ring-width-focus) focus-visible:ring-kumo-brand",
             variant === "error" ? "ring-kumo-danger" : "ring-kumo-line",
             !disabled &&
               variant !== "error" &&
@@ -482,10 +482,10 @@ function _RadioItem<T = string>(
           variant === "error" ? "ring-kumo-danger" : "ring-kumo-line",
           !disabled &&
             variant !== "error" &&
-            "group-hover:ring-kumo-hairline focus:ring-2 focus:ring-kumo-focus focus-visible:ring-2 focus-visible:ring-kumo-brand focus-visible:outline-offset-3",
+            "group-hover:ring-kumo-hairline focus:ring-(length:--kumo-ring-width-focus) focus:ring-kumo-focus focus-visible:ring-(length:--kumo-ring-width-focus) focus-visible:ring-kumo-brand focus-visible:outline-offset-3",
           !disabled &&
             variant === "error" &&
-            "focus:ring-2 focus:ring-kumo-focus focus-visible:ring-2 focus-visible:ring-kumo-brand focus-visible:outline-offset-3",
+            "focus:ring-(length:--kumo-ring-width-focus) focus:ring-kumo-focus focus-visible:ring-(length:--kumo-ring-width-focus) focus-visible:ring-kumo-brand focus-visible:outline-offset-3",
           "data-checked:bg-kumo-contrast",
         )}
       >
@@ -596,7 +596,7 @@ function RadioGroup<Value = string>({
           data-kumo-part="items"
           className={cn(
             appearance === "segmented"
-              ? "inline-flex w-max flex-row flex-nowrap items-center self-start rounded-lg bg-kumo-control shadow-xs ring ring-kumo-line"
+              ? "inline-flex w-max flex-row flex-nowrap items-center self-start rounded-(--radius-kumo-control) bg-kumo-control shadow-(--shadow-kumo-control) ring ring-kumo-line"
               : orientation === "vertical"
                 ? appearance === "card"
                   ? "flex flex-col overflow-hidden rounded-lg ring ring-kumo-line"

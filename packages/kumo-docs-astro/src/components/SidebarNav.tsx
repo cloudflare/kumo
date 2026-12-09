@@ -30,6 +30,7 @@ const staticPages: NavItem[] = [
   { label: "Installation", href: "/installation" },
   { label: "Contributing", href: "/contributing" },
   { label: "Colors", href: "/colors" },
+  { label: "Tokens", href: "/tokens" },
   { label: "Accessibility", href: "/accessibility" },
   { label: "Figma Resources", href: "/figma" },
   { label: "CLI", href: "/cli" },

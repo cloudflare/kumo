@@ -305,3 +305,23 @@ Conditionally rendering dialogs disables their open/close animation. Use the `op
   </Dialog.Root>
 )}
 ```
+
+### `kumo-tokens` Use Kumo tokens for control sizes, radius, rings, shadows, and motion
+
+When building custom controls or surfaces alongside Kumo, use Kumo's formalized CSS tokens (`--spacing-kumo-control-*`, `--radius-kumo-*`, `--kumo-ring-width-*`, `--shadow-kumo-*`, `--kumo-duration-*`, `--ease-kumo-drawer`, `--font-weight-kumo-*`, `--kumo-z-*`) instead of raw Tailwind sizes or arbitrary values.
+
+**Good**
+
+```tsx
+<button className="h-(--spacing-kumo-control-base) rounded-(--radius-kumo-control) font-(weight:--font-weight-kumo-emphasis) shadow-(--shadow-kumo-control) duration-(--kumo-duration-fast) focus-visible:ring-(length:--kumo-ring-width-focus) focus-visible:ring-kumo-brand">
+  Deploy
+</button>
+```
+
+**Avoid**
+
+```tsx
+<button className="h-9 rounded-lg font-medium shadow-xs duration-150 focus-visible:ring-2 focus-visible:ring-kumo-brand">
+  Deploy
+</button>
+```

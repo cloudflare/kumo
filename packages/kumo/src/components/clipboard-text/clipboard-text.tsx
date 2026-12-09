@@ -150,7 +150,7 @@ function AnchoredToasts() {
               toast={toast}
               className={cn(
                 "flex origin-[var(--transform-origin)] flex-col rounded-md bg-kumo-base px-3 py-1.5 font-sans text-xs text-kumo-default",
-                "shadow-lg outline outline-kumo-line",
+                "shadow-(--shadow-kumo-overlay) outline outline-kumo-line",
                 updateKey > 0 && "animate-clipboard-toast-bump",
               )}
             >
@@ -314,16 +314,16 @@ export const ClipboardText = forwardRef<HTMLDivElement, ClipboardTextProps>(
         size={sizeConfig.buttonSize}
         variant="ghost"
         className={cn(
-          "relative isolate overflow-hidden rounded-l-none rounded-r-[inherit] border-l! border-kumo-line! px-3 transition-all duration-200",
+          "relative isolate overflow-hidden rounded-l-none rounded-r-[inherit] border-l! border-kumo-line! px-3 transition-all duration-(--kumo-duration-base)",
           "focus:ring-kumo-focus/50 focus:ring-inset",
-          "focus-visible:ring-2 focus-visible:ring-kumo-brand focus-visible:ring-inset",
+          "focus-visible:ring-(length:--kumo-ring-width-focus) focus-visible:ring-kumo-brand focus-visible:ring-inset",
         )}
         onClick={copyToClipboard}
         aria-label={copyAction}
       >
         <span
           className={cn(
-            "flex items-center gap-1 transition-all duration-200",
+            "flex items-center gap-1 transition-all duration-(--kumo-duration-base)",
             copied
               ? clipboardTextAnimations.slide.animate
               : clipboardTextAnimations.slide.initial,
@@ -333,7 +333,7 @@ export const ClipboardText = forwardRef<HTMLDivElement, ClipboardTextProps>(
         </span>
         <span
           className={cn(
-            "flex items-center justify-center transition-all duration-200",
+            "flex items-center justify-center transition-all duration-(--kumo-duration-base)",
             copied
               ? clipboardTextAnimations.slide.end
               : clipboardTextAnimations.slide.animate,
@@ -351,7 +351,7 @@ export const ClipboardText = forwardRef<HTMLDivElement, ClipboardTextProps>(
         className={cn(
           "rounded-none border-l! border-kumo-line! px-3",
           "focus:ring-kumo-focus/50 focus:ring-inset",
-          "focus-visible:ring-2 focus-visible:ring-kumo-brand focus-visible:ring-inset",
+          "focus-visible:ring-(length:--kumo-ring-width-focus) focus-visible:ring-kumo-brand focus-visible:ring-inset",
         )}
         onClick={() => setRevealed((value) => !value)}
         aria-label={revealed ? hideAction : revealAction}
@@ -391,7 +391,7 @@ export const ClipboardText = forwardRef<HTMLDivElement, ClipboardTextProps>(
                   <Tooltip.Popup
                     className={cn(
                       "flex origin-[var(--transform-origin)] flex-col rounded-md bg-kumo-base px-3 py-1.5 text-xs text-kumo-default",
-                      "shadow-md outline outline-kumo-line",
+                      "shadow-(--shadow-kumo-popover) outline outline-kumo-line",
                     )}
                   >
                     {tooltipText}

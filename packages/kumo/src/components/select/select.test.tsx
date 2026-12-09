@@ -16,7 +16,7 @@ describe("Select", () => {
 
       const trigger = container.querySelector('[role="combobox"]');
       expect(trigger).toBeTruthy();
-      expect(trigger?.className).toContain("h-5");
+      expect(trigger?.className).toContain("h-(--spacing-kumo-control-xs)");
       expect(trigger?.className).toContain("px-1.5");
       expect(trigger?.className).toContain("text-xs");
     });

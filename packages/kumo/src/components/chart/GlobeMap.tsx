@@ -582,7 +582,7 @@ export const GlobeMap = forwardRef<HTMLDivElement, GlobeMapProps>(
         {tooltip ? (
           <div
             role="tooltip"
-            className="pointer-events-none absolute z-10 flex -translate-x-1/2 -translate-y-full flex-col gap-0.5 rounded-lg border border-kumo-line bg-kumo-base px-2 py-1.5 text-xs text-kumo-default shadow-lg"
+            className="pointer-events-none absolute z-10 flex -translate-x-1/2 -translate-y-full flex-col gap-0.5 rounded-(--radius-kumo-card) border border-kumo-line bg-kumo-base px-2 py-1.5 text-xs text-kumo-default shadow-(--shadow-kumo-overlay)"
             style={{ left: tooltip.x, top: tooltip.y - 8 }}
           >
             <strong>{tooltip.name}</strong>

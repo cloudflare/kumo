@@ -176,7 +176,7 @@ export const FlowNode = forwardRef<HTMLElement, FlowNodeProps>(
       element = (
         <li
           ref={mergedRef}
-          className="absolute cursor-default rounded-md bg-kumo-base px-3 py-2 shadow ring ring-kumo-line"
+          className="absolute cursor-default rounded-md bg-kumo-base px-3 py-2 shadow-(--shadow-kumo-elevated) ring ring-kumo-line"
           style={positionStyle}
           data-node-index={index}
           data-node-id={id}
