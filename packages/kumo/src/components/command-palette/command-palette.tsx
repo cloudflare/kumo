@@ -353,7 +353,7 @@ function Item<T>({
       onClick={onClick}
       className={cn(
         "group flex w-full items-center gap-3 px-2 py-1.5 text-left text-base transition-colors",
-        "cursor-pointer data-[highlighted]:bg-kumo-overlay",
+        "cursor-pointer data-[highlighted]:bg-kumo-fill",
         "rounded-lg",
         disabled && "cursor-default opacity-50",
         className,
@@ -496,7 +496,7 @@ function ResultItem<T>({
         "group flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left transition-colors",
         nonInteractive
           ? "cursor-default"
-          : "cursor-pointer data-[highlighted]:bg-kumo-overlay",
+          : "cursor-pointer data-[highlighted]:bg-kumo-fill",
       )}
     >
       {icon && (
@@ -738,6 +738,11 @@ function PanelInput({
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLInputElement>) => {
+      // Leave keys to an IME that is still composing (keyCode 229 covers Safari).
+      // Checked before the consumer handler so custom Escape/Backspace logic
+      // doesn't fire when the user is only cancelling a conversion.
+      if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+
       // Let consumer handle first (e.g., for custom Escape/Backspace behavior)
       onKeyDownProp?.(e);
       if (e.defaultPrevented) return;

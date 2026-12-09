@@ -1,5 +1,11 @@
 import { describe, expect, it, vi } from "vite-plus/test";
-import { render, screen, waitFor } from "@testing-library/react";
+import {
+  createEvent,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { CommandPalette } from "./command-palette";
 import { Autocomplete } from "@base-ui/react/autocomplete";
@@ -167,6 +173,71 @@ describe("CommandPalette", () => {
         });
       }
     });
+
+    it("calls onOpenChange(false) when Escape is pressed in the input", () => {
+      const onOpenChange = vi.fn();
+      renderCommandPalette({ open: true, onOpenChange });
+      const input = screen.getByPlaceholderText("Search commands...");
+
+      const event = createEvent.keyDown(input, {
+        key: "Escape",
+        cancelable: true,
+      });
+      fireEvent(input, event);
+
+      expect(onOpenChange).toHaveBeenCalledWith(false);
+      expect(event.defaultPrevented).toBe(true);
+    });
+
+    it.each([
+      ["isComposing", false, { isComposing: true }],
+      // Safari fires compositionend before keydown, so only keyCode 229 is set.
+      ["keyCode 229", true, { keyCode: 229 }],
+    ])(
+      "keeps the dialog open on Escape while an IME is composing (%s)",
+      (_, endsFirst, init) => {
+        const onOpenChange = vi.fn();
+        renderCommandPalette({ open: true, onOpenChange });
+        const input = screen.getByPlaceholderText("Search commands...");
+
+        fireEvent.compositionStart(input);
+        if (endsFirst) fireEvent.compositionEnd(input);
+        const event = createEvent.keyDown(input, {
+          key: "Escape",
+          cancelable: true,
+          ...init,
+        });
+        fireEvent(input, event);
+
+        expect(onOpenChange).not.toHaveBeenCalled();
+        expect(event.defaultPrevented).toBe(false);
+      },
+    );
+
+    it("does not call the consumer onKeyDown while an IME is composing", () => {
+      const onKeyDown = vi.fn();
+      render(
+        <CommandPalette.Root
+          open
+          onOpenChange={() => {}}
+          items={[]}
+          value=""
+          onValueChange={() => {}}
+        >
+          <CommandPalette.Input
+            placeholder="Search commands..."
+            onKeyDown={onKeyDown}
+          />
+        </CommandPalette.Root>,
+      );
+      const input = screen.getByPlaceholderText("Search commands...");
+
+      fireEvent.keyDown(input, { key: "Escape", isComposing: true });
+      expect(onKeyDown).not.toHaveBeenCalled();
+
+      fireEvent.keyDown(input, { key: "Escape" });
+      expect(onKeyDown).toHaveBeenCalledTimes(1);
+    });
   });
 
   describe("Input", () => {
@@ -271,6 +342,75 @@ describe("CommandPalette", () => {
       const highlight = screen.getByText("Auto");
       expect(highlight.tagName).toBe("MARK");
       expect(highlight.className).toContain("bg-kumo-warning/50");
+    });
+  });
+
+  describe("Highlight contrast", () => {
+    async function highlightedOption(): Promise<HTMLElement> {
+      const user = userEvent.setup();
+      const input = screen.getByPlaceholderText("Search commands...");
+      await user.click(input);
+      await user.keyboard("{ArrowDown}");
+
+      return waitFor(() => {
+        const highlighted = document.querySelector(
+          '[role="option"][data-highlighted]',
+        );
+        expect(highlighted).toBeInstanceOf(HTMLElement);
+        return highlighted as HTMLElement;
+      });
+    }
+
+    function expectVisibleHighlight(element: HTMLElement) {
+      expect(element.className).toContain("data-[highlighted]:bg-kumo-fill");
+      expect(element.className).not.toContain("bg-kumo-overlay");
+    }
+
+    it("highlighted Item uses bg-kumo-fill and not bg-kumo-overlay", async () => {
+      renderCommandPalette();
+
+      expectVisibleHighlight(await highlightedOption());
+    });
+
+    it("highlighted ResultItem uses bg-kumo-fill and not bg-kumo-overlay", async () => {
+      const onSelect = vi.fn();
+      render(
+        <CommandPalette.Root
+          open
+          onOpenChange={vi.fn()}
+          items={mockGroups}
+          value=""
+          onValueChange={vi.fn()}
+          itemToStringValue={(group: TestGroup) => group.label}
+          onSelect={onSelect}
+          getSelectableItems={getSelectableItems}
+        >
+          <CommandPalette.Input placeholder="Search commands..." />
+          <CommandPalette.List>
+            <Autocomplete.List>
+              {(group: TestGroup) => (
+                <CommandPalette.Group key={group.id} items={group.items}>
+                  <CommandPalette.GroupLabel>
+                    {group.label}
+                  </CommandPalette.GroupLabel>
+                  <Autocomplete.Collection>
+                    {(item: TestItem) => (
+                      <CommandPalette.ResultItem
+                        key={item.id}
+                        title={item.title}
+                        value={item}
+                        onClick={() => onSelect(item, { newTab: false })}
+                      />
+                    )}
+                  </Autocomplete.Collection>
+                </CommandPalette.Group>
+              )}
+            </Autocomplete.List>
+          </CommandPalette.List>
+        </CommandPalette.Root>,
+      );
+
+      expectVisibleHighlight(await highlightedOption());
     });
   });
 
