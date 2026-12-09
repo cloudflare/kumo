@@ -205,6 +205,8 @@ export const COMPONENT_DESCRIPTIONS: Record<string, string> = {
   select: "Displays a list of options for the user to pick from.",
   "sensitive-input":
     "A masked input for sensitive values like API keys and passwords.",
+  separator:
+    "A horizontal or vertical divider with solid and dashed variants and an optional centered label.",
   "skeleton-line": "A skeleton loading placeholder for text content.",
   switch: "A two-state toggle button that can be either on or off.",
   table:

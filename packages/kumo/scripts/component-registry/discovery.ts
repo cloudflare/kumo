@@ -60,6 +60,7 @@ export const CATEGORY_MAP: Record<string, string> = {
   switch: "Input",
   // Layout
   grid: "Layout",
+  separator: "Layout",
   surface: "Layout",
   // Navigation
   "command-palette": "Navigation",
