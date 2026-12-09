@@ -1,0 +1,108 @@
+---
+/**
+ * ComponentGuidance — "Use for / Not for" section for component documentation.
+ *
+ * Precedent: Kumo surface tokens (`bg-kumo-base`, `border-kumo-hairline`) and
+ * semantic status tokens (`text-kumo-success`, `text-kumo-danger`, `text-kumo-link`).
+ */
+
+export interface GuidanceItem {
+  text: string;
+  /** Optional alternative component link for "Not for" items. */
+  alternative?: {
+    label: string;
+    href: string;
+  };
+}
+
+interface Props {
+  useFor: Array<string | GuidanceItem>;
+  notFor: Array<string | GuidanceItem>;
+}
+
+const { useFor, notFor } = Astro.props;
+
+function normalize(item: string | GuidanceItem): GuidanceItem {
+  return typeof item === "string" ? { text: item } : item;
+}
+
+const normalizedUseFor = useFor.map(normalize);
+const normalizedNotFor = notFor.map(normalize);
+---
+
+<div class="not-prose grid grid-cols-1 gap-4 md:grid-cols-2">
+  <div class="rounded-lg border border-kumo-hairline bg-kumo-base p-4">
+    <h3 class="mb-3 flex items-center gap-2 text-sm font-semibold text-kumo-strong">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="16"
+        height="16"
+        fill="currentColor"
+        viewBox="0 0 256 256"
+        class="shrink-0 text-kumo-success"
+        aria-hidden="true"
+      >
+        <path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm45.66,85.66-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32Z"></path>
+      </svg>
+      Use for
+    </h3>
+    <ul class="space-y-2 text-sm leading-relaxed text-kumo-default">
+      {
+        normalizedUseFor.map((item) => (
+          <li class="flex items-start gap-2">
+            <span
+              class="mt-2 size-1.5 shrink-0 rounded-full bg-kumo-success"
+              aria-hidden="true"
+            />
+            <span>{item.text}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  <div class="rounded-lg border border-kumo-hairline bg-kumo-base p-4">
+    <h3 class="mb-3 flex items-center gap-2 text-sm font-semibold text-kumo-strong">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="16"
+        height="16"
+        fill="currentColor"
+        viewBox="0 0 256 256"
+        class="shrink-0 text-kumo-danger"
+        aria-hidden="true"
+      >
+        <path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm37.66,130.34a8,8,0,0,1-11.32,11.32L128,139.31l-26.34,26.35a8,8,0,0,1-11.32-11.32L116.69,128,90.34,101.66a8,8,0,0,1,11.32-11.32L128,116.69l26.34-26.35a8,8,0,0,1,11.32,11.32L139.31,128Z"></path>
+      </svg>
+      Not for
+    </h3>
+    <ul class="space-y-2 text-sm leading-relaxed text-kumo-default">
+      {
+        normalizedNotFor.map((item) => (
+          <li class="flex items-start gap-2">
+            <span
+              class="mt-2 size-1.5 shrink-0 rounded-full bg-kumo-danger"
+              aria-hidden="true"
+            />
+            <span>
+              {item.text}
+              {item.alternative && (
+                <>
+                  {" "}
+                  (use{" "}
+                  <a
+                    href={item.alternative.href}
+                    class="font-medium text-kumo-link hover:underline"
+                  >
+                    {item.alternative.label}
+                  </a>
+                  )
+                </>
+              )}
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</div>

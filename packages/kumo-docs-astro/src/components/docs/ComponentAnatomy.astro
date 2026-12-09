@@ -1,0 +1,62 @@
+---
+/**
+ * ComponentAnatomy — Structural anatomy section for component documentation.
+ *
+ * Displays a minimal JSX composition tree alongside a compact parts reference
+ * table matching `PropsTable.astro`.
+ */
+import CodeBlock from "./CodeBlock.astro";
+
+export interface AnatomyPart {
+  name: string;
+  description: string;
+  required?: boolean;
+}
+
+interface Props {
+  /** Minimal JSX skeleton showing how the component and its parts compose. */
+  code: string;
+  /** Parts or slots documented in structural order. */
+  parts?: AnatomyPart[];
+}
+
+const { code, parts = [] } = Astro.props;
+---
+
+<div class="not-prose space-y-4">
+  <CodeBlock code={code.trim()} lang="tsx" />
+
+  {
+    parts.length > 0 && (
+      <div class="overflow-x-auto rounded-lg border border-kumo-hairline bg-kumo-base">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="border-b border-kumo-hairline bg-kumo-elevated text-kumo-strong">
+              <th class="px-4 py-2.5 text-left text-xs font-semibold">Part</th>
+              <th class="px-4 py-2.5 text-left text-xs font-semibold">Role</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-kumo-hairline">
+            {parts.map((part) => (
+              <tr>
+                <td class="px-4 py-2.5 align-top font-mono text-xs whitespace-nowrap text-kumo-strong">
+                  <code>{part.name}</code>
+                  {part.required && (
+                    <span
+                      class="ml-1.5 inline-flex items-center rounded bg-kumo-tint px-1.5 py-0.5 font-sans text-[11px] font-medium text-kumo-subtle"
+                    >
+                      Required
+                    </span>
+                  )}
+                </td>
+                <td class="px-4 py-2.5 text-xs leading-relaxed text-kumo-default">
+                  {part.description}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    )
+  }
+</div>

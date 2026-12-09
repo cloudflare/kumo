@@ -7,8 +7,13 @@ sourceFile: "components/button"
 
 import ComponentExample from "~/components/docs/ComponentExample.astro";
 import ComponentSection from "~/components/docs/ComponentSection.astro";
+import ComponentGuidance from "~/components/docs/ComponentGuidance.astro";
+import ComponentAnatomy from "~/components/docs/ComponentAnatomy.astro";
+import ComponentAccessibility from "~/components/docs/ComponentAccessibility.astro";
 import CodeBlock from "~/components/docs/CodeBlock.astro";
 import PropsTable from "~/components/docs/PropsTable.astro";
+import { ButtonPlayground } from "~/components/docs/ComponentPlaygrounds";
+import { getRegistryVariantControls } from "~/lib/component-registry";
 import {
   ButtonBasicDemo,
   ButtonPrimaryDemo,
@@ -28,12 +33,85 @@ import {
   ButtonDisabledLinkDemo,
 } from "~/components/demos/ButtonDemo";
 
-{/* Demo */}
+export const buttonVariantControls = getRegistryVariantControls("Button", [
+  "variant",
+  "size",
+  "shape",
+]);
+
+{/* Playground */}
 
 <ComponentSection>
-  <ComponentExample demo="ButtonBasicDemo" vrSection="basic" vrTitle="Basic">
-    <ButtonBasicDemo client:visible />
-  </ComponentExample>
+  <ButtonPlayground variantControls={buttonVariantControls} client:load />
+</ComponentSection>
+
+{/* Use for / Not for */}
+
+<ComponentSection>
+
+## Use for / Not for
+
+<ComponentGuidance
+  useFor={[
+    "In-place actions such as submitting a form, saving changes, opening a dialog, or triggering an API call.",
+    "Icon-only toolbar or card actions using shape=\"square\" or shape=\"circle\" with an aria-label.",
+    "Overlay triggers and close controls via the render prop on Dialog, Popover, or DropdownMenu.",
+  ]}
+  notFor={[
+    {
+      text: "Inline text navigation within prose or sentences",
+      alternative: { label: "Link", href: "/components/link" },
+    },
+    {
+      text: "Static status labels or category chips",
+      alternative: { label: "Badge", href: "/components/badge" },
+    },
+    {
+      text: "Immediate on/off settings toggles",
+      alternative: { label: "Switch", href: "/components/switch" },
+    },
+    {
+      text: "Navigation that should look like a button — use LinkButton instead of Button with an onClick router push",
+    },
+  ]}
+/>
+
+</ComponentSection>
+
+{/* Anatomy */}
+
+<ComponentSection>
+
+## Anatomy
+
+<ComponentAnatomy
+  code={`import { Button } from "@cloudflare/kumo";
+import { PlusIcon } from "@phosphor-icons/react";
+
+<Button variant="primary" size="base" icon={PlusIcon}>
+  Label
+</Button>`}
+  parts={[
+    {
+      name: "Button",
+      description: "Native <button> element supporting variants, sizes, shapes, and loading state.",
+      required: true,
+    },
+    {
+      name: "icon",
+      description: "Optional Phosphor icon component or ReactNode rendered alongside the label (or centered for square/circle shapes).",
+    },
+    {
+      name: "children",
+      description: "Visible button label. Omit only for square/circle icon-only buttons that provide an aria-label.",
+    },
+    {
+      name: "LinkButton",
+      description: "Sibling component for navigation links styled identically to Button.",
+    },
+  ]}
+/>
+
 </ComponentSection>
 
 {/* Installation */}
@@ -75,6 +153,12 @@ export default function Example() {
 <ComponentSection>
 
 ## Examples
+
+### Basic
+
+<ComponentExample demo="ButtonBasicDemo" vrSection="basic" vrTitle="Basic">
+  <ButtonBasicDemo client:visible />
+</ComponentExample>
 
 {/* Variants */}
 
@@ -271,6 +355,27 @@ export default function Example() {
 >
   <ButtonDisabledLinkDemo client:visible />
 </ComponentExample>
+</ComponentSection>
+
+{/* Accessibility and keyboard */}
+
+<ComponentSection>
+
+## Accessibility and keyboard
+
+<ComponentAccessibility
+  notes={[
+    "Icon-only buttons (shape=\"square\" or shape=\"circle\") must provide an aria-label or title so screen readers announce the action.",
+    "When a disabled or loading button has a title prop, Kumo uses aria-disabled instead of native disabled so keyboard users can still focus it and read the tooltip.",
+    "Use LinkButton (rendered as <a>) for navigation instead of attaching navigation handlers to Button.",
+  ]}
+  keyboard={[
+    { keys: ["Tab", "Shift + Tab"], action: "Move focus to and from the button." },
+    { keys: ["Enter"], action: "Activate the focused button." },
+    { keys: ["Space"], action: "Activate the focused button on key release." },
+  ]}
+/>
+
 </ComponentSection>
 
 {/* API Reference */}
