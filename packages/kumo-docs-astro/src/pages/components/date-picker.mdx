@@ -213,19 +213,30 @@ export function DatePickerDropdown() {
   </a>
   . Key props include:
 </p>
-<ul class="mt-4 list-disc list-inside space-y-2">
-  <li>
-    `mode` — `"single" | "multiple" | "range"` — Selection mode (required)
-  </li>
-  <li>`selected` — Currently selected date(s)</li>
-  <li>`onChange` — Callback when selection changes</li>
-  <li>`numberOfMonths` — Number of months to display</li>
-  <li>`disabled` — Dates that cannot be selected</li>
-  <li>`min` / `max` — Min/max selection constraints</li>
-  <li>`footer` — Content rendered below the calendar</li>
-  <li>`locale` — date-fns locale for internationalization</li>
-  <li>`className` — Additional CSS classes</li>
-</ul>
+<PropsTable
+  documentedProps={{
+    mode: {
+      type: '"single" | "multiple" | "range"',
+      description: "Selection mode.",
+      required: true,
+    },
+    selected: {
+      type: "Date | Date[] | DateRange",
+      description: "Currently selected date or dates, depending on mode.",
+    },
+    onChange: {
+      type: "DatePickerProps[\"onChange\"]",
+      description: "Called when the selection changes. The callback type depends on mode.",
+    },
+    numberOfMonths: { type: "number", default: "1", description: "Number of months to display." },
+    disabled: { type: "Matcher | Matcher[]", description: "Dates that cannot be selected." },
+    min: { type: "number", description: "Minimum selection size in multiple or range mode." },
+    max: { type: "number", description: "Maximum selection size in multiple or range mode." },
+    footer: { type: "ReactNode", description: "Content rendered below the calendar." },
+    locale: { type: "Locale", description: "date-fns locale for internationalization." },
+    className: { type: "string", description: "Additional CSS classes." },
+  }}
+/>
 <p class="mt-4 text-kumo-subtle text-sm">
   See the
   <a

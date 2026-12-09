@@ -7,6 +7,7 @@ sourceFile: "code"
 
 import ComponentExample from "~/components/docs/ComponentExample.astro";
 import ComponentSection from "~/components/docs/ComponentSection.astro";
+import PropsTable from "~/components/docs/PropsTable.astro";
 import {
   CodeHighlightedBasicDemo,
   CodeHighlightedTypeScriptDemo,
@@ -546,102 +547,33 @@ import { ShikiProvider, CodeHighlighted } from "@cloudflare/kumo/code";
 
 ### CodeHighlighted Props
 
-<div class="overflow-x-auto">
-  <table class="w-full text-sm">
-    <thead>
-      <tr class="border-b border-kumo-hairline">
-        <th class="py-2 pr-4 text-left font-medium">Prop</th>
-        <th class="py-2 pr-4 text-left font-medium">Type</th>
-        <th class="py-2 pr-4 text-left font-medium">Required</th>
-        <th class="py-2 text-left font-medium">Description</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr class="border-b border-kumo-hairline/50">
-        <td class="py-2 pr-4">
-          <code>code</code>
-        </td>
-        <td class="py-2 pr-4">
-          <code>string</code>
-        </td>
-        <td class="py-2 pr-4">Yes</td>
-        <td class="py-2">Source code to display</td>
-      </tr>
-      <tr class="border-b border-kumo-hairline/50">
-        <td class="py-2 pr-4">
-          <code>lang</code>
-        </td>
-        <td class="py-2 pr-4">
-          <code>string</code>
-        </td>
-        <td class="py-2 pr-4">Yes</td>
-        <td class="py-2">
-          Language identifier (must be in provider's languages)
-        </td>
-      </tr>
-      <tr class="border-b border-kumo-hairline/50">
-        <td class="py-2 pr-4">
-          <code>variant</code>
-        </td>
-        <td class="py-2 pr-4">
-          <code>"default" | "plain"</code>
-        </td>
-        <td class="py-2 pr-4">No</td>
-        <td class="py-2">Visual style of the code block</td>
-      </tr>
-      <tr class="border-b border-kumo-hairline/50">
-        <td class="py-2 pr-4">
-          <code>showLineNumbers</code>
-        </td>
-        <td class="py-2 pr-4">
-          <code>boolean</code>
-        </td>
-        <td class="py-2 pr-4">No</td>
-        <td class="py-2">Display line numbers</td>
-      </tr>
-      <tr class="border-b border-kumo-hairline/50">
-        <td class="py-2 pr-4">
-          <code>highlightLines</code>
-        </td>
-        <td class="py-2 pr-4">
-          <code>number[]</code>
-        </td>
-        <td class="py-2 pr-4">No</td>
-        <td class="py-2">Lines to emphasize (1-indexed)</td>
-      </tr>
-      <tr class="border-b border-kumo-hairline/50">
-        <td class="py-2 pr-4">
-          <code>showCopyButton</code>
-        </td>
-        <td class="py-2 pr-4">
-          <code>boolean</code>
-        </td>
-        <td class="py-2 pr-4">No</td>
-        <td class="py-2">Show copy-to-clipboard button</td>
-      </tr>
-      <tr class="border-b border-kumo-hairline/50">
-        <td class="py-2 pr-4">
-          <code>labels</code>
-        </td>
-        <td class="py-2 pr-4">
-          <code>{"{ copy?: string, copied?: string }"}</code>
-        </td>
-        <td class="py-2 pr-4">No</td>
-        <td class="py-2">Override provider labels for this instance</td>
-      </tr>
-      <tr>
-        <td class="py-2 pr-4">
-          <code>className</code>
-        </td>
-        <td class="py-2 pr-4">
-          <code>string</code>
-        </td>
-        <td class="py-2 pr-4">No</td>
-        <td class="py-2">Additional CSS classes</td>
-      </tr>
-    </tbody>
-  </table>
-</div>
+<PropsTable
+  documentedProps={{
+    code: { type: "string", description: "Source code to display", required: true },
+    lang: {
+      type: "string",
+      description: "Language identifier (must be in provider's languages)",
+      required: true,
+    },
+    variant: {
+      type: '"default" | "plain"',
+      default: '"default"',
+      description: "Visual style of the code block",
+    },
+    showLineNumbers: { type: "boolean", default: "false", description: "Display line numbers" },
+    highlightLines: { type: "number[]", description: "Lines to emphasize (1-indexed)" },
+    showCopyButton: {
+      type: "boolean",
+      default: "false",
+      description: "Show copy-to-clipboard button",
+    },
+    labels: {
+      type: "{ copy?: string, copied?: string }",
+      description: "Override provider labels for this instance",
+    },
+    className: { type: "string", description: "Additional CSS classes" },
+  }}
+/>
 
 ### useShikiHighlighter Return Value
 
