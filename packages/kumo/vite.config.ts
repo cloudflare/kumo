@@ -80,6 +80,10 @@ const packEntries = {
   "components/loader": resolve(__dirname, "src/components/loader/index.ts"),
   "components/menubar": resolve(__dirname, "src/components/menubar/index.ts"),
   "components/meter": resolve(__dirname, "src/components/meter/index.ts"),
+  "components/middle-truncation": resolve(
+    __dirname,
+    "src/components/middle-truncation/index.ts",
+  ),
   "components/pagination": resolve(
     __dirname,
     "src/components/pagination/index.ts",

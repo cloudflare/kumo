@@ -184,6 +184,10 @@
       "types": "./dist/components/meter.d.ts",
       "import": "./dist/components/meter.js"
     },
+    "./components/middle-truncation": {
+      "types": "./dist/components/middle-truncation.d.ts",
+      "import": "./dist/components/middle-truncation.js"
+    },
     "./components/pagination": {
       "types": "./dist/components/pagination.d.ts",
       "import": "./dist/components/pagination.js"
