@@ -106,3 +106,19 @@ describe("Checkbox", () => {
     ).toBeTruthy();
   });
 });
+
+describe("Checkbox", () => {
+  it("marks the form input required", () => {
+    const { container } = render(
+      <form>
+        <Checkbox label="Accept terms" name="terms" required />
+      </form>,
+    );
+
+    const input = container.querySelector<HTMLInputElement>(
+      'input[type="checkbox"]',
+    );
+    expect(input?.required).toBe(true);
+    expect(container.querySelector("form")?.checkValidity()).toBe(false);
+  });
+});
