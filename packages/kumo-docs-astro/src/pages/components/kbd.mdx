@@ -1,0 +1,90 @@
+---
+layout: ~/layouts/MdxDocLayout.astro
+title: "Kbd"
+description: "Displays a keyboard shortcut key or chord with SSR-safe platform-aware modifiers."
+sourceFile: "components/kbd"
+---
+
+import ComponentExample from "~/components/docs/ComponentExample.astro";
+import PropsTable from "~/components/docs/PropsTable.astro";
+import {
+  KbdBasicDemo,
+  KbdVariantsDemo,
+  KbdSizesDemo,
+  KbdPlatformDemo,
+  KbdInContextDemo,
+} from "~/components/demos/KbdDemo";
+
+<ComponentExample demo="KbdBasicDemo">
+  <KbdBasicDemo client:visible />
+</ComponentExample>
+
+## Installation
+
+### Barrel
+
+```tsx
+import { Kbd } from "@cloudflare/kumo";
+```
+
+### Granular
+
+```tsx
+import { Kbd } from "@cloudflare/kumo/components/kbd";
+```
+
+## Usage
+
+```tsx
+import { Kbd } from "@cloudflare/kumo";
+
+export default function Example() {
+  return (
+    <p>
+      Press <Kbd meta>K</Kbd> to search.
+    </p>
+  );
+}
+```
+
+## Examples
+
+### Variants
+
+Use `default` for keycaps on elevated or tinted surfaces, `subtle` for recessed hints, and `ghost` for unbordered shortcuts inside inputs or menus.
+
+<ComponentExample demo="KbdVariantsDemo">
+  <KbdVariantsDemo client:visible />
+</ComponentExample>
+
+### Sizes
+
+<ComponentExample demo="KbdSizesDemo">
+  <KbdSizesDemo client:visible />
+</ComponentExample>
+
+### Platform-aware modifiers
+
+Pass `meta`, `ctrl`, `alt`, or `shift` to render macOS symbols (`⌘`, `⌃`, `⌥`, `⇧`) on Apple platforms and key names joined with `+` (`Ctrl+K`, `Ctrl+Shift+P`) on Windows and Linux.
+
+Platform detection uses `useSyncExternalStore` with a macOS server snapshot, so it is SSR-safe without hydration mismatches or a pre-paint script. Pass `platform="mac"` or `platform="other"` to override detection.
+
+<ComponentExample demo="KbdPlatformDemo">
+  <KbdPlatformDemo client:visible />
+</ComponentExample>
+
+### In context
+
+<ComponentExample demo="KbdInContextDemo">
+  <KbdInContextDemo client:visible />
+</ComponentExample>
+
+## Accessibility
+
+- Renders a semantic `<kbd>` element with `dir="ltr"` so modifier order stays consistent in RTL layouts.
+- On macOS, modifier symbols carry `role="img"` with spoken names (`Command`, `Control`, `Option`, `Shift`).
+- `Kbd` is a visual hint and does not bind keyboard listeners. Add `aria-keyshortcuts` to the interactive control that handles the shortcut (for example `aria-keyshortcuts="Meta+K Control+K"`).
+
+## API Reference
+
+<PropsTable component="Kbd" />

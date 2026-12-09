@@ -62,6 +62,7 @@ const componentItems: NavItem[] = [
   { label: "Input", href: "/components/input" },
   { label: "InputArea", href: "/components/input-area" },
   { label: "InputGroup", href: "/components/input-group" },
+  { label: "Kbd", href: "/components/kbd" },
   { label: "Label", href: "/components/label" },
   { label: "Layer Card", href: "/components/layer-card" },
   { label: "Layer Dialog", href: "/components/layer-dialog" },
