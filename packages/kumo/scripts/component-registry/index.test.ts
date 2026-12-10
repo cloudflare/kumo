@@ -8,6 +8,7 @@
 
 import { describe, it, expect } from "vite-plus/test";
 import { detectComponentExportsFromIndex } from "./discovery.js";
+import { shouldSkipProp } from "./props-filter.js";
 
 // =============================================================================
 // Tests for string transformation utilities
@@ -432,6 +433,20 @@ describe("getExampleSignature", () => {
 // =============================================================================
 // Tests for props filtering utilities
 // =============================================================================
+
+it("documents CloudflareLogo options instead of inherited SVG attributes", () => {
+  const flags = {
+    noCache: false,
+    verbose: false,
+    includeInheritedProps: false,
+  };
+  const props = ["variant", "color", "className", "viewBox", "strokeWidth"];
+
+  expect(
+    props.filter((prop) => !shouldSkipProp(prop, flags, "CloudflareLogo")),
+  ).toEqual(["variant", "color"]);
+  expect(shouldSkipProp("className", flags, "Grid")).toBe(false);
+});
 
 describe("shouldSkipProp", () => {
   // Constants used by the filter
