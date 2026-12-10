@@ -237,7 +237,7 @@ function formatSection(title: string, links: LlmLink[]) {
 const content = [
   "# Kumo",
   "",
-  "> Cloudflare's React component library for building product interfaces.",
+  `> Cloudflare's React component library for building product interfaces. Every page below is plain Markdown. All docs in one file: ${SITE_URL}/llms-full.txt. Agent skills discovery: ${SITE_URL}/.well-known/agent-skills/index.json. Design skill: ${SITE_URL}/skill.md.`,
   "",
   "This file is a curated index for LLMs. It links to markdown versions of Kumo docs pages instead of embedding the full documentation inline.",
   "",

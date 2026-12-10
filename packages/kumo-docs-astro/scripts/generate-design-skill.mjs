@@ -1,7 +1,12 @@
+import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
+
+const SKILL_NAME = "kumo-design";
+const SKILL_DESCRIPTION =
+  "Cloudflare product design guidance. Use when designing, implementing, or reviewing Cloudflare dashboard interfaces, Kumo UI, responsive styling, dialogs, or frontend tests.";
 
 const projectRoot = fileURLToPath(new URL("..", import.meta.url));
 const sourcePath = resolve(
@@ -12,6 +17,10 @@ const outputPaths = [
   resolve(projectRoot, "public/skill.md"),
   resolve(projectRoot, "../../skills/kumo-design/SKILL.md"),
 ];
+const agentSkillsIndexPath = resolve(
+  projectRoot,
+  "public/.well-known/agent-skills/index.json",
+);
 
 function parseDesignTips(sourceText) {
   const sourceFile = ts.createSourceFile(
@@ -248,8 +257,8 @@ function renderDesignSkill(tips) {
   });
 
   return `---
-name: kumo-design
-description: Cloudflare product design guidance. Use when designing, implementing, or reviewing Cloudflare dashboard interfaces, Kumo UI, responsive styling, dialogs, or frontend tests.
+name: ${SKILL_NAME}
+description: ${SKILL_DESCRIPTION}
 ---
 
 # Cloudflare Design
@@ -263,15 +272,42 @@ For code snippets, use \`CodeHighlighted\` from \`@cloudflare/kumo/code\` inside
 ${sections.join("\n\n")}\n`;
 }
 
+function renderAgentSkillsIndex(skillContent) {
+  const digest = createHash("sha256")
+    .update(skillContent, "utf8")
+    .digest("hex");
+  return `${JSON.stringify(
+    {
+      $schema: "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
+      skills: [
+        {
+          name: SKILL_NAME,
+          type: "skill-md",
+          description: SKILL_DESCRIPTION,
+          url: "/skill.md",
+          digest: `sha256:${digest}`,
+        },
+      ],
+    },
+    null,
+    2,
+  )}\n`;
+}
+
 const sourceText = await readFile(sourcePath, "utf8");
 const tips = parseDesignTips(sourceText);
 const skill = renderDesignSkill(tips);
-await Promise.all(
-  outputPaths.map(async (outputPath) => {
+const agentSkillsIndex = renderAgentSkillsIndex(skill);
+await Promise.all([
+  ...outputPaths.map(async (outputPath) => {
     await mkdir(dirname(outputPath), { recursive: true });
     await writeFile(outputPath, skill);
   }),
-);
+  (async () => {
+    await mkdir(dirname(agentSkillsIndexPath), { recursive: true });
+    await writeFile(agentSkillsIndexPath, agentSkillsIndex);
+  })(),
+]);
 console.log(
-  `Generated ${outputPaths.map((outputPath) => relative(projectRoot, outputPath)).join(" and ")} from ${tips.length} design tips.`,
+  `Generated ${[...outputPaths, agentSkillsIndexPath].map((outputPath) => relative(projectRoot, outputPath)).join(", ")} from ${tips.length} design tips.`,
 );
