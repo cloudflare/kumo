@@ -289,6 +289,34 @@ export const ADDITIONAL_COMPONENT_PROPS: Record<
       description: "Minimum value of the meter (default: 0)",
     },
   },
+  Progress: {
+    value: {
+      type: "number | null",
+      description:
+        "Current progress value between min and max. Pass null or omit for an indeterminate progress bar.",
+    },
+    max: {
+      type: "number",
+      description: "Maximum value of the progress bar (default: 100)",
+    },
+    min: {
+      type: "number",
+      description: "Minimum value of the progress bar (default: 0)",
+    },
+    format: {
+      type: "Intl.NumberFormatOptions",
+      description: "Options passed to Intl.NumberFormat to format the value",
+    },
+    locale: {
+      type: "Intl.LocalesArgument",
+      description: "Locale used to format the value",
+    },
+    getAriaValueText: {
+      type: "(formattedValue: string, value: number | null) => string",
+      description:
+        "Returns a human-readable aria-valuetext for the current progress value",
+    },
+  },
   Slider: {
     value: {
       type: "number | readonly number[]",
