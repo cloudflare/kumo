@@ -39,10 +39,6 @@ const packEntries = {
     __dirname,
     "src/components/button-group/index.ts",
   ),
-  "components/date-range-picker": resolve(
-    __dirname,
-    "src/components/date-range-picker/index.ts",
-  ),
   "components/chart": resolve(__dirname, "src/components/chart/index.ts"),
   "components/checkbox": resolve(__dirname, "src/components/checkbox/index.ts"),
   "components/clipboard-text": resolve(
@@ -78,7 +74,6 @@ const packEntries = {
   ),
   "components/label": resolve(__dirname, "src/components/label/index.ts"),
   "components/loader": resolve(__dirname, "src/components/loader/index.ts"),
-  "components/menubar": resolve(__dirname, "src/components/menubar/index.ts"),
   "components/meter": resolve(__dirname, "src/components/meter/index.ts"),
   "components/pagination": resolve(
     __dirname,

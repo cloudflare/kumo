@@ -18,7 +18,6 @@ import { generateCodeBlockComponents } from "./generators/code-block";
 import { generateCollapsibleComponents } from "./generators/collapsible";
 import { generateCommandPaletteComponents } from "./generators/command-palette";
 import { generateComboboxComponents } from "./generators/combobox";
-import { generateDateRangePickerComponents } from "./generators/date-range-picker";
 import { generateDialogComponents } from "./generators/dialog";
 import { generateDropdownComponents } from "./generators/dropdown";
 import { generateEmptyComponents } from "./generators/empty";
@@ -29,7 +28,6 @@ import { generateLabelComponents } from "./generators/label";
 import { generateLinkComponents } from "./generators/link";
 import { generateLoaderComponents } from "./generators/loader";
 import { generateLinkButtonComponents } from "./generators/link-button";
-import { generateMenuBarComponents } from "./generators/menubar";
 import { generateMeterComponents } from "./generators/meter";
 
 import { generatePaginationComponents } from "./generators/pagination";
@@ -241,13 +239,6 @@ figma.ui.onmessage = async (msg: { type: string }) => {
           },
         },
         {
-          name: "DateRangePicker",
-          execute: async (page, y) => {
-            const result = await generateDateRangePickerComponents(page, y);
-            return { nextY: result };
-          },
-        },
-        {
           name: "Dialog",
           execute: async (page, y) => {
             const result = await generateDialogComponents(page, y);
@@ -314,13 +305,6 @@ figma.ui.onmessage = async (msg: { type: string }) => {
           name: "Loader",
           execute: async (page, y) => {
             const result = await generateLoaderComponents(page, y);
-            return { nextY: result };
-          },
-        },
-        {
-          name: "MenuBar",
-          execute: async (page, y) => {
-            const result = await generateMenuBarComponents(page, y);
             return { nextY: result };
           },
         },

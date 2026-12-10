@@ -13,9 +13,9 @@
  * - **Action:** Button, ClipboardText, InlineCopyText
  * - **Display:** Badge, Breadcrumbs, Code, Empty, LayerCard, Meter, Surface (deprecated), Text
  * - **Feedback:** Banner, Loader, Toast
- * - **Input:** Checkbox, Combobox, DateRangePicker, Field, Input, Radio, Select, SensitiveInput, Switch
+ * - **Input:** Checkbox, Combobox, Field, Input, Radio, Select, SensitiveInput, Switch
  * - **Layout:** Grid, Surface
- * - **Navigation:** CommandPalette, MenuBar (deprecated), Pagination, Tabs
+ * - **Navigation:** CommandPalette, Pagination, Tabs
  * - **Overlay:** Dialog, DropdownMenu, Popover, Tooltip
  * - **Other:** Label, Link
  *
@@ -39,10 +39,6 @@ export {
   type ButtonProps,
   type LinkButtonProps,
 } from "./components/button";
-/**
- * @deprecated Use {@link DatePicker} with `mode="range"` instead.
- */
-export { DateRangePicker } from "./components/date-range-picker";
 export {
   Checkbox,
   type CheckboxProps,
@@ -135,10 +131,6 @@ export {
   type DeleteResourceProps,
 } from "./blocks/delete-resource";
 export { Loader, SkeletonLine } from "./components/loader";
-/**
- * @deprecated Use {@link Tabs} with `variant="segmented"` instead. `MenuBar` will be removed in a future release.
- */
-export { MenuBar, useMenuNavigation } from "./components/menubar";
 export { Meter } from "./components/meter";
 export { Pagination } from "./components/pagination";
 export { Select } from "./components/select";

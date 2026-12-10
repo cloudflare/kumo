@@ -32,11 +32,6 @@ export const COMPONENT_ACTIONS: Record<string, ComponentAction> = {
   toast: { type: "click", selector: "main button", waitAfter: 500 },
   collapsible: { type: "click", selector: "main button", waitAfter: 300 },
   "command-palette": { type: "click", selector: "main button", waitAfter: 300 },
-  "date-range-picker": {
-    type: "click",
-    selector: "main button",
-    waitAfter: 300,
-  },
 };
 
 /**
@@ -153,7 +148,7 @@ export function getComponentFromFile(filePath: string): string | null {
   // Match demo files: *Demo.tsx -> extract component name
   const demoMatch = filePath.match(/([A-Z][a-zA-Z]+)Demo\.tsx$/);
   if (demoMatch) {
-    // Convert PascalCase to kebab-case: DateRangePicker -> date-range-picker
+    // Convert PascalCase to kebab-case: CommandPalette -> command-palette
     const pascalName = demoMatch[1];
     return pascalName.replace(/([a-z])([A-Z])/g, "$1-$2").toLowerCase();
   }
@@ -208,7 +203,7 @@ export function classifyChangedFiles(
   return { affectedComponents, requiresFullRegression, allSkippable };
 }
 
-/** Strip hyphens for fuzzy slug comparison (e.g. "menubar" matches "menu-bar") */
+/** Strip hyphens for fuzzy slug comparison (e.g. "commandpalette" matches "command-palette") */
 function normalizeSlug(slug: string): string {
   return slug.replace(/-/g, "");
 }
