@@ -293,6 +293,8 @@ export function Tabs({
           render={(props) => (
             <div
               {...props}
+              data-kumo-component="Tabs"
+              data-kumo-part="indicator"
               className={cn(
                 "absolute left-0 z-1",
                 "w-(--active-tab-width) translate-x-(--active-tab-left) transition-all duration-200",

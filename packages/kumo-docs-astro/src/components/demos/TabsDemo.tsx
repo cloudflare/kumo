@@ -18,9 +18,9 @@ const productionLikeExtraTabs = [
 ];
 
 export function TabsFlushPrototypeDemo() {
-  const [borderMode, setBorderMode] = useState<"unified" | "subtle-track">(
-    "unified",
-  );
+  const [borderMode, setBorderMode] = useState<
+    "original" | "unified" | "subtle-track"
+  >("unified");
 
   return (
     <div
@@ -31,11 +31,42 @@ export function TabsFlushPrototypeDemo() {
         [data-tabs-flush-proto="subtle-track"] [data-kumo-component="Tabs"][data-kumo-part="track"] {
           --tw-ring-color: var(--color-kumo-hairline);
         }
+        [data-tabs-flush-proto="original"] [role="tablist"] {
+          padding-inline: 0.125rem;
+        }
+        [data-tabs-flush-proto="original"] [data-kumo-component="Tabs"][data-kumo-part="track"] {
+          box-shadow: 0 0 0 1px color-mix(in oklab, var(--color-kumo-hairline) 70%, transparent);
+        }
+        [data-tabs-flush-proto="original"] [data-kumo-component="Tabs"][data-kumo-part="tab"] {
+          margin-block: 0.125rem;
+          border-radius: var(--radius-md);
+        }
+        [data-tabs-flush-proto="original"] [data-kumo-component="Tabs"][data-kumo-part="indicator"] {
+          border-radius: var(--radius-md);
+          box-shadow: 0 0 0 1px var(--color-kumo-line), var(--shadow-sm);
+        }
+        [data-tabs-flush-proto="original"] [data-tabs-size="sm"] [data-kumo-component="Tabs"][data-kumo-part="tab"] {
+          border-radius: var(--radius-sm);
+        }
+        [data-tabs-flush-proto="original"] [data-tabs-size="sm"] [data-kumo-component="Tabs"][data-kumo-part="indicator"] {
+          border-radius: 0.25rem;
+        }
       `}</style>
       <div className="flex flex-wrap items-center gap-2 text-xs text-kumo-subtle">
         <span className="font-medium text-kumo-default">
           Prototype border option:
         </span>
+        <button
+          type="button"
+          onClick={() => setBorderMode("original")}
+          className={`cursor-pointer rounded-md px-2.5 py-1 ring-1 ring-inset ${
+            borderMode === "original"
+              ? "bg-kumo-base font-medium text-kumo-default ring-kumo-brand"
+              : "bg-kumo-recessed text-kumo-subtle ring-kumo-line hover:text-kumo-default"
+          }`}
+        >
+          Original (inset gap)
+        </button>
         <button
           type="button"
           onClick={() => setBorderMode("unified")}
@@ -45,7 +76,7 @@ export function TabsFlushPrototypeDemo() {
               : "bg-kumo-recessed text-kumo-subtle ring-kumo-line hover:text-kumo-default"
           }`}
         >
-          A: Unified (kumo-line track + active)
+          A: Flush unified (kumo-line track + active)
         </button>
         <button
           type="button"
@@ -56,15 +87,16 @@ export function TabsFlushPrototypeDemo() {
               : "bg-kumo-recessed text-kumo-subtle ring-kumo-line hover:text-kumo-default"
           }`}
         >
-          B: Subtle track (kumo-hairline track + kumo-line active)
+          B: Flush subtle track (kumo-hairline track + kumo-line active)
         </button>
       </div>
       <div className="flex flex-wrap items-center gap-6">
-        <div>
+        <div data-tabs-size="base">
           <p className="mb-2 text-xs text-kumo-subtle">
             Base (with disabled tab)
           </p>
           <Tabs
+            key={`base-${borderMode}`}
             variant="segmented"
             tabs={[
               { value: "overview", label: "Overview" },
@@ -75,9 +107,10 @@ export function TabsFlushPrototypeDemo() {
             selectedValue="overview"
           />
         </div>
-        <div>
+        <div data-tabs-size="sm">
           <p className="mb-2 text-xs text-kumo-subtle">Small (sm)</p>
           <Tabs
+            key={`sm-${borderMode}`}
             variant="segmented"
             size="sm"
             tabs={[
