@@ -181,29 +181,6 @@ pnpm new
 
 The scaffolding tool handles naming automatically - input any format (spaces, PascalCase, kebab-case) and it will convert appropriately.
 
-### Creating New Blocks
-
-Blocks are higher-level components that compose multiple base components to create common page patterns. Use the block scaffolding tool:
-
-```bash
-# Create a new block
-pnpm new-block
-```
-
-**What it creates:**
-
-- Block file: `src/blocks/{name}/{name}.tsx`
-- Index file: `src/blocks/{name}/index.ts`
-- Test file: `src/blocks/{name}/{name}.test.tsx`
-
-**What it updates:**
-
-- `src/index.ts` - Adds block export
-- `vite.config.ts` - Adds build entry
-- `package.json` - Adds export configuration
-
-Blocks are higher-level components that compose multiple base components. See [AGENTS.md](../../AGENTS.md) for detailed documentation on blocks.
-
 ### Development Workflows
 
 #### Watch Build Mode
@@ -274,13 +251,11 @@ pnpm test:coverage
 
 - All components importable from main entry: `import { Component } from "@cloudflare/kumo"`
 - All components importable via deep imports: `import { Component } from "@cloudflare/kumo/components/component-name"`
-- All blocks importable from main entry: `import { Block } from "@cloudflare/kumo"`
-- All blocks importable via deep imports: `import { Block } from "@cloudflare/kumo/blocks/block-name"`
-- Package.json exports sync with actual components and blocks
+- Package.json exports sync with actual components
 - Export paths and formats are correct
 - Build configuration consistency
 
-**Zero maintenance:** Tests automatically discover components and blocks from the filesystem and validate against package.json. When adding new items, tests will fail with exact code snippets to fix configuration.
+**Zero maintenance:** Tests automatically discover components from the filesystem and validate against package.json. When adding new items, tests will fail with exact code snippets to fix configuration.
 
 ## Beta Releases
 
@@ -382,7 +357,7 @@ This package uses [Changesets](https://github.com/changesets/changesets) for ver
 
 ### Release Workflow
 
-1. **Development**: Make changes to components or blocks
+1. **Development**: Make changes to components
 2. **Changeset**: Create changeset describing the changes
 3. **Review**: Submit PR with changes and changeset
 4. **Beta Test**: Test the beta version published to the PR

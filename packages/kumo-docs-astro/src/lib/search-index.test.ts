@@ -1,5 +1,3 @@
-import { existsSync, readFileSync } from "fs";
-import { join } from "path";
 import { describe, it, expect } from "vite-plus/test";
 import {
   buildSearchItems,
@@ -32,150 +30,67 @@ const sampleRegistry: ComponentRegistry = {
       category: "Display",
     },
   },
-  blocks: {
-    DeleteResource: {
-      name: "DeleteResource",
-      type: "block",
-      description: "DeleteResource component",
-      category: "Other",
-      files: [
-        "delete-resource/delete-resource.tsx",
-        "delete-resource/delete-resource.test.tsx",
-      ],
-    },
-    PageHeader: {
-      name: "PageHeader",
-      type: "block",
-      description: "PageHeader component",
-      category: "Layout",
-      files: ["page-header/page-header.tsx"],
-    },
-    ResourceListPage: {
-      name: "ResourceListPage",
-      type: "block",
-      description:
-        "ResourceListPage - A layout component for resource list pages",
-      category: "Layout",
-      files: [
-        "resource-list/resource-list.tsx",
-        "resource-list/resource-list.test.tsx",
-      ],
-    },
-  },
 };
 
 describe("search-index", () => {
-  it("includes all registry blocks with /blocks/* URLs and Blocks category", () => {
+  it("includes all registry components with /components/* URLs", () => {
     const items = buildSearchItems(sampleRegistry);
-    const blocks = items.filter((item) => item.type === "block");
+    const components = items.filter((item) => item.type === "component");
 
-    expect(blocks).toEqual([
-      expect.objectContaining({
-        name: "DeleteResource",
-        type: "block",
-        category: "Blocks",
-        url: "/blocks/delete-resource",
-        description:
-          "A confirmation dialog for safely deleting resources, requiring users to type the resource name to confirm.",
-      }),
-      expect.objectContaining({
-        name: "PageHeader",
-        type: "block",
-        category: "Blocks",
-        url: "/blocks/page-header",
-        description: "Combines breadcrumbs and tabs for page navigation.",
-      }),
-      expect.objectContaining({
-        name: "ResourceListPage",
-        type: "block",
-        category: "Blocks",
-        url: "/blocks/resource-list",
-        description:
-          "A layout for displaying resource lists with title and sidebar.",
-      }),
-    ]);
-  });
-
-  it("derives block URLs from files directory when export name differs from folder", () => {
-    expect(
-      getComponentUrl("block", "ConfirmActionModal", [
-        "confirm-action/confirm-action.tsx",
+    expect(components).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          name: "Button",
+          type: "component",
+          category: "Action",
+          url: "/components/button",
+        }),
+        expect.objectContaining({
+          name: "LayerCard",
+          type: "component",
+          category: "Layout",
+          url: "/components/layer-card",
+        }),
       ]),
-    ).toBe("/blocks/confirm-action");
+    );
   });
 
-  it("groups blocks under a dedicated Blocks section at the end when browsing", () => {
+  it("derives component URLs from the registry name", () => {
+    expect(getComponentUrl("component", "DropdownMenu")).toBe(
+      "/components/dropdown",
+    );
+    expect(getComponentUrl("component", "ButtonGroup")).toBe(
+      "/components/button-group",
+    );
+  });
+
+  it("groups components by category when browsing", () => {
     const items = buildSearchItems(sampleRegistry);
     const groups = groupByCategory(items);
 
     const lastGroup = groups[groups.length - 1];
-    expect(lastGroup.label).toBe("Blocks");
-    expect(lastGroup.items.map((item) => item.name)).toEqual([
-      "DeleteResource",
-      "PageHeader",
-      "ResourceListPage",
-    ]);
+    expect(lastGroup.label).toBe("Layout");
+    expect(lastGroup.items.map((item) => item.name)).toEqual(["LayerCard"]);
   });
 
-  it("finds blocks by PascalCase, spaced words, plurals, and category queries", () => {
+  it("finds components by PascalCase, spaced words, and category queries", () => {
     const items = buildSearchItems(sampleRegistry);
     const searchNames = (query: string) =>
       filterSearchGroups(items, query).flatMap((g) =>
         g.items.map((item) => item.name),
       );
 
-    expect(searchNames("DeleteResource")).toContain("DeleteResource");
-    expect(searchNames("delete")).toContain("DeleteResource");
-    expect(searchNames("delete resource")).toContain("DeleteResource");
-    expect(searchNames("delete resources")).toContain("DeleteResource");
-    expect(searchNames("delete block")).toContain("DeleteResource");
-
-    expect(searchNames("PageHeader")).toContain("PageHeader");
-    expect(searchNames("page header")).toContain("PageHeader");
-
-    expect(searchNames("ResourceListPage")).toContain("ResourceListPage");
-    expect(searchNames("resource list")).toContain("ResourceListPage");
-
-    const blockResults = searchNames("blocks");
-    expect(blockResults).toContain("DeleteResource");
-    expect(blockResults).toContain("PageHeader");
-    expect(blockResults).toContain("ResourceListPage");
+    expect(searchNames("Button")).toContain("Button");
+    expect(searchNames("LayerCard")).toContain("LayerCard");
+    expect(searchNames("layer card")).toContain("LayerCard");
+    expect(searchNames("Action")).toContain("Button");
   });
 
   it("highlights exact and multi-word matches", () => {
-    expect(findHighlightRanges("DeleteResource", "delete")).toEqual([[0, 5]]);
-    expect(findHighlightRanges("DeleteResource", "delete resource")).toEqual([
+    expect(findHighlightRanges("ButtonGroup", "button")).toEqual([[0, 5]]);
+    expect(findHighlightRanges("ButtonGroup", "button group")).toEqual([
       [0, 5],
-      [6, 13],
+      [6, 10],
     ]);
-  });
-
-  it("maps every generated registry block to an existing docs page", () => {
-    const registryPath = join(
-      import.meta.dirname,
-      "../../../kumo/ai/component-registry.json",
-    );
-    if (!existsSync(registryPath)) {
-      return;
-    }
-
-    const pagesDir = join(import.meta.dirname, "../pages");
-    const registry = JSON.parse(
-      readFileSync(registryPath, "utf-8"),
-    ) as ComponentRegistry;
-    const items = buildSearchItems(registry);
-    const blockItems = items.filter((item) => item.type === "block");
-
-    expect(blockItems.length).toBeGreaterThan(0);
-
-    for (const block of blockItems) {
-      const route = block.url.split("#")[0];
-      const hasPage =
-        existsSync(join(pagesDir, `${route}.mdx`)) ||
-        existsSync(join(pagesDir, `${route}.astro`));
-      expect(hasPage, `Missing docs page for ${block.name}: ${block.url}`).toBe(
-        true,
-      );
-    }
   });
 });

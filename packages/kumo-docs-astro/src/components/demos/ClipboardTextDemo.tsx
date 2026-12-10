@@ -38,7 +38,7 @@ export function ClipboardTextLongDemo() {
 export function ClipboardTextWithTooltipDemo() {
   return (
     <ClipboardText
-      text="npx kumo add button"
+      text="pnpm add @cloudflare/kumo"
       tooltip={{ text: "Copy", copiedText: "Copied!", side: "top" }}
     />
   );

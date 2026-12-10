@@ -30,18 +30,6 @@ const cliFiles = [
     dest: "dist/command-line/commands/doc.js",
   },
   {
-    src: "src/command-line/commands/init.ts",
-    dest: "dist/command-line/commands/init.js",
-  },
-  {
-    src: "src/command-line/commands/blocks.ts",
-    dest: "dist/command-line/commands/blocks.js",
-  },
-  {
-    src: "src/command-line/commands/add.ts",
-    dest: "dist/command-line/commands/add.js",
-  },
-  {
     src: "src/command-line/commands/ai.ts",
     dest: "dist/command-line/commands/ai.js",
   },

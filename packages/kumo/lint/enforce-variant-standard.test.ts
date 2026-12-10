@@ -243,7 +243,7 @@ describe("enforce-variant-standard", () => {
     });
 
     it("should not run on files outside src/components/", () => {
-      const reports = runRule("src/blocks/button/button.tsx", []); // Wrong directory
+      const reports = runRule("src/widgets/button/button.tsx", []); // Wrong directory
 
       expect(reports).toHaveLength(0);
     });

@@ -72,9 +72,6 @@ export const CATEGORY_MAP: Record<string, string> = {
   dropdown: "Overlay",
   popover: "Overlay",
   tooltip: "Overlay",
-  // Blocks
-  "page-header": "Layout",
-  "resource-list": "Layout",
 };
 
 /**
@@ -425,7 +422,7 @@ export function discoverDirs(sourceDir: string): string[] {
 
 /**
  * Auto-discover and build configurations from a source directory.
- * Component/block names and props types are detected from index.ts exports.
+ * Component names and props types are detected from index.ts exports.
  */
 export async function discoverFromDir(
   sourceDir: string,
@@ -531,7 +528,6 @@ export async function discoverFromDir(
 
 /**
  * Auto-discover and build component configurations from filesystem.
- * Discovers both components and blocks.
  */
 export async function discoverComponents(
   componentsDir: string,
@@ -542,19 +538,4 @@ export async function discoverComponents(
 
   // Sort by name for consistent output
   return componentConfigs.sort((a, b) => a.name.localeCompare(b.name));
-}
-
-/**
- * Auto-discover and build block configurations from filesystem.
- * Blocks are composite components installed via CLI.
- */
-export async function discoverBlocks(
-  blocksDir: string,
-): Promise<ComponentConfig[]> {
-  const blockConfigs = await discoverFromDir(blocksDir, "block");
-
-  console.log(`Discovered ${blockConfigs.length} blocks`);
-
-  // Sort by name for consistent output
-  return blockConfigs.sort((a, b) => a.name.localeCompare(b.name));
 }

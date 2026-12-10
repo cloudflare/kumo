@@ -147,7 +147,7 @@ Key utilities:
 8. **RGB centralization**: No hardcoded RGB color objects
 9. **Font size usage**: Must use `FONT_SIZE` or `FIGMA-SPECIFIC` comment
 
-Excluded components (with reasons): Field, Grid, PageHeader, Popover
+Excluded components (with reasons): Field, Grid, Popover
 
 ## ANTI-PATTERNS
 

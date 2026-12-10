@@ -17,7 +17,6 @@ kumo-docs-astro/
 │   ├── components/
 │   │   ├── demos/       # Executable examples; registry codegen input
 │   │   ├── docs/        # MDX/Astro documentation building blocks
-│   │   ├── kumo/        # CLI-installed blocks owned by this site
 │   │   └── skill/       # Interactive design-skill content
 │   ├── layouts/         # Base shell, navigation, and document layouts
 │   ├── lib/             # Vite plugins, Markdown conversion, registry access
@@ -85,8 +84,6 @@ the package output, while development aliases Kumo imports to source for HMR.
 - Do not edit `dist/`, `.astro/`, or `public/skill.md`; builds regenerate them.
 - Do not put `AGENTS.md` or other non-route Markdown under `src/pages/`. Astro
   treats Markdown there as a route and emits unwanted build output.
-- Do not treat blocks in `src/components/kumo/` as package exports. They are
-  installed source owned by the docs site.
 - Do not add a route without updating the applicable list in `SidebarNav.tsx`.
 - Do not import the server registry module into hydrated React components.
 - Do not assume `astro preview` models Cloudflare routing; deployment serves

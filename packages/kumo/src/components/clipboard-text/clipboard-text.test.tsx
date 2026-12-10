@@ -120,7 +120,7 @@ describe("ClipboardText", () => {
     vi.useFakeTimers();
     const { container } = render(
       <ClipboardText
-        text="npx kumo add button"
+        text="pnpm add @cloudflare/kumo"
         tooltip={{ text: "Copy", copiedText: "Copied!", side: "top" }}
       />,
     );

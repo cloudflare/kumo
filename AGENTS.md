@@ -24,16 +24,15 @@ kumo/
 
 ## WHERE TO LOOK
 
-| Task                 | Location                                         | Notes                                                    |
-| -------------------- | ------------------------------------------------ | -------------------------------------------------------- |
-| Component API        | `packages/kumo/ai/component-registry.{json,md}`  | Source of truth. Query with `jq` or CLI                  |
-| Component source     | `packages/kumo/src/components/{name}/{name}.tsx` | Standard pattern                                         |
-| Blocks (installable) | `packages/kumo/src/blocks/`                      | NOT library exports; installed via CLI                   |
-| Semantic tokens      | `packages/kumo/src/styles/theme-kumo.css`        | AUTO-GENERATED; edit `scripts/theme-generator/config.ts` |
-| Custom lint rules    | `lint/` (4 rules) + `packages/kumo/lint/` (+1)   | Package copy adds `no-deprecated-props`                  |
-| Demo examples        | `packages/kumo-docs-astro/src/components/demos/` | Feed into registry codegen                               |
-| CI scripts           | `ci/`                                            | Reporter system, versioning, deployment                  |
-| Figma generators     | `packages/kumo-figma/src/generators/`            | 37 component generators                                  |
+| Task              | Location                                         | Notes                                                    |
+| ----------------- | ------------------------------------------------ | -------------------------------------------------------- |
+| Component API     | `packages/kumo/ai/component-registry.{json,md}`  | Source of truth. Query with `jq` or CLI                  |
+| Component source  | `packages/kumo/src/components/{name}/{name}.tsx` | Standard pattern                                         |
+| Semantic tokens   | `packages/kumo/src/styles/theme-kumo.css`        | AUTO-GENERATED; edit `scripts/theme-generator/config.ts` |
+| Custom lint rules | `lint/` (4 rules) + `packages/kumo/lint/` (+1)   | Package copy adds `no-deprecated-props`                  |
+| Demo examples     | `packages/kumo-docs-astro/src/components/demos/` | Feed into registry codegen                               |
+| CI scripts        | `ci/`                                            | Reporter system, versioning, deployment                  |
+| Figma generators  | `packages/kumo-figma/src/generators/`            | 37 component generators                                  |
 
 ## CONVENTIONS
 
@@ -164,7 +163,6 @@ The [global Vite+ CLI](https://viteplus.dev/) is optional but recommended for co
 
 - `ai/component-registry.json`, `ai/component-registry.md` are auto-generated at build time and gitignored (shipped in npm package). `ai/schemas.ts` is a stub for fresh clones (full version generated during build)
 - `src/primitives/` (40 files) are auto-generated Base UI re-exports
-- Blocks in `src/blocks/` are NOT exported from package index; installed via CLI `kumo add`
 - `src/catalog/` is a runtime JSON-UI rendering module (separate concern from component library)
 - Single linter: Oxlint via `vp lint` (custom kumo JS rules + native jsx-a11y rules; type-aware + type-checked)
 - `PLOP_INJECT_EXPORT` and `PLOP_INJECT_COMPONENT_ENTRY` markers in source for scaffolding

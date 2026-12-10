@@ -19,9 +19,6 @@
  * - **Overlay:** Dialog, DropdownMenu, Popover, Tooltip
  * - **Other:** Label, Link
  *
- * **Blocks** (composite page-level components) are NOT exported here.
- * Install them via the CLI: `npx @cloudflare/kumo add <block-name>`.
- *
  * **AI resources:** See `@cloudflare/kumo/ai/component-registry.json` for full
  * component metadata including prop descriptions, variant values, and examples.
  *
@@ -128,12 +125,6 @@ export {
   type InputGroupButtonProps,
 } from "./components/input-group";
 export { LayerCard } from "./components/layer-card";
-export {
-  DeleteResource,
-  KUMO_DELETE_RESOURCE_VARIANTS,
-  KUMO_DELETE_RESOURCE_DEFAULT_VARIANTS,
-  type DeleteResourceProps,
-} from "./blocks/delete-resource";
 export { Loader, SkeletonLine } from "./components/loader";
 /**
  * @deprecated Use {@link Tabs} with `variant="segmented"` instead. `MenuBar` will be removed in a future release.

@@ -34,7 +34,6 @@ import type {
   ProcessComponentResult,
   GenerateRegistryResult,
 } from "./types.js";
-import type { BlockSchema } from "../../src/registry/types.js";
 import {
   CACHE_VERSION,
   loadCache,
@@ -47,10 +46,8 @@ import {
   toPascalCase,
   toScreamingSnakeCase,
   extractSemanticColors,
-  extractBlockDependencies,
-  getBlockFiles,
 } from "./utils.js";
-import { discoverComponents, discoverBlocks } from "./discovery.js";
+import { discoverComponents } from "./discovery.js";
 import { shouldSkipProp } from "./props-filter.js";
 import {
   detectSubComponents,
@@ -125,7 +122,6 @@ function loadDemoExamples(): Map<string, { aiExamples: string[] }> {
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const componentsDir = join(__dirname, "../../src/components");
-const blocksDir = join(__dirname, "../../src/blocks");
 const rootDir = join(__dirname, "../..");
 const cacheDir = join(__dirname, "../../.cache");
 const cachePath = join(cacheDir, "component-registry-cache.json");
@@ -754,12 +750,9 @@ async function processComponentsInParallel(
 async function generateRegistry(): Promise<GenerateRegistryResult> {
   const startTime = Date.now();
 
-  // Auto-discover components and blocks from filesystem
+  // Auto-discover components from filesystem
   const COMPONENTS = await discoverComponents(componentsDir);
   console.log(`\nDiscovered ${COMPONENTS.length} components`);
-
-  const BLOCKS = await discoverBlocks(blocksDir);
-  console.log(`Discovered ${BLOCKS.length} blocks`);
 
   // Load cache
   const cache = loadCache(cachePath);
@@ -768,9 +761,9 @@ async function generateRegistry(): Promise<GenerateRegistryResult> {
     console.log(`Loaded cache with ${cachedCount} entries`);
   }
 
-  // Build variant constants map for propTester parsing (components + blocks)
+  // Build variant constants map for propTester parsing
   const variantConstants = new Map<string, string[]>();
-  for (const config of [...COMPONENTS, ...BLOCKS]) {
+  for (const config of COMPONENTS) {
     const constName = `KUMO_${toScreamingSnakeCase(config.name)}_VARIANTS`;
     for (const [propName, propVariants] of Object.entries(config.variants)) {
       if (typeof propVariants === "object" && propVariants !== null) {
@@ -795,24 +788,14 @@ async function generateRegistry(): Promise<GenerateRegistryResult> {
     cache,
   );
 
-  // Process blocks in parallel
-  console.log("\nProcessing blocks...");
-  const blockResults = await processComponentsInParallel(
-    BLOCKS,
-    variantConstants,
-    storyExamples,
-    cache,
-  );
-
-  // Combine and sort results by name for deterministic output
-  const allResults = [...componentResults, ...blockResults];
+  // Sort results by name for deterministic output
+  const allResults = [...componentResults];
   allResults.sort((a, b) => a.name.localeCompare(b.name));
 
   // Build registry from results
   const components: Record<string, ComponentSchema> = {};
-  const blocks: Record<string, BlockSchema> = {};
   const byCategory: Record<string, string[]> = {};
-  const byType: Record<string, string[]> = { component: [], block: [] };
+  const byType: Record<string, string[]> = { component: [] };
   const componentColors = new Map<string, string[]>();
   const newCache: CacheFile = {
     version: CACHE_VERSION,
@@ -823,33 +806,6 @@ async function generateRegistry(): Promise<GenerateRegistryResult> {
     components[result.name] = result.schema;
     componentColors.set(result.name, result.colors);
     byType.component.push(result.name);
-
-    if (!byCategory[result.category]) {
-      byCategory[result.category] = [];
-    }
-    byCategory[result.category].push(result.name);
-
-    // Store in new cache
-    newCache.entries[result.name] = result.cacheEntry;
-  }
-
-  // Process block results and build BlockSchema with files and dependencies
-  for (const result of blockResults) {
-    const blockConfig = BLOCKS.find((b) => b.name === result.name)!;
-    const mainFilePath = join(blockConfig.sourceDir, blockConfig.sourceFile);
-
-    // Extract dependencies and files
-    const dependencies = extractBlockDependencies(mainFilePath);
-    const files = getBlockFiles(blockConfig.sourceDir, blockConfig.dirName);
-
-    blocks[result.name] = {
-      ...result.schema,
-      type: "block",
-      files,
-      dependencies,
-    };
-    componentColors.set(result.name, result.colors);
-    byType.block.push(result.name);
 
     if (!byCategory[result.category]) {
       byCategory[result.category] = [];
@@ -967,7 +923,6 @@ async function generateRegistry(): Promise<GenerateRegistryResult> {
     registry: {
       version: "1.0.0",
       components,
-      blocks,
       search: {
         byCategory,
         byName: allResults.map((r) => r.name),
@@ -1052,7 +1007,6 @@ async function main() {
   // Also output to stdout for piping
   console.log("\n--- Registry Summary ---");
   console.log(`Components: ${registry.search.byType.component.length}`);
-  console.log(`Blocks: ${registry.search.byType.block.length}`);
   console.log(`Total: ${registry.search.byName.length}`);
   console.log(
     `Categories: ${Object.keys(registry.search.byCategory).length} (${Object.keys(registry.search.byCategory).join(", ")})`,

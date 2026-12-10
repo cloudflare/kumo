@@ -6,9 +6,8 @@
 /**
  * Component type:
  * - "component": Base UI primitives (Button, Input, Dialog, etc.)
- * - "block": Composite components installed via CLI (PageHeader, ResourceListPage, etc.)
  */
-export type ComponentType = "component" | "block";
+export type ComponentType = "component";
 
 /**
  * Schema for a single component prop
@@ -49,7 +48,7 @@ export interface SubComponentSchema {
  */
 export interface ComponentSchema {
   name: string;
-  /** Component type: "component" (base UI primitive) or "block" (composite component) */
+  /** Component type */
   type: ComponentType;
   description: string;
   importPath: string;
@@ -66,17 +65,6 @@ export interface ComponentSchema {
   subComponents?: Record<string, SubComponentSchema>;
   /** Component-specific styling metadata (dimensions, states, icons, etc.) */
   styling?: ComponentStyling;
-}
-
-/**
- * Block-specific metadata for CLI installation
- */
-export interface BlockSchema extends ComponentSchema {
-  type: "block";
-  /** Files that make up this block (relative to src/blocks/) */
-  files: string[];
-  /** Component dependencies that must be installed from @cloudflare/kumo */
-  dependencies: string[];
 }
 
 /**
@@ -189,8 +177,6 @@ export interface ComponentStyling {
 export interface ComponentRegistry {
   version: string;
   components: Record<string, ComponentSchema>;
-  /** Blocks metadata for CLI installation */
-  blocks?: Record<string, BlockSchema>;
   /** MCP-friendly search helpers */
   search: {
     byCategory: Record<string, string[]>;

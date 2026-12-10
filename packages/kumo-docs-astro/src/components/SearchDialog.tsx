@@ -37,14 +37,12 @@ function getTypeIcon(type: "component" | "block" | "layout" | "page") {
 
 /** Get badge for item type (only shown when searching, not when grouped by category) */
 function getTypeBadge(
-  type: "component" | "block" | "layout" | "page",
+  type: "component" | "layout" | "page",
   isSearching: boolean,
 ) {
   if (!isSearching) return null; // Don't show badge when grouped - category label is enough
 
   switch (type) {
-    case "block":
-      return <Badge variant="neutral">Block</Badge>;
     case "layout":
       return <Badge variant="neutral">Layout</Badge>;
     case "page":
@@ -85,7 +83,7 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
     }
   }, [open, registry]);
 
-  // Convert registry (components + blocks) to searchable items and include static pages
+  // Convert registry components to searchable items and include static pages
   const allItems = useMemo<SearchItem[]>(
     () => buildSearchItems(registry),
     [registry],

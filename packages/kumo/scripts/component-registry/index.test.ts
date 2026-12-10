@@ -37,7 +37,7 @@ describe("toPascalCase", () => {
   });
 
   it("handles already-capitalized segments", () => {
-    expect(toPascalCase("page-header")).toBe("PageHeader");
+    expect(toPascalCase("alert-banner")).toBe("AlertBanner");
   });
 });
 
