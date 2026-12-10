@@ -251,8 +251,8 @@ export function Tabs({
           isSegmented &&
             (isOverflowing
               ? isSm
-                ? "-top-1 h-7.5 rounded py-1"
-                : "-top-1 h-10 rounded-md py-1"
+                ? "-top-1 -mx-0.5 h-7.5 rounded px-0.5 py-1"
+                : "-top-1 -mx-0.5 h-10 rounded-md px-0.5 py-1"
               : isSm
                 ? "h-5.5 rounded"
                 : "h-8 rounded-md"),
