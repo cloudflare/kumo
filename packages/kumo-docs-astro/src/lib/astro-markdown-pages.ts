@@ -12,10 +12,9 @@ interface MarkdownPagesOptions {
 const LLMS_FULL_EXCLUDED_PATHS = new Set(["/changelog.md", "/404.md"]);
 
 function llmsFullSectionOrder(mdPath: string): number {
-  if (mdPath.startsWith("/guides/")) return 1;
-  if (mdPath.startsWith("/components/")) return 2;
-  if (mdPath === "/charts.md" || mdPath.startsWith("/charts/")) return 3;
-  if (mdPath.startsWith("/blocks/")) return 4;
+  if (mdPath.startsWith("/components/")) return 1;
+  if (mdPath === "/charts.md" || mdPath.startsWith("/charts/")) return 2;
+  if (mdPath.startsWith("/blocks/")) return 3;
   return 0;
 }
 

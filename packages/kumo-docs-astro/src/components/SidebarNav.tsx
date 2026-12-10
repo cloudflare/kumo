@@ -38,12 +38,6 @@ const staticPages: NavItem[] = [
   { label: "Changelog", href: "/changelog" },
 ];
 
-const guideItems: NavItem[] = [
-  { label: "Forms", href: "/guides/forms" },
-  { label: "Overlays", href: "/guides/overlays" },
-  { label: "Review", href: "/guides/review" },
-];
-
 const componentItems: NavItem[] = [
   { label: "Autocomplete", href: "/components/autocomplete" },
   { label: "Badge", href: "/components/badge" },
@@ -127,7 +121,6 @@ interface SidebarNavProps {
 export function SidebarNav({ currentPath }: SidebarNavProps) {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [guidesOpen, setGuidesOpen] = useState(true);
   const [componentsOpen, setComponentsOpen] = useState(true);
   const [chartsOpen, setChartsOpen] = useState(true);
   const [blocksOpen, setBlocksOpen] = useState(true);
@@ -248,47 +241,6 @@ export function SidebarNav({ currentPath }: SidebarNavProps) {
       </ul>
 
       <div className="my-4 border-b border-kumo-hairline" />
-
-      <div className="mb-4">
-        {/* Guides Section */}
-        <button
-          type="button"
-          className="flex w-full cursor-pointer items-center justify-between rounded-lg px-2 py-2 text-sm font-medium text-kumo-default transition-colors hover:bg-kumo-tint focus:outline-none focus-visible:ring-2 focus-visible:ring-kumo-brand focus-visible:ring-inset"
-          onClick={() => setGuidesOpen(!guidesOpen)}
-        >
-          <span>Guides</span>
-          <CaretDownIcon
-            size={12}
-            className={cn(
-              "text-kumo-subtle transition-transform duration-200",
-              !guidesOpen && "-rotate-90",
-            )}
-          />
-        </button>
-        <ul
-          className={cn(
-            "mt-1 flex flex-col gap-px overflow-x-visible overflow-y-hidden transition-all duration-300 ease-in-out",
-            guidesOpen ? "max-h-[500px] opacity-100" : "max-h-0 opacity-0",
-          )}
-        >
-          {guideItems.map((item) => (
-            <li key={item.href}>
-              <a
-                href={item.href}
-                onMouseDown={preventPointerFocus}
-                className={cn(
-                  LI_STYLE,
-                  "pl-4",
-                  activePath === normalizePathname(item.href) &&
-                    LI_ACTIVE_STYLE,
-                )}
-              >
-                {item.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </div>
 
       <div className="mb-4">
         {/* Components Section */}

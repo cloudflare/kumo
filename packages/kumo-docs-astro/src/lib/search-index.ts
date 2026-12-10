@@ -102,27 +102,6 @@ export const STATIC_PAGES: Array<{
     category: "Guides",
   },
   {
-    name: "Forms Guide",
-    description:
-      "Shared anatomy, field selection, validation, and layout rules for building forms with Kumo.",
-    url: "/guides/forms",
-    category: "Guides",
-  },
-  {
-    name: "Overlays Guide",
-    description:
-      "Which Kumo overlay to pick and rules for mounting, portal stacking, triggers, and actions.",
-    url: "/guides/overlays",
-    category: "Guides",
-  },
-  {
-    name: "Review Guide",
-    description:
-      "How to review a UI against Kumo's lint rules, component conventions, and design skill.",
-    url: "/guides/review",
-    category: "Guides",
-  },
-  {
     name: "Charts",
     description: "Charts built on ECharts.",
     url: "/charts",

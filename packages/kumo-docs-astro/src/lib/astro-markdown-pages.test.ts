@@ -64,17 +64,8 @@ describe("markdown pages integration", () => {
       "https://kumo-ui.com/.well-known/agent-skills/index.json",
     );
     expect(content).toContain("https://kumo-ui.com/installation.md");
-    expect(content).toContain("https://kumo-ui.com/guides/forms.md");
-    expect(content).toContain("https://kumo-ui.com/guides/overlays.md");
-    expect(content).toContain("https://kumo-ui.com/guides/review.md");
     expect(content).toContain("https://kumo-ui.com/components/button.md");
     expect(content).toContain("https://kumo-ui.com/blocks/resource-list.md");
-  });
-
-  it("generates .md files for cross-cutting guides", () => {
-    expect(existsSync(join(distDir, "guides", "forms.md"))).toBe(true);
-    expect(existsSync(join(distDir, "guides", "overlays.md"))).toBe(true);
-    expect(existsSync(join(distDir, "guides", "review.md"))).toBe(true);
   });
 
   it("generates llms-full.txt with docs pages in deterministic order", () => {
@@ -84,11 +75,6 @@ describe("markdown pages integration", () => {
     const content = readFileSync(llmsFullPath, "utf-8");
     expect(content).toContain("# Kumo");
     expect(content).toContain("> Source: https://kumo-ui.com/installation.md");
-    expect(content).toContain("> Source: https://kumo-ui.com/guides/forms.md");
-    expect(content).toContain(
-      "> Source: https://kumo-ui.com/guides/overlays.md",
-    );
-    expect(content).toContain("> Source: https://kumo-ui.com/guides/review.md");
     expect(content).toContain(
       "> Source: https://kumo-ui.com/components/button.md",
     );
@@ -127,8 +113,8 @@ describe("buildLlmsFullTxt", () => {
     const pages = new Map<string, string>([
       ["/blocks/page-header.md", "# Page Header"],
       ["/changelog.md", "# Changelog"],
+      ["/charts/timeseries.md", "# Timeseries"],
       ["/components/button.md", "# Button"],
-      ["/guides/forms.md", "# Forms"],
       ["/installation.md", "# Installation"],
       ["/tests/badge.md", "# Badge Test"],
     ]);
@@ -137,8 +123,8 @@ describe("buildLlmsFullTxt", () => {
     const sources = [...output.matchAll(/^> Source: (.+)$/gm)].map((m) => m[1]);
     expect(sources).toEqual([
       "https://kumo-ui.com/installation.md",
-      "https://kumo-ui.com/guides/forms.md",
       "https://kumo-ui.com/components/button.md",
+      "https://kumo-ui.com/charts/timeseries.md",
       "https://kumo-ui.com/blocks/page-header.md",
     ]);
   });
