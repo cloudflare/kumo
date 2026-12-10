@@ -75,8 +75,8 @@ export interface KumoTabsVariantsProps {
   variant?: (typeof KUMO_TABS_VARIANTS.variant)[number];
   /**
    * Tab size.
-   * - `"base"` — Default size (h-9, text-base)
-   * - `"sm"` — Compact size (h-6.5, text-xs) — matches Input size="sm"
+   * - `"base"` — Default size (h-8 segmented, h-7.5 underline, text-base)
+   * - `"sm"` — Compact size (h-5.5 segmented, h-6.5 underline, text-xs)
    * @default "base"
    */
   size?: (typeof KUMO_TABS_VARIANTS.size)[number];
