@@ -9,6 +9,7 @@ import ComponentExample from "~/components/docs/ComponentExample.astro";
 import ComponentSection from "~/components/docs/ComponentSection.astro";
 import PropsTable from "~/components/docs/PropsTable.astro";
 import {
+  TabsFlushPrototypeDemo,
   TabsDefaultDemo,
   TabsSegmentedDemo,
   TabsUnderlineDemo,
@@ -18,6 +19,14 @@ import {
   TabsOverflowDemo,
   TabsDynamicCountDemo,
 } from "~/components/demos/TabsDemo";
+
+{/* Temporary local prototype comparison toggle */}
+
+<ComponentSection>
+  <ComponentExample demo="TabsFlushPrototypeDemo">
+    <TabsFlushPrototypeDemo client:load />
+  </ComponentExample>
+</ComponentSection>
 
 {/* Hero Demo */}
 

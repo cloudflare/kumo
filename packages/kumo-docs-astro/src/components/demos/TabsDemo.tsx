@@ -17,6 +17,82 @@ const productionLikeExtraTabs = [
   { value: "security", label: "Security" },
 ];
 
+export function TabsFlushPrototypeDemo() {
+  const [borderMode, setBorderMode] = useState<"unified" | "subtle-track">(
+    "unified",
+  );
+
+  return (
+    <div
+      data-tabs-flush-proto={borderMode}
+      className="flex flex-col items-start gap-5"
+    >
+      <style>{`
+        [data-tabs-flush-proto="subtle-track"] [data-kumo-component="Tabs"][data-kumo-part="track"] {
+          --tw-ring-color: var(--color-kumo-hairline);
+        }
+      `}</style>
+      <div className="flex flex-wrap items-center gap-2 text-xs text-kumo-subtle">
+        <span className="font-medium text-kumo-default">
+          Prototype border option:
+        </span>
+        <button
+          type="button"
+          onClick={() => setBorderMode("unified")}
+          className={`cursor-pointer rounded-md px-2.5 py-1 ring-1 ring-inset ${
+            borderMode === "unified"
+              ? "bg-kumo-base font-medium text-kumo-default ring-kumo-brand"
+              : "bg-kumo-recessed text-kumo-subtle ring-kumo-line hover:text-kumo-default"
+          }`}
+        >
+          A: Unified (kumo-line track + active)
+        </button>
+        <button
+          type="button"
+          onClick={() => setBorderMode("subtle-track")}
+          className={`cursor-pointer rounded-md px-2.5 py-1 ring-1 ring-inset ${
+            borderMode === "subtle-track"
+              ? "bg-kumo-base font-medium text-kumo-default ring-kumo-brand"
+              : "bg-kumo-recessed text-kumo-subtle ring-kumo-line hover:text-kumo-default"
+          }`}
+        >
+          B: Subtle track (kumo-hairline track + kumo-line active)
+        </button>
+      </div>
+      <div className="flex flex-wrap items-center gap-6">
+        <div>
+          <p className="mb-2 text-xs text-kumo-subtle">
+            Base (with disabled tab)
+          </p>
+          <Tabs
+            variant="segmented"
+            tabs={[
+              { value: "overview", label: "Overview" },
+              { value: "metrics", label: "Metrics" },
+              { value: "billing", label: "Billing", disabled: true },
+              { value: "settings", label: "Settings" },
+            ]}
+            selectedValue="overview"
+          />
+        </div>
+        <div>
+          <p className="mb-2 text-xs text-kumo-subtle">Small (sm)</p>
+          <Tabs
+            variant="segmented"
+            size="sm"
+            tabs={[
+              { value: "overview", label: "Overview" },
+              { value: "metrics", label: "Metrics" },
+              { value: "settings", label: "Settings" },
+            ]}
+            selectedValue="metrics"
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function TabsDefaultDemo() {
   return (
     <div className="flex flex-col items-start gap-6">
