@@ -3,9 +3,10 @@ import { plugin, preset, rules, KUMO_OXLINT_RULES } from "../index";
 import { runOxlintRule } from "./test-utils";
 
 describe("@cloudflare/kumo/oxlint preset", () => {
-  it("exports plugin, preset, and all 6 rules", () => {
+  it("exports plugin, preset, and all 7 rules", () => {
     expect(plugin.meta.name).toBe("kumo");
     expect(Object.keys(rules).sort()).toEqual([
+      "no-deprecated-components",
       "no-deprecated-props",
       "no-list-child-spacing",
       "no-onclick-navigation",
@@ -66,6 +67,77 @@ describe("kumo/no-tailwind-dark-variant", () => {
 
     const inVar = `export const cls = "text-black ${prefix}:text-white";`;
     expect(runOxlintRule(rule, inVar)).toHaveLength(1);
+  });
+});
+
+describe("kumo/no-deprecated-components", () => {
+  const rule = rules["no-deprecated-components"];
+
+  it("allows CodeHighlighted, server CodeBlock, type-only imports, and non-Kumo components", () => {
+    const valid = `
+      import { CodeHighlighted, ShikiProvider } from "@cloudflare/kumo/code";
+      import { CodeBlock, highlightCode } from "@cloudflare/kumo/code/server";
+      import type { CodeProps } from "@cloudflare/kumo";
+      import { Code, Surface } from "./local-ui";
+      export const A = ({ html }: { html: string }) => (
+        <>
+          <ShikiProvider languages={["tsx"]}>
+            <CodeHighlighted code="const x = 1;" lang="tsx" />
+          </ShikiProvider>
+          <CodeBlock html={html} />
+          <Code>local</Code>
+          <Surface>local</Surface>
+        </>
+      );
+    `;
+    expect(runOxlintRule(rule, valid)).toHaveLength(0);
+  });
+
+  it("flags importing or rendering deprecated Kumo components with replacement guidance", () => {
+    const invalid = `
+      import { Code, CodeBlock, DateRangePicker, MenuBar, Surface } from "@cloudflare/kumo";
+      import { CodeBlock as SubpathCodeBlock } from "@cloudflare/kumo/components/code";
+      import * as Kumo from "@cloudflare/kumo";
+      export const A = () => (
+        <>
+          <Code code="const x = 1;" lang="ts" />
+          <Code.Block code="const x = 1;" lang="ts" />
+          <CodeBlock code="const x = 1;" lang="ts" />
+          <SubpathCodeBlock code="const x = 1;" lang="ts" />
+          <Kumo.CodeBlock code="const x = 1;" lang="ts" />
+          <DateRangePicker />
+          <MenuBar />
+          <Surface />
+        </>
+      );
+    `;
+    const reports = runOxlintRule(rule, invalid);
+    expect(reports.map((r) => r.data?.component)).toEqual([
+      // 6 import specifiers
+      "Code",
+      "CodeBlock",
+      "DateRangePicker",
+      "MenuBar",
+      "Surface",
+      "CodeBlock",
+      // 8 JSX elements
+      "Code",
+      "Code.Block",
+      "CodeBlock",
+      "CodeBlock",
+      "CodeBlock",
+      "DateRangePicker",
+      "MenuBar",
+      "Surface",
+    ]);
+
+    const codeHint = reports[0].data?.hint ?? "";
+    expect(codeHint).toContain("CodeHighlighted");
+    expect(codeHint).toContain("@cloudflare/kumo/code");
+    expect(codeHint).toContain("@cloudflare/kumo/code/server");
+    expect(codeHint).toContain(
+      "https://kumo-ui.com/components/code-highlighted",
+    );
   });
 });
 

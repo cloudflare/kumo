@@ -120,6 +120,7 @@ writeFileSync(
       rules: {
         "kumo/no-primitive-colors": "error",
         "kumo/no-tailwind-dark-variant": "error",
+        "kumo/no-deprecated-components": "error",
         "kumo/no-deprecated-props": "error",
         "kumo/no-onclick-navigation": "error",
         "kumo/tooltip-no-interactive-content": "error",

@@ -44,12 +44,13 @@ export default defineConfig({
 
 ## Rules
 
-All six rules are enabled as `"error"` in the preset:
+All seven rules are enabled as `"error"` in the preset:
 
 | Rule | What it catches | Use instead |
 | --- | --- | --- |
 | `kumo/no-primitive-colors` | Raw Tailwind palette colors (`bg-blue-500`, `text-gray-900`) and undefined color tokens | Kumo semantic tokens (`bg-kumo-base`, `text-kumo-default`, `border-kumo-line`) |
 | `kumo/no-tailwind-dark-variant` | Tailwind `dark:*` utilities (`dark:bg-black`) | Kumo semantic tokens, which adapt automatically via `light-dark()` |
+| `kumo/no-deprecated-components` | Importing or rendering deprecated Kumo components (`Code`, `CodeBlock`, `Code.Block`, `DateRangePicker`, `MenuBar`, `Surface`) from `@cloudflare/kumo` | Replacement component and import path named in the diagnostic (e.g. `CodeHighlighted` from `@cloudflare/kumo/code` or server `CodeBlock` from `@cloudflare/kumo/code/server`) |
 | `kumo/no-deprecated-props` | Deprecated props on Kumo components (e.g. `Banner.text`, `Select.hideLabel`, `DropdownMenu.Item.href`, `Tooltip.asChild`) | Replacement prop named in the diagnostic message |
 | `kumo/no-onclick-navigation` | A `<Button>` whose `onClick` handler only navigates (`navigate("/...")`, `router.push(...)`, `window.open(...)`, `location.href = ...`) | `<LinkButton href={...}>` or `<Link href={...}>` |
 | `kumo/tooltip-no-interactive-content` | Links, buttons, inputs, or clickable elements inside `<Tooltip content={...}>` or `<Tooltip.Popup>` | `<Popover>` for interactive content |
