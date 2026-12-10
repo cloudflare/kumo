@@ -31,6 +31,18 @@ const sampleRegistry: ComponentRegistry = {
       description: "Deprecated code component",
       category: "Display",
     },
+    CodeBlock: {
+      name: "CodeBlock",
+      type: "component",
+      description: "Deprecated code block component",
+      category: "Display",
+    },
+    Field: {
+      name: "Field",
+      type: "component",
+      description: "Form field wrapper",
+      category: "Form",
+    },
   },
   blocks: {
     DeleteResource: {
@@ -94,6 +106,24 @@ describe("search-index", () => {
           "A layout for displaying resource lists with title and sidebar.",
       }),
     ]);
+  });
+
+  it("lists Field and CodeHighlighted in search but hides the legacy code components", () => {
+    const items = buildSearchItems(sampleRegistry);
+
+    expect(
+      items.some(({ name }) => name === "Code" || name === "CodeBlock"),
+    ).toBe(false);
+
+    expect(items).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          name: "CodeHighlighted",
+          url: "/components/code-highlighted",
+        }),
+        expect.objectContaining({ name: "Field", url: "/components/field" }),
+      ]),
+    );
   });
 
   it("derives block URLs from files directory when export name differs from folder", () => {

@@ -40,6 +40,9 @@ describe("markdown pages integration", () => {
     const content = readFileSync(join(distDir, "skill.md"), "utf-8");
 
     expect(content).toContain("name: kumo-design");
+    expect(content).toContain(
+      "use `CodeHighlighted` from `@cloudflare/kumo/code`",
+    );
   });
 
   it("generates changelog.md from the /changelog/all/ page", () => {
@@ -65,6 +68,16 @@ describe("markdown pages integration", () => {
     );
     expect(content).toContain("https://kumo-ui.com/installation.md");
     expect(content).toContain("https://kumo-ui.com/components/button.md");
+    expect(content).not.toContain("https://kumo-ui.com/components/code.md");
+    expect(content).toContain(
+      "Code and CodeBlock (also Code.Block): deprecated; use [CodeHighlighted]",
+    );
+    expect(content).toContain(
+      "[CodeHighlighted](https://kumo-ui.com/components/code-highlighted.md)",
+    );
+    expect(content).toContain(
+      "[Field](https://kumo-ui.com/components/field.md)",
+    );
     expect(content).toContain("https://kumo-ui.com/blocks/resource-list.md");
   });
 

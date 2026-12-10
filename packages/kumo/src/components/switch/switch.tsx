@@ -1,6 +1,8 @@
 import { Switch as BaseSwitch } from "@base-ui/react/switch";
 import {
+  Children,
   forwardRef,
+  isValidElement,
   type ButtonHTMLAttributes,
   type Ref,
   type ReactNode,
@@ -214,7 +216,10 @@ export interface SwitchGroupProps {
 /**
  * Individual switch item within a group
  */
-export type SwitchItemProps = Pick<SwitchFormProps, "name" | "value"> & {
+export type SwitchItemProps = Pick<
+  SwitchFormProps,
+  "defaultChecked" | "name" | "value"
+> & {
   /** Visual variant: "default" or "error" for validation failures */
   variant?: SwitchVariant;
   /** Label text displayed next to switch */
@@ -223,6 +228,8 @@ export type SwitchItemProps = Pick<SwitchFormProps, "name" | "value"> & {
   className?: string;
   checked?: boolean;
   disabled?: boolean;
+  /** Whether the switch must be on before the form submits. */
+  required?: boolean;
   onCheckedChange?: (checked: boolean) => void;
   size?: KumoSwitchSize;
   transitioning?: boolean;
@@ -396,11 +403,13 @@ const SwitchItem = forwardRef<HTMLButtonElement, SwitchItemProps>(
     {
       className,
       checked,
+      defaultChecked,
       disabled,
       size = "base",
       variant = "default",
       label,
       name,
+      required,
       onCheckedChange,
       transitioning,
       value,
@@ -425,8 +434,10 @@ const SwitchItem = forwardRef<HTMLButtonElement, SwitchItemProps>(
         <BaseSwitch.Root
           ref={ref}
           checked={checked}
+          defaultChecked={defaultChecked}
           disabled={disabled}
           name={name}
+          required={required}
           value={value}
           onCheckedChange={onCheckedChange}
           nativeButton
@@ -542,6 +553,10 @@ function SwitchLegend({ children, className }: SwitchLegendProps) {
 
 SwitchLegend.displayName = "Switch.Legend";
 
+function isSwitchLegend(child: ReactNode) {
+  return isValidElement(child) && child.type === SwitchLegend;
+}
+
 // Switch.Group with built-in Fieldset
 function SwitchGroup({
   legend,
@@ -552,6 +567,12 @@ function SwitchGroup({
   controlFirst = true,
   className,
 }: SwitchGroupProps) {
+  // Lift Switch.Legend out of the items container so it sits directly in the
+  // fieldset with the same spacing as the `legend` prop.
+  const childArray = Children.toArray(children);
+  const composableLegends = childArray.filter(isSwitchLegend);
+  const itemChildren = childArray.filter((child) => !isSwitchLegend(child));
+
   return (
     <SwitchGroupContext.Provider value={{ controlFirst }}>
       <Fieldset.Root
@@ -563,7 +584,14 @@ function SwitchGroup({
             {legend}
           </Fieldset.Legend>
         )}
-        <div className="flex flex-col gap-2">{children}</div>
+        {composableLegends}
+        <div
+          data-kumo-component="Switch"
+          data-kumo-part="items"
+          className="flex flex-col gap-2"
+        >
+          {itemChildren}
+        </div>
         {error && <p className="text-sm text-kumo-danger">{error}</p>}
         {description && (
           <p className="text-sm leading-snug text-pretty text-kumo-subtle">
