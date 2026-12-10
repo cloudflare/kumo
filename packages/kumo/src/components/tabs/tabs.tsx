@@ -212,7 +212,9 @@ export function Tabs({
       {...rootProps}
       className={cn(
         "relative isolate min-w-0 font-medium",
-        isSegmented && (isSm ? "rounded-md" : "rounded-lg"),
+        isSegmented &&
+          (isSm ? "h-5.5 rounded" : "h-8 rounded-md") +
+            " ring ring-kumo-hairline/70",
         className,
       )}
       onValueChange={(nextValue) => {
@@ -220,15 +222,15 @@ export function Tabs({
         onValueChange?.(stringValue);
       }}
     >
-      {/* Background track + shared outer border for segmented variant */}
+      {/* Background element for segmented variant */}
       {isSegmented && (
         <div
           aria-hidden="true"
           data-kumo-component="Tabs"
           data-kumo-part="track"
           className={cn(
-            "pointer-events-none absolute inset-x-0 top-1/2 z-0 -translate-y-1/2 bg-kumo-recessed ring-1 ring-kumo-line ring-inset",
-            isSm ? "h-6.5 rounded-md" : "h-9 rounded-lg",
+            "pointer-events-none absolute inset-x-0 top-1/2 z-0 -translate-y-1/2 bg-kumo-recessed",
+            isSm ? "h-5.5 rounded" : "h-8 rounded-md",
           )}
         />
       )}
@@ -242,8 +244,18 @@ export function Tabs({
         data-overflow-end={canScrollEnd ? "" : undefined}
         {...bindDrag()}
         className={cn(
-          "kumo-tabs-list relative flex min-w-0 shrink scroll-px-(--scroll-fade-width) items-stretch overflow-x-auto overflow-y-hidden [--scroll-fade-width:3rem]",
-          isSegmented && (isSm ? "h-6.5 rounded-md" : "h-9 rounded-lg"),
+          "kumo-tabs-list relative flex min-w-0 shrink scroll-px-(--scroll-fade-width) items-stretch [--scroll-fade-width:3rem]",
+          isSegmented && !isOverflowing
+            ? "overflow-visible"
+            : "overflow-x-auto overflow-y-hidden",
+          isSegmented &&
+            (isOverflowing
+              ? isSm
+                ? "-top-1 h-7.5 rounded py-1"
+                : "-top-1 h-10 rounded-md py-1"
+              : isSm
+                ? "h-5.5 rounded"
+                : "h-8 rounded-md"),
           isOverflowing && "cursor-grab active:cursor-grabbing",
           isRtl && "[--scroll-fade-direction:to_left]",
           isUnderline && "gap-4 border-b border-kumo-hairline pb-2",
@@ -279,7 +291,7 @@ export function Tabs({
               isSm ? "text-xs" : "text-base",
               isSegmented &&
                 "text-kumo-subtle hover:not-data-disabled:text-kumo-default focus-visible:ring-inset aria-selected:text-kumo-default",
-              isSegmented && (isSm ? "rounded-md px-2" : "rounded-lg px-2.5"),
+              isSegmented && (isSm ? "rounded px-2" : "rounded-md px-2.5"),
               isUnderline &&
                 "text-kumo-subtle hover:not-data-disabled:bg-kumo-tint hover:not-data-disabled:text-kumo-default aria-selected:font-medium aria-selected:text-kumo-default aria-selected:hover:not-data-disabled:bg-kumo-tint",
               isUnderline && (isSm ? "px-1.5 py-2.5" : "px-2 py-3"),
@@ -300,8 +312,8 @@ export function Tabs({
                 "w-(--active-tab-width) translate-x-(--active-tab-left) transition-all duration-200",
                 isSegmented &&
                   cn(
-                    "top-(--active-tab-top) h-(--active-tab-height) bg-kumo-base ring-1 ring-kumo-line ring-inset",
-                    isSm ? "rounded-md" : "rounded-lg",
+                    "top-(--active-tab-top) h-(--active-tab-height) bg-kumo-base shadow-sm ring ring-kumo-line",
+                    isSm ? "rounded" : "rounded-md",
                   ),
                 isUnderline && "bottom-0 h-0.5 bg-kumo-brand",
                 indicatorClassName,
@@ -369,33 +381,22 @@ function TabsOverflowControl({
       onClick={onClick}
       className={cn(
         "absolute inset-y-0 z-3 flex items-center border-0 bg-transparent p-0 transition-opacity duration-150 focus:outline-hidden focus-visible:[&>span]:ring-2 focus-visible:[&>span]:ring-kumo-brand",
-        isLeft ? "left-0 justify-start" : "right-0 justify-end",
+        isLeft
+          ? "left-0 justify-start bg-linear-to-r"
+          : "right-0 justify-end bg-linear-to-l",
         visible
           ? "pointer-events-auto opacity-100"
           : "pointer-events-none opacity-0",
         isSegmented
-          ? cn(
-              "before:pointer-events-none before:absolute before:inset-y-px before:from-kumo-recessed before:via-kumo-recessed/95 before:to-transparent",
-              isLeft
-                ? "before:right-0 before:left-px before:bg-linear-to-r"
-                : "before:right-px before:left-0 before:bg-linear-to-l",
-              size === "sm"
-                ? isLeft
-                  ? "w-8 rounded-md before:rounded-l-[calc(var(--radius-md)-1px)]"
-                  : "w-8 rounded-md before:rounded-r-[calc(var(--radius-md)-1px)]"
-                : isLeft
-                  ? "w-10 rounded-lg before:rounded-l-[calc(var(--radius-lg)-1px)]"
-                  : "w-10 rounded-lg before:rounded-r-[calc(var(--radius-lg)-1px)]",
-            )
-          : cn(
-              "w-8 from-kumo-base via-kumo-base/95 to-transparent",
-              isLeft ? "bg-linear-to-r" : "bg-linear-to-l",
-            ),
+          ? "from-kumo-recessed via-kumo-recessed/95 to-transparent"
+          : "from-kumo-base via-kumo-base/95 to-transparent",
+        isSegmented && (size === "sm" ? "w-8 rounded" : "w-10 rounded-md"),
+        !isSegmented && "w-8",
       )}
     >
       <span
         className={cn(
-          "relative z-1 flex items-center justify-center text-kumo-subtle transition-colors hover:text-kumo-default",
+          "flex items-center justify-center text-kumo-subtle transition-colors hover:text-kumo-default",
           size === "sm" ? "size-5" : "size-6",
           isSegmented
             ? size === "sm"

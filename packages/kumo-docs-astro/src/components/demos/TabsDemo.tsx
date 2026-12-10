@@ -18,9 +18,7 @@ const productionLikeExtraTabs = [
 ];
 
 export function TabsFlushPrototypeDemo() {
-  const [borderMode, setBorderMode] = useState<
-    "original" | "unified" | "subtle-track"
-  >("unified");
+  const [borderMode, setBorderMode] = useState<"original" | "flush">("flush");
 
   return (
     <div
@@ -28,34 +26,27 @@ export function TabsFlushPrototypeDemo() {
       className="flex flex-col items-start gap-5"
     >
       <style>{`
-        [data-tabs-flush-proto="subtle-track"] [data-kumo-component="Tabs"][data-kumo-part="track"] {
-          --tw-ring-color: var(--color-kumo-hairline);
+        [data-tabs-flush-proto="original"] [data-tabs-size="base"] > div,
+        [data-tabs-flush-proto="original"] [data-tabs-size="base"] .kumo-tabs-list,
+        [data-tabs-flush-proto="original"] [data-tabs-size="base"] [data-kumo-component="Tabs"][data-kumo-part="track"] {
+          height: 2.25rem;
+          border-radius: var(--radius-lg);
+        }
+        [data-tabs-flush-proto="original"] [data-tabs-size="sm"] > div,
+        [data-tabs-flush-proto="original"] [data-tabs-size="sm"] .kumo-tabs-list,
+        [data-tabs-flush-proto="original"] [data-tabs-size="sm"] [data-kumo-component="Tabs"][data-kumo-part="track"] {
+          height: 1.625rem;
+          border-radius: var(--radius-md);
         }
         [data-tabs-flush-proto="original"] [role="tablist"] {
           padding-inline: 0.125rem;
         }
-        [data-tabs-flush-proto="original"] [data-kumo-component="Tabs"][data-kumo-part="track"] {
-          box-shadow: 0 0 0 1px color-mix(in oklab, var(--color-kumo-hairline) 70%, transparent);
-        }
         [data-tabs-flush-proto="original"] [data-kumo-component="Tabs"][data-kumo-part="tab"] {
           margin-block: 0.125rem;
-          border-radius: var(--radius-md);
-        }
-        [data-tabs-flush-proto="original"] [data-kumo-component="Tabs"][data-kumo-part="indicator"] {
-          border-radius: var(--radius-md);
-          box-shadow: 0 0 0 1px var(--color-kumo-line), var(--shadow-sm);
-        }
-        [data-tabs-flush-proto="original"] [data-tabs-size="sm"] [data-kumo-component="Tabs"][data-kumo-part="tab"] {
-          border-radius: var(--radius-sm);
-        }
-        [data-tabs-flush-proto="original"] [data-tabs-size="sm"] [data-kumo-component="Tabs"][data-kumo-part="indicator"] {
-          border-radius: 0.25rem;
         }
       `}</style>
       <div className="flex flex-wrap items-center gap-2 text-xs text-kumo-subtle">
-        <span className="font-medium text-kumo-default">
-          Prototype border option:
-        </span>
+        <span className="font-medium text-kumo-default">Compare:</span>
         <button
           type="button"
           onClick={() => setBorderMode("original")}
@@ -69,25 +60,14 @@ export function TabsFlushPrototypeDemo() {
         </button>
         <button
           type="button"
-          onClick={() => setBorderMode("unified")}
+          onClick={() => setBorderMode("flush")}
           className={`cursor-pointer rounded-md px-2.5 py-1 ring-1 ring-inset ${
-            borderMode === "unified"
+            borderMode === "flush"
               ? "bg-kumo-base font-medium text-kumo-default ring-kumo-brand"
               : "bg-kumo-recessed text-kumo-subtle ring-kumo-line hover:text-kumo-default"
           }`}
         >
-          A: Flush unified (kumo-line track + active)
-        </button>
-        <button
-          type="button"
-          onClick={() => setBorderMode("subtle-track")}
-          className={`cursor-pointer rounded-md px-2.5 py-1 ring-1 ring-inset ${
-            borderMode === "subtle-track"
-              ? "bg-kumo-base font-medium text-kumo-default ring-kumo-brand"
-              : "bg-kumo-recessed text-kumo-subtle ring-kumo-line hover:text-kumo-default"
-          }`}
-        >
-          B: Flush subtle track (kumo-hairline track + kumo-line active)
+          Flush (no gap, same border &amp; shadow)
         </button>
       </div>
       <div className="flex flex-wrap items-center gap-6">
