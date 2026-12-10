@@ -26,6 +26,7 @@ import {
   Meter,
   Pagination,
   Popover,
+  Progress,
   Radio,
   Select,
   SensitiveInput,
@@ -88,6 +89,7 @@ const componentRoutes: Record<string, string> = {
   meter: "/components/meter",
   pagination: "/components/pagination",
   popover: "/components/popover",
+  progress: "/components/progress",
   radio: "/components/radio",
   select: "/components/select",
   "sensitive-input": "/components/sensitive-input",
@@ -559,6 +561,11 @@ export function HomeGrid() {
       Component: (
         <Meter value={75} label="My meter" customValue="100 / 5,000" />
       ),
+    },
+    {
+      name: "Progress",
+      id: "progress",
+      Component: <Progress value={65} label="Uploading" />,
     },
     {
       name: "Slider",
