@@ -74,7 +74,7 @@ export interface ComponentConfig {
   sourceFile: string;
   /** Directory name (kebab-case) */
   dirName: string;
-  /** Base source directory (components, blocks, layouts, or pages) */
+  /** Base source directory (components) */
   sourceDir: string;
   /** Component type based on source directory */
   type: ComponentType;

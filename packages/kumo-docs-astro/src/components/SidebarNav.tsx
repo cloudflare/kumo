@@ -32,7 +32,6 @@ const staticPages: NavItem[] = [
   { label: "Colors", href: "/colors" },
   { label: "Accessibility", href: "/accessibility" },
   { label: "Figma Resources", href: "/figma" },
-  { label: "CLI", href: "/cli" },
   { label: "Design skill", href: "/skill" },
   { label: "Registry", href: "/registry" },
   { label: "Changelog", href: "/changelog" },
@@ -96,15 +95,6 @@ const chartItems: NavItem[] = [
   { label: "Custom Chart", href: "/charts/custom" },
 ];
 
-// Blocks are CLI-installed components that you own and can customize
-// Use `npx @cloudflare/kumo blocks` to see available blocks
-// Use `npx @cloudflare/kumo add <block>` to install
-const blockItems: NavItem[] = [
-  { label: "Page Header", href: "/blocks/page-header" },
-  { label: "Resource List", href: "/blocks/resource-list" },
-  { label: "Delete Resource", href: "/blocks/delete-resource" },
-];
-
 // Build info injected via Vite define in astro.config.mjs
 declare const __DOCS_VERSION__: string;
 declare const __BUILD_COMMIT__: string;
@@ -123,7 +113,6 @@ export function SidebarNav({ currentPath }: SidebarNavProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [componentsOpen, setComponentsOpen] = useState(true);
   const [chartsOpen, setChartsOpen] = useState(true);
-  const [blocksOpen, setBlocksOpen] = useState(true);
 
   // The sidebar is persisted across view-transition navigations
   // (`transition:persist`), so the `currentPath` prop is only correct for the
@@ -313,47 +302,6 @@ export function SidebarNav({ currentPath }: SidebarNavProps) {
                   LI_STYLE,
                   "pl-4",
                   livePath === item.href && LI_ACTIVE_STYLE,
-                )}
-              >
-                {item.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      <div>
-        {/* Blocks Section */}
-        <button
-          type="button"
-          className="flex w-full cursor-pointer items-center justify-between rounded-lg px-2 py-2 text-sm font-medium text-kumo-default transition-colors hover:bg-kumo-tint focus:outline-none focus-visible:ring-2 focus-visible:ring-kumo-brand focus-visible:ring-inset"
-          onClick={() => setBlocksOpen(!blocksOpen)}
-        >
-          <span>Blocks</span>
-          <CaretDownIcon
-            size={12}
-            className={cn(
-              "text-kumo-subtle transition-transform duration-200",
-              !blocksOpen && "-rotate-90",
-            )}
-          />
-        </button>
-        <ul
-          className={cn(
-            "mt-1 flex flex-col gap-px overflow-x-visible overflow-y-hidden transition-all duration-300 ease-in-out",
-            blocksOpen ? "max-h-[500px] opacity-100" : "max-h-0 opacity-0",
-          )}
-        >
-          {blockItems.map((item) => (
-            <li key={item.href}>
-              <a
-                href={item.href}
-                onMouseDown={preventPointerFocus}
-                className={cn(
-                  LI_STYLE,
-                  "pl-4",
-                  activePath === normalizePathname(item.href) &&
-                    LI_ACTIVE_STYLE,
                 )}
               >
                 {item.label}

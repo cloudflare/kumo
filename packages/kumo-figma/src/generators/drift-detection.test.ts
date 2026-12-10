@@ -29,7 +29,6 @@ const EXCLUDED_COMPONENTS = new Set([
   // Permanently excluded - no visual representation needed in Figma
   "Field", // Form wrapper utility - provides label/description/error layout, no standalone visual
   "Grid", // Layout utility - Figma has native grid/auto-layout tools
-  "PageHeader", // Complex composite component - too layout-specific for Figma generation
   "Popover", // Interactive popup - similar to Tooltip but click-triggered, will add generator later
 ]);
 

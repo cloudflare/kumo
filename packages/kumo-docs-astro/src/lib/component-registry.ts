@@ -57,9 +57,7 @@ export function getComponentData(componentName: string): {
   }
 
   // Regular component lookup
-  const component =
-    typedRegistry.components[componentName] ||
-    typedRegistry.blocks?.[componentName];
+  const component = typedRegistry.components[componentName];
   if (!component) {
     return null;
   }

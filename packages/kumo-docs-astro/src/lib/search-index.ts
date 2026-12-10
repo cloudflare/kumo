@@ -55,7 +55,6 @@ export const CHART_COMPONENTS_WITHOUT_OWN_PAGE = new Set([
 export const SLUG_OVERRIDES: Record<string, string> = {
   CodeHighlighted: "code-highlighted",
   DropdownMenu: "dropdown",
-  ResourceListPage: "resource-list",
   Toasty: "toast",
 };
 
@@ -68,7 +67,7 @@ export const STATIC_PAGES: Array<{
   description: string;
   url: string;
   category: string;
-  type?: "component" | "block" | "layout" | "page";
+  type?: "component" | "layout" | "page";
 }> = [
   {
     name: "Installation",
@@ -87,12 +86,6 @@ export const STATIC_PAGES: Array<{
     description:
       "Accessibility standards and best practices in Kumo components.",
     url: "/accessibility",
-    category: "Getting Started",
-  },
-  {
-    name: "Components vs Blocks",
-    description: "Understanding the difference between components and blocks.",
-    url: "/components-vs-blocks",
     category: "Getting Started",
   },
   {
@@ -126,13 +119,6 @@ export const STATIC_PAGES: Array<{
     description: "Example charts using the Chart component.",
     url: "/charts/custom",
     category: "Charts",
-  },
-  {
-    name: "CLI",
-    description:
-      "Use the Kumo CLI to add components and blocks to your project.",
-    url: "/cli",
-    category: "Guides",
   },
   {
     name: "Streaming",
@@ -188,8 +174,6 @@ export const COMPONENT_DESCRIPTIONS: Record<string, string> = {
     "A vertically stacked set of interactive headings that each reveal content.",
   combobox:
     "A searchable select component for filtering and selecting from options.",
-  "delete-resource":
-    "A confirmation dialog for safely deleting resources, requiring users to type the resource name to confirm.",
   dialog: "A modal window overlaid on the primary window or another dialog.",
   dropdown: "Displays a menu of actions or functions triggered by a button.",
   input:
@@ -216,30 +200,25 @@ export const COMPONENT_DESCRIPTIONS: Record<string, string> = {
     "Shows the current page's location within a navigational hierarchy.",
   empty:
     "A placeholder component for empty states with illustration and actions.",
-  "page-header": "Combines breadcrumbs and tabs for page navigation.",
-  "resource-list":
-    "A layout for displaying resource lists with title and sidebar.",
   toast: "Displays brief, non-intrusive notifications that appear temporarily.",
 };
 
 export interface ComponentRegistryEntry {
   name: string;
-  type: "component" | "block" | "layout";
+  type: "component" | "layout";
   description: string;
   category: string;
-  files?: string[];
   props?: Record<string, unknown>;
 }
 
 export interface ComponentRegistry {
   version: string;
   components?: Record<string, ComponentRegistryEntry>;
-  blocks?: Record<string, ComponentRegistryEntry>;
 }
 
 export interface SearchItem {
   name: string;
-  type: "component" | "block" | "layout" | "page";
+  type: "component" | "layout" | "page";
   description: string;
   category: string;
   url: string;
@@ -251,53 +230,37 @@ export interface SearchGroup {
   items: SearchItem[];
 }
 
-/** Resolve docs page slug from a registry entry's name (and block files when present) */
-export function getComponentSlug(name: string, files?: string[]): string {
+/** Resolve docs page slug from a registry entry's name */
+export function getComponentSlug(name: string): string {
   if (SLUG_OVERRIDES[name]) {
     return SLUG_OVERRIDES[name];
-  }
-
-  // Blocks live in src/blocks/<slug>/<slug>.tsx, so the directory name matches
-  // the docs route even when the exported symbol name differs.
-  const firstFile = files?.[0];
-  if (firstFile?.includes("/")) {
-    const dirName = firstFile.split("/")[0];
-    if (dirName) return dirName;
   }
 
   return name.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
 }
 
 /** Build URL path from component type and name */
-export function getComponentUrl(
-  type: string,
-  name: string,
-  files?: string[],
-): string {
+export function getComponentUrl(type: string, name: string): string {
   // Chart components are documented under /charts/*, not /components/*.
   if (CHART_COMPONENT_URLS[name]) {
     return CHART_COMPONENT_URLS[name];
   }
 
-  const slug = getComponentSlug(name, files);
+  const slug = getComponentSlug(name);
 
-  switch (type) {
-    case "block":
-      return `/blocks/${slug}`;
-    case "layout":
-      return `/layouts/${slug}`;
-    default:
-      return `/components/${slug}`;
+  if (type === "layout") {
+    return `/layouts/${slug}`;
   }
+
+  return `/components/${slug}`;
 }
 
 /** Get better description from mapping, falling back to registry */
 export function getDescription(
   name: string,
   registryDescription: string,
-  files?: string[],
 ): string {
-  const slug = getComponentSlug(name, files);
+  const slug = getComponentSlug(name);
   return COMPONENT_DESCRIPTIONS[slug] || registryDescription;
 }
 
@@ -309,7 +272,7 @@ function buildSearchTerms(name: string, slug: string): string {
     : `${spacedName} ${spacedSlug}`;
 }
 
-/** Convert registry (components + blocks) to searchable items and include static pages */
+/** Convert registry components to searchable items and include static pages */
 export function buildSearchItems(
   registry: ComponentRegistry | null,
 ): SearchItem[] {
@@ -332,36 +295,18 @@ export function buildSearchItems(
         !CHART_COMPONENTS_WITHOUT_OWN_PAGE.has(component.name),
     )
     .map((component) => {
-      const slug = getComponentSlug(component.name, component.files);
+      const slug = getComponentSlug(component.name);
       return {
         name: component.name,
         type: component.type,
-        description: getDescription(
-          component.name,
-          component.description,
-          component.files,
-        ),
-        category: component.type === "block" ? "Blocks" : component.category,
-        url: getComponentUrl(component.type, component.name, component.files),
+        description: getDescription(component.name, component.description),
+        category: component.category,
+        url: getComponentUrl(component.type, component.name),
         searchTerms: buildSearchTerms(component.name, slug),
       };
     });
 
-  const blockItems: SearchItem[] = Object.values(registry.blocks ?? {})
-    .filter((block) => !COMPONENTS_WITHOUT_DOCS.has(block.name))
-    .map((block) => {
-      const slug = getComponentSlug(block.name, block.files);
-      return {
-        name: block.name,
-        type: "block",
-        description: getDescription(block.name, block.description, block.files),
-        category: "Blocks",
-        url: getComponentUrl("block", block.name, block.files),
-        searchTerms: buildSearchTerms(block.name, slug),
-      };
-    });
-
-  return [...staticItems, ...componentItems, ...blockItems];
+  return [...staticItems, ...componentItems];
 }
 
 /** Find all matching ranges in text for a query (for highlighting) */
@@ -412,12 +357,11 @@ export function groupByCategory(items: SearchItem[]): SearchGroup[] {
     groups[category].push(item);
   }
 
-  // Define category order: Getting Started and Guides first, Layout and Blocks last
+  // Define category order: Getting Started and Guides first, Layout last
   const categoryOrder = (cat: string): number => {
     if (cat === "Getting Started") return 0;
     if (cat === "Guides") return 1;
     if (cat === "Layout") return 100;
-    if (cat === "Block" || cat === "Blocks") return 101;
     return 50; // Component categories in the middle
   };
 
@@ -461,8 +405,8 @@ export function filterSearchGroups(
     return asSearchResults(filtered);
   }
 
-  // Fall back to matching every whitespace-separated word so multi-word queries
-  // like "delete resources" or "delete block" still find relevant items.
+  // Fall back to matching every whitespace-separated word so multi-word
+  // queries still find relevant items.
   const tokens = trimmed.split(/\s+/).filter(Boolean);
   if (tokens.length > 1) {
     const tokenMatches = tokens.reduce(

@@ -1,9 +1,8 @@
 #!/usr/bin/env node
 /**
- * Kumo CLI - Component registry and blocks distribution
+ * Kumo CLI - Component registry
  *
  * Usage:
- *   kumo init                 Initialize kumo.json configuration
  *   kumo ls                   List all components
  *   kumo doc <name>           Get documentation for a component
  *   kumo docs                 Get documentation for all components
@@ -12,19 +11,11 @@
 
 import { ls } from "./commands/ls.js";
 import { doc } from "./commands/doc.js";
-import { init } from "./commands/init.js";
-import { blocks } from "./commands/blocks.js";
-import { add } from "./commands/add.js";
 import { migrate } from "./commands/migrate.js";
 import { ai } from "./commands/ai.js";
 
 const HELP = `
-Kumo CLI - Component registry and blocks distribution
-
-BLOCKS:
-  kumo init            Initialize kumo.json configuration file
-  kumo blocks          List all available blocks for CLI installation
-  kumo add <block>     Install a block to your project
+Kumo CLI - Component registry
 
 COMPONENT REGISTRY:
   kumo ls              List all Kumo components with categories
@@ -43,9 +34,6 @@ GENERAL:
   kumo help            Show this help message
 
 Examples:
-  kumo init
-  kumo blocks
-  kumo add PageHeader
   kumo ls
   kumo doc Button
   kumo docs
@@ -57,21 +45,6 @@ async function main(): Promise<void> {
   const command = args[0]?.toLowerCase();
 
   switch (command) {
-    case "init":
-      // Initialize kumo.json configuration
-      await init();
-      break;
-
-    case "blocks":
-      // List available blocks
-      blocks();
-      break;
-
-    case "add":
-      // Add a block to the project
-      await add(args[1]);
-      break;
-
     case "ls":
       // List components
       ls();

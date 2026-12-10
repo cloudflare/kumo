@@ -596,7 +596,7 @@ export function HomeGrid() {
     {
       name: "ClipboardText",
       id: "clipboard-text",
-      Component: <ClipboardText text="npx kumo add button" />,
+      Component: <ClipboardText text="pnpm add @cloudflare/kumo" />,
     },
     {
       name: "CommandPalette",

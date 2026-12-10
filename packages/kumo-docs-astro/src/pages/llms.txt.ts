@@ -6,14 +6,12 @@ export const prerender = true;
 const SITE_URL = "https://kumo-ui.com";
 
 const componentDocPages = import.meta.glob("./components/*.{astro,mdx}");
-const blockDocPages = import.meta.glob("./blocks/*.{astro,mdx}");
 const chartDocPages = import.meta.glob("./charts/*.{astro,mdx}");
 
 // Add an override when the registry component name does not match its docs page slug.
 const registryRouteOverrides: Record<string, string> = {
   Code: "code-highlighted",
   DropdownMenu: "dropdown",
-  ResourceListPage: "resource-list",
   Toasty: "toast",
 };
 
@@ -22,7 +20,6 @@ const titleOverrides: Record<string, string> = {
   "code-highlighted": "CodeHighlighted",
   "input-area": "InputArea",
   "input-group": "InputGroup",
-  "resource-list": "Resource List",
   "table-of-contents": "Table of Contents",
 };
 
@@ -56,18 +53,6 @@ const coreDocs: LlmLink[] = [
     title: "Installation",
     path: "/installation.md",
     description: "Install Kumo and configure styles in an application.",
-  },
-  {
-    title: "Components vs Blocks",
-    path: "/components-vs-blocks.md",
-    description:
-      "Understand reusable package components versus CLI-installed blocks.",
-  },
-  {
-    title: "CLI",
-    path: "/cli.md",
-    description:
-      "Use the Kumo command-line tools for project setup and blocks.",
   },
   {
     title: "Contributing",
@@ -108,7 +93,7 @@ const coreDocs: LlmLink[] = [
 
 function slugFromPagePath(pagePath: string) {
   return pagePath
-    .replace(/^\.\/(components|blocks|charts)\//, "")
+    .replace(/^\.\/(components|charts)\//, "")
     .replace(/\.(astro|mdx)$/, "");
 }
 
@@ -157,7 +142,7 @@ function plainAscii(value: string) {
 function registryDocs(
   pagePaths: Record<string, unknown>,
   registryItems: RegistryItem[],
-  routePrefix: "blocks" | "components",
+  routePrefix: "components",
 ) {
   const documentedSlugs = new Set(Object.keys(pagePaths).map(slugFromPagePath));
   const registryLinks = registryItems
@@ -218,12 +203,6 @@ const charts = pageDocs(
   chartTitleOverrides,
 );
 
-const blocks = registryDocs(
-  blockDocPages,
-  Object.values(componentRegistry.blocks),
-  "blocks",
-);
-
 function formatSection(title: string, links: LlmLink[]) {
   return [
     `## ${title}`,
@@ -247,8 +226,6 @@ const content = [
   formatSection("Components", components),
   "",
   formatSection("Charts", charts),
-  "",
-  formatSection("Blocks", blocks),
   "",
 ].join("\n");
 

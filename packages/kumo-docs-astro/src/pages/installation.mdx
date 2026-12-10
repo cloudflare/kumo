@@ -203,55 +203,6 @@ export default function App() {
 }
 ```
 
-## Blocks vs Components
-
-Kumo provides two types of building blocks for your application:
-
-### Components (NPM Exports)
-
-Components are published as NPM exports and can be imported directly from the package. These are the core UI primitives like `Button`, `Input`, and `Dialog`.
-
-```tsx
-import { Button, Input, Dialog } from "@cloudflare/kumo";
-```
-
-Use components when you need consistent, pre-styled UI primitives that integrate seamlessly with your application. Components are versioned, tree-shakeable, and receive automatic updates.
-
-### Blocks (CLI Installation)
-
-Blocks are higher-level compositions (like `PageHeader` and `ResourceListPage`) that are installed via the Kumo CLI. Blocks give you full ownership of the code, allowing you to customize them to your specific needs.
-
-```bash
-
-# Initialize Kumo configuration
-
-npx @cloudflare/kumo init
-
-# List available blocks
-
-npx @cloudflare/kumo blocks
-
-# Install a block
-
-npx @cloudflare/kumo add PageHeader
-```
-
-After installation, blocks live in your project (e.g., `src/components/kumo/`) and can be customized as needed. The CLI automatically transforms imports from relative paths to `@cloudflare/kumo` for seamless integration.
-
-```tsx
-import { PageHeader } from "src/components/kumo/page-header/page-header";
-```
-
-<Callout type="info">
-  <strong>When to use blocks:</strong>
-  <ul class="mt-2 space-y-1 text-sm">
-    <li>You need to customize the component beyond props</li>
-    <li>You want full control over the implementation</li>
-    <li>You're building application-specific layouts</li>
-    <li>You prefer copy-paste over package dependencies for certain code</li>
-  </ul>
-</Callout>
-
 ## Utilities
 
 Kumo also exports utility functions for common tasks:

@@ -387,8 +387,8 @@ const searchResults: SearchResult[] = [
   },
   {
     id: "3",
-    title: "Page Header",
-    breadcrumbs: ["Blocks"],
+    title: "Settings",
+    breadcrumbs: ["Project"],
     icon: <FileIcon size={16} />,
   },
 ];

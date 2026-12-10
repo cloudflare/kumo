@@ -10,11 +10,10 @@ React component library: Base UI + Tailwind v4 + Vite library mode. ESM-only, tr
 kumo/
 ├── src/
 │   ├── components/          # 39 UI components → see src/components/AGENTS.md
-│   ├── blocks/              # Installable blocks (NOT library exports; via CLI `kumo add`)
 │   ├── primitives/          # AUTO-GENERATED Base UI re-exports (40 files)
 │   ├── catalog/             # JSON-UI rendering runtime (DynamicValue, visibility conditions)
 │   ├── code/                # Shiki-based code highlighting (lazy-loaded, 16 bundled languages)
-│   ├── command-line/        # CLI: ls, doc, add, blocks, init, migrate
+│   ├── command-line/        # CLI: ls, doc, migrate, ai
 │   ├── styles/              # CSS: kumo-binding.css + theme files (AUTO-GENERATED)
 │   ├── utils/               # cn(), safeRandomId, LinkProvider
 │   ├── registry/            # Type-only exports for registry metadata
@@ -38,10 +37,9 @@ kumo/
 | Component implementation | `src/components/{name}/{name}.tsx`              | Always check registry first                                                |
 | Component API reference  | `ai/component-registry.json`                    | Source of truth for props/variants                                         |
 | Variant definitions      | `KUMO_{NAME}_VARIANTS` export in component file | Machine-readable + lint-enforced                                           |
-| CLI commands             | `src/command-line/commands/`                    | `ls`, `doc`, `add`, `blocks`, `init`, `migrate`                            |
+| CLI commands             | `src/command-line/commands/`                    | `ls`, `doc`, `migrate`, `ai`                                               |
 | Catalog runtime          | `src/catalog/`                                  | JSON pointer resolution, visibility conditions                             |
 | Code highlighting        | `src/code/`                                     | ShikiProvider, lazy-loaded highlighter, 16 bundled languages               |
-| Blocks source            | `src/blocks/{name}/`                            | Installed to consumers via CLI, not exported                               |
 | Scaffold new component   | `plopfile.js`                                   | Injects into index.ts, vite.config.ts, package.json                        |
 | Token definitions        | `scripts/theme-generator/config.ts`             | Source of truth; generates theme CSS                                       |
 | Registry codegen         | `scripts/component-registry/index.ts`           | 13 sub-modules; pipeline: discovery → cache → type extraction → enrichment |
@@ -121,7 +119,6 @@ Output: ai/component-registry.{json,md} + ai/schemas.ts
 - **13 components use createContext**: SwitchGroup, PaginationContext, RadioGroup, FlowNodeAnchor, Diagram, Descendants, InputGroup, DialogRole, ComboboxSize, Grid, CheckboxGroup, CommandPalette (2)
 - **DateRangePicker**: Contains 150 lines of duplicated ternary logic (refactoring target)
 - **Catalog `initCatalog`**: Appears to have race condition with async schema loading
-- **CLI path inconsistency**: `ls`/`doc` read from `catalog/`, `blocks` from `ai/` directory
 - **`PLOP_INJECT_EXPORT`** in `src/index.ts` and `PLOP_INJECT_COMPONENT_ENTRY` in `vite.config.ts` are scaffolding markers
 - **5th lint rule** (`no-deprecated-props`): Only in `packages/kumo/lint/`, reads deprecation data from registry
 - **LinkProvider**: Framework-agnostic link abstraction; wrap app with custom Link component (e.g., Next.js)
