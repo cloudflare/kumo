@@ -33,7 +33,7 @@ describe("toPascalCase", () => {
   });
 
   it("converts triple-word kebab-case to PascalCase", () => {
-    expect(toPascalCase("date-range-picker")).toBe("DateRangePicker");
+    expect(toPascalCase("date-time-picker")).toBe("DateTimePicker");
   });
 
   it("handles already-capitalized segments", () => {
@@ -61,7 +61,7 @@ describe("toScreamingSnakeCase", () => {
   });
 
   it("converts triple-word PascalCase to SCREAMING_SNAKE_CASE", () => {
-    expect(toScreamingSnakeCase("DateRangePicker")).toBe("DATE_RANGE_PICKER");
+    expect(toScreamingSnakeCase("DateTimePicker")).toBe("DATE_TIME_PICKER");
   });
 
   it("handles consecutive uppercase letters", () => {
@@ -336,7 +336,6 @@ describe("shouldIncludeExample", () => {
     const undefinedComponents = [
       "RefreshButton",
       "LinkButton",
-      "DefaultMenuBar",
       "ToastTriggerButton",
     ];
     for (const comp of undefinedComponents) {
@@ -371,7 +370,7 @@ describe("shouldIncludeExample", () => {
 
   it("rejects examples with undefined components", () => {
     expect(shouldIncludeExample("<RefreshButton />", "Button")).toBe(false);
-    expect(shouldIncludeExample("<DefaultMenuBar />", "MenuBar")).toBe(false);
+    expect(shouldIncludeExample("<LinkButton />", "Button")).toBe(false);
   });
 
   it("rejects empty examples", () => {

@@ -116,10 +116,6 @@
       "types": "./dist/components/date-picker.d.ts",
       "import": "./dist/components/date-picker.js"
     },
-    "./components/date-range-picker": {
-      "types": "./dist/components/date-range-picker.d.ts",
-      "import": "./dist/components/date-range-picker.js"
-    },
     "./components/dialog": {
       "types": "./dist/components/dialog.d.ts",
       "import": "./dist/components/dialog.js"
@@ -175,10 +171,6 @@
     "./components/loader": {
       "types": "./dist/components/loader.d.ts",
       "import": "./dist/components/loader.js"
-    },
-    "./components/menubar": {
-      "types": "./dist/components/menubar.d.ts",
-      "import": "./dist/components/menubar.js"
     },
     "./components/meter": {
       "types": "./dist/components/meter.d.ts",

@@ -50,7 +50,6 @@ export const CATEGORY_MAP: Record<string, string> = {
   // Input
   checkbox: "Input",
   combobox: "Input",
-  "date-range-picker": "Input",
   field: "Input",
   input: "Input",
   "input-group": "Input",
@@ -63,7 +62,6 @@ export const CATEGORY_MAP: Record<string, string> = {
   surface: "Layout",
   // Navigation
   "command-palette": "Navigation",
-  menubar: "Navigation",
   pagination: "Navigation",
   tabs: "Navigation",
   // Overlay
