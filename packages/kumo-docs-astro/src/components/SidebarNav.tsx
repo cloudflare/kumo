@@ -70,6 +70,7 @@ const componentItems: NavItem[] = [
   { label: "Meter", href: "/components/meter" },
   { label: "Pagination", href: "/components/pagination" },
   { label: "Popover", href: "/components/popover" },
+  { label: "Progress Circle", href: "/components/progress-circle" },
   { label: "Radio", href: "/components/radio" },
   { label: "Select", href: "/components/select" },
   { label: "Sensitive Input", href: "/components/sensitive-input" },

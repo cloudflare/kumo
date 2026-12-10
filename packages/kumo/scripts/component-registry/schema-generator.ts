@@ -72,13 +72,16 @@ function generateComponentPropsSchema(
   }
 
   const propsLines = propsEntries.map(([propName, propSchema]) => {
+    const propertyKey = /^[A-Za-z_$][\w$]*$/.test(propName)
+      ? propName
+      : JSON.stringify(propName);
     const zodType = propTypeToZod(propSchema);
     // Replace newlines with spaces to keep comments on a single line
     const sanitizedDescription = propSchema.description
       ?.replace(/\n+/g, " ")
       .trim();
     const comment = sanitizedDescription ? ` // ${sanitizedDescription}` : "";
-    return `  ${propName}: ${zodType},${comment}`;
+    return `  ${propertyKey}: ${zodType},${comment}`;
   });
 
   return `export const ${componentName}PropsSchema = z.object({

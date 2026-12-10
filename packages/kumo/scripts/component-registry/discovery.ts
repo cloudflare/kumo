@@ -46,6 +46,7 @@ export const CATEGORY_MAP: Record<string, string> = {
   // Feedback
   banner: "Feedback",
   loader: "Feedback",
+  "progress-circle": "Feedback",
   toast: "Feedback",
   // Input
   checkbox: "Input",

@@ -1,0 +1,89 @@
+---
+layout: ~/layouts/MdxDocLayout.astro
+title: "Progress Circle"
+description: "A segmented ring and counter for progress through a checklist or workflow."
+sourceFile: "components/progress-circle"
+---
+
+import ComponentExample from "~/components/docs/ComponentExample.astro";
+import ComponentSection from "~/components/docs/ComponentSection.astro";
+import PropsTable from "~/components/docs/PropsTable.astro";
+import {
+  ProgressCircleBasicDemo,
+  ProgressCircleIconOnlyDemo,
+  ProgressCircleSizesDemo,
+  ProgressCircleStatesDemo,
+} from "~/components/demos/ProgressCircleDemo";
+
+<ComponentSection>
+  <ComponentExample demo="ProgressCircleBasicDemo">
+    <ProgressCircleBasicDemo client:visible />
+  </ComponentExample>
+</ComponentSection>
+
+<ComponentSection>
+
+## Installation
+
+### Barrel
+
+```tsx
+import { ProgressCircle } from "@cloudflare/kumo";
+```
+
+### Granular
+
+```tsx
+import { ProgressCircle } from "@cloudflare/kumo/components/progress-circle";
+```
+
+</ComponentSection>
+
+<ComponentSection>
+
+## Usage
+
+Pass `completedCount` and `totalCount` to show progress on a six-segment ring. The default `with-count` variant shows the exact count beside it. Partial progress rounds to the nearest segment and always fills between one and five segments.
+
+Give the indicator an accessible name with `aria-label` or reference an existing label with `aria-labelledby`. Use `aria-valuetext` to customize the spoken count, such as when translating it.
+
+When the total is zero, the indicator shows a dashed circle and the count is `0 / 0`.
+
+</ComponentSection>
+
+<ComponentSection>
+
+## Examples
+
+### Progress states
+
+A dashed circle marks a checklist that has yet to start. The segments fill as steps are completed, and a filled check circle appears when all steps are complete.
+
+<ComponentExample demo="ProgressCircleStatesDemo">
+  <ProgressCircleStatesDemo client:visible />
+</ComponentExample>
+
+### Sizes
+
+Use `sm`, `base`, or `lg` for a 12, 16, or 20 pixel icon. The default is `base`. The `lg` size also uses larger text for the count.
+
+<ComponentExample demo="ProgressCircleSizesDemo">
+  <ProgressCircleSizesDemo client:visible />
+</ComponentExample>
+
+### Icon only
+
+Use `variant="icon-only"` to hide the visible count while keeping the exact count available to assistive technology.
+
+<ComponentExample demo="ProgressCircleIconOnlyDemo">
+  <ProgressCircleIconOnlyDemo client:visible />
+</ComponentExample>
+
+</ComponentSection>
+
+<ComponentSection>
+
+## API Reference
+
+  <PropsTable component="ProgressCircle" />
+</ComponentSection>

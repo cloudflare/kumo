@@ -231,8 +231,7 @@ export const SUB_COMPONENT_OVERRIDES: Record<string, SubComponentConfig[]> = {
 
 /**
  * Additional props to inject for specific components.
- * These are important inherited props that the schema generator misses
- * because they come from base library types.
+ * These are important props that the schema generator misses or filters out.
  */
 export const ADDITIONAL_COMPONENT_PROPS: Record<
   string,
@@ -287,6 +286,26 @@ export const ADDITIONAL_COMPONENT_PROPS: Record<
     min: {
       type: "number",
       description: "Minimum value of the meter (default: 0)",
+    },
+  },
+  ProgressCircle: {
+    "aria-label": {
+      type: "string",
+      optional: true,
+      description:
+        "Accessible name of the task being tracked. Required when `aria-labelledby` is absent.",
+    },
+    "aria-labelledby": {
+      type: "string",
+      optional: true,
+      description:
+        "ID of an element that names the task being tracked. Required when `aria-label` is absent.",
+    },
+    "aria-valuetext": {
+      type: "string",
+      optional: true,
+      description:
+        "Overrides the spoken step count, for example with a translated string.",
     },
   },
   Slider: {
