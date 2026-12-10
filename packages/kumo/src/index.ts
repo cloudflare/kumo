@@ -11,7 +11,8 @@
  *
  * **Component categories:**
  * - **Action:** Button, ClipboardText, InlineCopyText
- * - **Display:** Badge, Breadcrumbs, Code, Empty, LayerCard, Meter, Surface (deprecated), Text
+ * - **Display:** Badge, Breadcrumbs, Empty, LayerCard, Meter, Surface (deprecated), Text
+ * - **Code snippets:** CodeHighlighted (from `@cloudflare/kumo/code`)
  * - **Feedback:** Banner, Loader, Toast
  * - **Input:** Checkbox, Combobox, DateRangePicker, Field, Input, Radio, Select, SensitiveInput, Switch
  * - **Layout:** Grid, Surface

@@ -256,6 +256,8 @@ description: Cloudflare product design guidance. Use when designing, implementin
 
 Apply these rules when designing, implementing, or reviewing Cloudflare product interfaces. Follow recommended examples and avoid patterns marked as examples to avoid.
 
+For code snippets, use \`CodeHighlighted\` from \`@cloudflare/kumo/code\` inside a \`ShikiProvider\`. Avoid the deprecated \`Code\` and \`CodeBlock\` exports.
+
 ## Rules
 
 ${sections.join("\n\n")}\n`;

@@ -156,22 +156,6 @@ export interface CodeProps extends KumoCodeVariantsProps {
  * - Colors: `text-kumo-subtle` with `bg-transparent`
  * - No borders or padding (use CodeBlock for styled container)
  * - Supports all semantic tokens via className prop
- *
- * @deprecated Use `CodeHighlighted` from `@cloudflare/kumo/code` for syntax highlighting.
- * This component will be removed in v2.0.
- *
- * @example Migration:
- * ```tsx
- * // Before
- * import { Code } from "@cloudflare/kumo";
- * <Code code="const x = 1;" lang="ts" />
- *
- * // After
- * import { ShikiProvider, CodeHighlighted } from "@cloudflare/kumo/code";
- * <ShikiProvider engine="javascript" languages={['tsx']} themes={{ light: 'github-light', dark: 'github-dark' }}>
- *   <CodeHighlighted code="const x = 1;" lang="tsx" />
- * </ShikiProvider>
- * ```
  */
 function CodeComponent({
   code,
@@ -217,8 +201,6 @@ export interface CodeBlockProps {
  * - Inner padding: `p-2.5` (10px)
  * - Uses semantic tokens: `bg-kumo-base`, `border-kumo-fill`
  *
- * @deprecated Use `CodeHighlighted` from `@cloudflare/kumo/code` for syntax highlighting.
- * This component will be removed in v2.0.
  */
 function CodeBlockComponent({ code, lang }: CodeBlockProps) {
   return (
@@ -230,10 +212,22 @@ function CodeBlockComponent({ code, lang }: CodeBlockProps) {
 
 CodeBlockComponent.displayName = "CodeBlock";
 
-// Export Code with Block sub-component (for registry detection)
+/**
+ * Deprecated: use `CodeHighlighted` from `@cloudflare/kumo/code` instead of `Code`, `Code.Block`, or `CodeBlock`.
+ *
+ * @deprecated Import `CodeHighlighted` and `ShikiProvider` from `@cloudflare/kumo/code`.
+ * Render `CodeHighlighted` inside the provider with `variant="plain"` for a borderless snippet.
+ * `Code` will be removed in v2.0.
+ */
 export const Code = Object.assign(CodeComponent, {
   Block: CodeBlockComponent,
 });
 
-// Backward-compatible standalone export
+/**
+ * Deprecated bordered code display. Use `CodeHighlighted` from `@cloudflare/kumo/code` instead.
+ *
+ * @deprecated Import `CodeHighlighted` and `ShikiProvider` from `@cloudflare/kumo/code`.
+ * Render `CodeHighlighted` inside the provider with its default bordered variant.
+ * `CodeBlock` will be removed in v2.0.
+ */
 export const CodeBlock = CodeBlockComponent;

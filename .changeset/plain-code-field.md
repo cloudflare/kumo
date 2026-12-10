@@ -1,5 +1,6 @@
 ---
+"@cloudflare/kumo": patch
 "@cloudflare/kumo-docs-astro": patch
 ---
 
-Document Field and the legacy Code and CodeBlock components. Link to Code and CodeHighlighted separately in the LLM index.
+Document Field. Point readers to CodeHighlighted and mark Code and CodeBlock as deprecated in the LLM index, registry, and API comments.

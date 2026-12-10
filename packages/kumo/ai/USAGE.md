@@ -41,7 +41,7 @@ import { Button, Input, Dialog } from "@cloudflare/kumo";
 | `Checkbox`         | Input      | Toggle or multi-select control        | `checked`, `onCheckedChange`, `label`, `indeterminate`                                                                         |
 | `Checkbox.Group`   | Input      | Group of checkboxes with fieldset     | `legend`, `orientation`, `allValues`, `value`, `onValueChange`                                                                 |
 | `ClipboardText`    | Action     | Copy-to-clipboard text display        | `value`, `label`                                                                                                               |
-| `Code`             | Display    | Inline code or multi-line code block  | `children`; use `CodeBlock` for multi-line with copy                                                                           |
+| `CodeHighlighted`  | Display    | Syntax-highlighted code snippets      | `code`, `lang`; import with `ShikiProvider` from `@cloudflare/kumo/code`                                                       |
 | `Collapsible`      | Display    | Expandable/collapsible section        | `title`, `defaultOpen`                                                                                                         |
 | `Combobox`         | Input      | Autocomplete input with dropdown      | `items`, `value`, `onValueChange`, `multiple`, `label`                                                                         |
 | `CommandPalette`   | Navigation | Spotlight-style search overlay        | `.Root`, `.Input`, `.List`, `.Item`, `.ResultItem`                                                                             |
