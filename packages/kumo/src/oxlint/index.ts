@@ -1,4 +1,5 @@
 import { fileURLToPath } from "node:url";
+import { noDeprecatedComponentsRule } from "./rules/no-deprecated-components";
 import { noDeprecatedPropsRule } from "./rules/no-deprecated-props";
 import { noListChildSpacingRule } from "./rules/no-list-child-spacing";
 import { noOnclickNavigationRule } from "./rules/no-onclick-navigation";
@@ -21,6 +22,7 @@ export type {
 export const rules = {
   "no-primitive-colors": noPrimitiveColorsRule,
   "no-tailwind-dark-variant": noTailwindDarkVariantRule,
+  "no-deprecated-components": noDeprecatedComponentsRule,
   "no-deprecated-props": noDeprecatedPropsRule,
   "no-onclick-navigation": noOnclickNavigationRule,
   "tooltip-no-interactive-content": tooltipNoInteractiveContentRule,
@@ -30,6 +32,7 @@ export const rules = {
 export const KUMO_OXLINT_RULES: Record<string, RuleSeverity> = {
   "kumo/no-primitive-colors": "error",
   "kumo/no-tailwind-dark-variant": "error",
+  "kumo/no-deprecated-components": "error",
   "kumo/no-deprecated-props": "error",
   "kumo/no-onclick-navigation": "error",
   "kumo/tooltip-no-interactive-content": "error",
