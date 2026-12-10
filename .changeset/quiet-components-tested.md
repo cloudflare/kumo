@@ -2,4 +2,4 @@
 "@cloudflare/kumo": patch
 ---
 
-Add unit coverage for CloudflareLogo, Code.Block, Collapsible, Grid, Meter, and Switch. No runtime changes.
+Test that Meter can replace or hide the displayed percentage without losing `aria-valuenow`. No runtime changes.
