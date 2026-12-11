@@ -9,22 +9,14 @@
  * - Merge custom classes with the `cn()` utility exported from this package.
  * - Wrap your app with the kumo CSS import: `import "@cloudflare/kumo/styles"`.
  *
- * **Component categories:**
- * - **Action:** Button, ClipboardText, InlineCopyText
- * - **Display:** Badge, Breadcrumbs, Empty, LayerCard, Meter, Surface (deprecated), Text
- * - **Code snippets:** CodeHighlighted (from `@cloudflare/kumo/code`)
- * - **Feedback:** Banner, Loader, Toast
- * - **Input:** Checkbox, Combobox, DateRangePicker, Field, Input, Radio, Select, SensitiveInput, Switch
- * - **Layout:** Grid, Surface
- * - **Navigation:** CommandPalette, MenuBar (deprecated), Pagination, Tabs
- * - **Overlay:** Dialog, DropdownMenu, Popover, Tooltip
- * - **Other:** Label, Link
+ * **Code snippets:** CodeHighlighted (from `@cloudflare/kumo/code`)
  *
- * **Blocks** (composite page-level components) are NOT exported here.
- * Install them via the CLI: `npx @cloudflare/kumo add <block-name>`.
+ * **Blocks** (composite page-level components) can be copied into your project
+ * with `npx @cloudflare/kumo add <block-name>`. DeleteResource is also exported
+ * from the package root.
  *
- * **AI resources:** See `@cloudflare/kumo/ai/component-registry.json` for full
- * component metadata including prop descriptions, variant values, and examples.
+ * **Component registry:** See `@cloudflare/kumo/ai/component-registry.json` for
+ * categories, prop descriptions, variant values, and examples.
  *
  * @see {@link https://kumo-ui.com} — Documentation site
  */
