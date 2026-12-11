@@ -1,168 +1,184 @@
 "use client";
 
 import React, { useState, useEffect, useMemo } from "react";
-import { ShikiContext, type ShikiContextValue } from "./context";
-import { LANGUAGE_ALIASES } from "./types";
+import {
+  CodeContext,
+  type CodeContextValue,
+  type InternalCodeEngine,
+} from "./context";
+import {
+  DEFAULT_CODE_LANGUAGES,
+  convertTokensResult,
+  loadPierreLanguages,
+  loadPierreThemes,
+  normalizeLanguage,
+} from "./languages";
 import type {
+  CodeBlockLabels,
+  CodeProviderProps,
   ShikiProviderProps,
   SupportedLanguage,
-  LanguageAlias,
 } from "./types";
 
-/**
- * Pre-bundled languages - only these languages are included in the Kumo bundle.
- * Using fine-grained imports from @shikijs/langs to minimize bundle size.
- */
-const BUNDLED_LANGS: Record<
-  SupportedLanguage,
-  () => Promise<{ default: unknown }>
-> = {
-  javascript: () => import("@shikijs/langs/javascript"),
-  typescript: () => import("@shikijs/langs/typescript"),
-  jsx: () => import("@shikijs/langs/jsx"),
-  tsx: () => import("@shikijs/langs/tsx"),
-  json: () => import("@shikijs/langs/json"),
-  jsonc: () => import("@shikijs/langs/jsonc"),
-  html: () => import("@shikijs/langs/html"),
-  css: () => import("@shikijs/langs/css"),
-  python: () => import("@shikijs/langs/python"),
-  yaml: () => import("@shikijs/langs/yaml"),
-  markdown: () => import("@shikijs/langs/markdown"),
-  graphql: () => import("@shikijs/langs/graphql"),
-  sql: () => import("@shikijs/langs/sql"),
-  bash: () => import("@shikijs/langs/bash"),
-  shell: () => import("@shikijs/langs/shellscript"),
-  diff: () => import("@shikijs/langs/diff"),
-  hcl: () => import("@shikijs/langs/hcl"),
-  toml: () => import("@shikijs/langs/toml"),
+export { normalizeLanguage } from "./normalize";
+
+const DEFAULT_LABELS: CodeBlockLabels = {
+  copy: "Copy",
+  copied: "Copied!",
+  diffAdded: "Added line",
+  diffRemoved: "Removed line",
 };
 
-/**
- * Normalize a language identifier to its canonical SupportedLanguage name.
- * Returns the canonical name if the input is a known alias or already canonical,
- * otherwise returns null.
- */
-export function normalizeLanguage(lang: string): SupportedLanguage | null {
-  if (lang in BUNDLED_LANGS) return lang as SupportedLanguage;
-  if (lang in LANGUAGE_ALIASES) return LANGUAGE_ALIASES[lang as LanguageAlias];
-  return null;
-}
+const utf8Decoder = new TextDecoder();
 
 /**
- * Provider component that initializes and manages Shiki highlighting.
+ * Provider component that initializes and manages syntax highlighting.
  *
- * Shiki is lazy-loaded on first render — no JavaScript is downloaded
- * until this provider mounts. While loading, child components can
- * render code as plain text.
+ * Lazy-loads only the requested languages on mount via `@pierre/highlights/core`
+ * (or all built-in languages when `languages="all"`). While loading, child
+ * `<CodeBlock>` components render plain text with zero layout shift.
  *
- * Uses hardcoded themes: `github-light` for light mode, `vesper` for dark mode.
+ * Uses `github-light` for light mode and `vesper` for dark mode via CSS `light-dark()`.
  *
  * @example
  * ```tsx
- * import { ShikiProvider, CodeHighlighted } from "@cloudflare/kumo/code";
+ * import { CodeProvider, CodeBlock } from "@cloudflare/kumo/code";
  *
  * function App() {
  *   return (
- *     <ShikiProvider
- *       engine="javascript"
- *       languages={['tsx', 'bash', 'json']}
- *     >
- *       <CodeHighlighted code="const x = 1;" lang="tsx" />
- *     </ShikiProvider>
+ *     <CodeProvider languages={["tsx", "bash", "json"]}>
+ *       <CodeBlock code="const x = 1;" lang="tsx" />
+ *     </CodeProvider>
  *   );
  * }
  * ```
  */
-const DEFAULT_LABELS = {
-  copy: "Copy",
-  copied: "Copied!",
-};
-
-export function ShikiProvider({
-  engine,
-  languages,
+export function CodeProvider({
+  languages = DEFAULT_CODE_LANGUAGES,
   labels,
   children,
-}: ShikiProviderProps): React.JSX.Element {
+}: CodeProviderProps): React.JSX.Element {
   const [state, setState] = useState<{
-    highlighter: ShikiContextValue["highlighter"];
+    engine: InternalCodeEngine | null;
     isLoading: boolean;
     error: Error | null;
-    languages: SupportedLanguage[];
+    languages: SupportedLanguage[] | "all";
   }>({
-    highlighter: null,
+    engine: null,
     isLoading: true,
     error: null,
     languages: [],
   });
 
   // Equivalent inline `languages` arrays must not re-create the highlighter
-  const languageKey = [
-    ...new Set(
-      languages
-        .map((lang) => normalizeLanguage(lang))
-        .filter((lang): lang is SupportedLanguage => lang !== null),
-    ),
-  ]
-    .sort()
-    .join(",");
+  const isAllLanguages = languages === "all";
+  const languageKey = isAllLanguages
+    ? "__all__"
+    : [
+        ...new Set(
+          languages
+            .map((lang) => normalizeLanguage(lang))
+            .filter((lang): lang is SupportedLanguage => lang !== null),
+        ),
+      ]
+        .sort()
+        .join(",");
 
   useEffect(() => {
     let cancelled = false;
-    let ownedHighlighter: ShikiContextValue["highlighter"] = null;
 
-    const validLanguages = languageKey
-      ? (languageKey.split(",") as SupportedLanguage[])
-      : [];
+    const validLanguages: SupportedLanguage[] | "all" = isAllLanguages
+      ? "all"
+      : languageKey
+        ? (languageKey.split(",") as SupportedLanguage[])
+        : [];
 
-    // Children must fall back to plain text, not use the disposed instance —
-    // and a retry after a failed init must not keep showing the stale error
+    // Children must fall back to plain text while reinitializing,
+    // and a retry after a failed init must not keep showing the stale error.
     setState((prev) =>
-      prev.highlighter || prev.error
-        ? { highlighter: null, isLoading: true, error: null, languages: [] }
+      prev.engine || prev.error
+        ? { engine: null, isLoading: true, error: null, languages: [] }
         : prev,
     );
 
-    async function initializeShiki() {
+    async function initialize() {
       try {
-        // Dynamic import of shiki/core — only loads the core, not all languages
-        const { createHighlighterCore } = await import("shiki/core");
+        const themes = await loadPierreThemes();
 
-        // Load the appropriate engine
-        const engineInstance =
-          engine === "wasm"
-            ? await import("shiki/engine/oniguruma").then((m) =>
-                m.createOnigurumaEngine(import("shiki/wasm")),
-              )
-            : await import("shiki/engine/javascript").then((m) =>
-                m.createJavaScriptRegexEngine(),
+        let engine: InternalCodeEngine;
+
+        if (validLanguages === "all") {
+          const highlights = await import("@pierre/highlights");
+
+          engine = {
+            supportsLanguage: (lang: string) =>
+              highlights.isSupportedLanguage(lang),
+            tokenize: (code: string, lang: string) =>
+              convertTokensResult(
+                highlights.codeToTokens(code, {
+                  lang,
+                  themes: { light: themes.light, dark: themes.dark },
+                  defaultColor: "light-dark()",
+                }),
+                lang,
+              ),
+            highlightHtml: (code: string, lang: string) =>
+              utf8Decoder.decode(
+                highlights.codeToHtml(code, {
+                  lang,
+                  themes: { light: themes.light, dark: themes.dark },
+                  defaultColor: "light-dark()",
+                }),
+              ),
+          };
+        } else {
+          const [{ createHighlighter }, langModules] = await Promise.all([
+            import("@pierre/highlights/core"),
+            loadPierreLanguages(validLanguages),
+          ]);
+
+          const highlighter = await createHighlighter({
+            langs: langModules,
+            themes: [themes.light, themes.dark],
+          });
+
+          const loadedSet = new Set(validLanguages);
+
+          engine = {
+            supportsLanguage: (lang: string) => {
+              const normalized = normalizeLanguage(lang);
+              return normalized !== null && loadedSet.has(normalized);
+            },
+            tokenize: (code: string, lang: string) => {
+              const normalized = normalizeLanguage(lang) ?? lang;
+              return convertTokensResult(
+                highlighter.codeToTokens(code, {
+                  lang: normalized,
+                  themes: { light: "github-light", dark: "vesper" },
+                  defaultColor: "light-dark()",
+                }),
+                normalized,
               );
-
-        // Load themes
-        const [githubLight, vesper] = await Promise.all([
-          import("@shikijs/themes/github-light"),
-          import("@shikijs/themes/vesper"),
-        ]);
-
-        const langModules = await Promise.all(
-          validLanguages.map((lang) => BUNDLED_LANGS[lang]()),
-        );
-
-        const highlighter = await createHighlighterCore({
-          themes: [githubLight.default, vesper.default],
-
-          langs: langModules.map((m) => m.default) as any,
-          engine: engineInstance,
-        });
+            },
+            highlightHtml: (code: string, lang: string) => {
+              const normalized = normalizeLanguage(lang) ?? lang;
+              return utf8Decoder.decode(
+                highlighter.codeToHtml(code, {
+                  lang: normalized,
+                  themes: { light: "github-light", dark: "vesper" },
+                  defaultColor: "light-dark()",
+                }),
+              );
+            },
+          };
+        }
 
         if (cancelled) {
-          highlighter.dispose();
           return;
         }
 
-        ownedHighlighter = highlighter;
         setState({
-          highlighter,
+          engine,
           isLoading: false,
           error: null,
           languages: validLanguages,
@@ -170,50 +186,60 @@ export function ShikiProvider({
       } catch (err) {
         if (!cancelled) {
           setState({
-            highlighter: null,
+            engine: null,
             isLoading: false,
             error:
-              err instanceof Error ? err : new Error("Failed to load Shiki"),
+              err instanceof Error
+                ? err
+                : new Error("Failed to load syntax highlighter"),
             languages: [],
           });
         }
       }
     }
 
-    void initializeShiki();
+    void initialize();
 
     return () => {
       cancelled = true;
-      ownedHighlighter?.dispose();
     };
-  }, [engine, languageKey]);
+  }, [isAllLanguages, languageKey]);
 
   const mergedLabels = useMemo(
     () => ({ ...DEFAULT_LABELS, ...labels }),
     [labels],
   );
 
-  const contextValue = useMemo<ShikiContextValue>(
+  const contextValue = useMemo<CodeContextValue>(
     () => ({
-      highlighter: state.highlighter,
+      engine: state.engine,
       isLoading: state.isLoading,
       error: state.error,
       languages: state.languages,
       labels: mergedLabels,
     }),
-    [
-      state.highlighter,
-      state.isLoading,
-      state.error,
-      state.languages,
-      mergedLabels,
-    ],
+    [state.engine, state.isLoading, state.error, state.languages, mergedLabels],
   );
 
   return (
-    <ShikiContext.Provider value={contextValue}>
+    <CodeContext.Provider value={contextValue}>{children}</CodeContext.Provider>
+  );
+}
+
+CodeProvider.displayName = "CodeProvider";
+
+/**
+ * @deprecated Use `CodeProvider` instead. `engine` is no longer needed.
+ */
+export function ShikiProvider({
+  languages,
+  labels,
+  children,
+}: ShikiProviderProps): React.JSX.Element {
+  return (
+    <CodeProvider languages={languages} labels={labels}>
       {children}
-    </ShikiContext.Provider>
+    </CodeProvider>
   );
 }
 

@@ -1,22 +1,35 @@
 import { createContext } from "react";
-import type { HighlighterCore } from "shiki/core";
-import type { SupportedLanguage, CodeHighlightedLabels } from "./types";
+import type {
+  CodeBlockLabels,
+  HighlightedCode,
+  SupportedLanguage,
+} from "./types";
 
-export interface ShikiContextValue {
-  /** The initialized Shiki highlighter instance */
-  highlighter: HighlighterCore | null;
+/**
+ * Internal engine interface wrapped by CodeProvider so `@pierre/highlights`
+ * types never leak into Kumo's public surface.
+ */
+export interface InternalCodeEngine {
+  tokenize: (code: string, lang: string) => HighlightedCode;
+  highlightHtml: (code: string, lang: string) => string;
+  supportsLanguage: (lang: string) => boolean;
+}
 
-  /** True while Shiki is loading */
+export interface CodeContextValue {
+  /** Internal highlighter adapter, null while loading or on error */
+  engine: InternalCodeEngine | null;
+
+  /** True while the highlighter is loading */
   isLoading: boolean;
 
   /** Error if initialization failed */
   error: Error | null;
 
-  /** Configured languages */
-  languages: SupportedLanguage[];
+  /** Configured languages (canonical names or `"all"`) */
+  languages: SupportedLanguage[] | "all";
 
   /** Localized labels for UI elements */
-  labels: CodeHighlightedLabels;
+  labels: CodeBlockLabels;
 }
 
-export const ShikiContext = createContext<ShikiContextValue | null>(null);
+export const CodeContext = createContext<CodeContextValue | null>(null);

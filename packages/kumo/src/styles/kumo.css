@@ -90,64 +90,31 @@
 }
 
 /* ============================================
-   Shiki syntax highlighting styles
+   Syntax highlighting styles (@cloudflare/kumo/code)
    ============================================ */
 
-/* 
- * Shiki dual-theme support.
- * Shiki outputs inline styles with light colors directly applied,
- * and dark colors stored in --shiki-dark CSS variables.
- * 
- * The <pre> background is made transparent so the container's bg-kumo-base
- * shows through and respects the border-radius.
+/*
+ * Syntax tokens use CSS `light-dark()` directly via `@pierre/highlights`,
+ * so dark mode adapts automatically via `color-scheme` without !important
+ * span overrides.
  *
- * In dark mode: override text colors with --shiki-dark variables.
- * !important is needed to override Shiki's inline styles.
+ * The <pre> background is kept transparent so the container's bg-kumo-base
+ * shows through and respects border-radius (needed for server HTML output).
  */
+.kumo-code pre,
 .kumo-shiki pre {
   background-color: transparent !important;
 }
 
-[data-mode="dark"] .kumo-shiki span:not(.line-highlighted) {
-  color: var(--shiki-dark) !important;
-  background-color: transparent !important;
-}
-
-[data-mode="dark"] .kumo-shiki .line-highlighted {
-  color: var(--shiki-dark) !important;
-}
-
-/* 
- * Line highlighting - based on VitePress pattern.
- * The code element sizes to content (fit-content) but at least 100%,
- * then highlighted lines extend into the padding with negative margins.
- */
-.kumo-shiki code {
-  display: block;
-  width: fit-content;
-  min-width: 100%;
-  /* Ensure right padding is preserved when content overflows horizontally */
-  padding-right: 1rem;
-}
-
+.kumo-code,
 .kumo-shiki {
-  --kumo-code-highlight-bg: rgba(0, 0, 0, 0.05);
+  --kumo-code-highlight-bg: light-dark(
+    rgba(0, 0, 0, 0.05),
+    rgba(255, 255, 255, 0.08)
+  );
 }
 
-[data-mode="dark"] .kumo-shiki {
-  --kumo-code-highlight-bg: rgba(255, 255, 255, 0.08);
-}
-
-.kumo-shiki .line.line-highlighted {
-  display: inline-block;
-  width: calc(100% + 2rem);
-  margin: 0 -1rem;
-  padding: 0 1rem;
+.kumo-code .kumo-code-line-highlighted,
+.kumo-shiki .line-highlighted {
   background-color: var(--kumo-code-highlight-bg);
-}
-
-/* Line numbers - positioned alongside code with matching line-height */
-.kumo-line-numbers {
-  padding-left: 0.75rem;
-  line-height: 1.625; /* matches leading-relaxed */
 }

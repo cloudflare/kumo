@@ -1,4 +1,9 @@
-import { ShikiProvider, CodeHighlighted } from "@cloudflare/kumo/code";
+import {
+  CodeBlock,
+  CodeHighlighted,
+  CodeProvider,
+  ShikiProvider,
+} from "@cloudflare/kumo/code";
 import { useState } from "react";
 import type { ReactNode } from "react";
 
@@ -367,5 +372,78 @@ export function CodeHighlightedCustomHighlightDemo() {
         </div>
       </div>
     </DemoProvider>
+  );
+}
+
+/** Unified CodeBlock: line highlight ranges + title + line numbers */
+export function CodeBlockHighlightRangeDemo() {
+  return (
+    <CodeProvider languages={["typescript"]}>
+      <CodeBlock
+        title="src/worker.ts"
+        lang="typescript"
+        showLineNumbers
+        highlightLines={[2, [5, 7]]}
+        code={`export default {
+  async fetch(request: Request): Promise<Response> {
+    const url = new URL(request.url);
+
+    if (url.pathname === "/health") {
+      return Response.json({ ok: true });
+    }
+
+    return new Response("Hello from Workers!");
+  },
+};`}
+      />
+    </CodeProvider>
+  );
+}
+
+/** Unified CodeBlock: diff lines with +/- gutter markers and sr-only cues */
+export function CodeBlockDiffDemo() {
+  return (
+    <CodeProvider languages={["tsx"]}>
+      <CodeBlock
+        title="src/app.tsx"
+        lang="tsx"
+        showLineNumbers
+        diffLines={{ removed: [1, 4], added: [2, 5] }}
+        code={`import { ShikiProvider, CodeHighlighted } from "@cloudflare/kumo/code";
+import { CodeProvider, CodeBlock } from "@cloudflare/kumo/code";
+
+export function App() {
+  return (
+    <CodeProvider languages={["tsx", "bash"]}>
+      <CodeBlock code="const x = 1;" lang="tsx" showLineNumbers />
+    </CodeProvider>
+  );
+}`}
+      />
+    </CodeProvider>
+  );
+}
+
+/** Unified CodeBlock: focus lines (dims non-focused lines until hover/focus) */
+export function CodeBlockFocusDemo() {
+  return (
+    <CodeProvider languages={["typescript"]}>
+      <CodeBlock
+        title="src/config.ts"
+        lang="typescript"
+        showLineNumbers
+        focusLines={[[4, 6]]}
+        code={`import { defineConfig } from "./schema";
+
+export default defineConfig({
+  name: "my-worker",
+  compatibilityDate: "2026-12-01",
+  observability: { enabled: true },
+  vars: {
+    ENVIRONMENT: "production",
+  },
+});`}
+      />
+    </CodeProvider>
   );
 }
