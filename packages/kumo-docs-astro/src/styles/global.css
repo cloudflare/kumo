@@ -1,6 +1,7 @@
 @source "../../../kumo/dist/**/*.{js,jsx,ts,tsx}";
 @source "../../../kumo/src/**/*.{ts,tsx}";
 @import "@cloudflare/kumo/styles";
+@import "@cloudflare/kumo/styles/elevation-radius-experimental";
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 

@@ -1,0 +1,70 @@
+---
+layout: ~/layouts/MdxDocLayout.astro
+title: "Elevation & Radius (Experimental)"
+description: "Opt-in research tokens for semantic elevation shadows and single-input concentric (nested) border radii."
+---
+
+import {
+  ElevationRadiusPlaygroundDemo,
+  ElevationLadderDemo,
+} from "~/components/demos/ElevationRadiusDemo";
+import { Banner } from "@cloudflare/kumo";
+
+<div class="not-prose mb-6">
+  <Banner
+    variant="alert"
+    title="Experimental research tokens"
+    description="These CSS variables are opt-in via @cloudflare/kumo/styles/elevation-radius-experimental and do not change any existing Kumo components by default."
+  />
+</div>
+
+## Interactive Concentric Radius Playground
+
+One input (`--kumo-radius`, `0px`–`100px`, default `6px`) drives every corner in a scoped subtree. Controls (`rounded-kumo-6`) scale into pills at high values, checkboxes (`rounded-kumo-check`) cap at `5px` so they never read as radios, and larger surfaces (`rounded-kumo-box-*`) cap so cards and dialogs stay proportional. Nested children subtract the shell padding (`rounded-kumo-box-8-inset`, `rounded-kumo-box-10-inset-md`) so inner and outer corners stay parallel.
+
+<div class="not-prose my-6">
+  <ElevationRadiusPlaygroundDemo client:load />
+</div>
+
+## Semantic Elevation Ladder
+
+Five composable shadow tiers built from shared `light-dark()` layers (`--kumo-shadow-part-inset`, `--kumo-shadow-part-border`, `--kumo-shadow-part-layer-1` through `-4`). Toggle the site theme between light and dark mode to see the shadows adapt automatically without `dark:` variants.
+
+<div class="not-prose my-6">
+  <ElevationLadderDemo client:load />
+</div>
+
+## Opt-in Usage
+
+Import the experimental stylesheet alongside Kumo's default styles before Tailwind:
+
+```css
+@import "@cloudflare/kumo/styles";
+@import "@cloudflare/kumo/styles/elevation-radius-experimental";
+@import "tailwindcss";
+```
+
+Scope a radius override to any subtree with `data-kumo-radius`. Wrap portaled overlays (`Dialog`, `Popover`) in `KumoPortalProvider` pointing at the scoped element so portaled surfaces inherit the subtree's radius:
+
+```tsx
+<section data-kumo-radius style={{ "--kumo-radius": "12px" } as CSSProperties}>
+  <LayerCard className="rounded-kumo-box-8 p-1 shadow-kumo-subtle-no-inset ring-0">
+    <div className="rounded-kumo-box-8-inset bg-kumo-base p-4 shadow-kumo-subtle">
+      <Button className="rounded-kumo-6">Save</Button>
+    </div>
+  </LayerCard>
+</section>
+```
+
+## Radius Scale Reference
+
+| Token | Role | 0px | 4px | 6px (default) | 12px | 24px |
+| --- | --- | --: | --: | --: | --: | --: |
+| `rounded-kumo-4` | Badges, small chips | 0px | 2.7px | 4px | 10px | 22px |
+| `rounded-kumo-6` | Buttons, inputs, selects | 0px | 4px | 6px | 12px | 24px |
+| `rounded-kumo-check` | Checkboxes (capped at 5px) | 0px | 2px | 3px | 5px | 5px |
+| `rounded-kumo-box-4` | Tabs, skeletons (capped at 14px) | 0px | 2.7px | 4px | 10px | 14px |
+| `rounded-kumo-box-6` | Popovers, menus (capped at 16px) | 0px | 4px | 6px | 12px | 16px |
+| `rounded-kumo-box-8` | Cards, code blocks (capped at 24px) | 0px | 5.3px | 8px | 14px | 24px |
+| `rounded-kumo-box-10` | Dialogs, drawers (capped at 28px) | 0px | 6.7px | 10px | 16px | 28px |
+| `rounded-kumo-box-8-inset` | Panel inside `box-8` + `p-1` | 0px | 1.3px | 4px | 10px | 20px |
