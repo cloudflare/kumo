@@ -26,6 +26,7 @@ const cssFiles: string[] = [
   "kumo-binding.css",
   "theme-kumo.css",
   "theme-fedramp.css",
+  "prose.css",
 ];
 
 cssFiles.forEach((file) => {
