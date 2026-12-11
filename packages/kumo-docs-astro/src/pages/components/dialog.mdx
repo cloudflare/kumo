@@ -8,8 +8,13 @@ baseUIComponent: "dialog"
 
 import ComponentExample from "~/components/docs/ComponentExample.astro";
 import ComponentSection from "~/components/docs/ComponentSection.astro";
+import ComponentGuidance from "~/components/docs/ComponentGuidance.astro";
+import ComponentAnatomy from "~/components/docs/ComponentAnatomy.astro";
+import ComponentAccessibility from "~/components/docs/ComponentAccessibility.astro";
 import CodeBlock from "~/components/docs/CodeBlock.astro";
 import PropsTable from "~/components/docs/PropsTable.astro";
+import { DialogPlayground } from "~/components/docs/ComponentPlaygrounds";
+import { getRegistryVariantControls } from "~/lib/component-registry";
 import {
   DialogBasicDemo,
   DialogWithActionsDemo,
@@ -22,12 +27,93 @@ import {
   DialogWithDropdownDemo,
 } from "~/components/demos/DialogDemo";
 
-{/* Hero Demo */}
+export const dialogVariantControls = getRegistryVariantControls("Dialog", [
+  "size",
+  "role",
+]);
+
+{/* Playground */}
 
 <ComponentSection>
-  <ComponentExample demo="DialogWithActionsDemo">
-    <DialogWithActionsDemo client:load />
-  </ComponentExample>
+  <DialogPlayground variantControls={dialogVariantControls} client:load />
+</ComponentSection>
+
+{/* Use for / Not for */}
+
+<ComponentSection>
+
+## Use for / Not for
+
+<ComponentGuidance
+  useFor={[
+    "Focused tasks, short forms, or confirmations that require attention before returning to the page.",
+    "Destructive confirmations using role=\"alertdialog\" so outside clicks cannot accidentally dismiss the prompt.",
+  ]}
+  notFor={[
+    {
+      text: "Transient status updates that require no decision",
+      alternative: { label: "Toast", href: "/components/toast" },
+    },
+    {
+      text: "Lightweight contextual controls anchored to a trigger",
+      alternative: { label: "Popover", href: "/components/popover" },
+    },
+    {
+      text: "Multi-section editors or complex workflows that fit better on a dedicated route",
+    },
+  ]}
+/>
+
+</ComponentSection>
+
+{/* Anatomy */}
+
+<ComponentSection>
+
+## Anatomy
+
+<ComponentAnatomy
+  code={`import { Dialog, Button } from "@cloudflare/kumo";
+
+<Dialog.Root>
+  <Dialog.Trigger render={(p) => <Button {...p}>Open</Button>} />
+  <Dialog size="base" className="p-6">
+    <Dialog.Title>Title</Dialog.Title>
+    <Dialog.Description>Description</Dialog.Description>
+    <Dialog.Close render={(p) => <Button variant="secondary" {...p}>Close</Button>} />
+  </Dialog>
+</Dialog.Root>`}
+  parts={[
+    {
+      name: "Dialog.Root",
+      description: "State provider controlling open/close state and ARIA role (\"dialog\" or \"alertdialog\").",
+      required: true,
+    },
+    {
+      name: "Dialog.Trigger",
+      description: "Element that opens the dialog; compose with Button via the render prop.",
+    },
+    {
+      name: "Dialog",
+      description: "Portaled backdrop and modal popup panel with width controlled by size.",
+      required: true,
+    },
+    {
+      name: "Dialog.Title",
+      description: "Accessible heading linked via aria-labelledby.",
+      required: true,
+    },
+    {
+      name: "Dialog.Description",
+      description: "Supporting text linked via aria-describedby.",
+    },
+    {
+      name: "Dialog.Close",
+      description: "Dismissal control; omit a header X button when role=\"alertdialog\".",
+    },
+  ]}
+/>
+
 </ComponentSection>
 
 {/* Installation */}
@@ -219,6 +305,27 @@ export default function Example() {
   <ComponentExample demo="DialogWithDropdownDemo">
     <DialogWithDropdownDemo client:load />
   </ComponentExample>
+</ComponentSection>
+
+{/* Accessibility and keyboard */}
+
+<ComponentSection>
+
+## Accessibility and keyboard
+
+<ComponentAccessibility
+  notes={[
+    "Always render Dialog.Title so the dialog has an accessible name (aria-labelledby). Include Dialog.Description to summarize the purpose or consequence.",
+    "Background page content is marked inert while open, and focus is trapped inside the dialog until it closes.",
+    "On close, focus returns to the trigger element (or the target specified by finalFocus).",
+    "Use role=\"alertdialog\" for destructive confirmations; outside clicks are disabled automatically and users should respond via explicit footer buttons.",
+  ]}
+  keyboard={[
+    { keys: ["Tab", "Shift + Tab"], action: "Cycle focus within the dialog's tabbable elements." },
+    { keys: ["Escape"], action: "Close the dialog (unless prevented by controlled state)." },
+  ]}
+/>
+
 </ComponentSection>
 
 {/* API Reference */}

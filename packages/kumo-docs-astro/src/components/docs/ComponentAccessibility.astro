@@ -1,0 +1,75 @@
+---
+/**
+ * ComponentAccessibility — "Accessibility and keyboard" section for component docs.
+ *
+ * Precedent: extends the `<kbd>` styling from `KeyboardShortcuts.astro` and
+ * `PropsTable.astro`'s table layout.
+ */
+
+export interface KeyboardInteraction {
+  keys: string[];
+  action: string;
+}
+
+interface Props {
+  /** Key accessibility rules (ARIA roles, labeling, focus behavior). */
+  notes: string[];
+  /** Optional keyboard interaction table. */
+  keyboard?: KeyboardInteraction[];
+}
+
+const { notes, keyboard = [] } = Astro.props;
+---
+
+<div class="not-prose space-y-4">
+  {
+    notes.length > 0 && (
+      <ul class="space-y-2 rounded-lg border border-kumo-hairline bg-kumo-base p-4 text-sm leading-relaxed text-kumo-default">
+        {notes.map((note) => (
+          <li class="flex items-start gap-2.5">
+            <span
+              class="mt-2 size-1.5 shrink-0 rounded-full bg-kumo-line"
+              aria-hidden="true"
+            />
+            <span>{note}</span>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+
+  {
+    keyboard.length > 0 && (
+      <div class="overflow-x-auto rounded-lg border border-kumo-hairline bg-kumo-base">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="border-b border-kumo-hairline bg-kumo-elevated text-kumo-strong">
+              <th class="px-4 py-2.5 text-left text-xs font-semibold">Key</th>
+              <th class="px-4 py-2.5 text-left text-xs font-semibold">
+                Action
+              </th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-kumo-hairline">
+            {keyboard.map(({ keys, action }) => (
+              <tr>
+                <td class="px-4 py-2.5 whitespace-nowrap">
+                  <span class="inline-flex flex-wrap items-center gap-1">
+                    {keys.map((key) => (
+                      <kbd class="inline-flex min-w-[1.5rem] items-center justify-center rounded border border-kumo-hairline bg-kumo-control px-1.5 py-0.5 font-mono text-xs font-medium text-kumo-default">
+                        {key}
+                      </kbd>
+                    ))}
+                  </span>
+                </td>
+                <td class="px-4 py-2.5 text-xs leading-relaxed text-kumo-default">
+                  {action}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    )
+  }
+</div>
