@@ -35,6 +35,7 @@ export const CATEGORY_MAP: Record<string, string> = {
   "inline-copy-text": "Action",
   toolbar: "Action",
   // Display
+  accordion: "Display",
   badge: "Display",
   breadcrumbs: "Display",
   chart: "Data Visualization",

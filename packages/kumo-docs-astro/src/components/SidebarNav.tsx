@@ -39,6 +39,7 @@ const staticPages: NavItem[] = [
 ];
 
 const componentItems: NavItem[] = [
+  { label: "Accordion", href: "/components/accordion" },
   { label: "Autocomplete", href: "/components/autocomplete" },
   { label: "Badge", href: "/components/badge" },
   { label: "Banner", href: "/components/banner" },

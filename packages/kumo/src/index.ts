@@ -376,6 +376,24 @@ export {
   type KumoSliderSize,
   type KumoSliderVariantsProps,
 } from "./components/slider";
+export {
+  Accordion,
+  accordionVariants,
+  KUMO_ACCORDION_VARIANTS,
+  KUMO_ACCORDION_DEFAULT_VARIANTS,
+  type AccordionProps,
+  type AccordionRootProps,
+  type AccordionItemProps,
+  type AccordionHeaderProps,
+  type AccordionTriggerProps,
+  type AccordionPanelProps,
+  type AccordionValue,
+  type AccordionChangeEventDetails,
+  type AccordionItemChangeEventDetails,
+  type KumoAccordionVariant,
+  type KumoAccordionSize,
+  type KumoAccordionVariantsProps,
+} from "./components/accordion";
 // PLOP_INJECT_EXPORT
 
 // Utils
