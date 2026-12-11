@@ -42,6 +42,7 @@ export const CATEGORY_MAP: Record<string, string> = {
   code: "Display",
   collapsible: "Display",
   empty: "Display",
+  kbd: "Display",
   "layer-card": "Display",
   meter: "Display",
   table: "Display",

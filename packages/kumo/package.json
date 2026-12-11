@@ -156,6 +156,10 @@
       "types": "./dist/components/input-group.d.ts",
       "import": "./dist/components/input-group.js"
     },
+    "./components/kbd": {
+      "types": "./dist/components/kbd.d.ts",
+      "import": "./dist/components/kbd.js"
+    },
     "./components/label": {
       "types": "./dist/components/label.d.ts",
       "import": "./dist/components/label.js"
