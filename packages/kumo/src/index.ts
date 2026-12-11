@@ -376,6 +376,15 @@ export {
   type KumoSliderSize,
   type KumoSliderVariantsProps,
 } from "./components/slider";
+export {
+  Progress,
+  progressVariants,
+  KUMO_PROGRESS_VARIANTS,
+  KUMO_PROGRESS_DEFAULT_VARIANTS,
+  type ProgressProps,
+  type KumoProgressSize,
+  type KumoProgressVariantsProps,
+} from "./components/progress";
 // PLOP_INJECT_EXPORT
 
 // Utils

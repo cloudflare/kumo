@@ -34,6 +34,8 @@
   /* Animation */
   --animate-refresh: refresh 0.5s ease-in-out infinite;
   --animate-right: right 15s linear infinite;
+  --animate-progress-indeterminate: progress-indeterminate 1.5s ease-in-out
+    infinite;
 }
 
 @layer base {
@@ -138,6 +140,16 @@
 
   100% {
     transform: translateX(100%);
+  }
+}
+
+@keyframes progress-indeterminate {
+  0% {
+    transform: translateX(-100%);
+  }
+
+  100% {
+    transform: translateX(300%);
   }
 }
 
