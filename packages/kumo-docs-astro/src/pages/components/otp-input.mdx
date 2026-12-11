@@ -1,0 +1,170 @@
+---
+layout: ~/layouts/MdxDocLayout.astro
+title: "OTP Input"
+description: "A one-time passcode input with square character slots, paste, one-time-code autofill, and keyboard navigation."
+sourceFile: "components/otp-input"
+baseUIComponent: "otp-field"
+---
+
+import ComponentExample from "~/components/docs/ComponentExample.astro";
+import ComponentSection from "~/components/docs/ComponentSection.astro";
+import CodeBlock from "~/components/docs/CodeBlock.astro";
+import PropsTable from "~/components/docs/PropsTable.astro";
+import {
+  OTPInputBasicDemo,
+  OTPInputVerifyDemo,
+  OTPInputRecoveryDemo,
+  OTPInputMaskDemo,
+  OTPInputSizesDemo,
+  OTPInputStatesDemo,
+} from "~/components/demos/OTPInputDemo";
+
+{/* Hero Demo */}
+
+<ComponentSection>
+  <ComponentExample demo="OTPInputBasicDemo">
+    <OTPInputBasicDemo client:load />
+  </ComponentExample>
+</ComponentSection>
+
+{/* Installation */}
+
+<ComponentSection>
+
+## Installation
+
+### Barrel
+
+<CodeBlock code={`import { OTPInput } from "@cloudflare/kumo";`} lang="tsx" />
+
+### Granular
+
+<CodeBlock
+  code={`import { OTPInput } from "@cloudflare/kumo/components/otp-input";`}
+  lang="tsx"
+/>
+
+</ComponentSection>
+
+{/* Usage */}
+
+<ComponentSection>
+
+## When to use
+
+Use `OTPInput` for fixed-length verification codes, recovery codes, and short PINs. Use `Input` or `SensitiveInput` instead for passwords, card numbers, phone numbers, or variable-length text.
+
+## Usage
+
+### Automatic slots
+
+Pass `length` without children to render that many slots automatically. Pass `label` to wrap the field with Kumo's `Field` label, description, and error layout.
+
+```tsx
+import { OTPInput } from "@cloudflare/kumo";
+
+export default function Example() {
+  return (
+    <OTPInput
+      length={6}
+      name="code"
+      label="Verification code"
+      description="Enter the 6-digit code we emailed you."
+    />
+  );
+}
+```
+
+### Grouped slots with a separator
+
+Compose `OTPInput.Slot` and `OTPInput.Separator` when you want visual grouping (such as `3 + 3` or `4 + 4`). Render the same number of `OTPInput.Slot` elements as `length`.
+
+```tsx
+import { OTPInput } from "@cloudflare/kumo";
+
+export default function Example() {
+  return (
+    <OTPInput length={6} name="code" label="Verification code">
+      <OTPInput.Slot />
+      <OTPInput.Slot />
+      <OTPInput.Slot />
+      <OTPInput.Separator />
+      <OTPInput.Slot />
+      <OTPInput.Slot />
+      <OTPInput.Slot />
+    </OTPInput>
+  );
+}
+```
+
+</ComponentSection>
+
+{/* Examples */}
+
+<ComponentSection>
+
+## Examples
+
+### Verify and show an error
+
+Run verification in `onValueComplete`. Keep the field `readOnly` while checking so focus is not lost, and put `loading` on the submit button.
+
+<ComponentExample demo="OTPInputVerifyDemo">
+  <OTPInputVerifyDemo client:load />
+</ComponentExample>
+
+### Recovery code
+
+Use `validationType="alphanumeric"` with `normalizeValue` to accept letters and digits and uppercase them as the user types or pastes.
+
+<ComponentExample demo="OTPInputRecoveryDemo">
+  <OTPInputRecoveryDemo client:load />
+</ComponentExample>
+
+### Masked PIN
+
+Set `mask` to hide characters for a user-chosen PIN. Keep emailed or SMS codes visible so users can read them back.
+
+<ComponentExample demo="OTPInputMaskDemo">
+  <OTPInputMaskDemo client:load />
+</ComponentExample>
+
+### Sizes
+
+Four sizes match Kumo `Input` heights: `xs`, `sm`, `base` (default), and `lg`.
+
+<ComponentExample demo="OTPInputSizesDemo">
+  <OTPInputSizesDemo client:load />
+</ComponentExample>
+
+### Disabled and read-only
+
+<ComponentExample demo="OTPInputStatesDemo">
+  <OTPInputStatesDemo client:load />
+</ComponentExample>
+
+</ComponentSection>
+
+{/* Accessibility */}
+
+<ComponentSection>
+
+## Accessibility & keyboard
+
+- **Autofill & paste**: The first slot receives `autoComplete="one-time-code"`. Pasting or autofilling into any slot fills across all slots and drops spaces and dashes.
+- **Roving tab order**: Only the active slot is in the tab order; clicking any empty slot moves focus to the first empty slot.
+- **Keyboard shortcuts**: `ArrowLeft` / `ArrowRight` move between slots, `Home` / `End` / `ArrowUp` / `ArrowDown` jump to the start or end, `Backspace` clears across cells, and `Cmd+Backspace` / `Ctrl+Backspace` clears the full code.
+- **RTL**: Slots always lay out left-to-right because codes read in that order.
+- **Form submission**: Pass `name` to submit the whole code as a single form value.
+
+</ComponentSection>
+
+{/* API Reference */}
+
+<ComponentSection>
+
+## API Reference
+
+<PropsTable component="OTPInput" />
+
+</ComponentSection>
