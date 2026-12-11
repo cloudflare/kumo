@@ -7,6 +7,7 @@ sourceFile: "components/flow"
 
 import ComponentExample from "~/components/docs/ComponentExample.astro";
 import ComponentSection from "~/components/docs/ComponentSection.astro";
+import PropsTable from "~/components/docs/PropsTable.astro";
 import {
   FlowBasicDemo,
   FlowVerticalDemo,
@@ -230,47 +231,22 @@ export default function Example() {
   The root container for flow diagrams. Provides panning and scrolling for large
   diagrams.
 </p>
-<div class="overflow-x-auto">
-  <table class="w-full">
-    <thead>
-      <tr class="border-b border-kumo-hairline">
-        <th class="px-4 py-3 text-left font-semibold">Prop</th>
-        <th class="px-4 py-3 text-left font-semibold">Type</th>
-        <th class="px-4 py-3 text-left font-semibold">Description</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr class="border-b border-kumo-hairline">
-        <td class="px-4 py-3 font-mono">orientation</td>
-        <td class="px-4 py-3 font-mono">"horizontal" | "vertical"</td>
-        <td class="px-4 py-3">
-          Layout direction of the flow. `"horizontal"` (default) lays nodes out
-          left-to-right, `"vertical"` lays them out top-to-bottom.
-        </td>
-      </tr>
-      <tr class="border-b border-kumo-hairline">
-        <td class="px-4 py-3 font-mono">align</td>
-        <td class="px-4 py-3 font-mono">"start" | "center"</td>
-        <td class="px-4 py-3">
-          Cross-axis alignment of nodes. In horizontal orientation this is
-          vertical alignment; in vertical orientation it is horizontal
-          alignment. `"start"` (default) aligns to the start of the cross axis,
-          `"center"` centers nodes.
-        </td>
-      </tr>
-      <tr class="border-b border-kumo-hairline">
-        <td class="px-4 py-3 font-mono">className</td>
-        <td class="px-4 py-3 font-mono">string</td>
-        <td class="px-4 py-3">Additional CSS classes for the container</td>
-      </tr>
-      <tr class="border-b border-kumo-hairline">
-        <td class="px-4 py-3 font-mono">children</td>
-        <td class="px-4 py-3 font-mono">ReactNode</td>
-        <td class="px-4 py-3">Flow.Node and Flow.Parallel components</td>
-      </tr>
-    </tbody>
-  </table>
-</div>
+<PropsTable
+  documentedProps={{
+    orientation: {
+      type: '"horizontal" | "vertical"',
+      default: '"horizontal"',
+      description: "Lays nodes out left-to-right or top-to-bottom.",
+    },
+    align: {
+      type: '"start" | "center"',
+      default: '"start"',
+      description: "Aligns nodes vertically in horizontal flows and horizontally in vertical flows.",
+    },
+    className: { type: "string", description: "Additional CSS classes for the container" },
+    children: { type: "ReactNode", description: "Flow.Node and Flow.Parallel components" },
+  }}
+/>
 
 ### Flow.Node
 

@@ -414,7 +414,7 @@ function generatePropsFromType(
     // Convert each property
     for (const [propName, propDef] of Object.entries(allProperties)) {
       // Skip internal React props and inherited DOM props we don't want to expose
-      if (shouldSkipProp(propName, CLI_FLAGS)) {
+      if (shouldSkipProp(propName, CLI_FLAGS, config.name)) {
         continue;
       }
 
@@ -556,10 +556,11 @@ async function processComponent(
       console.log(`✓ ${config.name} (cached)`);
     }
     const colors = extractSemanticColors(sourcePath);
+    const schema = { ...cachedMetadata, category: config.category };
     return {
       name: config.name,
       category: config.category,
-      schema: cachedMetadata,
+      schema,
       colors,
       cached: true,
       cacheEntry: {
@@ -568,7 +569,7 @@ async function processComponent(
         storyHash,
         cacheVersion: CACHE_VERSION,
         generatedAt: cache.entries[config.name]?.generatedAt || Date.now(),
-        metadata: cachedMetadata,
+        metadata: schema,
       },
     };
   }

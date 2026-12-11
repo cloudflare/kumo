@@ -11,7 +11,6 @@ const chartDocPages = import.meta.glob("./charts/*.{astro,mdx}");
 
 // Add an override when the registry component name does not match its docs page slug.
 const registryRouteOverrides: Record<string, string> = {
-  Code: "code-highlighted",
   DropdownMenu: "dropdown",
   ResourceListPage: "resource-list",
   Toasty: "toast",
@@ -238,13 +237,17 @@ function formatSection(title: string, links: LlmLink[]) {
 const content = [
   "# Kumo",
   "",
-  "> Cloudflare's React component library for building product interfaces.",
+  `> Cloudflare's React component library for building product interfaces. Every page below is plain Markdown. All docs in one file: ${SITE_URL}/llms-full.txt. Agent skills discovery: ${SITE_URL}/.well-known/agent-skills/index.json. Design skill: ${SITE_URL}/skill.md.`,
   "",
   "This file is a curated index for LLMs. It links to markdown versions of Kumo docs pages instead of embedding the full documentation inline.",
   "",
   formatSection("Core Docs", coreDocs),
   "",
   formatSection("Components", components),
+  "",
+  "## Deprecated components",
+  "",
+  `- Code and CodeBlock (also Code.Block): deprecated; use [CodeHighlighted](${SITE_URL}/components/code-highlighted.md) from \`@cloudflare/kumo/code\`.`,
   "",
   formatSection("Charts", charts),
   "",

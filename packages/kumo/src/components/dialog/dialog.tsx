@@ -184,7 +184,20 @@ export type DialogProps = KumoDialogVariantsProps & {
    * @default document.body (or KumoPortalProvider container if set)
    */
   container?: PortalContainer;
+  /**
+   * Element to focus when the dialog opens. Defaults to the first tabbable
+   * element, or the popup when there is none. Pass a ref to focus a specific
+   * field, or a function of the interaction type to choose per input method.
+   */
+  initialFocus?: DialogPopupProps["initialFocus"];
+  /**
+   * Element to focus when the dialog closes. Defaults to the trigger, or the
+   * element that had focus before the dialog opened.
+   */
+  finalFocus?: DialogPopupProps["finalFocus"];
 };
+
+type DialogPopupProps = ComponentPropsWithoutRef<typeof DialogBase.Popup>;
 
 /**
  * Modal dialog overlay with backdrop. Compound component with `Dialog.Root`,
@@ -221,6 +234,8 @@ function DialogContent({
   style,
   size = KUMO_DIALOG_DEFAULT_VARIANTS.size,
   container: containerProp,
+  initialFocus,
+  finalFocus,
 }: DialogProps) {
   const role = useDialogRole();
   const contextContainer = usePortalContainer();
@@ -237,7 +252,9 @@ function DialogContent({
     <BasePortal container={container}>
       <BaseBackdrop className="fixed inset-0 bg-kumo-recessed opacity-80 transition-all duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0" />
       <LayerCard
-        render={<BasePopup />}
+        render={
+          <BasePopup initialFocus={initialFocus} finalFocus={finalFocus} />
+        }
         className={cn(dialogVariants({ size }), className)}
         style={
           {

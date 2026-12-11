@@ -6,6 +6,7 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
+import { createRef } from "react";
 import userEvent from "@testing-library/user-event";
 import { CommandPalette } from "./command-palette";
 import { Autocomplete } from "@base-ui/react/autocomplete";
@@ -238,6 +239,37 @@ describe("CommandPalette", () => {
       fireEvent.keyDown(input, { key: "Escape" });
       expect(onKeyDown).toHaveBeenCalledTimes(1);
     });
+  });
+
+  it("moves focus to finalFocus and reports the finished close", async () => {
+    const targetRef = createRef<HTMLButtonElement>();
+    const onOpenChangeComplete = vi.fn();
+    const palette = (open: boolean) => (
+      <>
+        <button ref={targetRef} type="button">
+          Result
+        </button>
+        <CommandPalette.Dialog
+          open={open}
+          onOpenChange={() => {}}
+          finalFocus={targetRef}
+          onOpenChangeComplete={onOpenChangeComplete}
+        >
+          <input aria-label="Search" />
+        </CommandPalette.Dialog>
+      </>
+    );
+
+    const { rerender } = render(palette(true));
+    await waitFor(() =>
+      expect(document.activeElement).toBe(screen.getByLabelText("Search")),
+    );
+
+    rerender(palette(false));
+    await waitFor(() => expect(document.activeElement).toBe(targetRef.current));
+    await waitFor(() =>
+      expect(onOpenChangeComplete).toHaveBeenLastCalledWith(false),
+    );
   });
 
   describe("Input", () => {

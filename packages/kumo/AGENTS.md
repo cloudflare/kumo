@@ -10,7 +10,7 @@ React component library: Base UI + Tailwind v4 + Vite library mode. ESM-only, tr
 kumo/
 ├── src/
 │   ├── components/          # 39 UI components → see src/components/AGENTS.md
-│   ├── blocks/              # Installable blocks (NOT library exports; via CLI `kumo add`)
+│   ├── blocks/              # Installable blocks (via CLI `kumo add`; DeleteResource also has a root export)
 │   ├── primitives/          # AUTO-GENERATED Base UI re-exports (40 files)
 │   ├── catalog/             # JSON-UI rendering runtime (DynamicValue, visibility conditions)
 │   ├── code/                # Shiki-based code highlighting (lazy-loaded, 16 bundled languages)
@@ -41,7 +41,7 @@ kumo/
 | CLI commands             | `src/command-line/commands/`                    | `ls`, `doc`, `add`, `blocks`, `init`, `migrate`                            |
 | Catalog runtime          | `src/catalog/`                                  | JSON pointer resolution, visibility conditions                             |
 | Code highlighting        | `src/code/`                                     | ShikiProvider, lazy-loaded highlighter, 16 bundled languages               |
-| Blocks source            | `src/blocks/{name}/`                            | Installed to consumers via CLI, not exported                               |
+| Blocks source            | `src/blocks/{name}/`                            | Installed via CLI; DeleteResource also has a root export                   |
 | Scaffold new component   | `plopfile.js`                                   | Injects into index.ts, vite.config.ts, package.json                        |
 | Token definitions        | `scripts/theme-generator/config.ts`             | Source of truth; generates theme CSS                                       |
 | Registry codegen         | `scripts/component-registry/index.ts`           | 13 sub-modules; pipeline: discovery → cache → type extraction → enrichment |
