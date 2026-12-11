@@ -1,6 +1,7 @@
 @source "../../../kumo/dist/**/*.{js,jsx,ts,tsx}";
 @source "../../../kumo/src/**/*.{ts,tsx}";
 @import "@cloudflare/kumo/styles";
+@import "@cloudflare/kumo/styles/prose";
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
@@ -42,10 +43,10 @@ kbd,
 
 /* ==========================================================================
    Kumo Prose — Tailwind Typography overrides using kumo semantic tokens
-   Used on .kumo-prose wrapper in DocLayout and MdxDocLayout
+   Used on .docs-prose wrapper in DocLayout and MdxDocLayout
    ========================================================================== */
 
-.kumo-prose {
+.docs-prose {
   /* Body text */
   --tw-prose-body: var(--text-color-kumo-default);
   /* Headings */
@@ -105,13 +106,13 @@ kbd,
 }
 
 /* Reset prose styles inside not-prose wrappers */
-.kumo-prose .not-prose {
+.docs-prose .not-prose {
   letter-spacing: normal;
   line-height: normal;
 }
 
 /* Inline code styling — match existing site style */
-.kumo-prose :where(code):not(:where(pre code)) {
+.docs-prose :where(code):not(:where(pre code)) {
   font-weight: 500;
   font-size: 0.875em;
   background-color: var(--color-kumo-base);
@@ -125,29 +126,29 @@ kbd,
 }
 
 /* Remove backtick decoration from inline code */
-.kumo-prose :where(code):not(:where(pre code))::before,
-.kumo-prose :where(code):not(:where(pre code))::after {
+.docs-prose :where(code):not(:where(pre code))::before,
+.docs-prose :where(code):not(:where(pre code))::after {
   content: none;
 }
 
 /* Links — underline on hover only (skip .not-prose where components control their own styles) */
-.kumo-prose :where(a):not(:where(.not-prose, .not-prose *)) {
+.docs-prose :where(a):not(:where(.not-prose, .not-prose *)) {
   text-decoration: none;
 }
 
-.kumo-prose :where(a):not(:where(.not-prose, .not-prose *)):hover {
+.docs-prose :where(a):not(:where(.not-prose, .not-prose *)):hover {
   text-decoration: underline;
 }
 
 /* Heading anchor links */
-.kumo-prose :where(h2, h3, h4):not(:where(.not-prose, .not-prose *)) a {
+.docs-prose :where(h2, h3, h4):not(:where(.not-prose, .not-prose *)) a {
   color: inherit;
   font-weight: inherit;
   text-decoration: none;
 }
 
 /* Headings — shared spacing and tracking */
-.kumo-prose :where(h2, h3, h4):not(:where(.not-prose, .not-prose *)) {
+.docs-prose :where(h2, h3, h4):not(:where(.not-prose, .not-prose *)) {
   @apply tracking-tight;
   scroll-margin-top: 6rem;
   margin-bottom: 1rem;
@@ -155,39 +156,39 @@ kbd,
 }
 
 /* Adjacent sibling spacing after headings */
-.kumo-prose :where(h2, h3, h4):not(:where(.not-prose, .not-prose *)) + * {
+.docs-prose :where(h2, h3, h4):not(:where(.not-prose, .not-prose *)) + * {
   margin-top: 0;
 }
 
 /* Paragraphs */
-.kumo-prose :where(p):not(:where(.not-prose, .not-prose *)) {
+.docs-prose :where(p):not(:where(.not-prose, .not-prose *)) {
   @apply text-base leading-relaxed;
 }
 
 /* Adjacent sibling spacing between paragraphs */
-.kumo-prose :where(p + p):not(:where(.not-prose, .not-prose *)) {
+.docs-prose :where(p + p):not(:where(.not-prose, .not-prose *)) {
   margin-top: 0.75rem;
 }
 
 /* Unordered and ordered lists */
-.kumo-prose :where(ul, ol):not(:where(.not-prose, .not-prose *)) {
+.docs-prose :where(ul, ol):not(:where(.not-prose, .not-prose *)) {
   @apply text-base;
   margin: 0;
   margin-bottom: 1rem;
 }
 
 /* List items */
-.kumo-prose :where(li):not(:where(.not-prose, .not-prose *)) {
+.docs-prose :where(li):not(:where(.not-prose, .not-prose *)) {
   @apply text-base leading-relaxed;
 }
 
 /* Horizontal rule */
-.kumo-prose :where(hr):not(:where(.not-prose, .not-prose *)) {
+.docs-prose :where(hr):not(:where(.not-prose, .not-prose *)) {
   margin: 1.5rem 0;
 }
 
 /* kbd styling */
-.kumo-prose :where(kbd) {
+.docs-prose :where(kbd) {
   background-color: var(--color-kumo-control);
   border: 1px solid var(--color-kumo-hairline);
   border-radius: 0.25rem;
@@ -197,7 +198,7 @@ kbd,
 }
 
 /* Pre / code blocks — better defaults for changelog <pre> without affecting CodeBlock (wrapped in .not-prose) or Shiki blocks (inline styles override) */
-.kumo-prose :where(pre):not(:where(.not-prose, .not-prose *)) {
+.docs-prose :where(pre):not(:where(.not-prose, .not-prose *)) {
   @apply text-base;
   background-color: var(--tw-prose-pre-bg);
   border: 1px solid var(--color-kumo-hairline);
@@ -209,23 +210,23 @@ kbd,
 
 /* Table styling — skips .not-prose so demos (DatePicker's weekday row, Table)
    keep their own styles */
-.kumo-prose :where(table):not(:where(.not-prose, .not-prose *)) {
+.docs-prose :where(table):not(:where(.not-prose, .not-prose *)) {
   width: 100%;
 }
 
 /* Table header border */
-.kumo-prose :where(thead):not(:where(.not-prose, .not-prose *)) {
+.docs-prose :where(thead):not(:where(.not-prose, .not-prose *)) {
   border-bottom-color: var(--color-kumo-hairline);
 }
 
 /* Table header cells */
-.kumo-prose :where(thead th):not(:where(.not-prose, .not-prose *)) {
+.docs-prose :where(thead th):not(:where(.not-prose, .not-prose *)) {
   color: var(--text-color-kumo-strong);
   font-weight: 600;
 }
 
 /* Blockquote */
-.kumo-prose :where(blockquote) {
+.docs-prose :where(blockquote) {
   border-left-color: var(--color-kumo-brand);
   color: var(--text-color-kumo-default);
   font-style: normal;
@@ -233,7 +234,7 @@ kbd,
 
 /* Non-prose sections inside prose (ComponentExample, Callout, etc.)
    These opt out of prose styling via not-prose */
-.kumo-prose :where(.not-prose) {
+.docs-prose :where(.not-prose) {
   /* Reset any inherited typography transforms */
   font-size: inherit;
   line-height: inherit;
