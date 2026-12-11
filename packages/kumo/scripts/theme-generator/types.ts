@@ -43,27 +43,36 @@ export type ColorTokens = {
   [tokenName: string]: TokenDefinition;
 };
 
-/** Theme-specific typography values (kumo is required, others are optional) */
-export type ThemeTypography = {
+/** Theme-specific non-color scale values (kumo is required, others are optional) */
+export type ThemeScaleValue = {
   kumo: string;
   fedramp?: string;
   [themeName: string]: string | undefined;
 };
 
-/** Definition of a single typography token (font size or line height) */
-export type TypographyTokenDefinition = {
+/** Definition of a single non-color scale token (spacing, radius, shadow, motion, etc.) */
+export type ScaleTokenDefinition = {
   /** New name for the token (for future migration) */
   newName: string;
-  /** Theme-specific typography values */
-  theme: ThemeTypography;
+  /** Theme-specific values */
+  theme: ThemeScaleValue;
   /** Optional description for documentation */
   description?: string;
 };
 
-/** Typography tokens for text sizes and line heights */
-export type TypographyTokens = {
-  [tokenName: string]: TypographyTokenDefinition;
+/** Map of non-color scale tokens */
+export type ScaleTokens = {
+  [tokenName: string]: ScaleTokenDefinition;
 };
+
+/** Theme-specific typography values (kumo is required, others are optional) */
+export type ThemeTypography = ThemeScaleValue;
+
+/** Definition of a single typography token (font size or line height) */
+export type TypographyTokenDefinition = ScaleTokenDefinition;
+
+/** Typography tokens for text sizes and line heights */
+export type TypographyTokens = ScaleTokens;
 
 /** Complete theme configuration */
 export type ThemeConfig = {
@@ -73,6 +82,22 @@ export type ThemeConfig = {
   color: ColorTokens;
   /** Typography tokens (font sizes and line heights) */
   typography?: TypographyTokens;
+  /** Control size scale tokens (--spacing-*) */
+  spacing?: ScaleTokens;
+  /** Border radius tokens (--radius-*) */
+  radius?: ScaleTokens;
+  /** Elevation / shadow tokens (--shadow-*) */
+  shadow?: ScaleTokens;
+  /** Font weight tokens (--font-weight-*) */
+  fontWeight?: ScaleTokens;
+  /** Easing curve tokens (--ease-*) */
+  ease?: ScaleTokens;
+  /** Transition duration tokens (--kumo-duration-*) */
+  duration?: ScaleTokens;
+  /** Ring width tokens (--kumo-ring-width-*) */
+  ringWidth?: ScaleTokens;
+  /** Local stacking / z-index tokens (--kumo-z-*) */
+  zIndex?: ScaleTokens;
 };
 
 /** Output options for CSS generation */

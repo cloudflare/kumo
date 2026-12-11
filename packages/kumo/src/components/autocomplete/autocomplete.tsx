@@ -223,7 +223,7 @@ function Content({
               "flex flex-col",
               "max-h-[min(var(--available-height),24rem)] max-w-(--available-width) min-w-(--anchor-width) py-1.5",
               "bg-kumo-control text-kumo-default",
-              "rounded-lg shadow-lg ring ring-kumo-line",
+              "rounded-(--radius-kumo-card) shadow-(--shadow-kumo-overlay) ring ring-kumo-line",
               state.empty && "hidden",
               className,
             )

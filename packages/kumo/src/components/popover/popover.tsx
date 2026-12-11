@@ -181,7 +181,7 @@ type BasePopoverPopupProps = ComponentPropsWithoutRef<typeof PopoverBase.Popup>;
 export type PopoverPopupProps = BasePopoverPopupProps;
 
 const popupBaseClassName =
-  "flex flex-col rounded-lg bg-kumo-base px-4 py-3 text-sm text-kumo-default shadow-md outline outline-kumo-line kumo-popover-popup";
+  "flex flex-col rounded-(--radius-kumo-card) bg-kumo-base px-4 py-3 text-sm text-kumo-default shadow-(--shadow-kumo-popover) outline outline-kumo-line kumo-popover-popup";
 
 function PopoverPopup({ className, ...props }: PopoverPopupProps) {
   return (
@@ -191,7 +191,7 @@ function PopoverPopup({ className, ...props }: PopoverPopupProps) {
       className={(state) =>
         cn(
           popupBaseClassName,
-          "origin-(--transform-origin) transition-[transform,scale,opacity] duration-150",
+          "origin-(--transform-origin) transition-[transform,scale,opacity] duration-(--kumo-duration-fast)",
           "data-starting-style:scale-90 data-starting-style:opacity-0",
           "data-ending-style:scale-90 data-ending-style:opacity-0",
           "data-instant:duration-0",
@@ -359,7 +359,7 @@ function PopoverContent({
           data-kumo-part="popup"
           className={cn(
             popupBaseClassName,
-            "transition-opacity duration-150",
+            "transition-opacity duration-(--kumo-duration-fast)",
             "data-starting-style:opacity-0",
             "data-ending-style:opacity-0",
             "data-instant:duration-0",

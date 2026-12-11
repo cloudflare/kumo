@@ -138,7 +138,7 @@ export function Empty({
       {commandLine && (
         <div
           className={cn(
-            "relative inline-flex h-10 max-w-8/10 transform-gpu items-center gap-2 rounded-lg border border-white bg-kumo-overlay pr-2 pl-3 font-mono shadow-xs ring ring-kumo-line",
+            "relative inline-flex h-(--spacing-kumo-control-lg) max-w-8/10 transform-gpu items-center gap-2 rounded-(--radius-kumo-control) border border-white bg-kumo-overlay pr-2 pl-3 font-mono shadow-(--shadow-kumo-control) ring ring-kumo-line",
           )}
         >
           <span className="inline-flex min-w-0 items-baseline gap-2">

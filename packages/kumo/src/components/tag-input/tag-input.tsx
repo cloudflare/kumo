@@ -242,7 +242,7 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(
             variant: inputVariant,
             parentFocusIndicator: true,
           }),
-          "flex h-auto min-h-9 flex-wrap items-center gap-x-2 gap-y-1.5 px-2 py-1.5",
+          "flex h-auto min-h-(--spacing-kumo-control-base) flex-wrap items-center gap-x-2 gap-y-1.5 px-2 py-1.5",
           className,
         )}
       >

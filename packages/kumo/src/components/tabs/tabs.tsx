@@ -259,7 +259,7 @@ export function Tabs({
           isOverflowing && "cursor-grab active:cursor-grabbing",
           isRtl && "[--scroll-fade-direction:to_left]",
           isUnderline && "gap-4 border-b border-kumo-hairline pb-2",
-          isUnderline && (isSm ? "h-6.5" : "h-7.5"),
+          isUnderline && (isSm ? "h-(--spacing-kumo-control-sm)" : "h-7.5"),
           listClassName,
         )}
       >
@@ -280,7 +280,7 @@ export function Tabs({
               });
             }}
             className={cn(
-              "relative z-2 flex items-center rounded bg-transparent whitespace-nowrap focus:ring-kumo-focus/50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-kumo-brand",
+              "relative z-(--kumo-z-raised) flex items-center rounded bg-transparent whitespace-nowrap focus:ring-kumo-focus/50 focus:outline-hidden focus-visible:ring-(length:--kumo-ring-width-focus) focus-visible:ring-kumo-brand",
               // The scrolling list clips external outlines; keep the forced-colors
               // fallback inside the tab, like the segmented variant's focus ring.
               "forced-colors:focus-visible:-outline-offset-2",
@@ -293,7 +293,7 @@ export function Tabs({
                 "text-kumo-subtle hover:not-data-disabled:text-kumo-default focus-visible:ring-inset aria-selected:text-kumo-default",
               isSegmented && (isSm ? "rounded px-2" : "rounded-md px-2.5"),
               isUnderline &&
-                "text-kumo-subtle hover:not-data-disabled:bg-kumo-tint hover:not-data-disabled:text-kumo-default aria-selected:font-medium aria-selected:text-kumo-default aria-selected:hover:not-data-disabled:bg-kumo-tint",
+                "text-kumo-subtle hover:not-data-disabled:bg-kumo-tint hover:not-data-disabled:text-kumo-default aria-selected:font-(weight:--font-weight-kumo-emphasis) aria-selected:text-kumo-default aria-selected:hover:not-data-disabled:bg-kumo-tint",
               isUnderline && (isSm ? "px-1.5 py-2.5" : "px-2 py-3"),
               tab.className,
             )}
@@ -308,11 +308,11 @@ export function Tabs({
               data-kumo-component="Tabs"
               data-kumo-part="indicator"
               className={cn(
-                "absolute left-0 z-1",
-                "w-(--active-tab-width) translate-x-(--active-tab-left) transition-all duration-200",
+                "absolute left-0 z-(--kumo-z-sticky)",
+                "w-(--active-tab-width) translate-x-(--active-tab-left) transition-all duration-(--kumo-duration-base)",
                 isSegmented &&
                   cn(
-                    "top-(--active-tab-top) h-(--active-tab-height) bg-kumo-base shadow-sm ring ring-kumo-line",
+                    "top-(--active-tab-top) h-(--active-tab-height) bg-kumo-base shadow-(--shadow-kumo-elevated) ring ring-kumo-line",
                     isSm ? "rounded" : "rounded-md",
                   ),
                 isUnderline && "bottom-0 h-0.5 bg-kumo-brand",
@@ -380,7 +380,7 @@ function TabsOverflowControl({
       tabIndex={visible ? 0 : -1}
       onClick={onClick}
       className={cn(
-        "absolute inset-y-0 z-3 flex items-center border-0 bg-transparent p-0 transition-opacity duration-150 focus:outline-hidden focus-visible:[&>span]:ring-2 focus-visible:[&>span]:ring-kumo-brand",
+        "absolute inset-y-0 z-3 flex items-center border-0 bg-transparent p-0 transition-opacity duration-(--kumo-duration-fast) focus:outline-hidden focus-visible:[&>span]:ring-(length:--kumo-ring-width-focus) focus-visible:[&>span]:ring-kumo-brand",
         isLeft
           ? "left-0 justify-start bg-linear-to-r"
           : "right-0 justify-end bg-linear-to-l",

@@ -81,18 +81,32 @@ function printTokenList() {
     );
   }
 
-  const typographyTokens = tokens.filter((t) => t.type === "typography");
-  if (typographyTokens.length > 0) {
-    console.log("\n=== Typography Tokens ===\n");
-    console.log("Current Name".padEnd(25) + "New Name".padEnd(20) + "Themes");
-    console.log("-".repeat(60));
+  const scaleSections: Array<{ type: string; heading: string }> = [
+    { type: "typography", heading: "Typography Tokens" },
+    { type: "spacing", heading: "Control Size Tokens" },
+    { type: "radius", heading: "Radius Tokens" },
+    { type: "shadow", heading: "Shadow Tokens" },
+    { type: "fontWeight", heading: "Font Weight Tokens" },
+    { type: "ease", heading: "Easing Tokens" },
+    { type: "duration", heading: "Duration Tokens" },
+    { type: "ringWidth", heading: "Ring Width Tokens" },
+    { type: "zIndex", heading: "Stacking (z-index) Tokens" },
+  ];
 
-    for (const token of typographyTokens) {
-      console.log(
-        token.currentName.padEnd(25) +
-          token.newName.padEnd(20) +
-          token.themes.join(", "),
-      );
+  for (const section of scaleSections) {
+    const groupTokens = tokens.filter((t) => t.type === section.type);
+    if (groupTokens.length > 0) {
+      console.log(`\n=== ${section.heading} ===\n`);
+      console.log("Current Name".padEnd(28) + "New Name".padEnd(17) + "Themes");
+      console.log("-".repeat(60));
+
+      for (const token of groupTokens) {
+        console.log(
+          token.currentName.padEnd(28) +
+            token.newName.padEnd(17) +
+            token.themes.join(", "),
+        );
+      }
     }
   }
 
