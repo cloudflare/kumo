@@ -179,6 +179,7 @@ export function ComboboxCreateItemsDemo() {
       <Combobox.TriggerValue
         className="w-[240px]"
         placeholder="Select a database"
+        aria-label="Database"
       />
       <Combobox.Content>
         <Combobox.Input placeholder="Search databases" />
@@ -205,7 +206,7 @@ export function ComboboxSearchableInsideDemo() {
       onValueChange={(v) => setValue(v as Language)}
       items={languages}
     >
-      <Combobox.TriggerValue className="w-[200px]" />
+      <Combobox.TriggerValue className="w-[200px]" aria-label="Language" />
       <Combobox.Content>
         <Combobox.Input placeholder="Search languages" />
         <Combobox.Empty />
@@ -235,6 +236,7 @@ export function ComboboxSearchableSelectDemo() {
       <Combobox.TriggerValue
         className="w-[200px]"
         placeholder="Select a language"
+        aria-label="Language"
       />
       <Combobox.Content>
         <Combobox.Input placeholder="Search languages" />
@@ -405,7 +407,7 @@ export function ComboboxDisabledDemo() {
       </Combobox>
 
       <Combobox value={languages[0]} items={languages} disabled>
-        <Combobox.TriggerValue className="w-[200px]" />
+        <Combobox.TriggerValue className="w-[200px]" aria-label="Language" />
         <Combobox.Content>
           <Combobox.Input placeholder="Search" />
           <Combobox.Empty />
@@ -569,7 +571,10 @@ export function ComboboxSizesSearchableInsideDemo() {
         onValueChange={(v) => setSmValue(v as Language)}
         items={languages}
       >
-        <Combobox.TriggerValue className="w-[160px]" />
+        <Combobox.TriggerValue
+          className="w-[160px]"
+          aria-label="Small language selector"
+        />
         <Combobox.Content>
           <Combobox.Input placeholder="Search" />
           <Combobox.Empty />
@@ -588,7 +593,10 @@ export function ComboboxSizesSearchableInsideDemo() {
         onValueChange={(v) => setBaseValue(v as Language)}
         items={languages}
       >
-        <Combobox.TriggerValue className="w-[180px]" />
+        <Combobox.TriggerValue
+          className="w-[180px]"
+          aria-label="Base language selector"
+        />
         <Combobox.Content>
           <Combobox.Input placeholder="Search" />
           <Combobox.Empty />
@@ -614,7 +622,10 @@ export function ComboboxCustomTriggerDemo() {
       onValueChange={(v) => setValue(v as Language)}
       items={languages}
     >
-      <Combobox.Trigger render={<Button variant="ghost" size="sm" />}>
+      <Combobox.Trigger
+        aria-label="Language"
+        render={<Button variant="ghost" size="sm" />}
+      >
         <Combobox.Value>
           <span className="truncate">
             {value.emoji} {value.label}

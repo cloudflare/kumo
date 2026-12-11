@@ -311,7 +311,9 @@ export function PopoverVirtualAnchorDemo() {
             <tr>
               <th className="px-4 py-2 text-left font-medium">Name</th>
               <th className="px-4 py-2 text-left font-medium">Status</th>
-              <th className="w-12 px-4 py-2"></th>
+              <th className="w-12 px-4 py-2">
+                <span className="sr-only">Actions</span>
+              </th>
             </tr>
           </thead>
           <tbody className="divide-y divide-kumo-hairline">

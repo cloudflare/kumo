@@ -315,7 +315,7 @@ function WPTopBar({
           size="sm"
           className="w-[200px]"
         />
-        <Tooltip content={darkMode ? "Light mode" : "Dark mode"}>
+        <Tooltip content={darkMode ? "Light mode" : "Dark mode"} asChild>
           <Button
             variant="ghost"
             size="sm"
@@ -326,7 +326,7 @@ function WPTopBar({
             {darkMode ? <Sun size={16} /> : <Moon size={16} />}
           </Button>
         </Tooltip>
-        <Tooltip content="View site">
+        <Tooltip content="View site" asChild>
           <Button
             variant="ghost"
             size="sm"
@@ -554,11 +554,14 @@ export function KumoPressDemo() {
                       <Table.Head>Tags</Table.Head>
                       <Table.Head>
                         <span className="flex items-center gap-1">
-                          <ChatCircle size={14} />
+                          <ChatCircle size={14} aria-hidden="true" />
+                          <span className="sr-only">Comments</span>
                         </span>
                       </Table.Head>
                       <Table.Head>Date</Table.Head>
-                      <Table.Head />
+                      <Table.Head>
+                        <span className="sr-only">Actions</span>
+                      </Table.Head>
                     </Table.Row>
                   </Table.Header>
                   <Table.Body>
