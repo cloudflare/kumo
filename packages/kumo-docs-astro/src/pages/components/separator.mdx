@@ -1,0 +1,109 @@
+---
+layout: ~/layouts/MdxDocLayout.astro
+title: "Separator"
+description: "A horizontal or vertical divider built on Base UI's Separator, with solid and dashed variants and an optional centered label."
+sourceFile: "components/separator"
+---
+
+import ComponentExample from "~/components/docs/ComponentExample.astro";
+import ComponentSection from "~/components/docs/ComponentSection.astro";
+import PropsTable from "~/components/docs/PropsTable.astro";
+import {
+  SeparatorBasicDemo,
+  SeparatorVariantsDemo,
+  SeparatorVerticalDemo,
+  SeparatorLabelDemo,
+} from "~/components/demos/SeparatorDemo";
+
+{/* Hero Demo */}
+
+<ComponentSection>
+  <ComponentExample demo="SeparatorBasicDemo">
+    <SeparatorBasicDemo client:visible />
+  </ComponentExample>
+</ComponentSection>
+
+{/* Installation */}
+
+<ComponentSection>
+
+## Installation
+
+### Barrel
+
+```tsx
+import { Separator } from "@cloudflare/kumo";
+```
+
+### Granular
+
+```tsx
+import { Separator } from "@cloudflare/kumo/components/separator";
+```
+
+</ComponentSection>
+
+{/* Usage */}
+
+<ComponentSection>
+
+## Usage
+
+```tsx
+import { Separator } from "@cloudflare/kumo";
+
+export default function Example() {
+  return (
+    <div className="flex flex-col gap-3">
+      <p>Above the divider</p>
+      <Separator />
+      <p>Below the divider</p>
+    </div>
+  );
+}
+```
+
+Use `Separator` for static rules between sections or inline items. Inside `DropdownMenu`, `Select`, `Autocomplete`, `LayerDialog`, `Pagination`, or `Sidebar`, use their own `.Separator` sub-component instead.
+
+</ComponentSection>
+
+{/* Examples */}
+
+<ComponentSection>
+
+## Examples
+
+### Variants
+
+Use `variant="solid"` (default) or `variant="dashed"` to control the line style.
+
+<ComponentExample demo="SeparatorVariantsDemo">
+  <SeparatorVariantsDemo client:visible />
+</ComponentExample>
+
+### Vertical
+
+Set `orientation="vertical"` inside a flex or grid container. The line stretches to match the row height via `self-stretch`.
+
+<ComponentExample demo="SeparatorVerticalDemo">
+  <SeparatorVerticalDemo client:visible />
+</ComponentExample>
+
+### With Label
+
+Pass `children` to a horizontal separator to render a centered text label between two lines. Children are ignored when `orientation="vertical"`.
+
+<ComponentExample demo="SeparatorLabelDemo">
+  <SeparatorLabelDemo client:visible />
+</ComponentExample>
+
+</ComponentSection>
+
+{/* API Reference */}
+
+<ComponentSection>
+
+## API Reference
+
+  <PropsTable component="Separator" />
+</ComponentSection>

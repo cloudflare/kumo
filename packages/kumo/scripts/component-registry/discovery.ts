@@ -68,6 +68,7 @@ export const CATEGORY_MAP: Record<string, string> = {
   "tag-input": "Input",
   // Layout
   grid: "Layout",
+  separator: "Layout",
   surface: "Layout",
   // Navigation
   "command-palette": "Navigation",
