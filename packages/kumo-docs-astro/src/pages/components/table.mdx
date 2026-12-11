@@ -16,6 +16,9 @@ import {
   TableFixedLayoutDemo,
   TableStickyColumnDemo,
   TableCompactStickyDemo,
+  TableCopyAndEmptyCellsDemo,
+  TableEmptyRowDemo,
+  TableSkeletonRowsDemo,
   TableFullDemo,
 } from "~/components/demos/TableDemo";
 
@@ -166,6 +169,37 @@ export default function Example() {
   <TableCompactStickyDemo client:visible />
 </ComponentExample>
 
+### Copy Cell and Empty Cell
+
+<p>
+  Use `Table.CopyCell` for copyable identifiers or keys with built-in clipboard
+  feedback and `aria-live` announcements. Use `Table.EmptyCell` for missing
+  values to render a muted em-dash (`—`) with an accessible label.
+</p>
+<ComponentExample demo="TableCopyAndEmptyCellsDemo">
+  <TableCopyAndEmptyCellsDemo client:visible />
+</ComponentExample>
+
+### Empty State Row
+
+<p>
+  Use `Table.EmptyRow` to render a full-width empty state inside `Table.Body`
+  while keeping the table headers visible.
+</p>
+<ComponentExample demo="TableEmptyRowDemo">
+  <TableEmptyRowDemo client:visible />
+</ComponentExample>
+
+### Skeleton Loading Rows
+
+<p>
+  Use `Table.SkeletonRows` to render placeholder rows while data is loading.
+  Pass a column count or an array of width classes for per-column sizing.
+</p>
+<ComponentExample demo="TableSkeletonRowsDemo">
+  <TableSkeletonRowsDemo client:visible />
+</ComponentExample>
+
 ### Full Example
 
 <p>
@@ -219,6 +253,39 @@ export default function Example() {
 
 <p>Body cell with checkbox for row selection.</p>
 <PropsTable component="Table.CheckCell" />
+
+### Table.CopyCell
+
+<p>
+  Body cell with an inline copy-to-clipboard button, checkmark confirmation, and
+  polite live-region announcement.
+</p>
+<PropsTable component="Table.CopyCell" />
+
+### Table.EmptyCell
+
+<p>
+  Body cell for missing or empty values. Renders a muted em-dash (`—`) with an
+  accessible `label`.
+</p>
+<PropsTable component="Table.EmptyCell" />
+
+### Table.EmptyRow
+
+<p>
+  Full-width spanning row for empty states inside `Table.Body`, supporting
+  either structured props (`icon`, `title`, `description`, `actions`) or custom
+  `children`.
+</p>
+<PropsTable component="Table.EmptyRow" />
+
+### Table.SkeletonRows
+
+<p>
+  Repeated placeholder rows rendered with `SkeletonLine` for loading states
+  inside `Table.Body`.
+</p>
+<PropsTable component="Table.SkeletonRows" />
 
 ### Table.ResizeHandle
 
