@@ -1,0 +1,202 @@
+/*
+ * Kumo Prose — opt-in typography stylesheet for rendered Markdown and HTML.
+ * Zero specificity (@layer components + :where) so Tailwind utilities win;
+ * @scope stops at .not-prose and [data-kumo-component] boundaries while
+ * keeping .kumo-prose inside a Kumo Dialog/Drawer working.
+ */
+
+@layer components {
+  :where(.kumo-prose) {
+    --kumo-prose-size: 0.9375rem;
+    --kumo-prose-leading: 1.6;
+    --kumo-prose-gap: 0.75rem;
+    color: var(--text-color-kumo-default);
+    font-size: var(--kumo-prose-size);
+    line-height: var(--kumo-prose-leading);
+    overflow-wrap: break-word;
+  }
+
+  :where(.kumo-prose-sm) {
+    --kumo-prose-size: 0.875rem;
+    --kumo-prose-leading: 1.5;
+    --kumo-prose-gap: 0.5rem;
+  }
+
+  @scope (.kumo-prose) to (.not-prose, [data-kumo-component]) {
+    /* Headings */
+    :where(h1, h2, h3, h4, h5, h6) {
+      color: var(--text-color-kumo-strong);
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      line-height: 1.3;
+      margin: calc(var(--kumo-prose-gap) * 2) 0
+        calc(var(--kumo-prose-gap) * 0.75);
+      padding: 0;
+    }
+
+    :where(h1) {
+      font-size: 1.5em;
+    }
+    :where(h2) {
+      font-size: 1.25em;
+    }
+    :where(h3) {
+      font-size: 1.1em;
+    }
+    :where(h4, h5, h6) {
+      font-size: 1em;
+    }
+
+    /* Paragraphs, emphasis & links */
+    :where(p) {
+      margin: var(--kumo-prose-gap) 0;
+      padding: 0;
+    }
+
+    :where(strong, b) {
+      color: var(--text-color-kumo-strong);
+      font-weight: 600;
+    }
+
+    :where(a) {
+      color: var(--text-color-kumo-link);
+      text-decoration: underline;
+      text-underline-offset: 0.15em;
+      text-decoration-thickness: 0.0625em;
+    }
+
+    :where(a:hover) {
+      text-decoration-thickness: 0.1em;
+    }
+
+    /* Lists */
+    :where(ul, ol) {
+      margin: var(--kumo-prose-gap) 0;
+      padding: 0 0 0 1.5em;
+    }
+
+    :where(ul) {
+      list-style-type: disc;
+    }
+    :where(ol) {
+      list-style-type: decimal;
+    }
+
+    :where(ul.contains-task-list) {
+      list-style-type: none;
+      padding-left: 0;
+    }
+
+    :where(li) {
+      margin: calc(var(--kumo-prose-gap) * 0.35) 0;
+      padding: 0;
+    }
+
+    :where(li)::marker {
+      color: var(--text-color-kumo-subtle);
+    }
+
+    :where(li > ul, li > ol) {
+      margin: calc(var(--kumo-prose-gap) * 0.35) 0;
+    }
+
+    /* Blockquotes */
+    :where(blockquote) {
+      border: 0;
+      border-left: 2px solid var(--color-kumo-hairline);
+      color: var(--text-color-kumo-subtle);
+      margin: calc(var(--kumo-prose-gap) * 1.25) 0;
+      padding: 0.125rem 0 0.125rem 1rem;
+    }
+
+    /* Inline code & code blocks */
+    :where(code, pre) {
+      font-family: var(
+        --font-mono,
+        ui-monospace,
+        SFMono-Regular,
+        Menlo,
+        Monaco,
+        Consolas,
+        monospace
+      );
+    }
+
+    :where(code):not(:where(pre code)) {
+      background-color: var(--color-kumo-tint);
+      border: 1px solid var(--color-kumo-hairline);
+      border-radius: 0.25rem;
+      color: var(--text-color-kumo-default);
+      font-size: 0.875em;
+      padding: 0.1em 0.35em;
+    }
+
+    :where(pre) {
+      background-color: var(--color-kumo-recessed);
+      border: 1px solid var(--color-kumo-hairline);
+      border-radius: 0.5rem;
+      color: var(--text-color-kumo-default);
+      font-size: 0.85em;
+      line-height: 1.6;
+      margin: calc(var(--kumo-prose-gap) * 1.25) 0;
+      overflow-x: auto;
+      padding: 0.75rem 1rem;
+    }
+
+    :where(pre code) {
+      background-color: transparent;
+      border: 0;
+      border-radius: 0;
+      color: inherit;
+      font-size: inherit;
+      padding: 0;
+    }
+
+    /* Tables */
+    :where(table) {
+      border-collapse: collapse;
+      font-size: 0.925em;
+      margin: calc(var(--kumo-prose-gap) * 1.25) 0;
+      text-align: left;
+      width: 100%;
+    }
+
+    :where(thead) {
+      background-color: var(--color-kumo-tint);
+    }
+
+    :where(th, td) {
+      border: 1px solid var(--color-kumo-hairline);
+      padding: 0.5rem 0.75rem;
+      vertical-align: top;
+    }
+
+    :where(th) {
+      color: var(--text-color-kumo-strong);
+      font-weight: 600;
+    }
+
+    /* Horizontal rules & media */
+    :where(hr) {
+      border: 0;
+      border-top: 1px solid var(--color-kumo-hairline);
+      margin: calc(var(--kumo-prose-gap) * 2) 0;
+    }
+
+    :where(img) {
+      border-radius: 0.5rem;
+      display: block;
+      height: auto;
+      margin: calc(var(--kumo-prose-gap) * 1.25) 0;
+      max-width: 100%;
+    }
+
+    /* Trim outer edge margins inside .kumo-prose and blockquotes */
+    :where(:scope > :first-child, blockquote > :first-child) {
+      margin-top: 0;
+    }
+    :where(:scope > :last-child, blockquote > :last-child) {
+      margin-bottom: 0;
+    }
+  }
+}

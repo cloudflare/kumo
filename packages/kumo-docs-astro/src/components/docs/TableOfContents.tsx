@@ -27,13 +27,13 @@ interface TableOfContentsProps {
 }
 
 /**
- * Scrape h2 and h3 elements from the rendered `.kumo-prose` container.
+ * Scrape h2 and h3 elements from the rendered `.docs-prose` container.
  * Only runs client-side for .astro pages that don't pass headings statically.
  */
 function scrapeHeadings(): TocHeading[] {
   if (typeof document === "undefined") return [];
 
-  const content = document.querySelector(".kumo-prose");
+  const content = document.querySelector(".docs-prose");
   if (!content) return [];
 
   return Array.from(content.querySelectorAll("h2, h3"))

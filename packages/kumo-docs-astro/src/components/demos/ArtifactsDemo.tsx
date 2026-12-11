@@ -393,7 +393,7 @@ export function ArtifactsLoadStatesDemo() {
 
 function GfmMarkdown({ text, linkTo }: ArtifactsPreviewInput) {
   return (
-    <article className="prose prose-sm kumo-prose max-w-none px-6 py-5">
+    <article className="prose prose-sm docs-prose max-w-none px-6 py-5">
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         components={{
