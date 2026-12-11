@@ -14,6 +14,7 @@ import {
 } from "../input/input";
 import { cn } from "../../utils/cn";
 import { resolveVariant } from "../../utils/resolve-variant";
+import { usePreventIOSInputZoom } from "../../utils/prevent-ios-input-zoom";
 import { Field, type FieldErrorMatch } from "../field/field";
 import {
   usePortalContainer,
@@ -402,6 +403,7 @@ function TriggerInput({
 }) {
   const { size, hasError } = useContext(ComboboxContext);
   const iconStyles = triggerInputIconStyles[size];
+  const preventFocusZoomProps = usePreventIOSInputZoom();
 
   return (
     <div
@@ -412,6 +414,7 @@ function TriggerInput({
       )}
     >
       <ComboboxBase.Input
+        {...preventFocusZoomProps}
         {...props}
         className={cn(
           inputVariants({ size, variant: hasError ? "error" : "default" }),
@@ -496,8 +499,10 @@ function Empty(props: ComboboxBase.Empty.Props) {
 }
 
 function Input(props: ComboboxBase.Input.Props) {
+  const preventFocusZoomProps = usePreventIOSInputZoom();
   return (
     <ComboboxBase.Input
+      {...preventFocusZoomProps}
       {...props}
       className={cn(
         inputVariants(),
@@ -607,10 +612,12 @@ function TriggerMultipleWithInput<ValueType>({
   value?: ValueType[];
 }) {
   const { size, hasError } = useContext(ComboboxContext);
+  const preventFocusZoomProps = usePreventIOSInputZoom();
   // Determine which value to use for rendering chips
   const chipsToRender = controlledValue;
   const renderTriggerInput = (inputClassName: string) => (
     <ComboboxBase.Input
+      {...preventFocusZoomProps}
       {...omitUndefined(inputProps)}
       placeholder={placeholder}
       className={inputClassName}

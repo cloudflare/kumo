@@ -18,6 +18,7 @@ import {
 } from "../input/input";
 import { Field, type FieldErrorMatch } from "../field/field";
 import { useCopyFeedback } from "../../utils/use-copy-feedback";
+import { usePreventIOSInputZoom } from "../../utils/prevent-ios-input-zoom";
 
 export const KUMO_SENSITIVE_INPUT_VARIANTS = KUMO_INPUT_VARIANTS;
 
@@ -108,6 +109,8 @@ export const SensitiveInput = forwardRef<HTMLInputElement, SensitiveInputProps>(
     },
     ref,
   ) => {
+    const preventFocusZoomProps = usePreventIOSInputZoom();
+
     // Deprecation warning for variant="error"
     if (process.env.NODE_ENV !== "production" && variantProp === "error") {
       console.warn(
@@ -338,6 +341,7 @@ export const SensitiveInput = forwardRef<HTMLInputElement, SensitiveInputProps>(
         {/* Input - defines the width, always rendered */}
         <BaseInput
           ref={mergedRef}
+          {...preventFocusZoomProps}
           id={inputId}
           type={mode === "revealed" ? "text" : "password"}
           value={value}
