@@ -376,6 +376,7 @@ export {
   type KumoSliderSize,
   type KumoSliderVariantsProps,
 } from "./components/slider";
+export { ContextMenu, type ContextMenuProps } from "./components/context-menu";
 // PLOP_INJECT_EXPORT
 
 // Utils

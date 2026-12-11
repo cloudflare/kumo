@@ -112,6 +112,10 @@
       "types": "./dist/components/command-palette.d.ts",
       "import": "./dist/components/command-palette.js"
     },
+    "./components/context-menu": {
+      "types": "./dist/components/context-menu.d.ts",
+      "import": "./dist/components/context-menu.js"
+    },
     "./components/date-picker": {
       "types": "./dist/components/date-picker.d.ts",
       "import": "./dist/components/date-picker.js"

@@ -78,6 +78,7 @@ export const CATEGORY_MAP: Record<string, string> = {
   "table-of-contents": "Navigation",
   tabs: "Navigation",
   // Overlay
+  "context-menu": "Overlay",
   dialog: "Overlay",
   "layer-dialog": "Overlay",
   dropdown: "Overlay",
