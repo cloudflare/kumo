@@ -255,7 +255,12 @@ export {
   type DayPickerProps,
 } from "./components/date-picker";
 
-export { Flow } from "./components/flow";
+export {
+  Flow,
+  KUMO_FLOW_VARIANTS,
+  KUMO_FLOW_DEFAULT_VARIANTS,
+  type KumoFlowColor,
+} from "./components/flow";
 export {
   Chart,
   ChartPalette,

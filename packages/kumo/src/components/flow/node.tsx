@@ -12,6 +12,7 @@ import {
   type ReactNode,
 } from "react";
 import { useFlowStateContext, useNode, type NodeData } from "./diagram";
+import type { KumoFlowColor } from "./flow-colors";
 
 type AnchorType = "start" | "end" | "both";
 
@@ -59,10 +60,19 @@ export type FlowNodeProps = {
    * When true, any connector linking to this node will be greyed out.
    */
   disabled?: boolean;
+  /**
+   * Color of connector lines and arrowheads entering this node. Overrides
+   * `Flow.color`; omit to inherit it, or use `"default"` for neutral connectors.
+   * Does not change the node's appearance.
+   */
+  color?: KumoFlowColor;
 };
 
 export const FlowNode = forwardRef<HTMLElement, FlowNodeProps>(
-  function FlowNode({ id: idProp, render, children, disabled = false }, ref) {
+  function FlowNode(
+    { id: idProp, render, children, disabled = false, color },
+    ref,
+  ) {
     const nodeRef = useRef<HTMLElement>(null);
 
     const nodeProps = useMemo((): NodeData => ({ kind: "node" }), []);
@@ -83,10 +93,14 @@ export const FlowNode = forwardRef<HTMLElement, FlowNodeProps>(
         width,
         height,
         disabled,
+        color,
         startAnchorOffset: startAnchorOffsetRef.current,
         endAnchorOffset: endAnchorOffsetRef.current,
       });
-    }, [reportNode, id, disabled]);
+    }, [reportNode, id, disabled, color]);
+
+    const reportSizeRef = useRef(reportSize);
+    reportSizeRef.current = reportSize;
 
     useLayoutEffect(() => {
       if (!nodeRef.current) return;
@@ -110,7 +124,7 @@ export const FlowNode = forwardRef<HTMLElement, FlowNodeProps>(
 
         if (!el) {
           writeOffsets(undefined);
-          reportSize();
+          reportSizeRef.current();
           return;
         }
 
@@ -124,7 +138,7 @@ export const FlowNode = forwardRef<HTMLElement, FlowNodeProps>(
           writeOffsets(
             anchorRect.top - nodeRect.top + marginTop + anchorRect.height / 2,
           );
-          reportSize();
+          reportSizeRef.current();
         };
 
         measure();
@@ -132,10 +146,8 @@ export const FlowNode = forwardRef<HTMLElement, FlowNodeProps>(
         observer.observe(el);
         return () => observer.disconnect();
       },
-      // reportSize is stable within a render cycle; it changes only when
-      // id/disabled/reportNode change, which also triggers FlowNode's own
-      // ResizeObserver to re-report. Safe to omit here.
-      // eslint-disable-next-line react-hooks/exhaustive-deps
+      // Anchor observers read the latest callback so later measurements retain
+      // current colors and disabled state without re-registering the anchor.
       [id],
     );
 

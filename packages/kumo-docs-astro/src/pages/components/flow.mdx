@@ -12,6 +12,8 @@ import {
   FlowVerticalDemo,
   FlowVerticalParallelDemo,
   FlowParallelDemo,
+  FlowConnectorStylingDemo,
+  FlowNodeColorDemo,
   FlowCustomContentDemo,
   FlowComplexDemo,
   FlowAnchorDemo,
@@ -100,6 +102,45 @@ export default function Example() {
 <ComponentExample demo="FlowParallelDemo">
   <FlowParallelDemo client:visible />
 </ComponentExample>
+
+### Connector Color
+
+<p>
+  Set `color` on `Flow` to color connector lines and arrowheads together. This
+  example uses `"brand"`; the nodes keep their own styling.
+</p>
+<ComponentExample
+  demo="FlowConnectorStylingDemo"
+  vrSection="flow-connector-styling"
+  vrTitle="Flow connector styling"
+>
+  <FlowConnectorStylingDemo client:visible />
+</ComponentExample>
+<p>
+  Colors are `"default"`, `"brand"`, `"info"`, `"success"`, `"warning"`, and
+  `"danger"`. Omit `color` to keep the default neutral connectors.
+</p>
+
+### Per-node Connector Colors
+
+<p>
+  Set `color` on `Flow.Node` to override its incoming connector line and
+  arrowhead. Nodes without an override inherit `Flow`'s color. Use
+  `color="default"` on a node to restore neutral incoming connectors even when
+  `Flow` has another color.
+</p>
+<ComponentExample
+  demo="FlowNodeColorDemo"
+  vrSection="flow-node-color"
+  vrTitle="Flow per-node connector colors"
+>
+  <FlowNodeColorDemo client:visible />
+</ComponentExample>
+<p>
+  When branches merge, all incoming connectors use the destination node's
+  override. Outgoing connectors use the next node's override, or `Flow`'s color
+  when that next node has none.
+</p>
 
 ### Vertical Orientation
 
@@ -264,6 +305,15 @@ export default function Example() {
         <td class="px-4 py-3">Additional CSS classes for the container</td>
       </tr>
       <tr class="border-b border-kumo-hairline">
+        <td class="px-4 py-3 font-mono">color</td>
+        <td class="px-4 py-3 font-mono">KumoFlowColor</td>
+        <td class="px-4 py-3">
+          Connector color inherited by nodes without an override. Accepts
+          `"default"`, `"brand"`, `"info"`, `"success"`, `"warning"`, or
+          `"danger"`. Defaults to `"default"`.
+        </td>
+      </tr>
+      <tr class="border-b border-kumo-hairline">
         <td class="px-4 py-3 font-mono">children</td>
         <td class="px-4 py-3 font-mono">ReactNode</td>
         <td class="px-4 py-3">Flow.Node and Flow.Parallel components</td>
@@ -301,6 +351,15 @@ export default function Example() {
         <td class="px-4 py-3">
           When true, connectors linking to this node are rendered with reduced
           opacity
+        </td>
+      </tr>
+      <tr class="border-b border-kumo-hairline">
+        <td class="px-4 py-3 font-mono">color</td>
+        <td class="px-4 py-3 font-mono">KumoFlowColor</td>
+        <td class="px-4 py-3">
+          Overrides all incoming connector lines and arrowheads. Inherits
+          `Flow`'s color when omitted; `"default"` explicitly restores neutral
+          connectors. Node styling and disabled opacity are preserved.
         </td>
       </tr>
       <tr class="border-b border-kumo-hairline">

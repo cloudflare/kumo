@@ -1,4 +1,6 @@
 import { forwardRef, useId, type ReactNode } from "react";
+import { cn } from "../../utils/cn";
+import { flowColorClasses, type KumoFlowColor } from "./flow-colors";
 import type {
   Edges,
   FlowOrientation,
@@ -13,6 +15,7 @@ export interface Connector {
   y2: number;
   isBottom?: boolean;
   disabled?: boolean;
+  color?: KumoFlowColor;
   single?: boolean;
   /** Id of the source node this connector originates from. */
   fromId?: string;
@@ -166,6 +169,7 @@ export function createRoundedPath(
 // =============================================================================
 
 type FlowConnectorsProps = {
+  color?: KumoFlowColor;
   edges: Edges;
   nodePositions: NodePositions;
   nodes: FlowState["nodes"];
@@ -183,6 +187,7 @@ type FlowConnectorsProps = {
  * positioned to overlay the entire diagram.
  */
 export function FlowConnectors({
+  color,
   edges,
   nodePositions,
   nodes,
@@ -219,6 +224,7 @@ export function FlowConnectors({
     connectors.push({
       ...connector,
       disabled: fromNode.disabled || toNode.disabled,
+      color: toNode.color ?? color,
       fromId,
       toId,
       single: true,
@@ -231,6 +237,9 @@ export function FlowConnectors({
 export const Connectors = forwardRef<SVGSVGElement, ConnectorsProps>(
   function Connectors({ connectors, children, ...pathProps }, svgRef) {
     const id = useId();
+    const colors = [...new Set([undefined, ...connectors.map((c) => c.color)])];
+    const markerId = (color?: KumoFlowColor) =>
+      color === undefined ? id : `${id}-${colors.indexOf(color)}`;
     return (
       <svg
         width="100%"
@@ -241,21 +250,25 @@ export const Connectors = forwardRef<SVGSVGElement, ConnectorsProps>(
         ref={svgRef}
       >
         <defs>
-          <marker
-            id={id}
-            markerWidth="8"
-            markerHeight="8"
-            refX="0"
-            refY="4"
-            orient="auto"
-            markerUnits="userSpaceOnUse"
-          >
-            <path
-              d="M 0,1.5 Q 0,0 1.5,0 Q 3.5,1 5.8,3.2 Q 6.5,4 5.8,4.8 Q 3.5,7 1.5,8 Q 0,8 0,6.5 Z"
-              fill="currentColor"
-              stroke="none"
-            />
-          </marker>
+          {colors.map((color) => (
+            <marker
+              key={markerId(color)}
+              id={markerId(color)}
+              className={flowColorClasses(color)}
+              markerWidth="8"
+              markerHeight="8"
+              refX="0"
+              refY="4"
+              orient="auto"
+              markerUnits="userSpaceOnUse"
+            >
+              <path
+                d="M 0,1.5 Q 0,0 1.5,0 Q 3.5,1 5.8,3.2 Q 6.5,4 5.8,4.8 Q 3.5,7 1.5,8 Q 0,8 0,6.5 Z"
+                fill="currentColor"
+                stroke="none"
+              />
+            </marker>
+          ))}
         </defs>
         {[...connectors]
           .sort((a, b) => {
@@ -277,14 +290,17 @@ export const Connectors = forwardRef<SVGSVGElement, ConnectorsProps>(
             return (
               <g
                 key={pathId}
-                className={connector.disabled ? "opacity-40" : undefined}
+                className={cn(
+                  connector.disabled && "opacity-40",
+                  flowColorClasses(connector.color),
+                )}
               >
                 <path
                   d={path}
                   fill="none"
                   stroke="currentColor"
                   strokeWidth="2"
-                  markerEnd={`url(#${id})`}
+                  markerEnd={`url(#${markerId(connector.color)})`}
                   data-index={index}
                   data-testid={pathId}
                 />
