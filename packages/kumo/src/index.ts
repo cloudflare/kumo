@@ -376,6 +376,13 @@ export {
   type KumoSliderSize,
   type KumoSliderVariantsProps,
 } from "./components/slider";
+export {
+  MiddleTruncation,
+  KUMO_MIDDLE_TRUNCATION_VARIANTS,
+  KUMO_MIDDLE_TRUNCATION_DEFAULT_VARIANTS,
+  KUMO_MIDDLE_TRUNCATION_STYLING,
+  type MiddleTruncationProps,
+} from "./components/middle-truncation";
 // PLOP_INJECT_EXPORT
 
 // Utils
