@@ -1,5 +1,51 @@
 # @cloudflare/kumo
 
+## 2.21.0
+
+### Minor Changes
+
+- 98d6f33: `Toast`: `primary` and `secondary` actions now use the toast variant's accent color, matching `Banner.Action`. Info toasts use info colors, error toasts use danger colors, warning toasts use warning colors, and success toasts use success colors. Default toasts keep standard button colors. Toast actions now default to `size="sm"`; pass `size` on an action to override it. The `actions` API is unchanged.
+
+  Toast titles now use `<Text variant="heading">` styling (16px semibold), and descriptions use `<Text variant="secondary">` styling (14px muted). On success, error, warning, and info toasts, the title and description use the variant's text color.
+
+  Toasts now use 12px top and bottom padding (`px-4 py-3`, was `p-4`). Toasts with actions keep 16px of space below the action buttons.
+
+### Patch Changes
+
+- ec00545: Forward props that Autocomplete dropped:
+
+  - `Autocomplete.InputGroup` now passes every Base UI input prop (`aria-label`, `id`, `name`, `disabled`, `autoFocus` and so on) to the input. Before, it kept only `className`, `size` and `placeholder`, so an autocomplete without a visible label had no accessible name.
+  - `Autocomplete.Content` accepts the same positioning props as `Combobox.Content`: `anchor`, `positionMethod`, `collisionAvoidance`, `collisionBoundary`, `collisionPadding`, `sticky` and `disableAnchorTracking`.
+
+- 5d6cedf: Fix form props that Checkbox, Switch and Radio dropped or sent to the wrong element:
+
+  - `Checkbox`: `required` now reaches the form input, so a required checkbox blocks submission. Also accepts `defaultChecked`, `readOnly`, `value`, `uncheckedValue`, `form`, `id`, `inputRef` and `aria-describedby`.
+  - `Switch`: `name`, `value` and `form` now go to the hidden form input instead of the visible button, so the switch submits with its form. `required` now blocks submission, and `defaultChecked`, `readOnly`, `uncheckedValue` and `inputRef` are accepted. `Switch.Item` accepts `name` and `value`.
+  - `Radio.Group`: accepts `required`, `readOnly`, `form` and `inputRef`.
+
+  `Radio.Group` now moves a `<Radio.Legend>` child out of the items container for every appearance, not only `segmented`. In a `card` group, the legend used to render inside the cards' border. In a `default` group, the space between the legend and the first item grows from the items gap (`gap-2`) to the fieldset gap (`gap-4`), the same space a `legend` prop already gets.
+
+- 48e136e: Place `Checkbox.Legend` and `Switch.Legend` above the items container in `Checkbox.Group` and `Switch.Group`, matching `Radio.Group`:
+
+  - `Checkbox.Group` now lifts `<Checkbox.Legend>` out of the items container, so it sits above a `card` group's border and gets the same fieldset spacing as the `legend` prop.
+  - `Switch.Group` now lifts `<Switch.Legend>` out of the items container, giving it the same fieldset spacing (`gap-4`) as the `legend` prop.
+  - `Switch.Item` now accepts `defaultChecked` and `required` and forwards them to Base UI's `Switch.Root`.
+
+- 828ef2f: Add `initialFocus` and `finalFocus` to `LayerDialog.Content`. They pass through to Base UI's `Drawer.Popup`, so a dialog can focus its field when it opens or send focus somewhere other than the trigger when it closes. The default is unchanged: the popup takes focus.
+- b46a8b3: Forward focus props that Base UI supports but Kumo dropped. They pass straight through to the Base UI popup, and the default focus behaviour is unchanged:
+
+  - `Dialog`: `initialFocus` and `finalFocus`, to choose which element gets focus when the dialog opens and closes.
+  - `Combobox.Content`: `initialFocus` and `finalFocus`.
+  - `CommandPalette.Root` and `CommandPalette.Dialog`: `finalFocus`, to move focus somewhere other than the previous element after a command runs, and `onOpenChangeComplete`, to reset state once the close animation ends.
+
+- 9743e26: Document Field. Point readers to CodeHighlighted and mark Code and CodeBlock as deprecated in the LLM index, registry, and API comments.
+- 7a0fa14: Test that Meter can replace or hide the displayed percentage without losing `aria-valuenow`. No runtime changes.
+- 044f5e6: `Tabs`: remove the inner padding gap on the `segmented` variant so the wrapper matches the active tab indicator's height (`h-8` for `base`, `h-5.5` for `sm`) and border radius (`rounded-md` / `rounded`) while keeping the original indicator border and shadow.
+- e4122bb: `Tabs`: each item in `tabs` accepts `disabled`, and `Tabs` accepts `aria-label` and `aria-labelledby` for the tab list. Before, a tab could not be disabled and the tab list could not be named.
+- 046fab7: Document `kumo migrate` and `kumo ai`, link the Components vs Blocks and Streaming UI guides in the docs sidebar, and remove hard-coded component counts from contributor guides.
+- 769ebc4: Group uncategorized components under their existing registry categories. Clarify that DeleteResource remains available from the package root as well as through the CLI.
+- a3bf272: List only `variant` and `color` for `CloudflareLogo` in the component registry. The component still accepts standard SVG attributes.
+
 ## 2.20.0
 
 ### Minor Changes
