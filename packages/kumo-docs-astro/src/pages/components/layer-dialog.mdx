@@ -14,6 +14,8 @@ import {
   LayerDialogAlertDemo,
   LayerDialogCancelDemo,
   LayerDialogCleanupDemo,
+  LayerDialogContextualLinkDemo,
+  LayerDialogDismissOnlyDemo,
   LayerDialogFormDemo,
   LayerDialogInformationalDemo,
   LayerDialogMaxHeightDemo,
@@ -93,9 +95,9 @@ export default function Example() {
 `LayerDialog.Content` accepts exactly one `Title`, one `Body`, an optional `Description`, and an optional `Actions`. It chooses its dismissal UI automatically:
 
 - Without `Actions`: show an X in the title frame and no footer.
-- With `Actions`: remove the X and show **Close** or **Cancel** plus one primary action. On mobile, they remain visible beneath the scrolling body behind a hairline divider; on desktop, they remain in the fixed footer.
+- With `Actions`: remove the X and show **Close** or **Cancel**. Without a primary action, dismissal is right-aligned. With a primary action, dismissal stays on the left and the primary action stays on the right. On mobile, the footer remains visible beneath the scrolling body behind a hairline divider; on desktop, it remains in the fixed footer.
 
-Consumers cannot mix these layouts or add unrelated footer controls. `Actions` accepts one `Action`, which can optionally expose related menu items. Use the X for read-only content, `Actions` when the user must commit a change, and `LayerDialog.Alert` for destructive or critical confirmations.
+Consumers cannot mix these layouts or add unrelated footer controls. `Actions` accepts zero or one `Action`, which can optionally expose related menu items, or one contextual `Link`. Combining `Action` and `Link` throws an error. Use `LayerDialog.Alert` for destructive or critical confirmations.
 
 `Description` renders directly beneath the title inside the sticky title frame and becomes the dialog's accessible description. Without one, the body copy describes the dialog instead.
 </ComponentSection>
@@ -107,8 +109,38 @@ Consumers cannot mix these layouts or add unrelated footer controls. `Actions` a
 </ComponentSection>
 
 <ComponentSection>
+## Dismiss-only footer
+
+Use `Actions` without children when the dialog has no global primary action. The native dismiss button stays on the right, and the automatic X is removed. Its existing treatment is ghost on desktop and secondary on mobile.
+
+<ComponentExample demo="LayerDialogDismissOnlyDemo" vrSection="dismiss-only" vrTitle="Dismiss-only footer"><LayerDialogDismissOnlyDemo client:load /></ComponentExample>
+</ComponentSection>
+
+<ComponentSection>
+## Contextual footer link
+
+Place a single `LayerDialog.Link` inside `Actions` to add contextual navigation on the left. It defaults to a ghost-styled semantic link using `LinkProvider` for routing. The right-side dismiss button then uses primary styling, but still closes through the native dialog close behavior; it is not a `LayerDialog.Action`.
+
+<ComponentExample demo="LayerDialogContextualLinkDemo" vrSection="contextual-link" vrTitle="Contextual footer link"><LayerDialogContextualLinkDemo client:load /></ComponentExample>
+
+Use the standard `render` prop for a Kumo `Link` variant or a framework router link:
+
+```tsx
+<LayerDialog.Actions dismissLabel="Got it">
+  <LayerDialog.Link href="/docs" render={<Link variant="inline" />}>
+    Read the documentation
+  </LayerDialog.Link>
+</LayerDialog.Actions>
+```
+
+Destinations, accessible names, target/rel attributes, refs, and navigation handlers belong to the caller. The link comes before dismissal in DOM and keyboard order and does not automatically close the dialog.
+
+Do not combine `LayerDialog.Link` with a primary `Action`, or supply multiple links. `dismissDisabled` locks native dismissal, not navigation: consumers remain responsible for any navigation policy while work is pending. Long labels wrap, and controls move onto separate rows when necessary, retaining link-first focus order.
+</ComponentSection>
+
+<ComponentSection>
 ## Standard action
-Adding `Actions` selects exactly one Kumo primary action and an automatic **Close** button. On mobile, the actions stay visible beneath the scrolling body behind a hairline divider; on desktop, they occupy the fixed footer. Consumers cannot add unrelated footer controls or extra CTAs. The primary action accepts `variant="primary"` (default) or `variant="destructive"`.
+With a single `Action` child, `Actions` renders the primary action on the right and an automatic **Close** button on the left. On mobile, the actions stay visible beneath the scrolling body behind a hairline divider; on desktop, they occupy the fixed footer. Consumers cannot add unrelated footer controls or extra CTAs. The primary action accepts `variant="primary"` (default) or `variant="destructive"`.
 <ComponentExample demo="LayerDialogActionDemo"><LayerDialogActionDemo client:load /></ComponentExample>
 </ComponentSection>
 
@@ -320,9 +352,22 @@ Height is derived from content and capped by the viewport. Following Base UI's i
 ### LayerDialog.Actions
 
 <p>
-  A footer with an automatic dismiss button and exactly one `LayerDialog.Action`.
+  A footer with an automatic dismiss button and zero or one `LayerDialog.Action`.
+  Alternatively, one `LayerDialog.Link` child provides contextual navigation
+  and gives the native dismiss button primary styling. Actions and links
+  cannot be combined.
 </p>
 <PropsTable component="LayerDialog.Actions" />
+
+### LayerDialog.Link
+
+<p>
+  Contextual footer navigation. Defaults to a ghost-styled anchor with
+  `LinkProvider` routing. Accepts anchor attributes, a forwarded anchor ref,
+  and `render` for Kumo Link variants or framework router composition.
+  Only supported in `Actions` without a primary `Action`.
+</p>
+<PropsTable component="LayerDialog.Link" />
 
 ### LayerDialog.Action
 

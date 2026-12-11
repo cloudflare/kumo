@@ -10,12 +10,18 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
-import { createRef } from "react";
+import { createRef, forwardRef, type ReactNode } from "react";
 import { describe, expect, it, vi } from "vite-plus/test";
+import {
+  LinkProvider,
+  type LinkComponentProps,
+} from "../../utils/link-provider";
 import { KumoPortalProvider } from "../../utils/portal-provider";
 import { KumoLocaleProvider } from "../../utils/locale-provider";
 import { DropdownMenu } from "../dropdown/dropdown";
 import { Input } from "../input/input";
+import { Link } from "../link/link";
+import { LinkButton } from "../button/button";
 import {
   KUMO_LAYER_DIALOG_DEFAULT_VARIANTS,
   KUMO_LAYER_DIALOG_VARIANTS,
@@ -32,6 +38,7 @@ describe("LayerDialog", () => {
     expect(LayerDialog.Body).toBeDefined();
     expect(LayerDialog.Separator).toBeDefined();
     expect(LayerDialog.Action).toBeDefined();
+    expect(LayerDialog.Link).toBeDefined();
     expect(LayerDialog.Actions).toBeDefined();
   });
 
@@ -411,7 +418,7 @@ describe("LayerDialog", () => {
           </LayerDialog.Content>
         </LayerDialog.Root>,
       ),
-    ).toThrow("exactly one direct LayerDialog.Action");
+    ).toThrow("zero or one direct LayerDialog.Action");
   });
 
   it("keeps the deprecated LayerDialog.Actions.Primary alias working", () => {
@@ -436,6 +443,238 @@ describe("LayerDialog", () => {
 
     fireEvent.click(getByRole("button", { name: "Save" }));
     expect(onClick).toHaveBeenCalledOnce();
+  });
+});
+
+const content = (actions: ReactNode) => (
+  <LayerDialog.Content>
+    <LayerDialog.Title>Explore features</LayerDialog.Title>
+    <LayerDialog.Body>Choose a feature in the body.</LayerDialog.Body>
+    {actions}
+  </LayerDialog.Content>
+);
+
+describe("LayerDialog dismiss-only footer", () => {
+  it("renders only a right-aligned native dismiss button, without an X", async () => {
+    const onOpenChange = vi.fn();
+    const screen = render(
+      <LayerDialog.Root defaultOpen onOpenChange={onOpenChange}>
+        {content(<LayerDialog.Actions dismissLabel="Not now" />)}
+      </LayerDialog.Root>,
+    );
+    const dismiss = screen.getByRole("button", { name: "Not now" });
+    expect(screen.getAllByRole("button")).toHaveLength(1);
+    expect(screen.queryByRole("link")).toBeNull();
+    expect(dismiss.parentElement?.className).toContain("justify-end");
+    fireEvent.click(dismiss);
+    expect(onOpenChange).toHaveBeenCalledWith(
+      false,
+      expect.objectContaining({ reason: "close-press" }),
+    );
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  });
+
+  it.each(["inline", "current", "plain"] as const)(
+    "preserves an external %s link's attributes, ref, events, and DOM order",
+    (variant) => {
+      const ref = createRef<HTMLAnchorElement>();
+      const onOpenChange = vi.fn();
+      const onClick = vi.fn((event) => event.preventDefault());
+      const screen = render(
+        <LayerDialog.Root open onOpenChange={onOpenChange}>
+          {content(
+            <LayerDialog.Actions dismissLabel="Got it">
+              <LayerDialog.Link
+                ref={ref}
+                href="https://example.com/docs"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Feature documentation"
+                render={<Link variant={variant} />}
+                onClick={onClick}
+              >
+                Learn more
+              </LayerDialog.Link>
+            </LayerDialog.Actions>,
+          )}
+        </LayerDialog.Root>,
+      );
+      const link = screen.getByRole("link", {
+        name: "Feature documentation",
+      });
+      const dismiss = screen.getByRole("button", { name: "Got it" });
+      expect(screen.getAllByRole("button")).toHaveLength(1);
+      expect(ref.current).toBe(link);
+      expect(link.getAttribute("href")).toBe("https://example.com/docs");
+      expect(link.getAttribute("target")).toBe("_blank");
+      expect(link.getAttribute("rel")).toBe("noopener noreferrer");
+      expect(link.className).toContain(
+        variant === "current" ? "text-current" : "text-kumo-link",
+      );
+      expect(link.className.includes("underline-offset")).toBe(
+        variant !== "plain",
+      );
+      expect(link.compareDocumentPosition(dismiss) & 4).toBe(4);
+      expect(link.parentElement?.className).toContain("mr-auto");
+      expect(
+        dismiss.style.getPropertyValue("--kumo-button-emphasis-gradient-end"),
+      ).toBe("var(--color-kumo-brand)");
+      fireEvent.click(link);
+      expect(onClick).toHaveBeenCalledOnce();
+      expect(onOpenChange).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each(["provider", "render", "render-function", "link-button"] as const)(
+    "preserves %s routing and merged ref/event contracts",
+    (mode) => {
+      const providerClick = vi.fn();
+      const callerClick = vi.fn();
+      const callerRef = createRef<HTMLAnchorElement>();
+      const renderRef = createRef<HTMLAnchorElement>();
+      const RouterLink = forwardRef<HTMLAnchorElement, LinkComponentProps>(
+        ({ children, href, onClick, ...props }, ref) => (
+          <a
+            {...props}
+            ref={ref}
+            href={href}
+            data-router-link=""
+            onClick={(event) => {
+              event.preventDefault();
+              providerClick();
+              onClick?.(event);
+            }}
+          >
+            {children}
+          </a>
+        ),
+      );
+      RouterLink.displayName = "TestRouterLink";
+      const onOpenChange = vi.fn();
+      const screen = render(
+        <LinkProvider
+          component={mode.startsWith("render") ? undefined : RouterLink}
+        >
+          <LayerDialog.Root open onOpenChange={onOpenChange}>
+            {content(
+              <LayerDialog.Actions>
+                <LayerDialog.Link
+                  ref={callerRef}
+                  href="/features"
+                  onClick={callerClick}
+                  render={
+                    mode === "render" ? (
+                      <RouterLink ref={renderRef} />
+                    ) : mode === "render-function" ? (
+                      (props) => <RouterLink {...props} />
+                    ) : mode === "link-button" ? (
+                      <LinkButton variant="ghost" />
+                    ) : undefined
+                  }
+                >
+                  Learn more
+                </LayerDialog.Link>
+              </LayerDialog.Actions>,
+            )}
+          </LayerDialog.Root>
+        </LinkProvider>,
+      );
+      const link = screen.getByRole("link", { name: "Learn more" });
+      expect(link.getAttribute("href")).toBe("/features");
+      expect(link.hasAttribute("data-router-link")).toBe(true);
+      expect(callerRef.current).toBe(link);
+      if (mode === "render") expect(renderRef.current).toBe(link);
+      fireEvent.click(link);
+      expect(providerClick).toHaveBeenCalledOnce();
+      expect(callerClick).toHaveBeenCalledOnce();
+      expect(onOpenChange).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each([false, true])(
+    "locks dismissal without disabling contextual navigation (link: %s)",
+    (withLink) => {
+      const onOpenChange = vi.fn();
+      const onClick = vi.fn((event) => event.preventDefault());
+      const screen = render(
+        <LayerDialog.Root open dismissDisabled onOpenChange={onOpenChange}>
+          {content(
+            <LayerDialog.Actions>
+              {withLink ? (
+                <LayerDialog.Link href="/docs" onClick={onClick}>
+                  Learn more
+                </LayerDialog.Link>
+              ) : null}
+            </LayerDialog.Actions>,
+          )}
+        </LayerDialog.Root>,
+      );
+      const dismiss = screen.getByRole("button", { name: "Close" });
+      expect((dismiss as HTMLButtonElement).disabled).toBe(true);
+      fireEvent.click(dismiss);
+      fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+      if (withLink) {
+        fireEvent.click(screen.getByRole("link"));
+        expect(onClick).toHaveBeenCalledOnce();
+      }
+      expect(onOpenChange).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each([
+    {
+      name: "multiple primary actions",
+      actions: (
+        <LayerDialog.Actions>
+          <LayerDialog.Action>Save</LayerDialog.Action>
+          <LayerDialog.Action>Deploy</LayerDialog.Action>
+        </LayerDialog.Actions>
+      ),
+      error: "zero or one direct LayerDialog.Action",
+    },
+    {
+      name: "an arbitrary child without a primary action",
+      actions: (
+        <LayerDialog.Actions>
+          <button type="button">Other</button>
+        </LayerDialog.Actions>
+      ),
+      error: "zero or one direct LayerDialog.Action",
+    },
+    {
+      name: "a primary action with a contextual link",
+      actions: (
+        <LayerDialog.Actions>
+          <LayerDialog.Link href="/docs">Docs</LayerDialog.Link>
+          <LayerDialog.Action>Save</LayerDialog.Action>
+        </LayerDialog.Actions>
+      ),
+      error:
+        "does not support LayerDialog.Link together with LayerDialog.Action",
+    },
+    {
+      name: "multiple contextual links",
+      actions: (
+        <LayerDialog.Actions>
+          <LayerDialog.Link href="/docs">Docs</LayerDialog.Link>
+          <LayerDialog.Link href="/help">Help</LayerDialog.Link>
+        </LayerDialog.Actions>
+      ),
+      error: "zero or one direct LayerDialog.Action or LayerDialog.Link",
+    },
+    {
+      name: "a bare link rather than the named slot",
+      actions: (
+        <LayerDialog.Actions>
+          <Link href="/docs">Docs</Link>
+        </LayerDialog.Actions>
+      ),
+      error: "zero or one direct LayerDialog.Action or LayerDialog.Link",
+    },
+  ])("rejects $name", ({ actions, error }) => {
+    expect(() =>
+      render(<LayerDialog.Root open>{content(actions)}</LayerDialog.Root>),
+    ).toThrow(error);
   });
 });
 

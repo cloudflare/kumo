@@ -7,15 +7,15 @@ import {
   useRef,
   useState,
   type ComponentPropsWithoutRef,
-  type ReactElement,
   type ReactNode,
   type UIEvent,
 } from "react";
 import { Drawer as DrawerBase } from "@base-ui/react/drawer";
 import { ScrollArea as ScrollAreaBase } from "@base-ui/react/scroll-area";
 import { useMediaQuery } from "@base-ui/react/unstable-use-media-query";
+import { useRender } from "@base-ui/react/use-render";
 import { CaretDownIcon, X } from "@phosphor-icons/react";
-import { Button } from "../button/button";
+import { Button, LinkButton } from "../button/button";
 import { ButtonGroup } from "../button-group/button-group";
 import { DropdownMenu } from "../dropdown/dropdown";
 import { LayerCard } from "../layer-card/layer-card";
@@ -229,7 +229,9 @@ type SlotType =
   | typeof LayerDialogTitle
   | typeof LayerDialogDescription
   | typeof LayerDialogBody
-  | typeof LayerDialogActions;
+  | typeof LayerDialogActions
+  | typeof LayerDialogAction
+  | typeof LayerDialogLink;
 
 function collectSlot(children: ReactNode[], type: SlotType) {
   const matches = children.filter(
@@ -577,10 +579,10 @@ export type KumoLayerDialogPrimaryVariant = "primary" | "destructive";
 
 export interface LayerDialogActionsProps {
   /**
-   * Exactly one action. Pass `menu` to LayerDialog.Action for related actions
-   * such as "Save as draft".
+   * An optional direct LayerDialog.Action or LayerDialog.Link, never both.
+   * Pass `menu` to LayerDialog.Action for related actions such as "Save as draft".
    */
-  children: ReactNode;
+  children?: ReactNode;
   /**
    * Text of the automatic dismiss button. Say "Cancel" only when the
    * workflow has a real cancel outcome. Translate it for non-English
@@ -631,6 +633,37 @@ function LayerDialogAction({
 
 LayerDialogAction.displayName = "LayerDialog.Action";
 
+/** Anchor attributes and Base UI render composition for a contextual footer link. */
+export interface LayerDialogLinkProps extends useRender.ComponentProps<"a"> {
+  /** Navigation destination. May instead be supplied by the rendered router link. */
+  href?: string;
+  /** Compose a Kumo Link variant or router link instead of the default ghost link. */
+  render?: useRender.ComponentProps<"a">["render"];
+}
+
+/**
+ * Contextual navigation for a dismiss-only footer. Defaults to a ghost LinkButton
+ * with LinkProvider routing. Use `render` for a Kumo Link variant or router link.
+ */
+const LayerDialogLink = forwardRef<HTMLAnchorElement, LayerDialogLinkProps>(
+  function LayerDialogLink({ className, render, ...props }, ref) {
+    return useRender({
+      defaultTagName: "a",
+      render: render ?? <LinkButton variant="ghost" />,
+      ref,
+      props: {
+        ...props,
+        className: cn(
+          "h-auto min-h-9 max-w-full min-w-0 py-2 wrap-anywhere whitespace-normal",
+          className,
+        ),
+      },
+    });
+  },
+);
+
+LayerDialogLink.displayName = "LayerDialog.Link";
+
 const LayerDialogActions = Object.assign(
   function LayerDialogActions({
     children,
@@ -644,31 +677,47 @@ const LayerDialogActions = Object.assign(
       dismissLabel ?? (isAlert ? layerDialog.cancel : layerDialog.close);
 
     const actionChildren = Children.toArray(children);
-    const action = actionChildren.filter(
-      (
-        child,
-      ): child is ReactElement<
-        LayerDialogActionProps,
-        typeof LayerDialogAction
-      > => isValidElement(child) && child.type === LayerDialogAction,
-    );
+    const action = collectSlot(actionChildren, LayerDialogAction);
+    const link = collectSlot(actionChildren, LayerDialogLink);
 
-    if (action.length !== 1 || actionChildren.length !== action.length) {
+    if (
+      action.count > 1 ||
+      link.count > 1 ||
+      actionChildren.length !== action.count + link.count
+    ) {
       throw new Error(
-        "LayerDialog.Actions requires exactly one direct LayerDialog.Action.",
+        "LayerDialog.Actions accepts zero or one direct LayerDialog.Action or LayerDialog.Link.",
       );
     }
 
-    const primaryAction = action[0];
+    const primaryAction = action.element;
+    const contextualLink = link.element;
+
+    if (contextualLink && primaryAction) {
+      throw new Error(
+        "LayerDialog.Actions does not support LayerDialog.Link together with LayerDialog.Action.",
+      );
+    }
 
     return (
       <div
         className={cn(
-          "flex w-full items-center justify-between gap-2",
+          "flex w-full items-center gap-2",
+          primaryAction ? "justify-between" : "flex-wrap justify-end",
           isDesktop && "shrink-0 pt-1.75",
         )}
       >
-        <LayerDialogDismiss disabled={dismissDisabled} label={label} />
+        {contextualLink && (
+          <div className="mr-auto flex max-w-full min-w-0 items-center text-base">
+            {contextualLink}
+          </div>
+        )}
+        <LayerDialogDismiss
+          disabled={dismissDisabled}
+          label={label}
+          emphasized={!!contextualLink}
+          wrapLabel={!primaryAction}
+        />
         {primaryAction}
       </div>
     );
@@ -683,17 +732,25 @@ const LayerDialogActions = Object.assign(
 function LayerDialogDismiss({
   disabled,
   label,
+  emphasized = false,
+  wrapLabel = false,
 }: {
   disabled: boolean;
   label: string;
+  emphasized?: boolean;
+  wrapLabel?: boolean;
 }) {
   const isDesktop = useContext(DesktopContext);
   const close = (closeProps: ComponentPropsWithoutRef<"button">) => (
     <Button
       {...closeProps}
-      className="hover:bg-kumo-fill/50"
+      className={cn(
+        !emphasized && "hover:bg-kumo-fill/50",
+        wrapLabel &&
+          "h-auto min-h-9 max-w-full min-w-0 py-2 wrap-anywhere whitespace-normal",
+      )}
       disabled={disabled}
-      variant={isDesktop ? "ghost" : "secondary"}
+      variant={emphasized ? "primary" : isDesktop ? "ghost" : "secondary"}
     >
       {label}
     </Button>
@@ -712,6 +769,7 @@ const LayerDialog = Object.assign(LayerDialogRoot, {
   Body: LayerDialogBody,
   Separator: LayerDialogSeparator,
   Action: LayerDialogAction,
+  Link: LayerDialogLink,
   Actions: LayerDialogActions,
 });
 
@@ -726,5 +784,6 @@ export {
   LayerDialogBody,
   LayerDialogSeparator,
   LayerDialogAction,
+  LayerDialogLink,
   LayerDialogActions,
 };
