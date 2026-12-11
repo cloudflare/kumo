@@ -7,6 +7,7 @@ sourceFile: "components/toolbar"
 
 import ComponentExample from "~/components/docs/ComponentExample.astro";
 import ComponentSection from "~/components/docs/ComponentSection.astro";
+import PropsTable from "~/components/docs/PropsTable.astro";
 import CodeBlock from "~/components/docs/CodeBlock.astro";
 import {
   ToolbarDemo,
@@ -182,36 +183,9 @@ options instead.
 
 ## API Reference
 
-<table>
-  <thead>
-    <tr>
-      <th>Prop</th>
-      <th>Type</th>
-      <th>Default</th>
-      <th>Description</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><code>children</code></td>
-      <td><code>ReactNode</code></td>
-      <td>-</td>
-      <td>Toolbar controls rendered as one grouped card.</td>
-    </tr>
-    <tr>
-      <td><code>size</code> <strong>Deprecated</strong></td>
-      <td><code>&quot;xs&quot; | &quot;sm&quot; | &quot;base&quot; | &quot;lg&quot;</code></td>
-      <td><code>&quot;base&quot;</code></td>
-      <td>Sets every supported item size. Omit this deprecated prop to use the default base size.</td>
-    </tr>
-    <tr>
-      <td><code>className</code></td>
-      <td><code>string</code></td>
-      <td>-</td>
-      <td>Additional CSS classes merged onto the toolbar root.</td>
-    </tr>
-  </tbody>
-</table>
+<PropsTable component="Toolbar" />
+
+`size` is deprecated. Omit it to use the default base size.
 
 ### Select composition
 

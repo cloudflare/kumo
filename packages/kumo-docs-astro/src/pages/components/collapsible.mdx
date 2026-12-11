@@ -169,12 +169,26 @@ Control which item is open to create an accordion where only one item can be exp
 
 ### Collapsible.Root
 
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| `open` | `boolean` | — | Whether the panel is visible (controlled). |
-| `defaultOpen` | `boolean` | `false` | Initial open state (uncontrolled). |
-| `onOpenChange` | `(open: boolean) => void` | — | Callback when open state changes. |
-| `disabled` | `boolean` | `false` | Whether the collapsible is disabled. |
+<PropsTable
+  documentedProps={{
+    open: { type: "boolean", description: "Whether the panel is visible (controlled)." },
+    defaultOpen: {
+      type: "boolean",
+      default: "false",
+      description: "Initial open state (uncontrolled).",
+    },
+    onOpenChange: {
+      type: "CollapsibleRootProps[\"onOpenChange\"]",
+      description: "Callback when the open state changes.",
+    },
+    disabled: {
+      type: "boolean",
+      default: "false",
+      description: "Whether the collapsible is disabled.",
+    },
+    className: { type: "string", description: "Additional CSS classes." },
+  }}
+/>
 
 ### Collapsible.Trigger
 
