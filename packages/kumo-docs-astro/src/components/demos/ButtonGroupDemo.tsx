@@ -97,3 +97,60 @@ export function ButtonGroupSizesDemo() {
     </div>
   );
 }
+
+/**
+ * Disable both buttons when the whole split button is unavailable. The seam
+ * between disabled buttons stays a single hairline, in the same position as
+ * the enabled seam.
+ */
+export function ButtonGroupDisabledDemo() {
+  const variants = ["primary", "secondary", "destructive"] as const;
+  return (
+    <div className="flex flex-wrap items-center gap-4">
+      {variants.map((variant) => (
+        <ButtonGroup key={variant} aria-label="Deploy">
+          <Button variant={variant} disabled>
+            Deploy
+          </Button>
+          <DropdownMenu>
+            <DropdownMenu.Trigger
+              render={
+                <Button
+                  variant={variant}
+                  shape="square"
+                  aria-label="More deploy options"
+                  disabled
+                >
+                  <CaretDownIcon />
+                </Button>
+              }
+            />
+            <DropdownMenu.Content>
+              <DropdownMenu.Item>Deploy to staging</DropdownMenu.Item>
+            </DropdownMenu.Content>
+          </DropdownMenu>
+        </ButtonGroup>
+      ))}
+      <ButtonGroup aria-label="Deploy">
+        <Button variant="primary">Deploy</Button>
+        <DropdownMenu>
+          <DropdownMenu.Trigger
+            render={
+              <Button
+                variant="primary"
+                shape="square"
+                aria-label="More deploy options"
+                disabled
+              >
+                <CaretDownIcon />
+              </Button>
+            }
+          />
+          <DropdownMenu.Content>
+            <DropdownMenu.Item>Deploy to staging</DropdownMenu.Item>
+          </DropdownMenu.Content>
+        </DropdownMenu>
+      </ButtonGroup>
+    </div>
+  );
+}

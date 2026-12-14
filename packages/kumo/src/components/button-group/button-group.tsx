@@ -33,6 +33,17 @@ export const KUMO_BUTTON_GROUP_STYLING = {
     // Overlap borders/rings by 1px so adjacent buttons share a single seam
     // instead of doubling up to a 2px line. Logical utilities support RTL.
     "[&>*:not(:first-child)]:-ms-px",
+    // Disabled buttons are translucent (opacity-50), so the overlapping rings
+    // stack at the seam and read darker than the outer edge, like an active
+    // divider. Clip the overlapped pixel (and end-side ring) of the button
+    // before a disabled one, so the seam is drawn once by the disabled
+    // button's own start ring — the same position as the enabled seam.
+    // Keep focus rings intact. `clip-path` is physical, so RTL clips the
+    // left side instead (the overlap from `-ms-px` flips in RTL).
+    "[&>:is(button,a):has(+button:disabled,+*>button:disabled):not(:focus-visible)]:[clip-path:inset(-1px_1px_-1px_-1px)]",
+    "[&>*:has(+button:disabled,+*>button:disabled)>:is(button,a):not(:focus-visible)]:[clip-path:inset(-1px_1px_-1px_-1px)]",
+    "rtl:[&>:is(button,a):has(+button:disabled,+*>button:disabled):not(:focus-visible)]:[clip-path:inset(-1px_-1px_-1px_1px)]",
+    "rtl:[&>*:has(+button:disabled,+*>button:disabled)>:is(button,a):not(:focus-visible)]:[clip-path:inset(-1px_-1px_-1px_1px)]",
   ),
 } as const;
 
