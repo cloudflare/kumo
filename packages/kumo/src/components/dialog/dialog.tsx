@@ -227,6 +227,8 @@ type DialogPopupProps = ComponentPropsWithoutRef<typeof DialogBase.Popup>;
  *   </Dialog>
  * </Dialog.Root>
  * ```
+ *
+ * @deprecated Use `LayerDialog.Content` (inside `LayerDialog.Root`) instead. `Dialog` will be removed in a future major release.
  */
 function DialogContent({
   className,
@@ -312,6 +314,9 @@ type AlertDialogRootProps = BaseAlertDialogRootProps & {
 
 export type DialogRootProps = StandardDialogRootProps | AlertDialogRootProps;
 
+/**
+ * @deprecated Use `LayerDialog.Root` instead (or `LayerDialog.Alert` for `role="alertdialog"`). `Dialog` will be removed in a future major release.
+ */
 function DialogRoot(props: DialogRootProps) {
   if (props.role === "alertdialog") {
     const { children, role, ...rootProps } = props;
@@ -352,6 +357,9 @@ type BaseAlertDialogTriggerProps = ComponentPropsWithoutRef<
 export type DialogTriggerProps =
   BaseDialogTriggerProps | BaseAlertDialogTriggerProps;
 
+/**
+ * @deprecated Use `LayerDialog.Trigger` instead. `Dialog` will be removed in a future major release.
+ */
 function DialogTrigger({ children, ...props }: DialogTriggerProps) {
   const role = useDialogRole();
 
@@ -388,6 +396,9 @@ type BaseDialogTitleProps = ComponentPropsWithoutRef<typeof DialogBase.Title>;
 
 export type DialogTitleProps = BaseDialogTitleProps;
 
+/**
+ * @deprecated Use `LayerDialog.Title` instead. `Dialog` will be removed in a future major release.
+ */
 function DialogTitle({ className, ...props }: DialogTitleProps) {
   const role = useDialogRole();
   const BaseTitle =
@@ -416,6 +427,9 @@ type BaseDialogDescriptionProps = ComponentPropsWithoutRef<
 
 export type DialogDescriptionProps = BaseDialogDescriptionProps;
 
+/**
+ * @deprecated Use `LayerDialog.Description` instead. `Dialog` will be removed in a future major release.
+ */
 function DialogDescription({ className, ...props }: DialogDescriptionProps) {
   const role = useDialogRole();
   const BaseDescription =
@@ -435,6 +449,9 @@ type BaseDialogCloseProps = ComponentPropsWithoutRef<typeof DialogBase.Close>;
 
 export type DialogCloseProps = BaseDialogCloseProps;
 
+/**
+ * @deprecated Use `LayerDialog.Actions` instead; it renders the Close or Cancel button automatically. `Dialog` will be removed in a future major release.
+ */
 function DialogClose({ children, ...props }: DialogCloseProps) {
   const role = useDialogRole();
   const BaseClose =
@@ -452,6 +469,9 @@ DialogClose.displayName = "Dialog.Close";
 // Compound Component Export
 // ============================================================================
 
+/**
+ * @deprecated Use {@link LayerDialog} instead. `Dialog` will be removed in a future major release.
+ */
 const Dialog = Object.assign(DialogContent, {
   Root: DialogRoot,
   Trigger: DialogTrigger,

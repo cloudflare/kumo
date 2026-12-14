@@ -189,7 +189,8 @@ export const COMPONENT_DESCRIPTIONS: Record<string, string> = {
     "A searchable select component for filtering and selecting from options.",
   "delete-resource":
     "A confirmation dialog for safely deleting resources, requiring users to type the resource name to confirm.",
-  dialog: "A modal window overlaid on the primary window or another dialog.",
+  dialog:
+    "Deprecated: use LayerDialog. A modal window overlaid on the primary window or another dialog.",
   dropdown: "Displays a menu of actions or functions triggered by a button.",
   field:
     "Wraps a form control with a label, helper text, and validation message.",

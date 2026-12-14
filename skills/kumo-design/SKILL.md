@@ -9,6 +9,8 @@ Apply these rules when designing, implementing, or reviewing Cloudflare product 
 
 For code snippets, use `CodeHighlighted` from `@cloudflare/kumo/code` inside a `ShikiProvider`. Avoid the deprecated `Code` and `CodeBlock` exports.
 
+For dialogs, use `LayerDialog`. Avoid the deprecated `Dialog` export.
+
 ## Rules
 
 ### `content-text-size` Use 14px for content text
@@ -286,22 +288,24 @@ Conditionally rendering dialogs disables their open/close animation. Use the `op
 **Good**
 
 ```tsx
-<Dialog.Root open={open} onOpenChange={setOpen}>
-  <Dialog>
-    <Dialog.Title>Edit Worker</Dialog.Title>
-    <Dialog.Description>Update this Worker's settings.</Dialog.Description>
-  </Dialog>
-</Dialog.Root>
+<LayerDialog.Root open={open} onOpenChange={setOpen}>
+  <LayerDialog.Content>
+    <LayerDialog.Title>Edit Worker</LayerDialog.Title>
+    <LayerDialog.Description>Update this Worker's settings.</LayerDialog.Description>
+    <LayerDialog.Body>{/* form fields */}</LayerDialog.Body>
+  </LayerDialog.Content>
+</LayerDialog.Root>
 ```
 
 **Avoid**
 
 ```tsx
 {open && (
-  <Dialog.Root open>
-    <Dialog>
-      <Dialog.Title>Edit Worker</Dialog.Title>
-    </Dialog>
-  </Dialog.Root>
+  <LayerDialog.Root open>
+    <LayerDialog.Content>
+      <LayerDialog.Title>Edit Worker</LayerDialog.Title>
+      <LayerDialog.Body>{/* form fields */}</LayerDialog.Body>
+    </LayerDialog.Content>
+  </LayerDialog.Root>
 )}
 ```
