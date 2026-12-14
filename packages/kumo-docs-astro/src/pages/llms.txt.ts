@@ -248,6 +248,7 @@ const content = [
   "## Deprecated components",
   "",
   `- Code and CodeBlock (also Code.Block): deprecated; use [CodeHighlighted](${SITE_URL}/components/code-highlighted.md) from \`@cloudflare/kumo/code\`.`,
+  `- Dialog: deprecated; use [LayerDialog](${SITE_URL}/components/layer-dialog.md).`,
   "",
   formatSection("Charts", charts),
   "",

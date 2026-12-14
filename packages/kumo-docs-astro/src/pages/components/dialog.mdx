@@ -10,6 +10,7 @@ import ComponentExample from "~/components/docs/ComponentExample.astro";
 import ComponentSection from "~/components/docs/ComponentSection.astro";
 import CodeBlock from "~/components/docs/CodeBlock.astro";
 import PropsTable from "~/components/docs/PropsTable.astro";
+import { Banner } from "@cloudflare/kumo";
 import {
   DialogBasicDemo,
   DialogWithActionsDemo,
@@ -21,6 +22,16 @@ import {
   DialogWithComboboxDemo,
   DialogWithDropdownDemo,
 } from "~/components/demos/DialogDemo";
+
+{/* Deprecation notice */}
+
+<ComponentSection>
+  <Banner
+    variant="alert"
+    title="Dialog is deprecated"
+    description="Use LayerDialog for new dialogs. Dialog still works for existing code, but it will be removed in a future major release. See the migration guide below."
+  />
+</ComponentSection>
 
 {/* Hero Demo */}
 
@@ -219,6 +230,61 @@ export default function Example() {
   <ComponentExample demo="DialogWithDropdownDemo">
     <DialogWithDropdownDemo client:load />
   </ComponentExample>
+</ComponentSection>
+
+{/* Migration */}
+
+<ComponentSection>
+
+## Migrating to LayerDialog
+
+`LayerDialog` replaces `Dialog`. It has a fixed layout: a sticky title, a scrollable body, and a footer that adds its own Close or Cancel button. You no longer build the footer yourself.
+
+| Dialog                                | LayerDialog                                      |
+| ------------------------------------- | ------------------------------------------------ |
+| `Dialog.Root`                         | `LayerDialog.Root`                               |
+| `Dialog.Root role="alertdialog"`      | `LayerDialog.Alert`                              |
+| `Dialog.Trigger`                      | `LayerDialog.Trigger`                            |
+| `Dialog` (the popup)                  | `LayerDialog.Content`                            |
+| `Dialog.Title`                        | `LayerDialog.Title`                              |
+| `Dialog.Description`                  | `LayerDialog.Description`                        |
+| Content placed between header/footer  | `LayerDialog.Body`                               |
+| `Dialog.Close` + action buttons       | `LayerDialog.Actions` with one `LayerDialog.Action` |
+| `size`                                | `size` on `LayerDialog.Content`                  |
+
+```tsx
+// Before (deprecated)
+<Dialog.Root>
+  <Dialog.Trigger render={(p) => <Button {...p}>Edit</Button>} />
+  <Dialog>
+    <Dialog.Title>Edit profile</Dialog.Title>
+    <Dialog.Description>Update your name.</Dialog.Description>
+    <Input label="Name" />
+    <div className="mt-4 flex justify-end gap-2">
+      <Dialog.Close render={(p) => <Button variant="secondary" {...p}>Cancel</Button>} />
+      <Button variant="primary" onClick={save}>Save</Button>
+    </div>
+  </Dialog>
+</Dialog.Root>
+
+// After
+<LayerDialog.Root>
+  <LayerDialog.Trigger render={(p) => <Button {...p}>Edit</Button>} />
+  <LayerDialog.Content>
+    <LayerDialog.Title>Edit profile</LayerDialog.Title>
+    <LayerDialog.Description>Update your name.</LayerDialog.Description>
+    <LayerDialog.Body>
+      <Input label="Name" />
+    </LayerDialog.Body>
+    <LayerDialog.Actions>
+      <LayerDialog.Action onClick={save}>Save</LayerDialog.Action>
+    </LayerDialog.Actions>
+  </LayerDialog.Content>
+</LayerDialog.Root>
+```
+
+See the [LayerDialog docs](/components/layer-dialog) for composition rules, forms, and alert dialogs.
+
 </ComponentSection>
 
 {/* API Reference */}
