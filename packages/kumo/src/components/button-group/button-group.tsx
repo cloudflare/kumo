@@ -30,9 +30,6 @@ export const KUMO_BUTTON_GROUP_STYLING = {
     "[&>*:is(button,a):has(~_:is(button,a))]:rounded-e-none",
     "[&>*:not(:first-child)>:is(button,a)]:rounded-s-none",
     "[&>*:not(:last-child)>:is(button,a)]:rounded-e-none",
-    // Overlap borders/rings by 1px so adjacent buttons share a single seam
-    // instead of doubling up to a 2px line. Logical utilities support RTL.
-    "[&>*:not(:first-child)]:-ms-px",
     // Disabled buttons are translucent (opacity-50), so the overlapping rings
     // stack at the seam and read darker than the outer edge, like an active
     // divider. Clip the overlapped pixel (and end-side ring) of the button
