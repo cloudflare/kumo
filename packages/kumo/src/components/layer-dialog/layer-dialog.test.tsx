@@ -182,6 +182,48 @@ describe("LayerDialog", () => {
     ).toBe("var(--color-kumo-brand)");
   });
 
+  it.each([
+    { primaryDisabled: true, itemsDisabled: true, expected: true },
+    { primaryDisabled: false, itemsDisabled: true, expected: false },
+    { primaryDisabled: true, itemsDisabled: false, expected: false },
+    { primaryDisabled: false, itemsDisabled: false, expected: false },
+  ])(
+    "disables the menu trigger only when the primary and every alternate action are disabled (primary: $primaryDisabled, items: $itemsDisabled)",
+    ({ primaryDisabled, itemsDisabled, expected }) => {
+      const { getByRole } = render(
+        <LayerDialog.Root open>
+          <LayerDialog.Content>
+            <LayerDialog.Title>Save changes</LayerDialog.Title>
+            <LayerDialog.Body>
+              Review your changes before saving.
+            </LayerDialog.Body>
+            <LayerDialog.Actions>
+              <LayerDialog.Action
+                disabled={primaryDisabled}
+                menu={[
+                  <DropdownMenu.Item key="draft" disabled>
+                    Save as draft
+                  </DropdownMenu.Item>,
+                  <DropdownMenu.Item key="copy" disabled={itemsDisabled}>
+                    Save a copy
+                  </DropdownMenu.Item>,
+                ]}
+                menuLabel="Save options"
+              >
+                Save and deploy
+              </LayerDialog.Action>
+            </LayerDialog.Actions>
+          </LayerDialog.Content>
+        </LayerDialog.Root>,
+      );
+
+      const trigger = getByRole("button", {
+        name: "Save options",
+      }) as HTMLButtonElement;
+      expect(trigger.disabled).toBe(expected);
+    },
+  );
+
   it("uses Content's portal container for alternate action menus", async () => {
     const portalContainer = document.createElement("div");
     document.body.append(portalContainer);

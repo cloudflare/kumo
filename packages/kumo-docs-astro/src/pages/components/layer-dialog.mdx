@@ -166,6 +166,8 @@ Use `LayerDialog.Separator` between sections in `LayerDialog.Body`. The divider 
 
 Pass related actions through `LayerDialog.Action`’s `menu` prop. It renders a standardized split-button caret beside the action. Keep the automatic dismiss button separate. For example, **Save and deploy** can expose **Save as draft** without turning the footer into three peer actions.
 
+If the action is disabled and every item in `menu` is disabled, the caret is disabled too. While any menu item stays enabled, the caret remains available.
+
 <ComponentExample demo="LayerDialogSplitActionDemo"><LayerDialogSplitActionDemo client:load /></ComponentExample>
 </ComponentSection>
 
