@@ -1,7 +1,7 @@
 ---
 layout: ~/layouts/MdxDocLayout.astro
 title: "CLI"
-description: "Access component documentation and install blocks from your terminal."
+description: "Install blocks, read component docs, export token rename maps, and get the AI usage guide from your terminal."
 ---
 
 import { CLITerminal } from "~/components/demos/CLIDemo";
@@ -46,8 +46,36 @@ npx @cloudflare/kumo doc Button
 npx @cloudflare/kumo docs
 ```
 
+### Token Migration
+
+Use `migrate` to export a rename map when a Kumo release changes token names. The command prints the map; it does not edit your files.
+
+```bash
+# Save the rename map as JSON (the default format)
+npx @cloudflare/kumo migrate --json > rename-map.json
+
+# Print Tailwind class mappings as old-class -> new-class
+npx @cloudflare/kumo migrate --classes
+
+# Reverse the class mappings to go from new names to old names
+npx @cloudflare/kumo migrate --classes --to-old
+
+# Show migration help (also available as -h)
+npx @cloudflare/kumo migrate --help
+```
+
+If the version you run has no pending token renames, the map is empty.
+
+### AI Usage Guide
+
+Use `ai` to print the Markdown guide bundled with Kumo. It includes component APIs and usage conventions you can share with a coding assistant. The command reads a local file; it does not call an AI service.
+
+```bash
+npx @cloudflare/kumo ai
+```
+
 ## Try it out
 
-Type commands in the interactive terminal below to explore the CLI.
+Try the block and component registry commands in the interactive terminal below. Run `migrate` and `ai` in your own terminal.
 
 <CLITerminal client:load />

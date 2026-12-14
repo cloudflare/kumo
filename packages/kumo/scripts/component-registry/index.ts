@@ -556,10 +556,11 @@ async function processComponent(
       console.log(`✓ ${config.name} (cached)`);
     }
     const colors = extractSemanticColors(sourcePath);
+    const schema = { ...cachedMetadata, category: config.category };
     return {
       name: config.name,
       category: config.category,
-      schema: cachedMetadata,
+      schema,
       colors,
       cached: true,
       cacheEntry: {
@@ -568,7 +569,7 @@ async function processComponent(
         storyHash,
         cacheVersion: CACHE_VERSION,
         generatedAt: cache.entries[config.name]?.generatedAt || Date.now(),
-        metadata: cachedMetadata,
+        metadata: schema,
       },
     };
   }

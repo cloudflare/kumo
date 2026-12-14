@@ -6,6 +6,7 @@ sourceFile: "blocks/resource-list"
 ---
 
 import ComponentSection from "~/components/docs/ComponentSection.astro";
+import PropsTable from "~/components/docs/PropsTable.astro";
 import ComponentExample from "~/components/docs/ComponentExample.astro";
 import Callout from "~/components/docs/Callout.astro";
 import {
@@ -122,56 +123,8 @@ export default function DatabasesPage() {
 
 ## API Reference
 
-  <div class="overflow-x-auto">
-    <table class="w-full text-sm">
-      <thead>
-        <tr class="border-b border-kumo-hairline">
-          <th class="px-4 py-3 text-left font-semibold">Property</th>
-          <th class="px-4 py-3 text-left font-semibold">Type</th>
-          <th class="px-4 py-3 text-left font-semibold">Description</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr class="border-b border-kumo-hairline">
-          <td class="px-4 py-3 font-mono text-xs">title</td>
-          <td class="px-4 py-3 font-mono text-xs">string</td>
-          <td class="px-4 py-3">Page title displayed at the top</td>
-        </tr>
-        <tr class="border-b border-kumo-hairline">
-          <td class="px-4 py-3 font-mono text-xs">description</td>
-          <td class="px-4 py-3 font-mono text-xs">string</td>
-          <td class="px-4 py-3">Page description below the title</td>
-        </tr>
-        <tr class="border-b border-kumo-hairline">
-          <td class="px-4 py-3 font-mono text-xs">icon</td>
-          <td class="px-4 py-3 font-mono text-xs">ReactNode</td>
-          <td class="px-4 py-3">Icon displayed next to the title</td>
-        </tr>
-        <tr class="border-b border-kumo-hairline">
-          <td class="px-4 py-3 font-mono text-xs">usage</td>
-          <td class="px-4 py-3 font-mono text-xs">ReactNode</td>
-          <td class="px-4 py-3">
-            Sidebar content for usage examples or quick start guides
-          </td>
-        </tr>
-        <tr class="border-b border-kumo-hairline">
-          <td class="px-4 py-3 font-mono text-xs">additionalContent</td>
-          <td class="px-4 py-3 font-mono text-xs">ReactNode</td>
-          <td class="px-4 py-3">
-            Additional sidebar content (e.g., resources, links)
-          </td>
-        </tr>
-        <tr class="border-b border-kumo-hairline">
-          <td class="px-4 py-3 font-mono text-xs">children</td>
-          <td class="px-4 py-3 font-mono text-xs">ReactNode</td>
-          <td class="px-4 py-3">Main content area for the resource list</td>
-        </tr>
-        <tr class="border-b border-kumo-hairline">
-          <td class="px-4 py-3 font-mono text-xs">className</td>
-          <td class="px-4 py-3 font-mono text-xs">string</td>
-          <td class="px-4 py-3">Additional CSS classes</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
+<PropsTable component="ResourceListPage" />
+
+Use `children` for the main content, `usage` for sidebar examples or a quick-start guide,
+and `additionalContent` for other sidebar resources.
 </ComponentSection>
