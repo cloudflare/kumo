@@ -31,7 +31,8 @@ Every variable in the [reference below](#theme-variable-reference) can be overri
 @import "tailwindcss";
 
 :root,
-[data-mode] {
+[data-mode],
+[data-theme="kumo"] {
   /* One value for both modes */
   --text-base: 15px;
 
@@ -44,16 +45,19 @@ Every variable in the [reference below](#theme-variable-reference) can be overri
 This works the same with the standalone stylesheet (`@cloudflare/kumo/styles/standalone`).
 
 <Callout type="info">
-  Kumo sets its color variables per mode in `@layer base`, on `:root` and on
-  every element with `data-mode`. Unlayered rules always win over layered ones,
-  which is why the override goes outside any `@layer` and also targets
-  `[data-mode]`. Redefining a color in your own `@theme` block is not enough:
+  Kumo sets its color variables in `@layer base`: light values on `:root` and
+  `[data-theme="kumo"]`, and dark values on `[data-mode="dark"]` elements (and
+  `[data-theme="kumo"]` elements inside or on them). Each of those elements
+  re-declares the variables, so the override targets the same elements, and
+  goes outside any `@layer` because unlayered rules always win over layered
+  ones. `[data-mode]` also covers `data-mode="light"` sections, which Kumo
+  doesn't target. Redefining a color in your own `@theme` block is not enough:
   the per-mode values in `@layer base` still take precedence. Use
   `light-dark()` to give a color separate light and dark values; Kumo sets
   `color-scheme` from `data-mode`, so it resolves correctly.
 </Callout>
 
-To scope overrides to part of a page, use your own selector (for example `[data-theme="acme"]`) instead of `:root, [data-mode]`, the same way Kumo's built-in `fedramp` theme does.
+To scope overrides to part of a page, use your own selector (for example `[data-theme="acme"]`) instead of `:root, [data-mode], [data-theme="kumo"]`, the same way Kumo's built-in `fedramp` theme does.
 
 ### One component: className
 
