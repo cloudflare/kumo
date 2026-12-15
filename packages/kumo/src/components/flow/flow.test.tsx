@@ -60,6 +60,69 @@ describe("Flow", () => {
     });
   });
 
+  describe("Standalone Flow.Node", () => {
+    it("renders outside <Flow> without throwing", () => {
+      render(<Flow.Node>Tier 1</Flow.Node>);
+
+      const node = screen.getByText("Tier 1");
+      expect(node.tagName).toBe("DIV");
+      expect(node.className).toContain("rounded-md");
+      expect(node.className).not.toContain("absolute");
+      expect(node.getAttribute("aria-hidden")).toBeNull();
+      expect(node.getAttribute("data-node-index")).toBeNull();
+      expect(document.querySelector("svg")).toBeNull();
+    });
+
+    it("uses the id prop as data-node-id", () => {
+      render(<Flow.Node id="tier-1">Tier 1</Flow.Node>);
+
+      expect(screen.getByText("Tier 1").getAttribute("data-node-id")).toBe(
+        "tier-1",
+      );
+    });
+
+    it("supports the render prop and forwards refs", () => {
+      let element: HTMLElement | null = null;
+      render(
+        <Flow.Node
+          ref={(el) => {
+            element = el;
+          }}
+          render={<section className="custom-node" />}
+        >
+          Custom
+        </Flow.Node>,
+      );
+
+      const node = screen.getByText("Custom");
+      expect(node.tagName).toBe("SECTION");
+      expect(node.className).toBe("custom-node");
+      expect(element).toBe(node);
+    });
+
+    it("allows Flow.Anchor inside a standalone node", () => {
+      render(
+        <Flow.Node>
+          <Flow.Anchor>Anchored</Flow.Anchor>
+        </Flow.Node>,
+      );
+
+      expect(screen.getByText("Anchored")).toBeTruthy();
+    });
+
+    it("still positions nodes inside <Flow>", () => {
+      render(
+        <Flow>
+          <Flow.Node>Step 1</Flow.Node>
+        </Flow>,
+      );
+
+      const node = screen.getByText("Step 1");
+      expect(node.tagName).toBe("LI");
+      expect(node.className).toContain("absolute");
+    });
+  });
+
   describe("Compound component API", () => {
     it("exposes Node sub-component", () => {
       expect(Flow.Node).toBeDefined();
