@@ -1,5 +1,6 @@
 import {
   Children,
+  Fragment,
   createContext,
   forwardRef,
   isValidElement,
@@ -405,6 +406,21 @@ const SCROLL_THRESHOLD = 8;
 /** Overflow that must remain after the description collapses (see handleScroll). */
 const CONDENSE_MIN_OVERFLOW = 16;
 
+function hasBodyContent(children: ReactNode): boolean {
+  return Children.toArray(children).some((child) => {
+    if (typeof child === "string") {
+      return child.trim().length > 0;
+    }
+    if (
+      isValidElement<{ children?: ReactNode }>(child) &&
+      child.type === Fragment
+    ) {
+      return hasBodyContent(child.props.children);
+    }
+    return true;
+  });
+}
+
 function LayerDialogBody({ children }: LayerDialogBodyProps) {
   const [condensed, setCondensed] = useState(false);
   const descriptionClipRef = useRef<HTMLDivElement>(null);
@@ -412,6 +428,8 @@ function LayerDialogBody({ children }: LayerDialogBodyProps) {
   const { title, description, actions, showCloseButton, closeLabel } =
     useContext(BodySlotsContext);
   const isDesktop = useContext(DesktopContext);
+  const hasBody = hasBodyContent(children);
+  const isCondensed = hasBody && condensed;
 
   const handleScroll = (event: UIEvent<HTMLDivElement>) => {
     const { scrollTop, scrollHeight, clientHeight } = event.currentTarget;
@@ -442,9 +460,23 @@ function LayerDialogBody({ children }: LayerDialogBodyProps) {
     <DrawerBase.Description render={<div />}>{children}</DrawerBase.Description>
   );
 
+  // Also collapse via CSS when a child component dynamically renders null.
+  const scrollContentClassName = cn(
+    isDesktop ? "px-4.5 pt-0.5 pb-4.5" : "px-4 pt-0.5 pb-4",
+    "empty:hidden",
+    !description && "has-[>:only-child:empty]:hidden",
+  );
+
   return (
     <LayerCard.Primary className="min-h-0 flex-1 gap-0 p-0">
-      <div className="z-10 flex shrink-0 items-start justify-between gap-4 rounded-t-lg bg-kumo-base px-4 py-4 sm:px-4.5">
+      <div
+        className={cn(
+          "z-10 flex shrink-0 items-start justify-between gap-4 bg-kumo-base px-4 py-4 sm:px-4.5",
+          hasBody || (!isDesktop && actions)
+            ? "rounded-t-lg"
+            : "rounded-lg sm:pb-4.5",
+        )}
+      >
         <div className="flex min-w-0 flex-col">
           {title}
           {description && (
@@ -454,11 +486,11 @@ function LayerDialogBody({ children }: LayerDialogBodyProps) {
             <div
               className={cn(
                 "grid transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none",
-                condensed
+                isCondensed
                   ? "grid-rows-[0fr] opacity-0"
                   : "grid-rows-[1fr] opacity-100",
               )}
-              data-condensed={condensed || undefined}
+              data-condensed={isCondensed || undefined}
             >
               <div ref={descriptionClipRef} className="min-h-0 overflow-hidden">
                 <div className="pt-1">{description}</div>
@@ -470,35 +502,31 @@ function LayerDialogBody({ children }: LayerDialogBodyProps) {
           <LayerDialogIconClose disabled={dismissDisabled} label={closeLabel} />
         )}
       </div>
-      <ScrollAreaBase.Root className="relative flex min-h-0 flex-1 flex-col">
-        {/* no-scrollbar keeps the native scrollbars of Base UI's
-            `overflow: scroll` viewport hidden. Base UI hides them only with a
-            <style> it adds to <head> once per document, which head-swapping
-            client routers and strict CSPs can drop. */}
-        <ScrollAreaBase.Viewport
-          className="no-scrollbar min-h-0 flex-1 overscroll-none"
-          onScroll={handleScroll}
-        >
-          {/* pt-0.5 keeps a first-child control's ring-drawn border and
-              1.5px focus ring inside the viewport, which clips its edges. */}
-          {isDesktop ? (
-            <ScrollAreaBase.Content className="px-4.5 pt-0.5 pb-4.5">
+      {hasBody && (
+        <ScrollAreaBase.Root className="relative flex min-h-0 flex-1 flex-col">
+          {/* no-scrollbar keeps the native scrollbars of Base UI's
+              `overflow: scroll` viewport hidden. Base UI hides them only with a
+              <style> it adds to <head> once per document, which head-swapping
+              client routers and strict CSPs can drop. */}
+          <ScrollAreaBase.Viewport
+            className="no-scrollbar min-h-0 flex-1 overscroll-none"
+            onScroll={handleScroll}
+          >
+            {/* pt-0.5 keeps a first-child control's ring-drawn border and
+                1.5px focus ring inside the viewport, which clips its edges. */}
+            <ScrollAreaBase.Content className={scrollContentClassName}>
               {content}
             </ScrollAreaBase.Content>
-          ) : (
-            <ScrollAreaBase.Content className="px-4 pt-0.5 pb-4">
-              {content}
-            </ScrollAreaBase.Content>
-          )}
-        </ScrollAreaBase.Viewport>
-        <ScrollAreaBase.Scrollbar
-          keepMounted
-          orientation="vertical"
-          className="my-1.5 mr-0.5 hidden w-2 p-px opacity-0 transition-opacity data-[has-overflow-y]:block data-[hovering]:opacity-100 data-[scrolling]:opacity-100"
-        >
-          <ScrollAreaBase.Thumb className="w-full rounded-full bg-kumo-contrast opacity-10 transition-opacity hover:opacity-20 active:opacity-30" />
-        </ScrollAreaBase.Scrollbar>
-      </ScrollAreaBase.Root>
+          </ScrollAreaBase.Viewport>
+          <ScrollAreaBase.Scrollbar
+            keepMounted
+            orientation="vertical"
+            className="my-1.5 mr-0.5 hidden w-2 p-px opacity-0 transition-opacity data-[has-overflow-y]:block data-[hovering]:opacity-100 data-[scrolling]:opacity-100"
+          >
+            <ScrollAreaBase.Thumb className="w-full rounded-full bg-kumo-contrast opacity-10 transition-opacity hover:opacity-20 active:opacity-30" />
+          </ScrollAreaBase.Scrollbar>
+        </ScrollAreaBase.Root>
+      )}
       {!isDesktop && actions && (
         <div className="shrink-0 border-t border-kumo-hairline p-4">
           {actions}

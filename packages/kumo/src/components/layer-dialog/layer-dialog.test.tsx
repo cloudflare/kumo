@@ -22,6 +22,10 @@ import {
   LayerDialog,
 } from "./layer-dialog";
 
+function NullComponent() {
+  return null;
+}
+
 describe("LayerDialog", () => {
   it("exports its strict compound component slots", () => {
     expect(LayerDialog.Root).toBeDefined();
@@ -951,5 +955,66 @@ describe("LayerDialog dismissal", () => {
       name: "Delete custom hostname configuration",
     });
     expect(heading.className).toContain("text-pretty");
+  });
+
+  it.each([
+    ["null", null],
+    ["false", false],
+  ])(
+    "omits the scroll area when LayerDialog.Body receives %s alongside a Description",
+    (_label, emptyBody) => {
+      const { getByRole } = render(
+        <LayerDialog.Alert open>
+          <LayerDialog.Content>
+            <LayerDialog.Title>Discard edits</LayerDialog.Title>
+            <LayerDialog.Description>
+              All unsaved changes will be lost.
+            </LayerDialog.Description>
+            <LayerDialog.Body>{emptyBody}</LayerDialog.Body>
+            <LayerDialog.Actions dismissLabel="Keep editing">
+              <LayerDialog.Action variant="destructive">
+                Discard
+              </LayerDialog.Action>
+            </LayerDialog.Actions>
+          </LayerDialog.Content>
+        </LayerDialog.Alert>,
+      );
+
+      const popup = getByRole("alertdialog");
+      expect(
+        popup.querySelector("[data-id$='-viewport'][style*='overflow']"),
+      ).toBeNull();
+      const describedBy = popup.getAttribute("aria-describedby");
+      expect(describedBy).toBeTruthy();
+      expect(document.getElementById(describedBy!)?.textContent).toBe(
+        "All unsaved changes will be lost.",
+      );
+    },
+  );
+
+  it("hides empty scroll content via CSS when a body child component renders null", () => {
+    const { getByRole } = render(
+      <LayerDialog.Alert open>
+        <LayerDialog.Content>
+          <LayerDialog.Title>Discard edits</LayerDialog.Title>
+          <LayerDialog.Description>
+            All unsaved changes will be lost.
+          </LayerDialog.Description>
+          <LayerDialog.Body>
+            <NullComponent />
+          </LayerDialog.Body>
+          <LayerDialog.Actions dismissLabel="Keep editing">
+            <LayerDialog.Action variant="destructive">
+              Discard
+            </LayerDialog.Action>
+          </LayerDialog.Actions>
+        </LayerDialog.Content>
+      </LayerDialog.Alert>,
+    );
+
+    const content = getByRole("alertdialog").querySelector<HTMLElement>(
+      "[data-id$='-viewport'][style*='overflow']",
+    )!.firstElementChild!;
+    expect(content.className).toContain("empty:hidden");
   });
 });
