@@ -101,6 +101,13 @@ export const STATIC_PAGES: Array<{
     category: "Guides",
   },
   {
+    name: "Theming",
+    description:
+      "Customize Kumo project-wide and look up every theme variable it defines.",
+    url: "/theming",
+    category: "Guides",
+  },
+  {
     name: "Charts",
     description: "Charts built on ECharts.",
     url: "/charts",

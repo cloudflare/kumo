@@ -1,0 +1,128 @@
+---
+layout: ~/layouts/MdxDocLayout.astro
+title: "Theming"
+description: "Customize Kumo across your project with theme variables, props and className, and look up every theme variable Kumo defines."
+---
+
+import Callout from "~/components/docs/Callout.astro";
+import ThemeVariableTable from "~/components/docs/ThemeVariableTable.astro";
+import ThemeVariablesCss from "~/components/docs/ThemeVariablesCss.astro";
+
+Kumo components are styled with Tailwind utilities that read CSS variables (theme variables). There is no JavaScript theme provider or config object: you customize Kumo by overriding those variables in CSS, and by using each component's props and `className`.
+
+## Customizing Kumo
+
+| To change                                                 | Use                                                                                                   |
+| --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Colors or font sizes everywhere                           | [Override theme variables](#override-theme-variables) in your CSS                                     |
+| Light or dark mode, or a built-in theme                   | `data-mode` and `data-theme` attributes (see [Colors](/colors#mode))                                  |
+| One component instance                                    | Its props (`variant`, `size`, ...), then [`className`](#one-component-classname)                      |
+| A component's default props everywhere                    | [A wrapper component](#project-wide-defaults-wrapper-components) in your app                          |
+| A built-in variant's styles (e.g. the `base` Button size) | Not supported, see [Limitations](#limitations)                                                        |
+
+### Override theme variables
+
+Every variable in the [reference below](#theme-variable-reference) can be overridden. Set your values in a plain CSS rule **after** your Kumo and Tailwind imports, outside any `@layer`:
+
+```css
+/* app.css */
+@source "../node_modules/@cloudflare/kumo/dist/**/*.{js,jsx,ts,tsx}";
+@import "@cloudflare/kumo/styles/tailwind";
+@import "tailwindcss";
+
+:root,
+[data-mode] {
+  /* One value for both modes */
+  --text-base: 15px;
+
+  /* Different values for light and dark mode */
+  --color-kumo-brand: light-dark(oklch(52% 0.2 150), oklch(62% 0.18 150));
+  --color-kumo-brand-hover: light-dark(oklch(46% 0.2 150), oklch(56% 0.18 150));
+}
+```
+
+This works the same with the standalone stylesheet (`@cloudflare/kumo/styles/standalone`).
+
+<Callout type="info">
+  Kumo sets its color variables per mode in `@layer base`, on `:root` and on
+  every element with `data-mode`. Unlayered rules always win over layered ones,
+  which is why the override goes outside any `@layer` and also targets
+  `[data-mode]`. Redefining a color in your own `@theme` block is not enough:
+  the per-mode values in `@layer base` still take precedence. Use
+  `light-dark()` to give a color separate light and dark values; Kumo sets
+  `color-scheme` from `data-mode`, so it resolves correctly.
+</Callout>
+
+To scope overrides to part of a page, use your own selector (for example `[data-theme="acme"]`) instead of `:root, [data-mode]`, the same way Kumo's built-in `fedramp` theme does.
+
+### One component: className
+
+Props come first: most components take `variant` and `size`. For anything props don't cover, pass `className`. Kumo merges it with the component's own classes using a `tailwind-merge`-compatible `cn()`, so a conflicting utility you pass replaces Kumo's instead of competing with it:
+
+```tsx
+// Default Button is h-9; this one is h-8
+<Button className="h-8 px-2.5">Save</Button>
+```
+
+### Project-wide defaults: wrapper components
+
+To change a component's defaults everywhere, wrap it once in your app and import your wrapper instead of Kumo's:
+
+```tsx
+// src/components/button.tsx
+import { forwardRef } from "react";
+import { Button as KumoButton, type ButtonProps } from "@cloudflare/kumo";
+
+export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
+  (props, ref) => <KumoButton ref={ref} size="sm" {...props} />,
+);
+Button.displayName = "Button";
+```
+
+Props passed by callers still win, because they're spread after the default. Add a default `className` the same way (merge it with the caller's using `cn()`, which `@cloudflare/kumo` exports) to adjust styles that no prop covers.
+
+### Limitations
+
+- **Built-in variants can't be redefined.** Variant styles (for example the heights of Button's `xs`, `sm`, `base` and `lg` sizes) are fixed in each component. There's no API to change them or to register new variants; use `className` or a wrapper component instead.
+- **There are no per-component size tokens.** Component heights, padding and gaps use Tailwind's spacing scale (`h-9` is `calc(var(--spacing) * 9)`). Overriding Tailwind's `--spacing` rescales every spacing utility in your app, not only Kumo's, so it isn't a practical way to resize components.
+- **Font sizes are global.** `--text-xs` to `--text-lg` replace Tailwind's defaults for those sizes, so overriding them changes your own `text-*` utilities too.
+
+## Theme variable reference
+
+Every theme variable Kumo's stylesheet defines, generated from its source so this list always matches the installed version. Variable names follow Tailwind's namespaces: `--color-kumo-base` powers `bg-kumo-base`, `border-kumo-base`, `ring-kumo-base`, `fill-kumo-base` and so on; `--text-color-kumo-default` powers `text-kumo-default`; `--text-base` powers `text-base`. For guidance on which color to use where, see [Colors](/colors).
+
+Kumo also uses Tailwind's own default theme (spacing, radius, shadows, font families and weights) unchanged; see [Tailwind's theme variable reference](https://tailwindcss.com/docs/theme#default-theme-variable-reference) for those.
+
+### Text colors
+
+<ThemeVariableTable group="textColors" />
+
+### Colors
+
+<ThemeVariableTable group="colors" />
+
+### Font sizes and line heights
+
+<ThemeVariableTable group="typography" />
+
+### Palette additions
+
+Extra palette colors Kumo adds next to Tailwind's default palette. Semantic tokens reference them; prefer the semantic tokens in your own code.
+
+<ThemeVariableTable group="palette" />
+
+### Easing, transitions and animations
+
+<ThemeVariableTable group="motion" />
+
+### Theme overrides
+
+Values a built-in theme replaces when you set its `data-theme`. Every other variable keeps its default value.
+
+<ThemeVariableTable group="themeOverrides" />
+
+### All variables as CSS
+
+The defaults above as one `@theme` block, for copying into your own stylesheet if you'd rather define the tokens yourself than import Kumo's styles. Colors use `light-dark()`, so set `color-scheme: light` or `dark` on the element that sets the mode.
+
+<ThemeVariablesCss />
