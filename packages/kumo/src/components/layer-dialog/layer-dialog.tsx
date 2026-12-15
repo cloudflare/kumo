@@ -84,6 +84,7 @@ interface BodySlots {
   title: ReactNode;
   description: ReactNode;
   actions: ReactNode;
+  hasBody: boolean;
   showCloseButton: boolean;
   closeLabel: string;
 }
@@ -92,6 +93,7 @@ const BodySlotsContext = createContext<BodySlots>({
   title: null,
   description: null,
   actions: null,
+  hasBody: true,
   showCloseButton: false,
   closeLabel: "",
 });
@@ -267,18 +269,22 @@ function LayerDialogContent({
         child.type !== LayerDialogActions),
   );
 
-  if (
-    hasInvalidChildren ||
-    title.count !== 1 ||
-    body.count !== 1 ||
-    description.count > 1 ||
-    actions.count > 1 ||
-    (isAlert && actions.count !== 1)
-  ) {
+  const hasValidSlots = isAlert
+    ? title.count === 1 &&
+      actions.count === 1 &&
+      description.count <= 1 &&
+      body.count <= 1 &&
+      (body.count === 1 || description.count === 1)
+    : title.count === 1 &&
+      body.count === 1 &&
+      description.count <= 1 &&
+      actions.count <= 1;
+
+  if (hasInvalidChildren || !hasValidSlots) {
     throw new Error(
       isAlert
-        ? "LayerDialog.Alert requires exactly one direct LayerDialog.Title, LayerDialog.Body, and LayerDialog.Actions, with an optional direct LayerDialog.Description."
-        : "LayerDialog.Content requires exactly one direct LayerDialog.Title and LayerDialog.Body, with an optional direct LayerDialog.Description and LayerDialog.Actions.",
+        ? "LayerDialog.Alert requires exactly one direct LayerDialog.Title and LayerDialog.Actions, and at least one of LayerDialog.Description or LayerDialog.Body (at most one of each)."
+        : "LayerDialog.Content requires exactly one direct LayerDialog.Title and LayerDialog.Body, with an optional direct LayerDialog.Description and LayerDialog.Actions. For title-and-description-only confirmations without a body, use LayerDialog.Alert.",
     );
   }
 
@@ -297,6 +303,7 @@ function LayerDialogContent({
     title: title.element,
     description: description.element ?? null,
     actions: actions.element ?? null,
+    hasBody: body.count === 1,
     showCloseButton: actions.count === 0,
     closeLabel: closeLabel ?? layerDialog.close,
   };
@@ -341,7 +348,7 @@ function LayerDialogContent({
               )}
               <DrawerBase.Content className="flex min-h-0 flex-col overflow-visible">
                 <BodySlotsContext.Provider value={bodySlots}>
-                  {body.element}
+                  {body.element ?? <LayerDialogBody>{null}</LayerDialogBody>}
                 </BodySlotsContext.Provider>
                 {isDesktop && actions.element}
               </DrawerBase.Content>
@@ -409,7 +416,7 @@ function LayerDialogBody({ children }: LayerDialogBodyProps) {
   const [condensed, setCondensed] = useState(false);
   const descriptionClipRef = useRef<HTMLDivElement>(null);
   const dismissDisabled = useContext(DismissDisabledContext);
-  const { title, description, actions, showCloseButton, closeLabel } =
+  const { title, description, actions, hasBody, showCloseButton, closeLabel } =
     useContext(BodySlotsContext);
   const isDesktop = useContext(DesktopContext);
 
@@ -444,7 +451,14 @@ function LayerDialogBody({ children }: LayerDialogBodyProps) {
 
   return (
     <LayerCard.Primary className="min-h-0 flex-1 gap-0 p-0">
-      <div className="z-10 flex shrink-0 items-start justify-between gap-4 rounded-t-lg bg-kumo-base px-4 py-4 sm:px-4.5">
+      <div
+        className={cn(
+          "z-10 flex shrink-0 items-start justify-between gap-4 bg-kumo-base px-4 py-4 sm:px-4.5",
+          hasBody || (!isDesktop && actions)
+            ? "rounded-t-lg"
+            : "rounded-lg sm:pb-4.5",
+        )}
+      >
         <div className="flex min-w-0 flex-col">
           {title}
           {description && (
@@ -470,35 +484,37 @@ function LayerDialogBody({ children }: LayerDialogBodyProps) {
           <LayerDialogIconClose disabled={dismissDisabled} label={closeLabel} />
         )}
       </div>
-      <ScrollAreaBase.Root className="relative flex min-h-0 flex-1 flex-col">
-        {/* no-scrollbar keeps the native scrollbars of Base UI's
-            `overflow: scroll` viewport hidden. Base UI hides them only with a
-            <style> it adds to <head> once per document, which head-swapping
-            client routers and strict CSPs can drop. */}
-        <ScrollAreaBase.Viewport
-          className="no-scrollbar min-h-0 flex-1 overscroll-none"
-          onScroll={handleScroll}
-        >
-          {/* pt-0.5 keeps a first-child control's ring-drawn border and
-              1.5px focus ring inside the viewport, which clips its edges. */}
-          {isDesktop ? (
-            <ScrollAreaBase.Content className="px-4.5 pt-0.5 pb-4.5">
-              {content}
-            </ScrollAreaBase.Content>
-          ) : (
-            <ScrollAreaBase.Content className="px-4 pt-0.5 pb-4">
-              {content}
-            </ScrollAreaBase.Content>
-          )}
-        </ScrollAreaBase.Viewport>
-        <ScrollAreaBase.Scrollbar
-          keepMounted
-          orientation="vertical"
-          className="my-1.5 mr-0.5 hidden w-2 p-px opacity-0 transition-opacity data-[has-overflow-y]:block data-[hovering]:opacity-100 data-[scrolling]:opacity-100"
-        >
-          <ScrollAreaBase.Thumb className="w-full rounded-full bg-kumo-contrast opacity-10 transition-opacity hover:opacity-20 active:opacity-30" />
-        </ScrollAreaBase.Scrollbar>
-      </ScrollAreaBase.Root>
+      {hasBody && (
+        <ScrollAreaBase.Root className="relative flex min-h-0 flex-1 flex-col">
+          {/* no-scrollbar keeps the native scrollbars of Base UI's
+              `overflow: scroll` viewport hidden. Base UI hides them only with a
+              <style> it adds to <head> once per document, which head-swapping
+              client routers and strict CSPs can drop. */}
+          <ScrollAreaBase.Viewport
+            className="no-scrollbar min-h-0 flex-1 overscroll-none"
+            onScroll={handleScroll}
+          >
+            {/* pt-0.5 keeps a first-child control's ring-drawn border and
+                1.5px focus ring inside the viewport, which clips its edges. */}
+            {isDesktop ? (
+              <ScrollAreaBase.Content className="px-4.5 pt-0.5 pb-4.5">
+                {content}
+              </ScrollAreaBase.Content>
+            ) : (
+              <ScrollAreaBase.Content className="px-4 pt-0.5 pb-4">
+                {content}
+              </ScrollAreaBase.Content>
+            )}
+          </ScrollAreaBase.Viewport>
+          <ScrollAreaBase.Scrollbar
+            keepMounted
+            orientation="vertical"
+            className="my-1.5 mr-0.5 hidden w-2 p-px opacity-0 transition-opacity data-[has-overflow-y]:block data-[hovering]:opacity-100 data-[scrolling]:opacity-100"
+          >
+            <ScrollAreaBase.Thumb className="w-full rounded-full bg-kumo-contrast opacity-10 transition-opacity hover:opacity-20 active:opacity-30" />
+          </ScrollAreaBase.Scrollbar>
+        </ScrollAreaBase.Root>
+      )}
       {!isDesktop && actions && (
         <div className="shrink-0 border-t border-kumo-hairline p-4">
           {actions}

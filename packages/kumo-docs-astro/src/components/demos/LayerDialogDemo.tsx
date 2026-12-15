@@ -366,57 +366,81 @@ export function LayerDialogAlertDemo() {
   const [confirmation, setConfirmation] = useState("");
 
   return (
-    <LayerDialog.Alert>
-      <LayerDialog.Trigger
-        render={(props) => (
-          <Button variant="secondary-destructive" {...props}>
-            Delete Worker
-          </Button>
-        )}
-      />
-      <LayerDialog.Content>
-        <LayerDialog.Title>Delete Worker</LayerDialog.Title>
-        <LayerDialog.Description>
-          Deleting{" "}
-          <strong className="font-medium text-kumo-default">
-            {workerName}
-          </strong>{" "}
-          is permanent.
-        </LayerDialog.Description>
-        <LayerDialog.Body>
-          <div className="flex flex-col gap-5">
-            <Text variant="secondary">
-              This deletes the Worker, deployments, and configuration. If this
-              Worker consumes Queues, those connections are removed first.
-              Queues, D1 databases, and messages stay in your account.
-            </Text>
-            <Input
-              label={
-                <>
-                  Type{" "}
-                  <strong className="font-medium text-kumo-default">
-                    {workerName}
-                  </strong>{" "}
-                  to confirm
-                </>
-              }
-              onChange={(event) => setConfirmation(event.target.value)}
-              placeholder={workerName}
-              value={confirmation}
-            />
-          </div>
-        </LayerDialog.Body>
-        <LayerDialog.Actions>
-          <LayerDialog.Action
-            disabled={confirmation !== workerName}
-            onClick={() => undefined}
-            variant="destructive"
-          >
-            Delete Worker
-          </LayerDialog.Action>
-        </LayerDialog.Actions>
-      </LayerDialog.Content>
-    </LayerDialog.Alert>
+    <div className="flex flex-wrap justify-center gap-3">
+      <LayerDialog.Alert>
+        <LayerDialog.Trigger
+          render={(props) => (
+            <Button variant="secondary" {...props}>
+              Discard edits
+            </Button>
+          )}
+        />
+        <LayerDialog.Content size="sm">
+          <LayerDialog.Title>Discard edits</LayerDialog.Title>
+          <LayerDialog.Description>
+            You are about to revert your changes. Are you sure you want to
+            discard all unsaved edits?
+          </LayerDialog.Description>
+          <LayerDialog.Actions dismissLabel="Keep editing">
+            <LayerDialog.Action onClick={() => undefined} variant="destructive">
+              Discard
+            </LayerDialog.Action>
+          </LayerDialog.Actions>
+        </LayerDialog.Content>
+      </LayerDialog.Alert>
+
+      <LayerDialog.Alert>
+        <LayerDialog.Trigger
+          render={(props) => (
+            <Button variant="secondary-destructive" {...props}>
+              Delete Worker
+            </Button>
+          )}
+        />
+        <LayerDialog.Content>
+          <LayerDialog.Title>Delete Worker</LayerDialog.Title>
+          <LayerDialog.Description>
+            Deleting{" "}
+            <strong className="font-medium text-kumo-default">
+              {workerName}
+            </strong>{" "}
+            is permanent.
+          </LayerDialog.Description>
+          <LayerDialog.Body>
+            <div className="flex flex-col gap-5">
+              <Text variant="secondary">
+                This deletes the Worker, deployments, and configuration. If this
+                Worker consumes Queues, those connections are removed first.
+                Queues, D1 databases, and messages stay in your account.
+              </Text>
+              <Input
+                label={
+                  <>
+                    Type{" "}
+                    <strong className="font-medium text-kumo-default">
+                      {workerName}
+                    </strong>{" "}
+                    to confirm
+                  </>
+                }
+                onChange={(event) => setConfirmation(event.target.value)}
+                placeholder={workerName}
+                value={confirmation}
+              />
+            </div>
+          </LayerDialog.Body>
+          <LayerDialog.Actions>
+            <LayerDialog.Action
+              disabled={confirmation !== workerName}
+              onClick={() => undefined}
+              variant="destructive"
+            >
+              Delete Worker
+            </LayerDialog.Action>
+          </LayerDialog.Actions>
+        </LayerDialog.Content>
+      </LayerDialog.Alert>
+    </div>
   );
 }
 

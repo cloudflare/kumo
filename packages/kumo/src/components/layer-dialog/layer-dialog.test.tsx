@@ -145,6 +145,71 @@ describe("LayerDialog", () => {
     ).toThrow("LayerDialog.Alert requires");
   });
 
+  it("allows omitting LayerDialog.Body in LayerDialog.Alert when Description is provided", () => {
+    const { getByRole } = render(
+      <LayerDialog.Alert open>
+        <LayerDialog.Content>
+          <LayerDialog.Title>Discard edits</LayerDialog.Title>
+          <LayerDialog.Description>
+            All unsaved changes will be lost.
+          </LayerDialog.Description>
+          <LayerDialog.Actions dismissLabel="Keep editing">
+            <LayerDialog.Action variant="destructive">
+              Discard
+            </LayerDialog.Action>
+          </LayerDialog.Actions>
+        </LayerDialog.Content>
+      </LayerDialog.Alert>,
+    );
+
+    const popup = getByRole("alertdialog");
+    expect(
+      popup.querySelector("[data-id$='-viewport'][style*='overflow']"),
+    ).toBeNull();
+    const describedBy = popup.getAttribute("aria-describedby");
+    expect(describedBy).toBeTruthy();
+    expect(document.getElementById(describedBy!)?.textContent).toBe(
+      "All unsaved changes will be lost.",
+    );
+    expect(getByRole("button", { name: "Keep editing" })).toBeDefined();
+    expect(getByRole("button", { name: "Discard" })).toBeDefined();
+  });
+
+  it("requires Description or Body for alert dialogs", () => {
+    expect(() =>
+      render(
+        <LayerDialog.Alert open>
+          <LayerDialog.Content>
+            <LayerDialog.Title>Delete resource</LayerDialog.Title>
+            <LayerDialog.Actions>
+              <LayerDialog.Action variant="destructive">
+                Delete
+              </LayerDialog.Action>
+            </LayerDialog.Actions>
+          </LayerDialog.Content>
+        </LayerDialog.Alert>,
+      ),
+    ).toThrow("LayerDialog.Alert requires");
+  });
+
+  it("requires LayerDialog.Body for non-alert dialogs even when Description is provided", () => {
+    expect(() =>
+      render(
+        <LayerDialog.Root open>
+          <LayerDialog.Content>
+            <LayerDialog.Title>Discard edits</LayerDialog.Title>
+            <LayerDialog.Description>
+              All unsaved changes will be lost.
+            </LayerDialog.Description>
+            <LayerDialog.Actions>
+              <LayerDialog.Action>Discard</LayerDialog.Action>
+            </LayerDialog.Actions>
+          </LayerDialog.Content>
+        </LayerDialog.Root>,
+      ),
+    ).toThrow("LayerDialog.Content requires");
+  });
+
   it("accepts a split primary action group for related alternate outcomes", () => {
     const { getByRole } = render(
       <LayerDialog.Root open>

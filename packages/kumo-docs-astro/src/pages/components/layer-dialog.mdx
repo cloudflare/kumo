@@ -90,7 +90,12 @@ export default function Example() {
 
 <ComponentSection>
 ## Composition rules
-`LayerDialog.Content` accepts exactly one `Title`, one `Body`, an optional `Description`, and an optional `Actions`. It chooses its dismissal UI automatically:
+`LayerDialog.Content` accepts `Title`, `Description`, `Body`, and `Actions`:
+
+- **`LayerDialog.Root`** requires one `Title` and one `Body`, with an optional `Description` and optional `Actions`.
+- **`LayerDialog.Alert`** requires one `Title`, one `Actions`, and at least one of `Description` or `Body` (at most one of each), so simple confirmations can omit `Body` when `Description` carries the message.
+
+It chooses its dismissal UI automatically:
 
 - Without `Actions`: show an X in the title frame and no footer.
 - With `Actions`: remove the X and show **Close** or **Cancel** plus one primary action. On mobile, they remain visible beneath the scrolling body behind a hairline divider; on desktop, they remain in the fixed footer.
@@ -182,7 +187,7 @@ Use `dismissLabel` only when this dialog needs more specific wording, such as "K
 <ComponentSection>
 ## Confirmation and destructive actions
 `LayerDialog.Alert` follows Base UI's alert dialog: it supplies `role="alertdialog"`, an automatic **Cancel**, no X, is always modal, and blocks backdrop and swipe dismissal. Escape still cancels, matching the ARIA alert dialog pattern.
-Pass `variant="destructive"` to the primary action when the confirmation is irreversible. Alerts that confirm a non-destructive but critical step keep the default primary styling.
+Pass `variant="destructive"` to the primary action when the confirmation is irreversible. Alerts that confirm a non-destructive but critical step keep the default primary styling. For concise confirmations with only a title and short copy, omit `LayerDialog.Body` and put the message in `LayerDialog.Description`; use `LayerDialog.Body` when the confirmation needs inputs or longer scrollable content.
 
 <ComponentExample demo="LayerDialogAlertDemo"><LayerDialogAlertDemo client:load /></ComponentExample>
 </ComponentSection>
@@ -283,7 +288,8 @@ Height is derived from content and capped by the viewport. Following Base UI's i
 
 <p>
   Same props as `LayerDialog.Root`. Forces `modal`, blocks pointer dismissal,
-  renders `role="alertdialog"`, and requires `LayerDialog.Actions`.
+  renders `role="alertdialog"`, requires `LayerDialog.Actions`, and allows
+  omitting `LayerDialog.Body` when `LayerDialog.Description` is provided.
 </p>
 
 ### LayerDialog.Trigger
