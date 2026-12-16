@@ -7,7 +7,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve, relative, isAbsolute } from "node:path";
 import { fileURLToPath } from "node:url";
-import { readConfig } from "../utils/config.js";
+import { DEFAULT_CONFIG, readConfig } from "../utils/config.js";
 import { transformImports } from "../utils/transformer.js";
 import { createInterface } from "node:readline/promises";
 
@@ -117,14 +117,7 @@ export async function add(blockName: string | undefined): Promise<void> {
     process.exit(1);
   }
 
-  // Load config
-  const config = readConfig();
-  if (!config) {
-    console.error(
-      "Error: kumo.json not found. Run 'kumo init' first to initialize the configuration.",
-    );
-    process.exit(1);
-  }
+  const config = readConfig() ?? DEFAULT_CONFIG;
 
   // Load registry
   let registry: ComponentRegistry;
@@ -140,7 +133,9 @@ export async function add(blockName: string | undefined): Promise<void> {
   }
 
   // Find the block
-  const block = registry.blocks?.[blockName];
+  const block = Object.values(registry.blocks ?? {}).find(
+    (candidate) => candidate.name.toLowerCase() === blockName.toLowerCase(),
+  );
   if (!block) {
     console.error(`Error: Block '${blockName}' not found.`);
     console.log("\nRun 'kumo blocks' to see available blocks.");
@@ -186,7 +181,7 @@ export async function add(blockName: string | undefined): Promise<void> {
   }
 
   // Copy and transform files
-  console.log(`📦 Installing block: ${blockName}`);
+  console.log(`📦 Installing block: ${block.name}`);
 
   for (const file of block.files) {
     // Resolve and validate paths to prevent path traversal attacks
@@ -245,13 +240,13 @@ export async function add(blockName: string | undefined): Promise<void> {
     console.log("  pnpm add @cloudflare/kumo");
   }
 
-  // Show import path
-  console.log(`\n🎉 Successfully installed ${blockName}!`);
-  console.log(`\nYou can now import it in your project:\n`);
-
-  // Calculate the relative import path from the block file
-  const blockFile = block.files[0].replace(/\.tsx?$/, "");
-  const importPath = join(config.blocksDir, blockFile).replace(/\\/g, "/");
-
-  console.log(`  import { ${blockName} } from "${importPath}";`);
+  const file = resolve(targetDir, block.files[0]).replace(/\.tsx?$/, "");
+  const path = relative(join(projectRoot, "src"), file).replace(/\\/g, "/");
+  const specifier = path.startsWith("../") ? path : "./" + path;
+  console.log(`\n🎉 Successfully installed ${block.name}!`);
+  console.log(
+    "Make sure Tailwind v4 scans the installed files and @phosphor-icons/react is installed.",
+  );
+  console.log("\nFrom src/App.tsx use\n");
+  console.log(`  import { ${block.name} } from "${specifier}";`);
 }

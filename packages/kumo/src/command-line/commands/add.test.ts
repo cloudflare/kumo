@@ -69,21 +69,15 @@ describe("add command - integration tests", () => {
       expect(exitSpy).toHaveBeenCalledWith(1);
     });
 
-    it("should require kumo.json to exist", async () => {
+    it("rejects a malformed kumo.json instead of installing to the default directory", async () => {
       const { add } = await import("./add.js");
-      const exitSpy = vi.spyOn(process, "exit").mockImplementation(() => {
-        throw new Error("process.exit called");
-      });
-
       process.cwd = () => tempDir;
+      writeFileSync(join(tempDir, "kumo.json"), "{");
 
-      try {
-        await add("PageHeader");
-      } catch {
-        // Expected to throw when process.exit is called
-      }
-
-      expect(exitSpy).toHaveBeenCalledWith(1);
+      await expect(add("PageHeader")).rejects.toThrow(
+        "Failed to parse kumo.json",
+      );
+      expect(existsSync(join(tempDir, "src"))).toBe(false);
     });
 
     it("should validate block exists in registry", async () => {
