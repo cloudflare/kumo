@@ -218,6 +218,8 @@ export const COMPONENT_DESCRIPTIONS: Record<string, string> = {
     "Shows the current page's location within a navigational hierarchy.",
   empty:
     "A placeholder component for empty states with illustration and actions.",
+  artifacts:
+    "A repository browser for Cloudflare Artifacts: repositories, files, commits and clone.",
   "page-header": "Combines breadcrumbs and tabs for page navigation.",
   "resource-list":
     "A layout for displaying resource lists with title and sidebar.",
