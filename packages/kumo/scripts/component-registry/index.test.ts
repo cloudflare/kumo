@@ -9,31 +9,6 @@
 import { describe, it, expect } from "vite-plus/test";
 import { detectComponentExportsFromIndex } from "./discovery.js";
 import { shouldSkipProp } from "./props-filter.js";
-import { generateSchemasFile } from "./schema-generator.js";
-
-it("quotes hyphenated accessibility props in the generated Zod schema", () => {
-  const source = generateSchemasFile({
-    version: "1",
-    search: {
-      byCategory: {},
-      byName: [],
-      byType: { component: [], block: [] },
-    },
-    components: {
-      FileTree: {
-        name: "FileTree",
-        type: "component",
-        description: "",
-        importPath: "@cloudflare/kumo",
-        category: "Navigation",
-        props: { "aria-label": { type: "string", optional: true } },
-        examples: [],
-        colors: [],
-      },
-    },
-  });
-  expect(source).toContain('"aria-label": z.string().optional()');
-});
 
 // =============================================================================
 // Tests for string transformation utilities

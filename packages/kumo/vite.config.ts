@@ -132,10 +132,6 @@ const packEntries = {
     "src/components/tag-input/index.ts",
   ),
   "components/slider": resolve(__dirname, "src/components/slider/index.ts"),
-  "components/file-tree": resolve(
-    __dirname,
-    "src/components/file-tree/index.ts",
-  ),
   // PLOP_INJECT_COMPONENT_ENTRY
   // Utils entry point
   utils: resolve(__dirname, "src/utils/index.ts"),
