@@ -19,6 +19,7 @@ import { builtins } from "../../src/blocks/artifacts/artifacts-previews";
 import type { ComponentRegistry } from "../../src/registry/types";
 
 const DOCS_PAGE = "../kumo-docs-astro/src/pages/blocks/artifacts.mdx";
+const DOCS_MIRROR_DIR = "../kumo-docs-astro/src/components/kumo/artifacts";
 
 it("excludes tooling from installs and invalidates metadata for part and example edits", () => {
   const root = mkdtempSync(join(tmpdir(), "kumo-block-source-"));
@@ -106,6 +107,22 @@ it("installs the packed block without init and compiles the CLI, SDK and docs ex
   expect(files.some((file) => /\.(test|stories)\.|^index\./.test(file))).toBe(
     false,
   );
+  // Keep the docs mirror in parity with `kumo add Artifacts` (modulo formatter wrapping/trailing commas).
+  const normalizeFormatted = (source: string) =>
+    source.replace(/\s+/g, " ").replace(/,\s*}/g, " }").trim();
+  const mirrorFiles = readdirSync(DOCS_MIRROR_DIR).sort();
+  expect(mirrorFiles).toEqual([...files].sort());
+  for (const file of mirrorFiles) {
+    const installedSource = readFileSync(
+      join(cwd, "src/components/kumo/artifacts", file),
+      "utf8",
+    );
+    const mirrorSource = readFileSync(join(DOCS_MIRROR_DIR, file), "utf8");
+    expect(
+      normalizeFormatted(mirrorSource),
+      `docs mirror drifted from \`kumo add Artifacts\` for ${file}`,
+    ).toBe(normalizeFormatted(installedSource));
+  }
   writeFileSync(join(cwd, "kumo.json"), JSON.stringify({ blocksDir: "ui" }));
   cli("add", "PageHeader");
   expect(readdirSync(join(cwd, "ui/page-header"))).toContain("page-header.tsx");

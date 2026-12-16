@@ -588,6 +588,7 @@ function CommitMeta({
   if (!location) return null;
   const text = messageBody(commit.message);
   const committed = toMillis(commit.committedAt);
+  const validCommitted = Number.isFinite(committed);
   return (
     <div className="grid shrink-0 grid-cols-1 gap-1.5 border-b border-kumo-hairline px-4 pt-1.5 pb-3.5">
       <h3
@@ -605,13 +606,17 @@ function CommitMeta({
       <span className="flex flex-wrap items-center gap-x-1 gap-y-1.5 text-xs text-kumo-subtle">
         <ArtifactsAuthorLabel person={commit.author} size={18} />
         <span className="flex flex-wrap items-center gap-1 @max-[640px]/artifacts:basis-full">
-          <time
-            dateTime={new Date(committed).toISOString()}
-            title={new Date(committed).toLocaleString()}
-            suppressHydrationWarning
-          >
-            {labels.committed(labels.timeAgo(committed))}
-          </time>
+          {validCommitted ? (
+            <time
+              dateTime={new Date(committed).toISOString()}
+              title={new Date(committed).toLocaleString()}
+              suppressHydrationWarning
+            >
+              {labels.committed(labels.timeAgo(committed))}
+            </time>
+          ) : (
+            <span>{String(commit.committedAt)}</span>
+          )}
           <span aria-hidden>·</span>
           {parentMissing ? (
             <span>{labels.parentMissing}</span>

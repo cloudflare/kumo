@@ -21,6 +21,13 @@ if (pkg.name !== "@pierre/vscode-icons" || pkg.version !== "0.0.14") {
 const theme = JSON.parse(read("icons/theme-complete.json"));
 const names = associations(theme.fileNames);
 const suffixes = associations(theme.fileExtensions);
+// Upstream lists these extensionless repo docs under fileExtensions.
+for (const docName of ["license", "authors", "contributors", "changelog"]) {
+  const kind = suffixes.get(docName);
+  if (kind && !names.has(docName)) {
+    names.set(docName, kind);
+  }
+}
 const kinds = [...new Set([...names.values(), ...suffixes.values()])].sort();
 
 function associations(rules: Record<string, string>) {

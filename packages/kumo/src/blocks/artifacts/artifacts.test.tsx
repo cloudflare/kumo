@@ -55,6 +55,7 @@ import {
   ArtifactsProvider,
   useArtifacts,
 } from "./artifacts-context";
+import * as artifactsDiff from "./artifacts-diff";
 import { ArtifactsDiff } from "./artifacts-diff";
 import { ArtifactsFileSheet } from "./artifacts-file-tree";
 import { ArtifactsFileView } from "./artifacts-files";
@@ -63,6 +64,7 @@ import {
   builtins,
   FilePreviews,
   findPreview,
+  MAX_PREVIEW_BYTES,
   previews,
   type ArtifactsPreview,
 } from "./artifacts-previews";
@@ -5046,5 +5048,77 @@ describe("file finder ranking", () => {
     expect(findPaths(paths, "src pymcrd")).toEqual(["src/payment-card.tsx"]);
     expect(findPaths(paths, "pymcrd src")).toEqual(["src/payment-card.tsx"]);
     expect(findPaths(paths, "pymcrd missing")).toEqual([]);
+  });
+});
+
+describe("Clanky review regressions", () => {
+  it("falls back to raw text in CommitMeta when committedAt is unparseable", async () => {
+    const badCommit = {
+      hash: "deadbeef1234",
+      message: "Fix edge case",
+      author: { name: "Ada", email: "ada@example.com" },
+      committedAt: "not-a-valid-date",
+    };
+    const { container } = await renderBlock({
+      location: {
+        repo: "site",
+        ref: "main",
+        tab: "commits",
+        commit: badCommit.hash,
+      },
+      commits: async () => ({ items: [badCommit] }),
+      commit: async () => ({ commit: badCommit, files: [] }),
+    });
+    expect(container.textContent).toContain("Fix edge case");
+    expect(container.textContent).toContain("not-a-valid-date");
+    expect(container.querySelector("time[datetime]")).toBeNull();
+  });
+
+  it("keeps intraword snake_case literal in Markdown while preserving _italic_, __bold__, and *intraword*", async () => {
+    await openFile(
+      "notes.md",
+      "Keep foo_bar_baz and foo__bar__baz literal, emphasize _italic_, __bold__, and a*b*c.\n",
+    );
+    const view = document.querySelector('[data-artifacts-part="file-view"]')!;
+    expect(view.textContent).toContain("foo_bar_baz");
+    expect(view.textContent).toContain("foo__bar__baz");
+    expect(
+      Array.from(view.querySelectorAll("em")).map((el) => el.textContent),
+    ).toEqual(["italic", "b"]);
+    expect(
+      Array.from(view.querySelectorAll("strong")).map((el) => el.textContent),
+    ).toEqual(["bold"]);
+  });
+
+  it("skips full parseUnifiedPatch before the size gate for oversized or non-patch .diff files", async () => {
+    const parseSpy = vi.spyOn(artifactsDiff, "parseUnifiedPatch");
+    onTestFinished(() => parseSpy.mockRestore());
+
+    const bigPatch =
+      "--- a/src/big.ts\n+++ b/src/big.ts\n@@ -1,1 +1,1 @@\n-old\n+" +
+      "x".repeat(MAX_PREVIEW_BYTES + 128) +
+      "\n";
+    await openFile("big.diff", bigPatch);
+    expect(
+      document.querySelector('[data-artifacts-part="file-view"]')?.textContent,
+    ).toContain("too large");
+    expect(parseSpy).not.toHaveBeenCalled();
+
+    await openFile("notes.diff", "just plain text, not a unified patch\n");
+    expect(
+      document
+        .querySelector('[data-artifacts-part="file-view"]')!
+        .getAttribute("data-view"),
+    ).toBe("code");
+    expect(parseSpy).not.toHaveBeenCalled();
+  });
+
+  it("matches extensionless repo docs (LICENSE, AUTHORS, CONTRIBUTORS, CHANGELOG) in fileKind", () => {
+    expect(fileKind("LICENSE")).toBe("file-text-duo");
+    expect(fileKind("AUTHORS")).toBe("file-text-duo");
+    expect(fileKind("CONTRIBUTORS")).toBe("file-text-duo");
+    expect(fileKind("CHANGELOG")).toBe("file-text-duo");
+    expect(fileKind("LICENSE.md")).toBe("lang-markdown");
+    expect(fileKind("CHANGELOG.md")).toBe("lang-markdown");
   });
 });

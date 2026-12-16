@@ -1203,6 +1203,10 @@ export const fileNames = new Map<string, FileKind>([
   ["oxfmt.config.mts", "oxc"],
   [".browserslistrc", "browserslist-duo"],
   ["claude.md", "claude"],
+  ["license", "file-text-duo"],
+  ["authors", "file-text-duo"],
+  ["contributors", "file-text-duo"],
+  ["changelog", "file-text-duo"],
 ]);
 export const fileExtensions = new Map<string, FileKind>([
   ["txt", "file-text-duo"],

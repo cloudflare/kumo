@@ -339,7 +339,7 @@ function renderInline(
 ): ReactNode[] {
   const out: ReactNode[] = [];
   const pattern =
-    /(`[^`]+`)|(!?\[[^\]]*\]\([^)\s]+(?:\s+"[^"]*")?\))|(\*\*[^*]+\*\*|__[^_]+__)|(\*[^*\s][^*]*\*|_[^_\s][^_]*_)/g;
+    /(`[^`]+`)|(!?\[[^\]]*\]\([^)\s]+(?:\s+"[^"]*")?\))|(\*\*[^*]+\*\*|(?<!\w)__[^_]+__(?!\w))|(\*[^*\s][^*]*\*|(?<!\w)_[^_\s][^_]*_(?!\w))/g;
   let last = 0;
   let match: RegExpExecArray | null;
   let index = 0;
@@ -986,14 +986,29 @@ function JsonTree({ text, path, file }: ArtifactsPreviewInput) {
 // Diffs and patches: every file's changes, as in a commit
 // =============================================================================
 
-/** The last patch read, so the match test and the preview parse it once. */
-let lastPatch: { text: string; files: ArtifactsDiffFile[] } | null = null;
+const DIFF_SNIFF_BYTES = 16 * 1024;
+const DIFF_HEADER_RE = /^(?:diff --git |--- .+\r?\n\+\+\+ )/m;
+const DIFF_HUNK_RE = /^@@ -\d+(?:,\d+)? \+\d+(?:,\d+)? @@/m;
+const DIFF_CHANGE_RE = /^(?:\+(?!\+\+)|-(?!--))/m;
+
+/** Cheap sniff before the size gate; full parsing runs only in PatchPreview. */
+function looksLikeUnifiedPatch(file: ArtifactsFile): boolean {
+  const contents = file.file.contents;
+  const sample =
+    fileByteSize(file) > MAX_PREVIEW_BYTES
+      ? contents.slice(0, DIFF_SNIFF_BYTES)
+      : contents;
+  return (
+    DIFF_HEADER_RE.test(sample) &&
+    DIFF_HUNK_RE.test(sample) &&
+    DIFF_CHANGE_RE.test(sample)
+  );
+}
 
 /** A `.diff` or `.patch` file's changed files, in the shape the diff list takes. */
 function patchFiles(text: string): ArtifactsDiffFile[] {
-  if (lastPatch?.text === text) return lastPatch.files;
   const seen = new Map<string, number>();
-  const files = parseUnifiedPatch(text).map((diff): ArtifactsDiffFile => {
+  return parseUnifiedPatch(text).map((diff): ArtifactsDiffFile => {
     // A patch series can change one file twice; the list needs unique paths.
     const name = diff.path || "patch";
     const times = (seen.get(name) ?? 0) + 1;
@@ -1011,8 +1026,6 @@ function patchFiles(text: string): ArtifactsDiffFile[] {
       newMode: diff.newMode,
     };
   });
-  lastPatch = { text, files };
-  return files;
 }
 
 function PatchPreview({ text }: ArtifactsPreviewInput) {
@@ -1077,10 +1090,7 @@ export const builtins = {
     // A file with no hunks, such as headers only, shows as code instead.
     match: {
       extensions: ["diff", "patch"],
-      test: (file) =>
-        patchFiles(file.file.contents).some(
-          (diff) => diff.additions + diff.deletions > 0,
-        ),
+      test: looksLikeUnifiedPatch,
     },
     render: (input) => <PatchPreview {...input} />,
   },

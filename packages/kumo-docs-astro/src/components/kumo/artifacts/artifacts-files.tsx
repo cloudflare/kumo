@@ -449,6 +449,13 @@ export function useFileView(path: string | null | undefined) {
   return { data, kind, size, largeText, preview, view, showView, alternate };
 }
 
+/** Sets DOM `inert` imperatively so React 18 and 19 both handle it cleanly. */
+function setInert(inert: boolean) {
+  return (el: HTMLElement | null) => {
+    if (el) el.inert = inert;
+  };
+}
+
 function FileViewTabs({
   state,
   pendingPath,
@@ -465,7 +472,10 @@ function FileViewTabs({
     : state.alternate && state.preview;
   if (!preview) return null;
   return (
-    <div className={cn("shrink-0", className)} inert={Boolean(pendingPath)}>
+    <div
+      ref={setInert(Boolean(pendingPath))}
+      className={cn("shrink-0", className)}
+    >
       <Tabs
         variant="segmented"
         size="sm"
@@ -649,8 +659,8 @@ export function ArtifactsFileControls({
     <div className="flex min-w-0 flex-1 items-center gap-1 @max-[640px]/artifacts:hidden">
       <div className="grid min-w-0 flex-1 grid-cols-1 items-center">
         <div
+          ref={setInert(finderOpen)}
           aria-hidden={finderOpen}
-          inert={finderOpen}
           className={cn(
             "col-start-1 row-start-1 flex min-w-0 items-center gap-2",
             // Reserve the closed search button and the 8px gutter.
