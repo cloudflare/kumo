@@ -2652,7 +2652,9 @@ describe("Artifacts", () => {
     expect(screen.getByText("1 key")).toBeTruthy();
     await openFile("dot.svg", "<svg/>", custom);
     expect(screen.queryByRole("img")).toBeNull();
-    expect(screen.getByText("<svg/>")).toBeTruthy();
+    expect(
+      screen.getByRole("region", { name: "Contents of dot.svg" }).textContent,
+    ).toContain("<svg/>");
     await openFile("index.html", "<h1>Hi</h1>");
     expect(screen.queryByTitle("index.html")).toBeNull();
     await openFile("index.html", "<h1>Hi</h1>", [builtins.html]);
