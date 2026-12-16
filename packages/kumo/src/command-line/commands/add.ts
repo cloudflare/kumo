@@ -37,6 +37,7 @@ function getRegistryPath(): string {
     join(__dirname, "..", "..", "ai", "component-registry.json"),
     join(__dirname, "..", "ai", "component-registry.json"),
     join(__dirname, "ai", "component-registry.json"),
+    join(__dirname, "..", "..", "..", "ai", "component-registry.json"),
   ];
 
   for (const path of possiblePaths) {
@@ -68,6 +69,7 @@ function getBlocksSourcePath(): string {
     join(__dirname, "..", "..", "src", "blocks"),
     join(__dirname, "..", "src", "blocks"),
     join(__dirname, "src", "blocks"),
+    join(__dirname, "..", "..", "..", "src", "blocks"),
   ];
 
   for (const path of possiblePaths) {
