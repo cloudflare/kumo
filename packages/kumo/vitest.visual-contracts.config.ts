@@ -5,7 +5,17 @@ import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
-  optimizeDeps: { include: ["@base-ui/react/slider"] },
+  // Optimizing a dynamic import during the first code preview reloads the test iframe.
+  optimizeDeps: {
+    include: [
+      "@base-ui/react/slider",
+      "shiki/core",
+      "shiki/engine/javascript",
+      "shiki/engine/oniguruma",
+      "shiki/wasm",
+    ],
+    exclude: ["@shikijs/langs", "@shikijs/themes"],
+  },
   test: {
     // Vitest 5 compatibility: keep the v4 defaults until tests are reviewed.
     clearMocks: false,

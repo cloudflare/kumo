@@ -2,6 +2,10 @@
 
 > Cloudflare's React component library built on [Base UI](https://base-ui.com) + Tailwind CSS v4.
 
+## Installable blocks
+
+Run `kumo blocks` to discover blocks, then `kumo doc Artifacts` for the API, parts and complete examples. Run `kumo add Artifacts` to copy the files into `src/components/kumo`. Run `kumo init` first only to choose a custom directory. Each block’s registry entry lists its `installCommand` and `importPath` relative to `blocksDir`. From `src/App.tsx` with the default configuration use `import { Artifacts } from "./components/kumo/artifacts/artifacts"`. Ensure Tailwind scans these files.
+
 ## Quick Start
 
 ### CSS setup (required)

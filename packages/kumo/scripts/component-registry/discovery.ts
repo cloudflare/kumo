@@ -85,6 +85,7 @@ export const CATEGORY_MAP: Record<string, string> = {
   popover: "Overlay",
   tooltip: "Overlay",
   // Blocks
+  artifacts: "Display",
   "page-header": "Layout",
   "resource-list": "Layout",
 };
