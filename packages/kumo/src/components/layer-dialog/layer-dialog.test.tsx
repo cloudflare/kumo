@@ -959,6 +959,73 @@ describe("LayerDialog dismissal", () => {
     });
     expect(heading.className).toContain("text-pretty");
   });
+
+  it.each([
+    ["desktop", true],
+    ["mobile", false],
+  ])(
+    "renders LayerDialog.Actions as a sibling outside the body surface on %s",
+    (_layout, desktop) => {
+      const originalMatchMedia = window.matchMedia;
+      Object.defineProperty(window, "matchMedia", {
+        configurable: true,
+        writable: true,
+        value: (query: string) => ({
+          matches: desktop && query.includes("min-width: 640px"),
+          media: query,
+          onchange: null,
+          addListener: () => {},
+          removeListener: () => {},
+          addEventListener: () => {},
+          removeEventListener: () => {},
+          dispatchEvent: () => false,
+        }),
+      });
+
+      const onOpenChange = vi.fn();
+
+      try {
+        const { getByRole, getByText } = render(
+          <LayerDialog.Root defaultOpen onOpenChange={onOpenChange}>
+            <LayerDialog.Content>
+              <LayerDialog.Title>Configure hostname</LayerDialog.Title>
+              <LayerDialog.Body>Hostname settings</LayerDialog.Body>
+              <LayerDialog.Actions>
+                <LayerDialog.Action>Save hostname</LayerDialog.Action>
+              </LayerDialog.Actions>
+            </LayerDialog.Content>
+          </LayerDialog.Root>,
+        );
+
+        const heading = getByRole("heading", { name: "Configure hostname" });
+        const bodyCopy = getByText("Hostname settings");
+        const closeButton = getByRole("button", { name: "Close" });
+        const saveButton = getByRole("button", { name: "Save hostname" });
+
+        const actionsFooter = closeButton.parentElement!;
+        const bodySurface = actionsFooter.previousElementSibling as HTMLElement;
+
+        expect(bodySurface).not.toBeNull();
+        expect(bodySurface.contains(heading)).toBe(true);
+        expect(bodySurface.contains(bodyCopy)).toBe(true);
+        expect(bodySurface.contains(closeButton)).toBe(false);
+        expect(bodySurface.contains(saveButton)).toBe(false);
+        expect(actionsFooter.contains(saveButton)).toBe(true);
+
+        fireEvent.click(closeButton);
+        expect(onOpenChange).toHaveBeenCalledWith(
+          false,
+          expect.objectContaining({ reason: "close-press" }),
+        );
+      } finally {
+        Object.defineProperty(window, "matchMedia", {
+          configurable: true,
+          writable: true,
+          value: originalMatchMedia,
+        });
+      }
+    },
+  );
 });
 
 describe("LayerDialog mobile sheet", () => {
