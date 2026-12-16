@@ -162,6 +162,67 @@ describe("Tabs", () => {
     rerender(<Tabs tabs={[]} onValueChange={onValueChange} />);
     expect(container.firstChild).toBeNull();
   });
+
+  it("scrolls an overflowing tab horizontally without calling scrollIntoView, respecting reduced motion and RTL", () => {
+    const matchMediaSpy = vi.spyOn(window, "matchMedia").mockReturnValue({
+      matches: false,
+    } as MediaQueryList);
+
+    const { rerender } = render(
+      <Tabs selectedValue="overview" tabs={baseTabs} />,
+    );
+    const list = screen.getByRole("tablist");
+    setTabListSize(list, { clientWidth: 200, scrollWidth: 600 });
+    list.scrollLeft = 0;
+
+    const scrollToSpy = vi.fn();
+    list.scrollTo = scrollToSpy;
+    vi.spyOn(list, "getBoundingClientRect").mockReturnValue(
+      new DOMRect(0, 0, 200, 32),
+    );
+
+    const settingsTab = screen.getByRole("tab", { name: "Settings" });
+    const scrollIntoViewSpy = vi.fn();
+    settingsTab.scrollIntoView = scrollIntoViewSpy;
+    vi.spyOn(settingsTab, "getBoundingClientRect").mockReturnValue(
+      new DOMRect(240, 0, 80, 32),
+    );
+
+    fireEvent.click(settingsTab);
+
+    expect(scrollIntoViewSpy).not.toHaveBeenCalled();
+    expect(scrollToSpy).toHaveBeenCalledWith({
+      left: 120,
+      behavior: "smooth",
+    });
+
+    // Respects prefers-reduced-motion: reduce
+    scrollToSpy.mockClear();
+    matchMediaSpy.mockReturnValue({ matches: true } as MediaQueryList);
+    fireEvent.click(settingsTab);
+    expect(scrollToSpy).toHaveBeenCalledWith({
+      left: 120,
+      behavior: "auto",
+    });
+
+    // Respects RTL direction (overflowing toward the start/right edge)
+    scrollToSpy.mockClear();
+    list.style.direction = "rtl";
+    rerender(<Tabs selectedValue="overview" tabs={baseTabs} />);
+    fireEvent.scroll(list);
+
+    const overviewTab = screen.getByRole("tab", { name: "Overview" });
+    vi.spyOn(overviewTab, "getBoundingClientRect").mockReturnValue(
+      new DOMRect(180, 0, 80, 32),
+    );
+    fireEvent.click(overviewTab);
+    expect(scrollToSpy).toHaveBeenCalledWith({
+      left: 60,
+      behavior: "auto",
+    });
+
+    matchMediaSpy.mockRestore();
+  });
 });
 
 function setTabListSize(

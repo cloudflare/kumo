@@ -266,9 +266,14 @@ export function isBlockSourceFile(file: string): boolean {
  */
 export function getBlockFiles(blockDir: string, dirName: string): string[] {
   const main = `${dirName}.tsx`;
-  const files: string[] = [`${dirName}/${main}`];
+  const entries = readdirSync(join(blockDir, dirName));
+  const files: string[] = [];
 
-  const others = readdirSync(join(blockDir, dirName))
+  if (entries.includes(main)) {
+    files.push(`${dirName}/${main}`);
+  }
+
+  const others = entries
     .filter((file) => file !== main && isBlockSourceFile(file))
     .sort();
   for (const file of others) {

@@ -69,6 +69,28 @@ describe("add command - integration tests", () => {
       expect(exitSpy).toHaveBeenCalledWith(1);
     });
 
+    it("installs into default src/components/kumo without kumo.json", async () => {
+      const { add } = await import("./add.js");
+      const logSpy = vi.spyOn(console, "log").mockImplementation(() => {});
+      process.cwd = () => tempDir;
+
+      await add("PageHeader");
+
+      const installed = join(
+        tempDir,
+        "src",
+        "components",
+        "kumo",
+        "page-header",
+        "page-header.tsx",
+      );
+      expect(existsSync(installed)).toBe(true);
+      const content = readFileSync(installed, "utf-8");
+      expect(content).toContain("@cloudflare/kumo");
+      expect(content).not.toContain("../../components/");
+      logSpy.mockRestore();
+    });
+
     it("rejects a malformed kumo.json instead of installing to the default directory", async () => {
       const { add } = await import("./add.js");
       process.cwd = () => tempDir;
