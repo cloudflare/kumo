@@ -1,4 +1,4 @@
-import { indexFileTree } from "../../components/file-tree";
+import { indexFileTree } from "./file-tree";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type {
   ArtifactsError,

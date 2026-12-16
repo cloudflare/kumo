@@ -28,9 +28,10 @@ import {
   useShikiHighlighter,
   type LanguageInput,
 } from "@cloudflare/kumo/code";
-import { Badge, Button, DropdownMenu, FileTree, cn } from "@cloudflare/kumo";
+import { Badge, Button, DropdownMenu, cn } from "@cloudflare/kumo";
 import { codeLanguage, MAX_LINES } from "./artifacts-code";
 import { ArtifactsFileIcon } from "./artifacts-file-icon";
+import { FileTree } from "./file-tree";
 import { useLabels, type ArtifactsLabels } from "./artifacts-labels";
 import {
   ArtifactsFileLabel,

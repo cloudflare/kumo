@@ -14,15 +14,13 @@ import {
   useLayoutEffect,
   type RefObject,
 } from "react";
+import { FileTree, indexFileTree, type FileTreeHandle } from "./file-tree";
 import {
-  FileTree,
-  indexFileTree,
   Button,
   LayerDialog,
   Toast,
   useKumoToastManager,
   cn,
-  type FileTreeHandle,
 } from "@cloudflare/kumo";
 import { ArtifactsFileIcon } from "./artifacts-file-icon";
 import {

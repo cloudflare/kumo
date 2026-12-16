@@ -14,11 +14,7 @@ import {
   useLayoutEffect,
   type RefObject,
 } from "react";
-import {
-  FileTree,
-  indexFileTree,
-  type FileTreeHandle,
-} from "../../components/file-tree";
+import { FileTree, indexFileTree, type FileTreeHandle } from "./file-tree";
 import { Button } from "../../components/button";
 import { LayerDialog } from "../../components/layer-dialog";
 import { Toast, useKumoToastManager } from "../../components/toast";

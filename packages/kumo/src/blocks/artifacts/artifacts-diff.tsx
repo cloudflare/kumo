@@ -31,10 +31,10 @@ import {
 import { Badge } from "../../components/badge";
 import { Button } from "../../components/button";
 import { DropdownMenu } from "../../components/dropdown";
-import { FileTree } from "../../components/file-tree";
 import { cn } from "../../utils/cn";
 import { codeLanguage, MAX_LINES } from "./artifacts-code";
 import { ArtifactsFileIcon } from "./artifacts-file-icon";
+import { FileTree } from "./file-tree";
 import { useLabels, type ArtifactsLabels } from "./artifacts-labels";
 import {
   ArtifactsFileLabel,
