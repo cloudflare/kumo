@@ -22,6 +22,71 @@ import {
   LayerDialog,
 } from "./layer-dialog";
 
+function mockMatchMedia(desktop: boolean) {
+  const original = window.matchMedia;
+  Object.defineProperty(window, "matchMedia", {
+    configurable: true,
+    writable: true,
+    value: (query: string) => ({
+      matches: desktop && query.includes("min-width: 640px"),
+      media: query,
+      onchange: null,
+      addListener: () => {},
+      removeListener: () => {},
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      dispatchEvent: () => false,
+    }),
+  });
+  return () => {
+    Object.defineProperty(window, "matchMedia", {
+      configurable: true,
+      writable: true,
+      value: original,
+    });
+  };
+}
+
+// The body viewport is a scroll container, so it clips anything painted
+// outside its box. Inputs draw their border and focus ring as a box-shadow
+// outside the element, so a first-child control needs top padding or the
+// top of its outline is cut off. happy-dom has no layout, so assert the
+// class contract that prevents the clip.
+function renderBodyWithLeadingInput(desktop: boolean) {
+  const restore = mockMatchMedia(desktop);
+  const result = render(
+    <LayerDialog.Root open>
+      <LayerDialog.Content>
+        <LayerDialog.Title>Search</LayerDialog.Title>
+        <LayerDialog.Body>
+          <Input aria-label="Search" placeholder="Search" />
+        </LayerDialog.Body>
+      </LayerDialog.Content>
+    </LayerDialog.Root>,
+  );
+
+  const input = result.getByRole("textbox", { name: "Search" });
+  const viewport = result
+    .getByRole("dialog")
+    .querySelector<HTMLElement>("[data-id$='-viewport'][style*='overflow']")!;
+  const content = viewport.firstElementChild as HTMLElement;
+
+  return {
+    content,
+    input,
+    viewport,
+    cleanup: () => {
+      result.unmount();
+      restore();
+    },
+  };
+}
+
+// Button variants share classes and differ by the inline emphasis token.
+function emphasisToken(button: HTMLElement) {
+  return button.style.getPropertyValue("--kumo-button-emphasis-gradient-end");
+}
+
 describe("LayerDialog", () => {
   it("exports its strict compound component slots", () => {
     expect(LayerDialog.Root).toBeDefined();
@@ -482,60 +547,6 @@ describe("LayerDialog", () => {
 });
 
 describe("LayerDialog.Body edge clipping", () => {
-  // The body viewport is a scroll container, so it clips anything painted
-  // outside its box. Inputs draw their border and focus ring as a box-shadow
-  // outside the element, so a first-child control needs top padding or the
-  // top of its outline is cut off. happy-dom has no layout, so assert the
-  // class contract that prevents the clip.
-  const renderBodyWithLeadingInput = (desktop: boolean) => {
-    const originalMatchMedia = window.matchMedia;
-    Object.defineProperty(window, "matchMedia", {
-      configurable: true,
-      writable: true,
-      value: (query: string) => ({
-        matches: desktop && query.includes("min-width: 640px"),
-        media: query,
-        onchange: null,
-        addListener: () => {},
-        removeListener: () => {},
-        addEventListener: () => {},
-        removeEventListener: () => {},
-        dispatchEvent: () => false,
-      }),
-    });
-
-    const result = render(
-      <LayerDialog.Root open>
-        <LayerDialog.Content>
-          <LayerDialog.Title>Search</LayerDialog.Title>
-          <LayerDialog.Body>
-            <Input aria-label="Search" placeholder="Search" />
-          </LayerDialog.Body>
-        </LayerDialog.Content>
-      </LayerDialog.Root>,
-    );
-
-    const input = result.getByRole("textbox", { name: "Search" });
-    const viewport = result
-      .getByRole("dialog")
-      .querySelector<HTMLElement>("[data-id$='-viewport'][style*='overflow']")!;
-    const content = viewport.firstElementChild as HTMLElement;
-
-    return {
-      content,
-      input,
-      viewport,
-      cleanup: () => {
-        result.unmount();
-        Object.defineProperty(window, "matchMedia", {
-          configurable: true,
-          writable: true,
-          value: originalMatchMedia,
-        });
-      },
-    };
-  };
-
   it.each([
     ["desktop", true],
     ["mobile", false],
@@ -845,10 +856,6 @@ describe("LayerDialog dismissal", () => {
   });
 
   it("keeps the primary action neutral unless destructive is requested", () => {
-    // Button variants share classes and differ by the inline emphasis token.
-    const emphasisToken = (button: HTMLElement) =>
-      button.style.getPropertyValue("--kumo-button-emphasis-gradient-end");
-
     const { getByRole, rerender } = render(
       <LayerDialog.Alert open>
         <LayerDialog.Content>
@@ -951,5 +958,70 @@ describe("LayerDialog dismissal", () => {
       name: "Delete custom hostname configuration",
     });
     expect(heading.className).toContain("text-pretty");
+  });
+});
+
+describe("LayerDialog mobile sheet", () => {
+  it("uses a touch-sized close button on mobile sheets and sm on desktop", () => {
+    const restoreMobile = mockMatchMedia(false);
+    const mobile = render(
+      <LayerDialog.Root open>
+        <LayerDialog.Content>
+          <LayerDialog.Title>Files</LayerDialog.Title>
+          <LayerDialog.Body>List</LayerDialog.Body>
+        </LayerDialog.Content>
+      </LayerDialog.Root>,
+    );
+    const mobileClose = mobile.getByRole("button", { name: "Close" });
+    expect(mobileClose.className).toContain("size-10");
+    expect(mobileClose.className).not.toContain("size-6.5");
+    mobile.unmount();
+    restoreMobile();
+
+    const restoreDesktop = mockMatchMedia(true);
+    const desktop = render(
+      <LayerDialog.Root open>
+        <LayerDialog.Content>
+          <LayerDialog.Title>Files</LayerDialog.Title>
+          <LayerDialog.Body>List</LayerDialog.Body>
+        </LayerDialog.Content>
+      </LayerDialog.Root>,
+    );
+    const desktopClose = desktop.getByRole("button", { name: "Close" });
+    expect(desktopClose.className).toContain("size-6.5");
+    expect(desktopClose.className).not.toContain("size-10");
+    desktop.unmount();
+    restoreDesktop();
+  });
+
+  it("pads for the home-bar safe area and caps mobile sheet height at 85dvh", () => {
+    const restore = mockMatchMedia(false);
+    const { getByRole, unmount } = render(
+      <LayerDialog.Root open>
+        <LayerDialog.Content>
+          <LayerDialog.Title>Switch branch</LayerDialog.Title>
+          <LayerDialog.Body>Branches</LayerDialog.Body>
+        </LayerDialog.Content>
+      </LayerDialog.Root>,
+    );
+
+    const popup = getByRole("dialog");
+    const sheetCard = popup.firstElementChild as HTMLElement;
+    const handle = sheetCard.firstElementChild as HTMLElement;
+    const scrollViewport = popup.querySelector<HTMLElement>(
+      "[data-id$='-viewport'][style*='overflow']",
+    )!;
+
+    expect(popup.className).toContain("max-h-[85dvh]");
+    expect(sheetCard.className).toContain("max-h-[85dvh]");
+    expect(sheetCard.className).toContain(
+      "max-sm:pb-[calc(0.375rem+env(safe-area-inset-bottom,0px))]",
+    );
+    expect(handle.className).toContain("shrink-0");
+    expect(scrollViewport.className).toContain("min-h-0");
+    expect(scrollViewport.style.overflow).toBe("scroll");
+
+    unmount();
+    restore();
   });
 });

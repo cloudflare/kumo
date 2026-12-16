@@ -136,6 +136,32 @@ describe("Tabs", () => {
       expect(endControl?.getAttribute("aria-hidden")).toBe("true"),
     );
   });
+
+  it("transitions cleanly between empty and non-empty tabs without violating rules of hooks", () => {
+    const onValueChange = vi.fn();
+    const { container, rerender } = render(
+      <Tabs tabs={[]} onValueChange={onValueChange} />,
+    );
+
+    expect(container.firstChild).toBeNull();
+
+    rerender(
+      <Tabs
+        tabs={[
+          { value: "overview", label: "Overview" },
+          { value: "settings", label: "Settings" },
+        ]}
+        onValueChange={onValueChange}
+      />,
+    );
+
+    expect(screen.getByRole("tablist")).toBeTruthy();
+    fireEvent.click(screen.getByRole("tab", { name: "Settings" }));
+    expect(onValueChange).toHaveBeenCalledWith("settings");
+
+    rerender(<Tabs tabs={[]} onValueChange={onValueChange} />);
+    expect(container.firstChild).toBeNull();
+  });
 });
 
 function setTabListSize(

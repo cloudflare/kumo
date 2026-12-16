@@ -333,9 +333,12 @@ function LayerDialogContent({
               sizeConfig.classes,
             )}
           >
-            <LayerCard className="flex max-h-[85dvh] min-h-0 w-full flex-col overflow-hidden rounded-none bg-kumo-elevated p-1.5 shadow-[0_20px_25px_-5px_rgb(0_0_0/0.03),0_8px_10px_-6px_rgb(0_0_0/0.03)] max-sm:border-t max-sm:border-kumo-hairline max-sm:shadow-xs max-sm:ring-0 sm:max-h-full sm:rounded-xl">
+            <LayerCard className="flex max-h-[85dvh] min-h-0 w-full flex-col overflow-hidden rounded-none bg-kumo-elevated p-1.5 shadow-[0_20px_25px_-5px_rgb(0_0_0/0.03),0_8px_10px_-6px_rgb(0_0_0/0.03)] max-sm:border-t max-sm:border-kumo-hairline max-sm:pb-[calc(0.375rem+env(safe-area-inset-bottom,0px))] max-sm:shadow-xs max-sm:ring-0 sm:max-h-full sm:rounded-xl">
               {!isDesktop && !isAlert && (
-                <div aria-hidden className="flex justify-center pt-1.5 pb-3">
+                <div
+                  aria-hidden
+                  className="flex shrink-0 justify-center pt-1.5 pb-3"
+                >
                   <div className="h-1 w-10 rounded-full bg-kumo-fill" />
                 </div>
               )}
@@ -536,15 +539,16 @@ function LayerDialogIconClose({
   disabled: boolean;
   label: string;
 }) {
+  const isDesktop = useContext(DesktopContext);
   const close = (closeProps: ComponentPropsWithoutRef<"button">) => (
     <Button
       {...closeProps}
       aria-label={label}
-      className="-mt-1.5 -mr-1.5 rounded-lg"
+      className={isDesktop ? "-mt-1.5 -mr-1.5 rounded-lg" : "-my-2 -mr-2"}
       disabled={disabled}
-      icon={<X size={15} />}
+      icon={<X size={isDesktop ? 15 : 18} />}
       shape="square"
-      size="sm"
+      size={isDesktop ? "sm" : "lg"}
       variant="ghost"
     />
   );
