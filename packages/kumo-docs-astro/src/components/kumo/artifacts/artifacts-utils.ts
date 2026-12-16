@@ -384,7 +384,7 @@ export function defaultCloneCommands({
     ? shellQuote(
         `http.${origin}/.extraHeader=Authorization: Bearer ${token.plaintext}`,
       )
-    : `"http.${origin}/.extraHeader=Authorization: Bearer $ARTIFACTS_TOKEN"`;
+    : `${shellQuote(`http.${origin}/.extraHeader=Authorization: Bearer `)}"$ARTIFACTS_TOKEN"`;
   return { git: `git -c ${header} clone ${shellQuote(remote)}` };
 }
 

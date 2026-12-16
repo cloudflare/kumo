@@ -3159,8 +3159,19 @@ describe("Artifacts", () => {
       repo: { name: "site" },
       remote: "https://x.artifacts.cloudflare.net/git/site.git",
     });
-    expect(withoutToken.git).toContain("$ARTIFACTS_TOKEN");
+    expect(withoutToken.git).toBe(
+      `git -c 'http.https://x.artifacts.cloudflare.net/.extraHeader=Authorization: Bearer '"$ARTIFACTS_TOKEN" clone 'https://x.artifacts.cloudflare.net/git/site.git'`,
+    );
     expect(withoutToken.git).not.toContain("art_secret");
+
+    // Hostile origin characters stay inside single quotes so the shell never expands them.
+    const hostile = defaultCloneCommands({
+      repo: { name: "site" },
+      remote: "https://$(id).example.com/git/site.git",
+    });
+    expect(hostile.git).toContain(
+      `'http.https://$(id).example.com/.extraHeader=Authorization: Bearer '"$ARTIFACTS_TOKEN"`,
+    );
   });
 
   it("hides Clone when onCreateToken is omitted", async () => {
