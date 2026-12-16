@@ -136,10 +136,6 @@
       "types": "./dist/components/field.d.ts",
       "import": "./dist/components/field.js"
     },
-    "./components/file-tree": {
-      "types": "./dist/components/file-tree.d.ts",
-      "import": "./dist/components/file-tree.js"
-    },
     "./components/flow": {
       "types": "./dist/components/flow.d.ts",
       "import": "./dist/components/flow.js"
