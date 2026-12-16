@@ -9,6 +9,7 @@
 import { describe, it, expect } from "vite-plus/test";
 import { detectComponentExportsFromIndex } from "./discovery.js";
 import { shouldSkipProp } from "./props-filter.js";
+import { getBlockFiles } from "./utils.js";
 
 // =============================================================================
 // Tests for string transformation utilities
@@ -746,7 +747,13 @@ describe("jsonSchemaTypeToString", () => {
 
 // Tests for sub-component detection utilities
 
-import { writeFileSync, unlinkSync, mkdtempSync, rmSync } from "node:fs";
+import {
+  mkdirSync,
+  writeFileSync,
+  unlinkSync,
+  mkdtempSync,
+  rmSync,
+} from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import {
@@ -1085,6 +1092,58 @@ describe("SUB_COMPONENT_OVERRIDES", () => {
           entry.propsType === null || typeof entry.propsType === "string",
         ).toBe(true);
       }
+    }
+  });
+});
+
+describe("getBlockFiles", () => {
+  it("lists the main block file first, then sorted sibling source files, excluding barrels/tests/stories", () => {
+    const root = mkdtempSync(join(tmpdir(), "kumo-block-files-"));
+    try {
+      const dir = join(root, "multi-file");
+      mkdirSync(dir);
+      for (const file of [
+        "multi-file.tsx",
+        "zebra.ts",
+        "alpha.tsx",
+        "index.ts",
+        "multi-file.test.tsx",
+        "multi-file.stories.tsx",
+        "README.md",
+      ]) {
+        writeFileSync(join(dir, file), "");
+      }
+
+      expect(getBlockFiles(root, "multi-file")).toEqual([
+        "multi-file/multi-file.tsx",
+        "multi-file/alpha.tsx",
+        "multi-file/zebra.ts",
+      ]);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("handles blocks whose entry file does not match <dir>/<dir>.tsx", () => {
+    const root = mkdtempSync(join(tmpdir(), "kumo-block-files-"));
+    try {
+      const dir = join(root, "custom-entry");
+      mkdirSync(dir);
+      for (const file of [
+        "index.tsx",
+        "helpers.ts",
+        "index.ts",
+        "helpers.test.ts",
+      ]) {
+        writeFileSync(join(dir, file), "");
+      }
+
+      expect(getBlockFiles(root, "custom-entry")).toEqual([
+        "custom-entry/helpers.ts",
+        "custom-entry/index.tsx",
+      ]);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
     }
   });
 });

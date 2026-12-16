@@ -4,7 +4,7 @@
  * Pure functions for string transformations and common operations.
  */
 
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -248,32 +248,36 @@ export function extractBlockDependencies(sourceFile: string): string[] {
   }
 }
 
+/** True for a block's own source files: not its barrel, tests or stories. */
+export function isBlockSourceFile(file: string): boolean {
+  return (
+    /\.tsx?$/.test(file) &&
+    file !== "index.ts" &&
+    !/\.(test|stories)\.tsx?$/.test(file)
+  );
+}
+
 /**
- * Get all files for a block (main file + stories + tests if they exist)
- * Returns array of file paths relative to the blocks directory
+ * Get the files `kumo add` copies for a block: the main file first, then any
+ * other source files in the block's directory (for blocks split over several
+ * files). Tests and stories stay in the Kumo repo: they import Kumo's test
+ * tooling (`vite-plus/test`), which an app that installs the block lacks.
+ * Returns paths relative to the blocks directory.
  */
 export function getBlockFiles(blockDir: string, dirName: string): string[] {
+  const main = `${dirName}.tsx`;
+  const entries = readdirSync(join(blockDir, dirName));
   const files: string[] = [];
 
-  // Main file (always exists)
-  files.push(`${dirName}/${dirName}.tsx`);
-
-  // Check for stories
-  const storiesPath = join(blockDir, dirName, `${dirName}.stories.tsx`);
-  try {
-    readFileSync(storiesPath);
-    files.push(`${dirName}/${dirName}.stories.tsx`);
-  } catch {
-    // Stories file doesn't exist
+  if (entries.includes(main)) {
+    files.push(`${dirName}/${main}`);
   }
 
-  // Check for tests
-  const testPath = join(blockDir, dirName, `${dirName}.test.tsx`);
-  try {
-    readFileSync(testPath);
-    files.push(`${dirName}/${dirName}.test.tsx`);
-  } catch {
-    // Test file doesn't exist
+  const others = entries
+    .filter((file) => file !== main && isBlockSourceFile(file))
+    .sort();
+  for (const file of others) {
+    files.push(`${dirName}/${file}`);
   }
 
   return files;

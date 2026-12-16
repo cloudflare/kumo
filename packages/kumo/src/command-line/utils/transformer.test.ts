@@ -14,6 +14,24 @@ describe("transformImports", () => {
     expect(transformImports(input)).toBe(expected);
   });
 
+  it("keeps the highlighting entry point separate from ordinary Kumo imports", () => {
+    const code = 'import { CodeHighlighted, ShikiProvider } from "../../code";';
+    const installed =
+      'import { CodeHighlighted, ShikiProvider } from "@cloudflare/kumo/code";';
+    expect(transformImports(code)).toBe(installed);
+    expect(
+      transformImports(
+        [
+          code,
+          'import { Button } from "../../components/button";',
+          'import { cn } from "../../utils/cn";',
+        ].join("\n"),
+      ),
+    ).toBe(
+      [installed, 'import { Button, cn } from "@cloudflare/kumo";'].join("\n"),
+    );
+  });
+
   it("transforms multiple imports in one statement", () => {
     const input = `import { Tabs, Button } from "../../components/tabs";`;
     const expected = `import { Tabs, Button } from "@cloudflare/kumo";`;

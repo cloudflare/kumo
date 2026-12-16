@@ -22,9 +22,9 @@ const HELP = `
 Kumo CLI - Component registry and blocks distribution
 
 BLOCKS:
-  kumo init            Initialize kumo.json configuration file
+  kumo init            Choose a custom blocks directory (optional)
   kumo blocks          List all available blocks for CLI installation
-  kumo add <block>     Install a block to your project
+  kumo add <block>     Install a block (default directory: src/components/kumo)
 
 COMPONENT REGISTRY:
   kumo ls              List all Kumo components with categories
@@ -43,7 +43,6 @@ GENERAL:
   kumo help            Show this help message
 
 Examples:
-  kumo init
   kumo blocks
   kumo add PageHeader
   kumo ls

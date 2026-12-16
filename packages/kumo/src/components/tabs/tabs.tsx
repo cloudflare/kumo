@@ -177,6 +177,15 @@ export function Tabs({
   "aria-labelledby": ariaLabelledby,
 }: TabsProps) {
   const items: TabsItem[] = tabs ?? [];
+  const overflowWatchKey = items.map((item) => item.value).join("|");
+  const {
+    ref: listRef,
+    isRtl,
+    isOverflowing,
+    canScrollStart,
+    canScrollEnd,
+  } = useOverflowDetect(items.length > 0, overflowWatchKey);
+  const bindDrag = useHorizontalDragScroll(listRef, isOverflowing);
 
   if (items.length === 0) {
     return null;
@@ -193,19 +202,10 @@ export function Tabs({
   const isSegmented = variant === "segmented";
   const isUnderline = variant === "underline";
   const isSm = size === "sm";
-  const overflowWatchKey = items.map((item) => item.value).join("|");
-  const {
-    ref: listRef,
-    isRtl,
-    isOverflowing,
-    canScrollStart,
-    canScrollEnd,
-  } = useOverflowDetect(true, overflowWatchKey);
   const labels = {
     ...(isRtl ? DEFAULT_RTL_LABELS : DEFAULT_LABELS),
     ...labelsProp,
   };
-  const bindDrag = useHorizontalDragScroll(listRef, isOverflowing);
 
   return (
     <TabsPrimitive.Root
@@ -273,11 +273,7 @@ export function Tabs({
             nativeButton={tab.nativeButton}
             disabled={tab.disabled}
             onClick={(e) => {
-              e.currentTarget.scrollIntoView({
-                behavior: "smooth",
-                block: "nearest",
-                inline: "nearest",
-              });
+              scrollTabIntoList(listRef.current, e.currentTarget, isRtl);
             }}
             className={cn(
               "relative z-2 flex items-center rounded bg-transparent whitespace-nowrap focus:ring-kumo-focus/50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-kumo-brand",
@@ -427,6 +423,47 @@ function TabsOverflowControl({
       </span>
     </button>
   );
+}
+
+function scrollTabIntoList(
+  list: HTMLElement | null,
+  tab: HTMLElement,
+  isRtl: boolean,
+) {
+  if (!list || list.scrollWidth <= list.clientWidth) return;
+
+  const listRect = list.getBoundingClientRect();
+  const tabRect = tab.getBoundingClientRect();
+  const style = getComputedStyle(list);
+  const maxPad = Math.max(0, (listRect.width - tabRect.width) / 2);
+  const padLeft = Math.min(parseFloat(style.scrollPaddingLeft) || 0, maxPad);
+  const padRight = Math.min(parseFloat(style.scrollPaddingRight) || 0, maxPad);
+
+  let delta = 0;
+  if (isRtl) {
+    if (tabRect.right > listRect.right - padRight) {
+      delta = tabRect.right - (listRect.right - padRight);
+    } else if (tabRect.left < listRect.left + padLeft) {
+      delta = tabRect.left - (listRect.left + padLeft);
+    }
+  } else if (tabRect.left < listRect.left + padLeft) {
+    delta = tabRect.left - (listRect.left + padLeft);
+  } else if (tabRect.right > listRect.right - padRight) {
+    delta = tabRect.right - (listRect.right - padRight);
+  }
+
+  if (Math.abs(delta) < 1) return;
+
+  const behavior: ScrollBehavior =
+    typeof window !== "undefined" &&
+    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+      ? "auto"
+      : "smooth";
+  if (typeof list.scrollTo === "function") {
+    list.scrollTo({ left: list.scrollLeft + delta, behavior });
+  } else {
+    list.scrollLeft += delta;
+  }
 }
 
 function scrollTabs(

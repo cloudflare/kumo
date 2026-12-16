@@ -73,6 +73,10 @@ export interface ComponentSchema {
  */
 export interface BlockSchema extends ComponentSchema {
   type: "block";
+  /** CLI command that installs the source into the configured blocksDir. */
+  installCommand: string;
+  /** Entry module relative to blocksDir, without the extension. */
+  importPath: string;
   /** Files that make up this block (relative to src/blocks/) */
   files: string[];
   /** Component dependencies that must be installed from @cloudflare/kumo */

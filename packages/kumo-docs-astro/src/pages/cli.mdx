@@ -21,15 +21,10 @@ npx @cloudflare/kumo help
 Install copy-paste blocks into your project for full customization.
 
 ```bash
-# Initialize kumo.json configuration
-npx @cloudflare/kumo init
-
-# List all available blocks
-npx @cloudflare/kumo blocks
-
-# Install a block to your project
 npx @cloudflare/kumo add PageHeader
 ```
+
+The default directory is `src/components/kumo`. To choose another directory, run `npx @cloudflare/kumo init` before adding a block. The CLI saves your choice in `kumo.json`. Use `npx @cloudflare/kumo blocks` to list available blocks.
 
 ### Component Registry
 
