@@ -271,7 +271,7 @@ function Content({
             "flex flex-col", // flexbox layout for sticky input + scrollable list
             "max-h-[min(var(--available-height),24rem)] max-w-(--available-width) min-w-(--anchor-width) py-1.5",
             "bg-kumo-base text-kumo-default", // background
-            "rounded-lg shadow-lg ring ring-kumo-line", // border part
+            "rounded-(--radius-kumo-card) shadow-(--shadow-kumo-overlay) ring ring-kumo-line", // border part
             className,
           )}
         >
@@ -582,10 +582,10 @@ function Chip({
 
 // Map size to min-height class for TriggerMultipleWithInput
 const sizeToMinHeight: Record<KumoComboboxSize, string> = {
-  xs: "min-h-5",
-  sm: "min-h-6.5",
-  base: "min-h-9",
-  lg: "min-h-10",
+  xs: "min-h-(--spacing-kumo-control-xs)",
+  sm: "min-h-(--spacing-kumo-control-sm)",
+  base: "min-h-(--spacing-kumo-control-base)",
+  lg: "min-h-(--spacing-kumo-control-lg)",
 };
 
 function TriggerMultipleWithInput<ValueType>({

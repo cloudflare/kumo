@@ -798,7 +798,7 @@ export const TimeseriesChart = forwardRef<
           >
             <TooltipPrimitive.Popup
               data-mode={isDarkMode ? "dark" : "light"}
-              className="max-w-xs min-w-[150px] rounded-lg bg-kumo-base p-2 shadow-md outline-1 outline-kumo-line"
+              className="max-w-xs min-w-[150px] rounded-(--radius-kumo-card) bg-kumo-base p-2 shadow-(--shadow-kumo-popover) outline-1 outline-kumo-line"
             >
               <TooltipContent
                 state={tooltipState}

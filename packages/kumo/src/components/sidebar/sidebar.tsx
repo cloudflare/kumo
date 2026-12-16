@@ -826,7 +826,7 @@ const SidebarRoot = forwardRef<HTMLElement, SidebarRootProps>(
                 ? "border-r border-kumo-line"
                 : "border-l border-kumo-line"),
             variant === "floating" &&
-              "m-2 rounded-lg border border-kumo-line shadow-lg",
+              "m-2 rounded-(--radius-kumo-card) border border-kumo-line shadow-(--shadow-kumo-overlay)",
             className,
           )}
           {...props}
@@ -937,7 +937,8 @@ const SidebarRoot = forwardRef<HTMLElement, SidebarRootProps>(
           "transition-[width] duration-(--sidebar-animation-duration) ease-(--sidebar-easing)",
           "motion-reduce:transition-none",
           isResizing && "transition-none!",
-          variant === "floating" && "m-2 rounded-lg shadow-lg",
+          variant === "floating" &&
+            "m-2 rounded-(--radius-kumo-card) shadow-(--shadow-kumo-overlay)",
           className,
         )}
         {...props}
@@ -1089,7 +1090,7 @@ const SidebarContent = forwardRef<
         orientation="vertical"
         className={cn(
           "flex w-1.5 touch-none p-px select-none",
-          "opacity-0 transition-opacity duration-150",
+          "opacity-0 transition-opacity duration-(--kumo-duration-fast)",
           "data-[hovering]:opacity-100 data-[scrolling]:opacity-100",
           "group-data-[state=collapsed]/sidebar:hidden",
         )}
@@ -1792,7 +1793,7 @@ const SidebarMenuSubButton = forwardRef<
   const buttonClasses = cn(
     "group/menu-button relative flex min-h-8.5 w-full min-w-0 cursor-pointer items-center gap-2 rounded-lg px-3 py-0 text-sm font-medium outline-none",
     "before:absolute before:inset-x-0 before:-inset-y-px",
-    "text-kumo-default transition-[color] duration-150",
+    "text-kumo-default transition-[color] duration-(--kumo-duration-fast)",
     !active && "hover:bg-(--sidebar-active-bg)",
     active && "bg-(--sidebar-active-bg)",
     "focus:outline-hidden focus-visible:bg-(--sidebar-active-bg) focus-visible:text-kumo-strong",
@@ -1953,7 +1954,7 @@ const SidebarTrigger = forwardRef<
       className={cn(
         "flex size-8.5 shrink-0 cursor-pointer items-center justify-center rounded-lg",
         "text-kumo-subtle hover:bg-(--sidebar-active-bg) hover:text-kumo-default",
-        "focus:outline-hidden focus-visible:ring-2 focus-visible:ring-kumo-brand focus-visible:ring-inset",
+        "focus:outline-hidden focus-visible:ring-(length:--kumo-ring-width-focus) focus-visible:ring-kumo-brand focus-visible:ring-inset",
         className,
       )}
       onClick={(e) => {
@@ -2043,7 +2044,7 @@ const SidebarRail = forwardRef<
       aria-label="Toggle sidebar"
       tabIndex={-1}
       className={cn(
-        "absolute inset-y-0 z-1 hidden w-4 -translate-x-1/2 cursor-pointer transition-all",
+        "absolute inset-y-0 z-(--kumo-z-sticky) hidden w-4 -translate-x-1/2 cursor-pointer transition-all",
         "after:absolute after:inset-y-0 after:left-1/2 after:w-0.5",
         "hover:after:bg-kumo-brand/20",
         "group-data-[side=left]/sidebar-wrapper:right-0",
@@ -2186,7 +2187,7 @@ const SidebarResizeHandle = forwardRef<
       data-sidebar="resize-handle"
       className={cn(
         // Hit area inside the sidebar edge; thin visual line pinned to the edge via ::after
-        "absolute inset-y-0 z-2 hidden w-3 cursor-col-resize sm:block",
+        "absolute inset-y-0 z-(--kumo-z-raised) hidden w-3 cursor-col-resize sm:block",
         "after:absolute after:inset-y-0 after:w-0.5",
         "after:bg-transparent after:transition-colors",
         "hover:after:bg-kumo-hairline focus-visible:after:bg-kumo-hairline active:after:bg-kumo-hairline",
@@ -2551,7 +2552,7 @@ function SidebarMenuChevron({ className }: { className?: string }) {
       size={12}
       weight="bold"
       className={cn(
-        "ml-auto shrink-0 opacity-40 transition-[transform,rotate,opacity] duration-200 group-hover/menu-button:opacity-100",
+        "ml-auto shrink-0 opacity-40 transition-[transform,rotate,opacity] duration-(--kumo-duration-base) group-hover/menu-button:opacity-100",
         isCollapsible && isOpen && "rotate-90",
         // Hidden when sidebar is collapsed
         "group-data-[state=collapsed]/sidebar:hidden",

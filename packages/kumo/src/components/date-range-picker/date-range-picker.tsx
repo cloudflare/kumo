@@ -604,7 +604,7 @@ function DateRangeMonthHeader({
           aria-label="Edit month and year"
           defaultValue={`${month} ${year}`}
           className={cn(
-            "w-full rounded-md border-none bg-transparent py-1.5 text-center font-semibold text-kumo-default transition-all duration-200 focus:ring-[1.5px] focus:ring-kumo-focus/50 focus:outline-hidden",
+            "w-full rounded-md border-none bg-transparent py-1.5 text-center font-(weight:--font-weight-kumo-heading) text-kumo-default transition-all duration-(--kumo-duration-base) focus:ring-(length:--kumo-ring-width-input) focus:ring-kumo-focus/50 focus:outline-hidden",
             sizeConfig.textSize,
           )}
           onBlur={(e) => {

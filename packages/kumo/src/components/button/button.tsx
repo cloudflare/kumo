@@ -29,27 +29,31 @@ export const KUMO_BUTTON_VARIANTS = {
   // on the page, so base and lg use a 20px line box instead.
   size: {
     xs: {
-      classes: "h-5 gap-1 rounded-sm px-1.5 text-xs",
+      classes:
+        "h-(--spacing-kumo-control-xs) gap-1 rounded-(--radius-kumo-control-xs) px-1.5 text-xs",
       description: "Extra small button for compact UIs",
     },
     sm: {
-      classes: "h-6.5 gap-1 rounded-md px-2 text-xs",
+      classes:
+        "h-(--spacing-kumo-control-sm) gap-1 rounded-(--radius-kumo-control-sm) px-2 text-xs",
       description: "Small button for secondary actions",
     },
     base: {
-      classes: "h-9 gap-1.5 rounded-lg px-3 text-base leading-5",
+      classes:
+        "h-(--spacing-kumo-control-base) gap-1.5 rounded-(--radius-kumo-control) px-3 text-base leading-5",
       description: "Default button size",
     },
     lg: {
-      classes: "h-10 gap-2 rounded-lg px-4 text-base leading-5",
+      classes:
+        "h-(--spacing-kumo-control-lg) gap-2 rounded-(--radius-kumo-control) px-4 text-base leading-5",
       description: "Large button for primary CTAs",
     },
   },
   compactSize: {
     xs: { classes: "size-3.5" },
-    sm: { classes: "size-6.5" },
-    base: { classes: "size-9" },
-    lg: { classes: "size-10" },
+    sm: { classes: "size-(--spacing-kumo-control-sm)" },
+    base: { classes: "size-(--spacing-kumo-control-base)" },
+    lg: { classes: "size-(--spacing-kumo-control-lg)" },
   },
   variant: {
     primary: {
@@ -136,9 +140,9 @@ export function buttonVariants({
 
   return cn(
     // Base styles
-    "group flex w-max shrink-0 items-center font-medium select-none",
-    "border-0 shadow-xs",
-    "focus:ring-kumo-focus/50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-kumo-brand",
+    "group flex w-max shrink-0 items-center font-(weight:--font-weight-kumo-emphasis) select-none",
+    "border-0 shadow-(--shadow-kumo-control)",
+    "focus:ring-kumo-focus/50 focus:outline-hidden focus-visible:ring-(length:--kumo-ring-width-focus) focus-visible:ring-kumo-brand",
     "cursor-pointer",
     // Disabled state
     "disabled:cursor-not-allowed disabled:text-kumo-subtle",

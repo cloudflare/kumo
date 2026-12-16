@@ -60,7 +60,7 @@ const stickyColumnClasses = (
   element: "head" | "cell",
 ) => {
   const base = resolveVariant(KUMO_TABLE_VARIANTS.sticky, side, "left").classes;
-  const z = element === "head" ? "z-2" : "z-1";
+  const z = element === "head" ? "z-(--kumo-z-raised)" : "z-(--kumo-z-sticky)";
 
   const fadePosition = side === "right" ? "before:-left-6" : "before:-right-6";
   const fadeBase =
@@ -167,7 +167,7 @@ const TableHeader = forwardRef<
   const className = cn(
     "group/header",
     isCompact && "text-xs text-kumo-strong [&_th]:bg-kumo-elevated [&_th]:py-2",
-    sticky && "[&_th]:sticky [&_th]:top-0 [&_th]:z-1",
+    sticky && "[&_th]:sticky [&_th]:top-0 [&_th]:z-(--kumo-z-sticky)",
     props.className,
   );
 
@@ -268,7 +268,7 @@ const TableResizeHandle = forwardRef<
         "cursor-col-resize touch-none select-none", // Prevent selection and touch events
         "absolute top-0 right-0", // Position the handle
         "m-0 bg-kumo-base p-0", // Override the stratus button styles
-        "focus-visible:ring-2 focus-visible:ring-kumo-brand", // Consistent keyboard focus styling
+        "focus-visible:ring-(length:--kumo-ring-width-focus) focus-visible:ring-kumo-brand", // Consistent keyboard focus styling
       )}
     >
       <span className="h-5 w-[2px] rounded bg-kumo-hairline" />

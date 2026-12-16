@@ -27,4 +27,35 @@ describe("theme css generator", () => {
     );
     expect(css).not.toMatch(/\n\[data-theme="fedramp"\] \{/);
   });
+
+  it("emits formalized scale tokens in @theme blocks", () => {
+    const css = generateKumoThemeCSS(THEME_CONFIG);
+
+    expect(css).toContain("--spacing-kumo-control-xs: 1.25rem;");
+    expect(css).toContain("--spacing-kumo-control-sm: 1.625rem;");
+    expect(css).toContain("--spacing-kumo-control-base: 2.25rem;");
+    expect(css).toContain("--spacing-kumo-control-lg: 2.5rem;");
+    expect(css).toContain("--radius-kumo-control-xs: 0.25rem;");
+    expect(css).toContain("--radius-kumo-control-sm: 0.375rem;");
+    expect(css).toContain("--radius-kumo-control: 0.5rem;");
+    expect(css).toContain("--radius-kumo-card: 0.5rem;");
+    expect(css).toContain("--radius-kumo-dialog: 0.75rem;");
+    expect(css).toContain("--shadow-kumo-control:");
+    expect(css).toContain("--shadow-kumo-elevated:");
+    expect(css).toContain("--shadow-kumo-popover:");
+    expect(css).toContain("--shadow-kumo-overlay:");
+    expect(css).toContain("--font-weight-kumo-emphasis: 500;");
+    expect(css).toContain("--font-weight-kumo-heading: 600;");
+    expect(css).toContain(
+      "--ease-kumo-drawer: cubic-bezier(0.32, 0.72, 0, 1);",
+    );
+    expect(css).toContain("--kumo-duration-fast: 150ms;");
+    expect(css).toContain("--kumo-duration-base: 200ms;");
+    expect(css).toContain("--kumo-duration-drawer: 450ms;");
+    expect(css).toContain("--kumo-ring-width-focus: 2px;");
+    expect(css).toContain("--kumo-ring-width-input: 1.5px;");
+    expect(css).toContain("--kumo-ring-width-hairline: 0.3px;");
+    expect(css).toContain("--kumo-z-sticky: 1;");
+    expect(css).toContain("--kumo-z-raised: 2;");
+  });
 });

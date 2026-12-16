@@ -37,7 +37,7 @@ export const KUMO_INPUT_GROUP_VARIANTS = {
       description: "Small size.",
     },
     base: {
-      classes: "h-9 text-base",
+      classes: "h-(--spacing-kumo-control-base) text-base",
       description: "Default size.",
     },
     lg: {
@@ -131,7 +131,7 @@ const Root = forwardRef<
         ? [
             "overflow-hidden",
             // Focus state must come AFTER inputVariants to override ring-kumo-line
-            "focus-within:ring-[1.5px] focus-within:ring-kumo-focus/50 has-focus-visible:outline-hidden",
+            "focus-within:ring-(length:--kumo-ring-width-input) focus-within:ring-kumo-focus/50 has-focus-visible:outline-hidden",
           ]
         : // isolate creates a new stacking context so z-index in children doesn't leak out
           "isolate overflow-visible shadow-none ring-0",
@@ -199,8 +199,8 @@ const Root = forwardRef<
                 "shadow-none ring-0",
                 "border border-kumo-line",
                 "focus-within:border-kumo-focus/50 has-focus-visible:outline-hidden",
-                // z-[2] lifts above adjacent button's -ml-px overlap so focus border shows
-                "focus-within:z-2",
+                // z-raised (2) lifts above adjacent button's -ml-px overlap so focus border shows
+                "focus-within:z-(--kumo-z-raised)",
                 // Negative margin (not border-l-0) so the border is still paintable on focus
                 "not-first:-ml-px",
                 // Outer edges inherit radius; inner edges are flat against sibling buttons

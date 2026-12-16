@@ -255,11 +255,13 @@ describe("Toasty", () => {
       primary.style.getPropertyValue("--kumo-button-emphasis-gradient-end"),
     ).toBe("var(--color-kumo-danger)");
     expect(ghost.className).not.toContain("kumo-danger");
-    expect(ghost.className).toContain("h-5");
+    expect(ghost.className).toContain("h-(--spacing-kumo-control-xs)");
 
     const title = screen.getByText("Deployment failed");
     const surface = surfaceOf("Deployment failed");
-    expect(title.className).toContain("font-semibold");
+    expect(title.className).toContain(
+      "font-(weight:--font-weight-kumo-heading)",
+    );
     expect(title.hasAttribute("data-toast-title")).toBe(true);
     expect(
       screen
@@ -295,7 +297,7 @@ describe("Toasty", () => {
     const secondary = screen.getByRole("button", { name: "Support" });
 
     expect(secondary.className).toContain("ring-kumo-line");
-    expect(secondary.className).toContain("h-6.5");
+    expect(secondary.className).toContain("h-(--spacing-kumo-control-sm)");
     expect(screen.getByText("Get assistance.").className).toContain(
       "text-kumo-subtle",
     );

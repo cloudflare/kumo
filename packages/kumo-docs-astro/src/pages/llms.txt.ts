@@ -84,6 +84,12 @@ const coreDocs: LlmLink[] = [
     description: "Semantic color tokens and theme behavior.",
   },
   {
+    title: "Tokens",
+    path: "/tokens.md",
+    description:
+      "Design tokens for control sizes, radius, focus rings, motion, shadows, font weights, and local stacking.",
+  },
+  {
     title: "Figma Resources",
     path: "/figma.md",
     description: "Design resources and Figma integration notes.",

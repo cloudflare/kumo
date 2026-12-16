@@ -13,24 +13,24 @@ import { resolveVariant } from "../../utils/resolve-variant";
 export const KUMO_TEXT_VARIANTS = {
   variant: {
     heading: {
-      classes: "text-lg font-semibold",
+      classes: "text-lg font-(weight:--font-weight-kumo-heading)",
       description: "Heading text (16px by default, 20px at large size)",
     },
     /** @deprecated Use `heading` and set `size` and `as` explicitly. */
     heading1: {
-      classes: "text-3xl font-semibold",
+      classes: "text-3xl font-(weight:--font-weight-kumo-heading)",
       description:
         "Deprecated large heading for page titles; use heading instead",
     },
     /** @deprecated Use `heading` and set `size` and `as` explicitly. */
     heading2: {
-      classes: "text-2xl font-semibold",
+      classes: "text-2xl font-(weight:--font-weight-kumo-heading)",
       description:
         "Deprecated medium heading for section titles; use heading instead",
     },
     /** @deprecated Use `heading` and set `size` and `as` explicitly. */
     heading3: {
-      classes: "text-lg font-semibold",
+      classes: "text-lg font-(weight:--font-weight-kumo-heading)",
       description:
         "Deprecated small heading for subsections; use heading instead",
     },
@@ -383,7 +383,7 @@ function _Text<Variant extends TextVariant = "body">(
           KUMO_TEXT_DEFAULT_VARIANTS.variant,
         ).classes,
         resolveTextSizeClasses(variant, size),
-        isCopy && bold ? "font-medium" : "",
+        isCopy && bold ? "font-(weight:--font-weight-kumo-emphasis)" : "",
         truncate && "min-w-0 truncate",
         DANGEROUS_className,
       )}

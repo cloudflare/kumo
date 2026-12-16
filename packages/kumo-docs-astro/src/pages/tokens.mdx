@@ -1,0 +1,294 @@
+---
+layout: ~/layouts/MdxDocLayout.astro
+title: "Tokens"
+description: "Formalized design tokens for control sizes, border radius, focus rings, motion, shadows, font weights, and local stacking. Generated from Kumo's theme config into Tailwind v4 @theme variables."
+---
+
+## Usage
+
+All tokens are defined in `packages/kumo/scripts/theme-generator/config.ts` and generated into `theme-kumo.css` as Tailwind v4 `@theme` CSS custom properties — the same pipeline that generates [Colors](/colors).
+
+When composing classes with `cn()` (which uses `tailwind-merge`), prefer Tailwind v4's `(--var)` syntax (for example `h-(--spacing-kumo-control-base)`, `rounded-(--radius-kumo-control)`, `shadow-(--shadow-kumo-control)`) so overrides like `h-auto`, `rounded-full`, or `shadow-none` merge cleanly. Direct Tailwind theme utilities (`h-kumo-control-base`, `rounded-kumo-control`, `shadow-kumo-control`, `font-kumo-emphasis`, `ease-kumo-drawer`) and raw CSS `var(--...)` references also work everywhere.
+
+```tsx
+<button className="h-(--spacing-kumo-control-base) rounded-(--radius-kumo-control) font-(weight:--font-weight-kumo-emphasis) shadow-(--shadow-kumo-control) focus-visible:ring-(length:--kumo-ring-width-focus) focus-visible:ring-kumo-brand">
+  Save changes
+</button>
+```
+
+## Control Size Scale
+
+Shared height scale for interactive controls (`Button`, `Input`, `Select`, `Combobox`, `Tabs`, `InputGroup`, `TagInput`).
+
+<div style="overflow-x: auto;">
+  <table>
+    <thead>
+      <tr>
+        <th>CSS Variable</th>
+        <th>Tailwind Utility</th>
+        <th>Value</th>
+        <th>Used By</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>--spacing-kumo-control-xs</code></td>
+        <td><code>h-kumo-control-xs</code> / <code>h-(--spacing-kumo-control-xs)</code></td>
+        <td><code>1.25rem</code> (20px)</td>
+        <td>Extra-small controls (<code>size="xs"</code>)</td>
+      </tr>
+      <tr>
+        <td><code>--spacing-kumo-control-sm</code></td>
+        <td><code>h-kumo-control-sm</code> / <code>h-(--spacing-kumo-control-sm)</code></td>
+        <td><code>1.625rem</code> (26px)</td>
+        <td>Small controls (<code>size="sm"</code>), compact <code>Tabs</code></td>
+      </tr>
+      <tr>
+        <td><code>--spacing-kumo-control-base</code></td>
+        <td><code>h-kumo-control-base</code> / <code>h-(--spacing-kumo-control-base)</code></td>
+        <td><code>2.25rem</code> (36px)</td>
+        <td>Default controls (<code>size="base"</code>)</td>
+      </tr>
+      <tr>
+        <td><code>--spacing-kumo-control-lg</code></td>
+        <td><code>h-kumo-control-lg</code> / <code>h-(--spacing-kumo-control-lg)</code></td>
+        <td><code>2.5rem</code> (40px)</td>
+        <td>Large controls (<code>size="lg"</code>)</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+## Border Radius
+
+Corner radii paired with the control scale, cards, and modal surfaces.
+
+<div style="overflow-x: auto;">
+  <table>
+    <thead>
+      <tr>
+        <th>CSS Variable</th>
+        <th>Tailwind Utility</th>
+        <th>Value</th>
+        <th>Used By</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>--radius-kumo-control-xs</code></td>
+        <td><code>rounded-kumo-control-xs</code> / <code>rounded-(--radius-kumo-control-xs)</code></td>
+        <td><code>0.25rem</code> (4px)</td>
+        <td>Extra-small controls (<code>size="xs"</code>)</td>
+      </tr>
+      <tr>
+        <td><code>--radius-kumo-control-sm</code></td>
+        <td><code>rounded-kumo-control-sm</code> / <code>rounded-(--radius-kumo-control-sm)</code></td>
+        <td><code>0.375rem</code> (6px)</td>
+        <td>Small controls (<code>size="sm"</code>)</td>
+      </tr>
+      <tr>
+        <td><code>--radius-kumo-control</code></td>
+        <td><code>rounded-kumo-control</code> / <code>rounded-(--radius-kumo-control)</code></td>
+        <td><code>0.5rem</code> (8px)</td>
+        <td>Default and large controls, toolbars, segmented controls</td>
+      </tr>
+      <tr>
+        <td><code>--radius-kumo-card</code></td>
+        <td><code>rounded-kumo-card</code> / <code>rounded-(--radius-kumo-card)</code></td>
+        <td><code>0.5rem</code> (8px)</td>
+        <td><code>LayerCard</code>, popovers, dropdowns, floating sidebars</td>
+      </tr>
+      <tr>
+        <td><code>--radius-kumo-dialog</code></td>
+        <td><code>rounded-kumo-dialog</code> / <code>rounded-(--radius-kumo-dialog)</code></td>
+        <td><code>0.75rem</code> (12px)</td>
+        <td><code>Dialog</code>, <code>LayerDialog</code>, <code>Toasty</code></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+## Focus & Border Ring Widths
+
+Pair with semantic ring color tokens (`ring-kumo-brand`, `ring-kumo-focus/50`, `ring-kumo-danger/50`). Use Tailwind v4's `ring-(length:--var)` syntax so Tailwind emits ring width rather than ring color.
+
+<div style="overflow-x: auto;">
+  <table>
+    <thead>
+      <tr>
+        <th>CSS Variable</th>
+        <th>Tailwind Utility</th>
+        <th>Value</th>
+        <th>Used By</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>--kumo-ring-width-focus</code></td>
+        <td><code>focus-visible:ring-(length:--kumo-ring-width-focus)</code></td>
+        <td><code>2px</code></td>
+        <td>Keyboard focus ring on buttons, tabs, checkboxes, radios, switches, menus</td>
+      </tr>
+      <tr>
+        <td><code>--kumo-ring-width-input</code></td>
+        <td><code>focus:ring-(length:--kumo-ring-width-input)</code></td>
+        <td><code>1.5px</code></td>
+        <td>Form input focus ring (<code>Input</code>, <code>InputGroup</code>, <code>Select</code>, <code>Combobox</code>)</td>
+      </tr>
+      <tr>
+        <td><code>--kumo-ring-width-hairline</code></td>
+        <td><code>ring-(length:--kumo-ring-width-hairline)</code></td>
+        <td><code>0.3px</code></td>
+        <td>Hairline toast variant ring (<code>Toasty</code>)</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+## Motion
+
+Transition durations and easing curves used across overlays, drawers, and interactive controls. Always pair transitions with `motion-reduce:transition-none` where motion isn't purely opacity.
+
+<div style="overflow-x: auto;">
+  <table>
+    <thead>
+      <tr>
+        <th>CSS Variable</th>
+        <th>Tailwind Utility</th>
+        <th>Value</th>
+        <th>Used By</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>--kumo-duration-fast</code></td>
+        <td><code>duration-(--kumo-duration-fast)</code></td>
+        <td><code>150ms</code></td>
+        <td>Popovers, tooltips, dialogs, dropdowns, switches, command palette</td>
+      </tr>
+      <tr>
+        <td><code>--kumo-duration-base</code></td>
+        <td><code>duration-(--kumo-duration-base)</code></td>
+        <td><code>200ms</code></td>
+        <td>Tabs indicator, desktop <code>LayerDialog</code>, clipboard feedback, sidebar chevrons</td>
+      </tr>
+      <tr>
+        <td><code>--kumo-duration-drawer</code></td>
+        <td><code>duration-(--kumo-duration-drawer)</code></td>
+        <td><code>450ms</code></td>
+        <td>Mobile sheet / drawer slide in <code>LayerDialog</code></td>
+      </tr>
+      <tr>
+        <td><code>--ease-kumo-drawer</code></td>
+        <td><code>ease-kumo-drawer</code> / <code>ease-(--ease-kumo-drawer)</code></td>
+        <td><code>cubic-bezier(0.32, 0.72, 0, 1)</code></td>
+        <td>Mobile sheet / drawer deceleration curve</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+## Shadows
+
+Elevation steps for controls, active indicators, popovers, and overlays. Pair shadows with `ring ring-kumo-line` (or `outline outline-kumo-line` for popovers/tooltips) rather than `border`.
+
+<div style="overflow-x: auto;">
+  <table>
+    <thead>
+      <tr>
+        <th>CSS Variable</th>
+        <th>Tailwind Utility</th>
+        <th>Value</th>
+        <th>Used By</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>--shadow-kumo-control</code></td>
+        <td><code>shadow-kumo-control</code> / <code>shadow-(--shadow-kumo-control)</code></td>
+        <td><code>0 1px 2px 0 rgb(0 0 0 / 0.05)</code></td>
+        <td><code>Button</code>, <code>LayerCard</code>, <code>Toolbar</code>, <code>MenuBar</code>, segmented <code>Radio</code></td>
+      </tr>
+      <tr>
+        <td><code>--shadow-kumo-elevated</code></td>
+        <td><code>shadow-kumo-elevated</code> / <code>shadow-(--shadow-kumo-elevated)</code></td>
+        <td><code>0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)</code></td>
+        <td>Active segmented <code>Tabs</code> indicator, <code>Slider</code>, <code>Flow</code> nodes</td>
+      </tr>
+      <tr>
+        <td><code>--shadow-kumo-popover</code></td>
+        <td><code>shadow-kumo-popover</code> / <code>shadow-(--shadow-kumo-popover)</code></td>
+        <td><code>0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)</code></td>
+        <td><code>Popover</code>, <code>Tooltip</code>, chart tooltips</td>
+      </tr>
+      <tr>
+        <td><code>--shadow-kumo-overlay</code></td>
+        <td><code>shadow-kumo-overlay</code> / <code>shadow-(--shadow-kumo-overlay)</code></td>
+        <td><code>0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)</code></td>
+        <td><code>DropdownMenu</code>, <code>Select</code>, <code>Combobox</code>, <code>Autocomplete</code>, <code>Toasty</code>, floating <code>Sidebar</code></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+## Font Weights
+
+Kumo avoids `font-bold` (700) in favor of two semantic weights.
+
+<div style="overflow-x: auto;">
+  <table>
+    <thead>
+      <tr>
+        <th>CSS Variable</th>
+        <th>Tailwind Utility</th>
+        <th>Value</th>
+        <th>Used By</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>--font-weight-kumo-emphasis</code></td>
+        <td><code>font-kumo-emphasis</code> / <code>font-(weight:--font-weight-kumo-emphasis)</code></td>
+        <td><code>500</code></td>
+        <td>Buttons, labels, bold inline copy, active tabs</td>
+      </tr>
+      <tr>
+        <td><code>--font-weight-kumo-heading</code></td>
+        <td><code>font-kumo-heading</code> / <code>font-(weight:--font-weight-kumo-heading)</code></td>
+        <td><code>600</code></td>
+        <td>Headings (<code>Text variant="heading"</code>), table headers, calendar today indicator</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+## Local Stacking
+
+Small z-index layers intended strictly for elements inside an `isolate` stacking context (never to compete with portaled popups).
+
+<div style="overflow-x: auto;">
+  <table>
+    <thead>
+      <tr>
+        <th>CSS Variable</th>
+        <th>Tailwind Utility</th>
+        <th>Value</th>
+        <th>Used By</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>--kumo-z-sticky</code></td>
+        <td><code>z-(--kumo-z-sticky)</code></td>
+        <td><code>1</code></td>
+        <td>Sticky table body cells, active tab indicator, hovered input-group siblings, date-picker nav</td>
+      </tr>
+      <tr>
+        <td><code>--kumo-z-raised</code></td>
+        <td><code>z-(--kumo-z-raised)</code></td>
+        <td><code>2</code></td>
+        <td>Sticky table headers above sticky cells, focused siblings in <code>InputGroup</code> / <code>Toolbar</code>, active <code>MenuBar</code> option</td>
+      </tr>
+    </tbody>
+  </table>
+</div>

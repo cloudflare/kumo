@@ -1281,7 +1281,9 @@ describe("InputGroup", () => {
       ) as HTMLElement;
       expect(group.className).toContain("overflow-hidden");
       expect(group.className).toContain("focus-within:ring-kumo-focus/50");
-      expect(group.className).toContain("focus-within:ring-[1.5px]");
+      expect(group.className).toContain(
+        "focus-within:ring-(length:--kumo-ring-width-input)",
+      );
       expect(group.className).not.toContain("overflow-visible");
     });
 

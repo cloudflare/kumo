@@ -407,7 +407,9 @@ describe("Combobox", () => {
       const input = screen.getByRole("combobox", { name: "Fruits" });
 
       expect(container.className).toContain("focus-within:ring-kumo-focus/50");
-      expect(container.className).toContain("focus-within:ring-[1.5px]");
+      expect(container.className).toContain(
+        "focus-within:ring-(length:--kumo-ring-width-input)",
+      );
       expect(input.className).toContain("outline-none");
 
       rerender(

@@ -291,6 +291,65 @@
   --text-lg--line-height: 1.5;
 }
 
+@theme {
+  /* Control size scale */
+  --spacing-kumo-control-xs: 1.25rem;
+  --spacing-kumo-control-sm: 1.625rem;
+  --spacing-kumo-control-base: 2.25rem;
+  --spacing-kumo-control-lg: 2.5rem;
+}
+
+@theme {
+  /* Border radius */
+  --radius-kumo-control-xs: 0.25rem;
+  --radius-kumo-control-sm: 0.375rem;
+  --radius-kumo-control: 0.5rem;
+  --radius-kumo-card: 0.5rem;
+  --radius-kumo-dialog: 0.75rem;
+}
+
+@theme {
+  /* Elevation / shadows */
+  --shadow-kumo-control: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-kumo-elevated:
+    0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --shadow-kumo-popover:
+    0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-kumo-overlay:
+    0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+}
+
+@theme {
+  /* Font weights */
+  --font-weight-kumo-emphasis: 500;
+  --font-weight-kumo-heading: 600;
+}
+
+@theme {
+  /* Easing curves */
+  --ease-kumo-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@theme {
+  /* Transition durations */
+  --kumo-duration-fast: 150ms;
+  --kumo-duration-base: 200ms;
+  --kumo-duration-drawer: 450ms;
+}
+
+@theme {
+  /* Focus and border ring widths */
+  --kumo-ring-width-focus: 2px;
+  --kumo-ring-width-input: 1.5px;
+  --kumo-ring-width-hairline: 0.3px;
+}
+
+@theme {
+  /* Local stacking layers (inside isolate contexts) */
+  --kumo-z-sticky: 1;
+  --kumo-z-raised: 2;
+}
+
 @layer base {
   :root,
   [data-theme="kumo"] {

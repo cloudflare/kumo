@@ -175,15 +175,15 @@ function Dialog({
     >
       <DialogBase.Portal container={container}>
         <DialogBase.Backdrop
-          className="fixed inset-0 bg-kumo-overlay opacity-80 transition-all duration-150 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0"
+          className="fixed inset-0 bg-kumo-overlay opacity-80 transition-all duration-(--kumo-duration-fast) data-[ending-style]:opacity-0 data-[starting-style]:opacity-0"
           onClick={handleBackdropClick}
         />
         <LayerCard
           render={<DialogBase.Popup finalFocus={finalFocus} />}
           className={cn(
             "fixed top-[10vh] left-1/2 w-full max-w-2xl -translate-x-1/2",
-            "overflow-hidden rounded-lg",
-            "duration-150 data-[ending-style]:scale-90 data-[ending-style]:opacity-0 data-[starting-style]:scale-90 data-[starting-style]:opacity-0",
+            "overflow-hidden rounded-(--radius-kumo-card)",
+            "duration-(--kumo-duration-fast) data-[ending-style]:scale-90 data-[ending-style]:opacity-0 data-[starting-style]:scale-90 data-[starting-style]:opacity-0",
           )}
           style={
             {

@@ -330,8 +330,8 @@ const SwitchBase = forwardRef<HTMLButtonElement, SwitchProps>(
 
           const trackClassName = cn(
             "relative inline-flex cursor-pointer items-center border-none p-0 ring",
-            "focus:outline-hidden focus-visible:ring-2 focus-visible:ring-kumo-brand",
-            "transition-colors duration-150 ease-out motion-reduce:transition-none",
+            "focus:outline-hidden focus-visible:ring-(length:--kumo-ring-width-focus) focus-visible:ring-kumo-brand",
+            "transition-colors duration-(--kumo-duration-fast) ease-out motion-reduce:transition-none",
             "disabled:cursor-not-allowed disabled:opacity-50",
             s.track,
             squircleRadius,
@@ -345,7 +345,7 @@ const SwitchBase = forwardRef<HTMLButtonElement, SwitchProps>(
             s.thumb,
             squircleRadius,
             thumbColors,
-            "transition-all duration-150 ease-out motion-reduce:transition-none",
+            "transition-all duration-(--kumo-duration-fast) ease-out motion-reduce:transition-none",
             state.checked ? s.slide : "left-0",
           );
 
@@ -491,8 +491,8 @@ const SwitchItem = forwardRef<HTMLButtonElement, SwitchItemProps>(
 
             const trackClassName = cn(
               "relative inline-flex cursor-pointer items-center border-none p-0 ring",
-              "focus:ring-kumo-focus/50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-kumo-brand",
-              "transition-colors duration-150 ease-out motion-reduce:transition-none",
+              "focus:ring-kumo-focus/50 focus:outline-hidden focus-visible:ring-(length:--kumo-ring-width-focus) focus-visible:ring-kumo-brand",
+              "transition-colors duration-(--kumo-duration-fast) ease-out motion-reduce:transition-none",
               "disabled:cursor-not-allowed disabled:opacity-50",
               s.track,
               squircleRadius,
@@ -505,7 +505,7 @@ const SwitchItem = forwardRef<HTMLButtonElement, SwitchItemProps>(
               s.thumb,
               squircleRadius,
               thumbColors,
-              "transition-all duration-150 ease-out motion-reduce:transition-none",
+              "transition-all duration-(--kumo-duration-fast) ease-out motion-reduce:transition-none",
               state.checked ? s.slide : "left-0",
             );
 
