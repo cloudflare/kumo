@@ -238,6 +238,26 @@ export const ADDITIONAL_COMPONENT_PROPS: Record<
   string,
   Record<string, PropSchema>
 > = {
+  FileTree: {
+    onSelect: {
+      type: "(path: string) => void",
+      optional: true,
+      description:
+        "Called when a file is activated. Moving focus alone leaves the selection unchanged.",
+    },
+    onExpandedChange: {
+      type: "(paths: readonly string[]) => void",
+      optional: true,
+      description:
+        "Reports visible expanded folders, including ancestors opened by reveal().",
+    },
+    "aria-label": {
+      type: "string",
+      optional: true,
+      default: "Files",
+      description: "Accessible name of the tree.",
+    },
+  },
   InlineCopyText: {
     children: {
       type: "ReactNode",
@@ -655,6 +675,12 @@ export const PROP_TYPE_OVERRIDES: Record<string, Record<string, string>> = {
   Combobox: {
     items: "T[]",
     value: "T | T[]",
+  },
+  FileTree: {
+    paths: "readonly string[] | FileTreeIndex",
+    getHref: "(path: string) => string | undefined",
+    renderIcon: "(item: FileTreeItem) => ReactNode",
+    renderLabel: "(item: FileTreeItem) => ReactNode",
   },
   Select: {
     value: "T",

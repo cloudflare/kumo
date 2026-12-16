@@ -72,6 +72,7 @@ export const CATEGORY_MAP: Record<string, string> = {
   // Navigation
   "command-palette": "Navigation",
   link: "Navigation",
+  "file-tree": "Navigation",
   menubar: "Navigation",
   pagination: "Navigation",
   sidebar: "Navigation",

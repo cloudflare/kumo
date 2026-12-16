@@ -13,6 +13,7 @@ import {
   DatePicker,
   Dialog,
   DropdownMenu,
+  FileTree,
   Flow,
   Grid,
   GridItem,
@@ -74,6 +75,7 @@ const componentRoutes: Record<string, string> = {
   dialog: "/components/dialog",
   dropdown: "/components/dropdown",
   empty: "/components/empty",
+  "file-tree": "/components/file-tree",
   flow: "/components/flow",
   grid: "/components/grid",
   input: "/components/input",
@@ -602,6 +604,17 @@ export function HomeGrid() {
       name: "CommandPalette",
       id: "command-palette",
       Component: <CommandPaletteBasicDemo />,
+    },
+    {
+      name: "File Tree",
+      id: "file-tree",
+      Component: (
+        <FileTree
+          className="h-28 w-48"
+          paths={["src/index.ts", "README.md"]}
+          defaultExpandAll
+        />
+      ),
     },
     {
       name: "Flow",

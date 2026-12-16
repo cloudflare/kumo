@@ -78,7 +78,11 @@ function generateComponentPropsSchema(
       ?.replace(/\n+/g, " ")
       .trim();
     const comment = sanitizedDescription ? ` // ${sanitizedDescription}` : "";
-    return `  ${propName}: ${zodType},${comment}`;
+    // Public props such as "aria-label" are valid JSX but need quoted keys.
+    const key = /^[a-zA-Z_$][\w$]*$/.test(propName)
+      ? propName
+      : JSON.stringify(propName);
+    return `  ${key}: ${zodType},${comment}`;
   });
 
   return `export const ${componentName}PropsSchema = z.object({

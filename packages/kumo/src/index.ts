@@ -379,6 +379,14 @@ export {
   type KumoSliderSize,
   type KumoSliderVariantsProps,
 } from "./components/slider";
+export {
+  FileTree,
+  indexFileTree,
+  type FileTreeProps,
+  type FileTreeHandle,
+  type FileTreeIndex,
+  type FileTreeItem,
+} from "./components/file-tree";
 // PLOP_INJECT_EXPORT
 
 // Utils
