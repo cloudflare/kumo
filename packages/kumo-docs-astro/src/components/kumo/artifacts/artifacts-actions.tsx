@@ -715,7 +715,7 @@ function ClonePanel({
   const [minting, setMinting] = useState(false);
   const [tokenError, setTokenError] = useState<string>();
   const [copiedText, setCopiedText] = useState<string>();
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
 
   const remote = httpsRemote(repo.remote);

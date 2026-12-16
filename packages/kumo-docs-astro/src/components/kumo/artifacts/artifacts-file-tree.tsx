@@ -12,7 +12,6 @@ import {
   useState,
   useCallback,
   useLayoutEffect,
-  type RefObject,
 } from "react";
 import { FileTree, indexFileTree, type FileTreeHandle } from "./file-tree";
 import {
@@ -501,7 +500,7 @@ function FileSheetBody({
   const { location, labels } = useArtifactsView();
   const [query, setQuery] = useState("");
   const searching = query.trim() !== "";
-  const rows = useRef<HTMLDivElement>(null);
+  const rows = useRef<HTMLDivElement | null>(null);
   if (!location) return null;
 
   return (
@@ -550,7 +549,7 @@ function FileSheetRows({
   current: string | undefined;
   query: string;
   searching: boolean;
-  rows: RefObject<HTMLDivElement | null>;
+  rows: { current: HTMLDivElement | null };
   onPick: () => void;
 }) {
   const { location, labels, recentFiles } = useArtifactsView();
@@ -637,7 +636,12 @@ function FileSheetRows({
     <>
       {!searching && pending && <SheetPath base={base} go={go} />}
       {pending ?? (
-        <div ref={rows} data-artifacts-rows="">
+        <div
+          ref={(node) => {
+            rows.current = node;
+          }}
+          data-artifacts-rows=""
+        >
           {searching ? (
             <>
               <ArtifactsMatches

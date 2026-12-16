@@ -233,7 +233,7 @@ export function ArtifactsFileLabel({
 export function useCopyText(text: string) {
   const labels = useLabels();
   const [result, setResult] = useState<"copied" | "manual">();
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => () => clearTimeout(timer.current), []);
 
