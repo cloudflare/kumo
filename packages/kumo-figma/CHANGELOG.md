@@ -1,5 +1,13 @@
 # @cloudflare/figma-plugin
 
+## 0.3.62
+
+### Patch Changes
+
+- Updated dependencies [855030e]
+- Updated dependencies [90786cd]
+  - @cloudflare/kumo@2.22.0
+
 ## 0.3.61
 
 ### Patch Changes
