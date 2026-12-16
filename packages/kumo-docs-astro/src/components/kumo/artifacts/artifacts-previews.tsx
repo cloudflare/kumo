@@ -336,7 +336,7 @@ function renderInline(
 ): ReactNode[] {
   const out: ReactNode[] = [];
   const pattern =
-    /(`[^`]+`)|(!?\[[^\]]*\]\([^)\s]+(?:\s+"[^"]*")?\))|(\*\*[^*]+\*\*|(?<!\w)__[^_]+__(?!\w))|(\*[^*\s][^*]*\*|(?<!\w)_[^_\s][^_]*_(?!\w))/g;
+    /(`[^`\n]{1,500}`)|(!?\[[^\][\n]{0,500}\]\([^)\s\n]{1,2000}(?:\s+"[^"\n]{0,500}")?\))|(\*\*[^*\n]{1,500}\*\*|(?<!\w)__[^_\n]{1,500}__(?!\w))|(\*[^*\s\n][^*\n]{0,500}\*|(?<!\w)_[^_\s\n][^_\n]{0,500}_(?!\w))/g;
   let last = 0;
   let match: RegExpExecArray | null;
   let index = 0;
@@ -355,7 +355,7 @@ function renderInline(
       );
     } else if (match[2]) {
       const image = token.startsWith("!");
-      const [, label, href] = /^!?\[([^\]]*)\]\(([^)\s]+)/.exec(token) ?? [];
+      const [, label, href] = /^!?\[([^\][\n]*)\]\(([^)\s]+)/.exec(token) ?? [];
       const content = image
         ? label || imageLabel
         : renderInline(label ?? "", link, key, imageLabel);

@@ -5103,6 +5103,22 @@ describe("Clanky review regressions", () => {
     ).toEqual(["bold"]);
   });
 
+  it("renders 100 KB of unclosed Markdown brackets in linear time while keeping links and images working", async () => {
+    const payload = `${"[".repeat(100_000)} [docs](https://example.com/docs) ![diagram](https://example.com/a.png)\n`;
+    const start = performance.now();
+    await openFile("brackets.md", payload);
+    const elapsed = performance.now() - start;
+    // Direct inline parsing stays well under 50ms; allow generous React render headroom while catching O(n^2).
+    const view = document.querySelector('[data-artifacts-part="file-view"]')!;
+    expect(
+      view.querySelector('a[href="https://example.com/docs"]')?.textContent,
+    ).toBe("docs");
+    expect(
+      view.querySelector('a[href="https://example.com/a.png"]')?.textContent,
+    ).toBe("diagram");
+    expect(elapsed).toBeLessThan(1000);
+  });
+
   it("skips full parseUnifiedPatch before the size gate for oversized or non-patch .diff files", async () => {
     const parseSpy = vi.spyOn(artifactsDiff, "parseUnifiedPatch");
     onTestFinished(() => parseSpy.mockRestore());
