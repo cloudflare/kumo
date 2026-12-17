@@ -66,8 +66,27 @@ import {
       Use <code class="rounded bg-kumo-control px-1 py-0.5 text-xs">Group</code> +
       <code class="rounded bg-kumo-control px-1 py-0.5 text-xs">GroupLabel</code> to organize sections.
     </p>
-    <CodeBlock code={`import { Sidebar } from "@cloudflare/kumo";
+    <p>
+      Mobile drawers start closed. Keep a toggle outside the sidebar so users can open it,
+      as shown in <code class="rounded bg-kumo-control px-1 py-0.5 text-xs">MainContent</code> below.
+    </p>
+    <CodeBlock code={`import { Sidebar, useSidebar } from "@cloudflare/kumo";
 import { HouseIcon, CodeIcon, GearIcon } from "@phosphor-icons/react";
+
+function MainContent({ children }) {
+  const { isMobile, openMobile, toggleSidebar } = useSidebar();
+
+  return (
+    <main className="flex-1">
+      {isMobile && (
+        <button type="button" aria-expanded={openMobile} onClick={toggleSidebar}>
+          {openMobile ? "Close sidebar" : "Open sidebar"}
+        </button>
+      )}
+      {children}
+    </main>
+  );
+}
 
 function AppLayout({ children }) {
   return (
@@ -102,7 +121,7 @@ function AppLayout({ children }) {
           <Sidebar.Trigger />
         </Sidebar.Footer>
       </Sidebar>
-      <div className="flex-1">{children}</div>
+      <MainContent>{children}</MainContent>
     </Sidebar.Provider>
   );
 }`} lang="tsx" />
@@ -394,6 +413,8 @@ scrollToItem("zero-trust", { align: "center", behavior: "smooth" });`}>
   <Sidebar>
     <Sidebar.Content>...</Sidebar.Content>
   </Sidebar>
+  {/* MainContent includes the outside toggle shown in Usage. */}
+  <MainContent>...</MainContent>
 </Sidebar.Provider>`}>
           <SidebarMobileDemo client:load />
         </ComponentExample>
