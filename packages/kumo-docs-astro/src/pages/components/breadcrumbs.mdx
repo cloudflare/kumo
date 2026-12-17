@@ -15,6 +15,8 @@ import {
   BreadcrumbsWithClipboardDemo,
   BreadcrumbsLoadingDemo,
   BreadcrumbsRootDemo,
+  BreadcrumbsCustomSeparatorDemo,
+  BreadcrumbsCustomSeparatorIconDemo,
 } from "~/components/demos/BreadcrumbsDemo";
 
 <ComponentSection>
@@ -64,6 +66,34 @@ import {
 
 <ComponentSection>
 
+### Custom separators
+
+Pass text or an icon as `Breadcrumbs.Separator` children to replace the default chevron. Separators are decorative and hidden from assistive technology.
+
+  <ComponentExample
+    demo="BreadcrumbsCustomSeparatorDemo"
+    vrSection="breadcrumbs-custom-separator"
+    vrTitle="Breadcrumbs custom text separator"
+  >
+    <BreadcrumbsCustomSeparatorDemo client:visible />
+  </ComponentExample>
+
+Custom separators are preserved when the trail collapses on smaller screens. The collapsed trail uses the separators immediately before the remaining parent and current page.
+
+  <ComponentExample
+    demo="BreadcrumbsCustomSeparatorIconDemo"
+    vrSection="breadcrumbs-custom-separator-icon"
+    vrTitle="Breadcrumbs custom icon separator"
+  >
+    <BreadcrumbsCustomSeparatorIconDemo client:visible />
+  </ComponentExample>
+
+Custom icons control their own direction. This example uses `rtl:rotate-180` to mirror its arrow in right-to-left layouts.
+
+</ComponentSection>
+
+<ComponentSection>
+
 ### Root
 
   <ComponentExample demo="BreadcrumbsRootDemo">
@@ -106,7 +136,7 @@ Breadcrumbs renders three strings of its own. Configure their application-wide d
 
 Pass `aria-label` to `Breadcrumbs` when one trail needs a different landmark name; it overrides the provider default.
 
-In a right-to-left layout (`dir="rtl"`), the separators point left, toward the current page, and the trail's end margin moves to the left.
+In a right-to-left layout (`dir="rtl"`), the default chevron separators point left, toward the current page, and the trail's end margin moves to the left. Custom separators keep their supplied orientation unless you apply a directional style.
 
 </ComponentSection>
 
