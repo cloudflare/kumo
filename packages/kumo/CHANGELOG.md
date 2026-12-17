@@ -1,5 +1,19 @@
 # @cloudflare/kumo
 
+## 2.22.0
+
+### Minor Changes
+
+- 855030e: Add the installable `Artifacts` repository browser block (`kumo add Artifacts`) for Cloudflare Artifacts (`@cloudflare/artifacts`).
+
+  - Browse repositories, branches, tags, folders, files, commits, and tokens in a responsive layout with a collapsible block-local `FileTree` sidebar, fuzzy path finder, mobile file picker, and offline or custom file icons.
+  - Built-in previews for Markdown, CSV/TSV tables, JSON, images, PDFs (up to 50 MiB), `.diff`/`.patch`, and syntax-highlighted code in light and dark mode, plus optional create, fork, delete, import, and clone actions.
+  - Zero-dependency diff viewer (`ArtifactsDiff`, `ArtifactsDiffList`, `DiffView`, `renderDiff`) with unified and split layouts, word-level highlights, deferred syntax highlighting, context expansion, jump-to-file sidebar, virtualized rendering for large commits, and a `Compare` tab powered by the optional `commitDiff` and `compare` loaders.
+
+- 90786cd: - Support zero-config, multi-file `kumo add <block>`: installs into `src/components/kumo` when `kumo.json` is absent (existing `kumo.json` still applies), copies all files in multi-file blocks, matches block names case-insensitively, and prints imports relative to `src/App.tsx`.
+  - Improve `LayerDialog` mobile sheets with a touch-sized close button, safe-area padding, and an `85dvh` maximum height cap.
+  - Fix `Tabs` hook ordering when `tabs` changes between empty and non-empty, and scroll clicked tabs horizontally inside the tab list instead of calling `scrollIntoView` on the page.
+
 ## 2.21.0
 
 ### Minor Changes
