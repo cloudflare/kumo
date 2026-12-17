@@ -1,5 +1,6 @@
 import { inputVariants } from "./input";
 import { cn } from "../../utils/cn";
+import { usePreventIOSInputZoom } from "../../utils/use-prevent-ios-input-zoom";
 import {
   useCallback,
   useEffect,
@@ -164,6 +165,8 @@ export const InputArea = React.forwardRef<HTMLTextAreaElement, InputAreaProps>(
       rows,
       ...inputProps
     } = props;
+
+    usePreventIOSInputZoom();
 
     // Deprecation warning for variant="error"
     if (process.env.NODE_ENV !== "production" && variantProp === "error") {

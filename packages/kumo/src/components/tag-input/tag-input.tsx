@@ -16,6 +16,7 @@ import {
   type FieldErrorMatch,
 } from "../field/field";
 import { cn } from "../../utils/cn";
+import { usePreventIOSInputZoom } from "../../utils/use-prevent-ios-input-zoom";
 import { inputVariants, type KumoInputVariant } from "../input/input";
 
 export const KUMO_TAG_INPUT_VARIANTS = {
@@ -120,6 +121,7 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(
     },
     forwardedRef,
   ) => {
+    usePreventIOSInputZoom();
     const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue);
     const [inputValue, setInputValue] = useState("");
     const [message, setMessage] = useState<string>();
