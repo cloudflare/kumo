@@ -15,6 +15,7 @@
     "astro": "astro",
     "typecheck": "astro check",
     "test": "vp test run",
+    "test:a11y": "vp test run --config=vitest.a11y.config.ts",
     "lint": "vp lint src/ && node ../../lint/lint-astro-colors.js src/",
     "lint:oxlint": "vp lint src/",
     "lint:astro": "node ../../lint/lint-astro-colors.js src/"
@@ -46,6 +47,10 @@
     "@types/mdast": "4.0.4",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "~6.0.3",
+    "@vitest/browser-playwright": "catalog:",
+    "axe-core": "^4.14.1",
+    "playwright": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
     "tailwindcss": "^4.3.3",
@@ -54,6 +59,7 @@
     "vite": "catalog:",
     "vite-plus": "catalog:",
     "vitest": "catalog:",
+    "vitest-browser-react": "^2.3.0",
     "wrangler": "catalog:"
   }
 }

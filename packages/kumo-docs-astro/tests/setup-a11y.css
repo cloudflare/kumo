@@ -1,0 +1,10 @@
+@source "../../kumo/src/**/*.{ts,tsx}";
+@source "../src/**/*.{ts,tsx}";
+@import "../../kumo/src/styles/kumo.css";
+@import "tailwindcss";
+
+html,
+body {
+  background-color: var(--color-kumo-canvas);
+  color: var(--text-color-kumo-default);
+}
