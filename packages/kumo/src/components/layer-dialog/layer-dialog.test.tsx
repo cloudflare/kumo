@@ -10,7 +10,7 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
-import { createRef } from "react";
+import { createRef, type ReactNode } from "react";
 import { describe, expect, it, vi } from "vite-plus/test";
 import { KumoPortalProvider } from "../../utils/portal-provider";
 import { KumoLocaleProvider } from "../../utils/locale-provider";
@@ -1022,6 +1022,170 @@ describe("LayerDialog mobile sheet", () => {
     expect(scrollViewport.style.overflow).toBe("scroll");
 
     unmount();
+    restore();
+  });
+});
+
+describe("LayerDialog.Footer (proposal)", () => {
+  function renderFooter(
+    footer: ReactNode,
+    { alert = false, desktop = true } = {},
+  ) {
+    const restore = mockMatchMedia(desktop);
+    const Root = alert ? LayerDialog.Alert : LayerDialog.Root;
+    const result = render(
+      <Root open>
+        <LayerDialog.Content>
+          <LayerDialog.Title>Title</LayerDialog.Title>
+          <LayerDialog.Body>Body</LayerDialog.Body>
+          {footer}
+        </LayerDialog.Content>
+      </Root>,
+    );
+    return { ...result, restore };
+  }
+
+  it("renders a default Close and the action, without the X", () => {
+    const onClick = vi.fn();
+    const { getByRole, restore } = renderFooter(
+      <LayerDialog.Footer action={{ label: "Save", onClick }} />,
+    );
+
+    // getByRole throws on multiple matches, so this also proves the X is gone.
+    expect(getByRole("button", { name: "Close" })).toBeTruthy();
+    fireEvent.click(getByRole("button", { name: "Save" }));
+    expect(onClick).toHaveBeenCalledOnce();
+    restore();
+  });
+
+  it("defaults dismiss to Cancel inside an alert", () => {
+    const { getByRole, restore } = renderFooter(
+      <LayerDialog.Footer
+        action={{ label: "Delete", variant: "destructive" }}
+      />,
+      { alert: true },
+    );
+
+    expect(getByRole("button", { name: "Cancel" })).toBeTruthy();
+    restore();
+  });
+
+  it("keeps the dismiss button ghost when a link is added", () => {
+    const { getByRole, restore } = renderFooter(
+      <LayerDialog.Footer
+        link={{ label: "Learn more", href: "/docs" }}
+        dismiss="Remind me later"
+      />,
+    );
+
+    const link = getByRole("link", { name: "Learn more" });
+    expect(link.getAttribute("href")).toBe("/docs");
+    const dismiss = getByRole("button", { name: "Remind me later" });
+    expect(dismiss.className).not.toContain("--kumo-button-emphasis-bg");
+    // The link comes first in DOM and focus order.
+    expect(
+      link.compareDocumentPosition(dismiss) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    restore();
+  });
+
+  it("renders a primary dismiss only when asked", () => {
+    const { getByRole, restore } = renderFooter(
+      <LayerDialog.Footer dismiss={{ label: "Got it", primary: true }} />,
+    );
+
+    expect(getByRole("button", { name: "Got it" }).className).toContain(
+      "--kumo-button-emphasis-bg",
+    );
+    restore();
+  });
+
+  it("renders a navigating action as a link", () => {
+    const { getByRole, restore } = renderFooter(
+      <LayerDialog.Footer
+        action={{ label: "Go to domains", href: "/domains" }}
+      />,
+      { alert: true },
+    );
+
+    expect(
+      getByRole("link", { name: "Go to domains" }).getAttribute("href"),
+    ).toBe("/domains");
+    restore();
+  });
+
+  it("rejects a footer without an action or dismiss label", () => {
+    const restore = mockMatchMedia(true);
+    expect(() =>
+      render(
+        <LayerDialog.Root open>
+          <LayerDialog.Content>
+            <LayerDialog.Title>Title</LayerDialog.Title>
+            <LayerDialog.Body>Body</LayerDialog.Body>
+            {/* @ts-expect-error: dismiss is required without an action */}
+            <LayerDialog.Footer />
+          </LayerDialog.Content>
+        </LayerDialog.Root>,
+      ),
+    ).toThrow("requires an explicit dismiss label");
+    restore();
+  });
+
+  it("rejects a primary dismiss next to an action", () => {
+    const restore = mockMatchMedia(true);
+    expect(() =>
+      render(
+        <LayerDialog.Root open>
+          <LayerDialog.Content>
+            <LayerDialog.Title>Title</LayerDialog.Title>
+            <LayerDialog.Body>Body</LayerDialog.Body>
+            {/* @ts-expect-error: primary dismiss is only allowed without an action */}
+            <LayerDialog.Footer
+              action={{ label: "Save" }}
+              dismiss={{ label: "Got it", primary: true }}
+            />
+          </LayerDialog.Content>
+        </LayerDialog.Root>,
+      ),
+    ).toThrow("cannot make dismiss primary");
+    restore();
+  });
+
+  it("rejects a link inside an alert", () => {
+    const restore = mockMatchMedia(true);
+    expect(() =>
+      render(
+        <LayerDialog.Alert open>
+          <LayerDialog.Content>
+            <LayerDialog.Title>Title</LayerDialog.Title>
+            <LayerDialog.Body>Body</LayerDialog.Body>
+            <LayerDialog.Footer
+              link={{ label: "Learn more", href: "/docs" }}
+              action={{ label: "Confirm" }}
+            />
+          </LayerDialog.Content>
+        </LayerDialog.Alert>,
+      ),
+    ).toThrow("does not accept a link");
+    restore();
+  });
+
+  it("rejects Footer together with Actions", () => {
+    const restore = mockMatchMedia(true);
+    expect(() =>
+      render(
+        <LayerDialog.Root open>
+          <LayerDialog.Content>
+            <LayerDialog.Title>Title</LayerDialog.Title>
+            <LayerDialog.Body>Body</LayerDialog.Body>
+            <LayerDialog.Actions>
+              <LayerDialog.Action>Save</LayerDialog.Action>
+            </LayerDialog.Actions>
+            <LayerDialog.Footer action={{ label: "Save" }} />
+          </LayerDialog.Content>
+        </LayerDialog.Root>,
+      ),
+    ).toThrow("LayerDialog.Content requires");
     restore();
   });
 });

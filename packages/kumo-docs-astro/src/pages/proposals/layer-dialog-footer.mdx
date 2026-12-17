@@ -1,0 +1,155 @@
+---
+layout: ~/layouts/MdxDocLayout.astro
+title: "Proposal: LayerDialog.Footer"
+description: "A draft API for every LayerDialog footer we need to support. For discussion, not a shipped component."
+sourceFile: "components/layer-dialog"
+---
+
+import ComponentExample from "~/components/docs/ComponentExample.astro";
+import ComponentSection from "~/components/docs/ComponentSection.astro";
+import {
+  ProposalAlertDemo,
+  ProposalAlertNavigateDemo,
+  ProposalBodyActionsDemo,
+  ProposalFormDemo,
+  ProposalInformationalDemo,
+  ProposalOnboardingDemo,
+  ProposalOnboardingWithLinkDemo,
+  ProposalPendingDemo,
+  ProposalSaveDemo,
+  ProposalSaveWithLinkDemo,
+  ProposalSplitActionDemo,
+} from "~/components/demos/proposals/LayerDialogFooterProposal";
+
+<ComponentSection>
+## Why
+
+Several open PRs each add one more kind of LayerDialog footer: a dismiss-only footer, a docs link, a dialog without a body. Instead of adding cases one at a time, this page lists every format we know we need and proposes one API that covers all of them.
+
+The goal stays the same as LayerDialog's original goal: a simple, strict API, so nobody ends up with four buttons of different shapes in a footer.
+</ComponentSection>
+
+<ComponentSection>
+## The idea
+
+**You control behavior. Kumo controls looks.**
+
+- You control: handlers, async and loading state, when the dialog closes, routing, labels, form wiring. All of it is plain React.
+- Kumo controls: where buttons go, their variants, how many there are, spacing, mobile layout.
+
+Every footer uses the same layout:
+
+```
+[ link? ]  ————————————  [ dismiss ] [ action? ]
+```
+
+Each part always looks the same, whatever else is in the footer:
+
+- **`link`**: optional docs link. Always on the left, always styled as a link.
+- **`dismiss`**: always ghost (secondary on mobile). Defaults to "Close", or "Cancel" in an Alert. Can be primary only when there's no action.
+- **`action`**: optional primary or destructive button. Supports `onClick`, `type="submit"`, `form`, `loading`, `menu`, and `href`.
+
+No `Footer` means no footer, and the dialog shows an X instead. That's the only time the X appears.
+
+```tsx
+type LayerDialogFooterProps =
+  // With an action: dismiss defaults to "Close" ("Cancel" in an Alert)
+  | { action: Action; dismiss?: string; link?: Link }
+  // Without an action: you must name the dismiss button
+  | { action?: never; dismiss: string | { label: string; primary: true }; link?: Link };
+```
+
+The type is the list of supported footers. An empty footer, two primary buttons, or an extra button doesn't compile.
+</ComponentSection>
+
+<ComponentSection>
+## Every format
+
+These are the ten formats from the LayerDialog formats doc, plus async work.
+
+### 1. Informational
+
+No footer, so the dialog shows an X.
+
+<ComponentExample demo="ProposalInformationalDemo"><ProposalInformationalDemo client:load /></ComponentExample>
+
+### 2. Save
+
+<ComponentExample demo="ProposalSaveDemo"><ProposalSaveDemo client:load /></ComponentExample>
+
+### 3. Save with a docs link
+
+The link sits on the left. Close stays in the footer next to Save.
+
+<ComponentExample demo="ProposalSaveWithLinkDemo"><ProposalSaveWithLinkDemo client:load /></ComponentExample>
+
+### 4. Form with Cancel
+
+<ComponentExample demo="ProposalFormDemo"><ProposalFormDemo client:load /></ComponentExample>
+
+### 5. Split action
+
+<ComponentExample demo="ProposalSplitActionDemo"><ProposalSplitActionDemo client:load /></ComponentExample>
+
+### 6. Onboarding
+
+Closing is the way forward here, so the dismiss button is explicitly primary.
+
+<ComponentExample demo="ProposalOnboardingDemo"><ProposalOnboardingDemo client:load /></ComponentExample>
+
+### 7. Actions in the body
+
+The real actions are in the body, so the footer only offers a quiet way out.
+
+<ComponentExample demo="ProposalBodyActionsDemo"><ProposalBodyActionsDemo client:load /></ComponentExample>
+
+### 8. Onboarding with a docs link
+
+Same as 6 with a link added. Adding the link doesn't change anything else.
+
+<ComponentExample demo="ProposalOnboardingWithLinkDemo"><ProposalOnboardingWithLinkDemo client:load /></ComponentExample>
+
+### 9. Alert
+
+Alerts require an action and don't allow a link.
+
+<ComponentExample demo="ProposalAlertDemo"><ProposalAlertDemo client:load /></ComponentExample>
+
+### 10. Alert that navigates
+
+<ComponentExample demo="ProposalAlertNavigateDemo"><ProposalAlertNavigateDemo client:load /></ComponentExample>
+
+### Async work
+
+Nothing special: your own state drives `loading` and `dismissDisabled`.
+
+<ComponentExample demo="ProposalPendingDemo"><ProposalPendingDemo client:load /></ComponentExample>
+</ComponentSection>
+
+<ComponentSection>
+## What would change
+
+If we adopted this, it would be a breaking change:
+
+1. `LayerDialog.Actions`, `LayerDialog.Action`, and `dismissLabel` are replaced by `LayerDialog.Footer`. Today's footers map one-to-one, so a codemod can handle most of it.
+2. Close moves from the far left to sit next to the action. This frees the left side for a docs link that can't be mistaken for Close.
+3. Alerts keep their behavior: an action is required, there's no X, and dismiss defaults to "Cancel".
+
+In this draft, `Footer` is added next to `Actions` and nothing is removed, so both can be compared side by side.
+</ComponentSection>
+
+<ComponentSection>
+## Open questions
+
+- **Primary dismiss:** is `dismiss={{ label: "Got it", primary: true }}` the right way to say "closing is the way forward"? The alternative is always ghost, which keeps the API smaller but makes onboarding dialogs look quieter.
+- **Props instead of children:** footer props are less JSX-like than children, but they make invalid footers impossible to write and keep wrappers like a shared docs link from breaking. Is that trade-off worth it?
+- **Close position:** are we OK moving Close to the right everywhere?
+- **Link icon:** arrow on every docs link, or only for external ones?
+
+## Related PRs
+
+- [#1006](https://github.com/cloudflare/kumo/pull/1006): dismiss-only footers and contextual links. This proposal builds on its ideas.
+- [#1046](https://github.com/cloudflare/kumo/pull/1046): Body optional in Alert. Formats 9 and 10 would drop their Body once it lands.
+- [#1045](https://github.com/cloudflare/kumo/pull/1045): empty Body spacing. Independent of this proposal.
+- [#1047](https://github.com/cloudflare/kumo/pull/1047): mobile actions outside the card. `Footer` renders wherever `Actions` renders, so it picks this up automatically.
+</ComponentSection>
