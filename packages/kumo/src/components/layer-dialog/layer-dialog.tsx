@@ -15,7 +15,7 @@ import {
 import { Drawer as DrawerBase } from "@base-ui/react/drawer";
 import { ScrollArea as ScrollAreaBase } from "@base-ui/react/scroll-area";
 import { useMediaQuery } from "@base-ui/react/unstable-use-media-query";
-import { ArrowUpRightIcon, CaretDownIcon, X } from "@phosphor-icons/react";
+import { CaretDownIcon, X } from "@phosphor-icons/react";
 import { Button, LinkButton } from "../button/button";
 import { ButtonGroup } from "../button-group/button-group";
 import { DropdownMenu } from "../dropdown/dropdown";
@@ -88,6 +88,8 @@ interface BodySlots {
   actions: ReactNode;
   showCloseButton: boolean;
   closeLabel: string;
+  /** False when a props-based dialog has a description but no body content. */
+  hasBody: boolean;
 }
 
 const BodySlotsContext = createContext<BodySlots>({
@@ -96,6 +98,7 @@ const BodySlotsContext = createContext<BodySlots>({
   actions: null,
   showCloseButton: false,
   closeLabel: "",
+  hasBody: true,
 });
 
 type RootProps = ComponentPropsWithoutRef<typeof DrawerBase.Root>;
@@ -194,8 +197,7 @@ function LayerDialogTrigger(props: LayerDialogTriggerProps) {
 
 LayerDialogTrigger.displayName = "LayerDialog.Trigger";
 
-export interface LayerDialogContentProps {
-  children: ReactNode;
+interface LayerDialogContentBaseProps {
   /**
    * Container element for the portal. Overrides `KumoPortalProvider` context.
    * @default document.body (or KumoPortalProvider container if set)
@@ -225,14 +227,123 @@ export interface LayerDialogContentProps {
   finalFocus?: PopupProps["finalFocus"];
 }
 
+/* -------------------------------------------------------------------------- */
+/* Proposal: the dialog's shape as Content props                              */
+/* -------------------------------------------------------------------------- */
+
+/** An action that runs a handler or submits a form. */
+export type LayerDialogButtonAction = Omit<
+  LayerDialogActionProps,
+  "children"
+> & {
+  label: string;
+  href?: never;
+};
+
+/** An action that navigates. Rendered as an anchor styled as a button. */
+export interface LayerDialogLinkAction {
+  label: string;
+  href: string;
+  /** Open in a new tab with `rel="noopener noreferrer"`. */
+  external?: boolean;
+  onClick?: MouseEventHandler<HTMLAnchorElement>;
+  /** @default "primary" */
+  variant?: KumoLayerDialogPrimaryVariant;
+  menu?: never;
+  type?: never;
+  form?: never;
+}
+
+/** The primary footer action. Always on the right. */
+export type LayerDialogContentAction =
+  | LayerDialogButtonAction
+  | LayerDialogLinkAction;
+
+/** A contextual docs link. Always link-styled and on the left of the footer. */
+export interface LayerDialogContentLink {
+  label: string;
+  href: string;
+  /** Open in a new tab with `rel="noopener noreferrer"` and an external icon. */
+  external?: boolean;
+  /** Compose a router link, e.g. `render={<RouterLink to="/docs" />}`. */
+  render?: ReactElement;
+  onClick?: MouseEventHandler<HTMLAnchorElement>;
+}
+
+/** A dismiss button that is the dialog's way forward, such as "Got it". */
+export interface LayerDialogPrimaryDismiss {
+  label: string;
+  primary: true;
+}
+
+/**
+ * Every supported footer. The layout is fixed:
+ *
+ *   [ link? ]  ---------------  [ dismiss ] [ action? ]
+ *
+ * Each part looks the same whatever else is present. With none of these
+ * props, the dialog has no footer and shows an X instead.
+ */
+type FooterShape =
+  | {
+      /** The primary action on the right. */
+      action: LayerDialogContentAction;
+      /**
+       * Label of the dismiss button. Always ghost (secondary on mobile).
+       * @default "Close" ("Cancel" inside LayerDialog.Alert)
+       */
+      dismiss?: string;
+      /** Optional docs link on the left. Not allowed in LayerDialog.Alert. */
+      link?: LayerDialogContentLink;
+    }
+  | {
+      action?: never;
+      /**
+       * Without an action, name the dismiss button. Pass
+       * `{ label, primary: true }` when closing is the way forward.
+       */
+      dismiss: string | LayerDialogPrimaryDismiss;
+      link?: LayerDialogContentLink;
+    }
+  | { action?: never; dismiss?: never; link?: never };
+
+/** A dialog needs a description, body content, or both. */
+type BodyShape =
+  | {
+      /** Supporting copy beneath the title. Also the accessible description. */
+      description: string;
+      /** The body. Optional when there is a description. */
+      children?: ReactNode;
+    }
+  | { description?: string; children: ReactNode };
+
+/** Proposal: title, description, and footer as props; children are the body. */
+type PropsShape = {
+  /** The dialog title. Plain text only. */
+  title: string;
+} & BodyShape &
+  FooterShape;
+
+/** Current API: Title, Description, Body, and Actions as slot children. */
+type SlotShape = {
+  children: ReactNode;
+  title?: never;
+  description?: never;
+  action?: never;
+  dismiss?: never;
+  link?: never;
+};
+
+export type LayerDialogContentProps = LayerDialogContentBaseProps &
+  (PropsShape | SlotShape);
+
 type PopupProps = ComponentPropsWithoutRef<typeof DrawerBase.Popup>;
 
 type SlotType =
   | typeof LayerDialogTitle
   | typeof LayerDialogDescription
   | typeof LayerDialogBody
-  | typeof LayerDialogActions
-  | typeof LayerDialogFooter;
+  | typeof LayerDialogActions;
 
 function collectSlot(children: ReactNode[], type: SlotType) {
   const matches = children.filter(
@@ -241,39 +352,82 @@ function collectSlot(children: ReactNode[], type: SlotType) {
   return { element: matches[0], count: matches.length };
 }
 
-function LayerDialogContent({
-  children,
-  closeLabel,
-  container: containerProp,
-  finalFocus,
-  initialFocus,
-  size = KUMO_LAYER_DIALOG_DEFAULT_VARIANTS.size,
-  verticalAlign = KUMO_LAYER_DIALOG_DEFAULT_VARIANTS.verticalAlign,
-}: LayerDialogContentProps) {
-  const { layerDialog } = useKumoLocale();
-  const contextContainer = usePortalContainer();
-  const container = containerProp ?? contextContainer ?? undefined;
-  const isDesktop = useContext(DesktopContext);
-  const dismissDisabled = useContext(DismissDisabledContext);
-  const isAlert = useContext(AlertContext);
+/** Read lazily: LayerDialogActions is declared further down the module. */
+function isSlotType(type: unknown) {
+  return (
+    type === LayerDialogTitle ||
+    type === LayerDialogDescription ||
+    type === LayerDialogBody ||
+    type === LayerDialogActions
+  );
+}
+
+function hasRenderableChildren(children: ReactNode) {
+  return Children.toArray(children).some(
+    (child) => !(typeof child === "string" && child.trim() === ""),
+  );
+}
+
+interface ResolvedSlots {
+  title: ReactNode;
+  description: ReactNode;
+  body: ReactNode;
+  actions: ReactNode;
+  hasBody: boolean;
+}
+
+/** Proposal path: build the slots from Content props. */
+function resolvePropSlots(props: PropsShape, isAlert: boolean): ResolvedSlots {
+  const { title, description, children, action, dismiss, link } = props;
+
+  if (
+    Children.toArray(children).some(
+      (child) => isValidElement(child) && isSlotType(child.type),
+    )
+  ) {
+    throw new Error(
+      "LayerDialog.Content: pass title, description, and the footer as props, or use slot children, not both.",
+    );
+  }
+
+  const hasBody = hasRenderableChildren(children);
+  if (!hasBody && !description) {
+    throw new Error(
+      "LayerDialog.Content needs a description, body content, or both.",
+    );
+  }
+
+  const hasFooter =
+    action !== undefined || dismiss !== undefined || link !== undefined;
+  if (isAlert && !action) {
+    throw new Error("LayerDialog.Alert requires an action.");
+  }
+
+  return {
+    title: <LayerDialogTitle>{title}</LayerDialogTitle>,
+    description: description ? (
+      <LayerDialogDescription>{description}</LayerDialogDescription>
+    ) : null,
+    body: <LayerDialogBody>{children}</LayerDialogBody>,
+    actions: hasFooter ? (
+      <LayerDialogFooter action={action} dismiss={dismiss} link={link} />
+    ) : null,
+    hasBody,
+  };
+}
+
+/** Current path: read Title, Description, Body, and Actions from children. */
+function resolveChildSlots(
+  children: ReactNode,
+  isAlert: boolean,
+): ResolvedSlots {
   const childArray = Children.toArray(children);
   const title = collectSlot(childArray, LayerDialogTitle);
   const description = collectSlot(childArray, LayerDialogDescription);
   const body = collectSlot(childArray, LayerDialogBody);
-  const legacyActions = collectSlot(childArray, LayerDialogActions);
-  const footer = collectSlot(childArray, LayerDialogFooter);
-  const actions = {
-    element: legacyActions.element ?? footer.element,
-    count: legacyActions.count + footer.count,
-  };
+  const actions = collectSlot(childArray, LayerDialogActions);
   const hasInvalidChildren = childArray.some(
-    (child) =>
-      !isValidElement(child) ||
-      (child.type !== LayerDialogTitle &&
-        child.type !== LayerDialogDescription &&
-        child.type !== LayerDialogBody &&
-        child.type !== LayerDialogActions &&
-        child.type !== LayerDialogFooter),
+    (child) => !isValidElement(child) || !isSlotType(child.type),
   );
 
   if (
@@ -286,10 +440,39 @@ function LayerDialogContent({
   ) {
     throw new Error(
       isAlert
-        ? "LayerDialog.Alert requires exactly one direct LayerDialog.Title, LayerDialog.Body, and LayerDialog.Actions (or LayerDialog.Footer), with an optional direct LayerDialog.Description."
-        : "LayerDialog.Content requires exactly one direct LayerDialog.Title and LayerDialog.Body, with an optional direct LayerDialog.Description and an optional LayerDialog.Actions or LayerDialog.Footer.",
+        ? "LayerDialog.Alert requires exactly one direct LayerDialog.Title, LayerDialog.Body, and LayerDialog.Actions, with an optional direct LayerDialog.Description."
+        : "LayerDialog.Content requires exactly one direct LayerDialog.Title and LayerDialog.Body, with an optional direct LayerDialog.Description and LayerDialog.Actions.",
     );
   }
+
+  return {
+    title: title.element,
+    description: description.element ?? null,
+    body: body.element,
+    actions: actions.element ?? null,
+    hasBody: true,
+  };
+}
+
+function LayerDialogContent(props: LayerDialogContentProps) {
+  const {
+    closeLabel,
+    container: containerProp,
+    finalFocus,
+    initialFocus,
+    size = KUMO_LAYER_DIALOG_DEFAULT_VARIANTS.size,
+    verticalAlign = KUMO_LAYER_DIALOG_DEFAULT_VARIANTS.verticalAlign,
+  } = props;
+  const { layerDialog } = useKumoLocale();
+  const contextContainer = usePortalContainer();
+  const container = containerProp ?? contextContainer ?? undefined;
+  const isDesktop = useContext(DesktopContext);
+  const dismissDisabled = useContext(DismissDisabledContext);
+  const isAlert = useContext(AlertContext);
+  const slots =
+    props.title !== undefined
+      ? resolvePropSlots(props, isAlert)
+      : resolveChildSlots(props.children, isAlert);
 
   const sizeConfig = resolveVariant(
     KUMO_LAYER_DIALOG_VARIANTS.size,
@@ -303,11 +486,12 @@ function LayerDialogContent({
   );
 
   const bodySlots: BodySlots = {
-    title: title.element,
-    description: description.element ?? null,
-    actions: actions.element ?? null,
-    showCloseButton: actions.count === 0,
+    title: slots.title,
+    description: slots.description,
+    actions: slots.actions,
+    showCloseButton: slots.actions === null,
     closeLabel: closeLabel ?? layerDialog.close,
+    hasBody: slots.hasBody,
   };
 
   return (
@@ -353,9 +537,9 @@ function LayerDialogContent({
               )}
               <DrawerBase.Content className="flex min-h-0 flex-col overflow-visible">
                 <BodySlotsContext.Provider value={bodySlots}>
-                  {body.element}
+                  {slots.body}
                 </BodySlotsContext.Provider>
-                {isDesktop && actions.element}
+                {isDesktop && slots.actions}
               </DrawerBase.Content>
             </LayerCard>
           </DrawerBase.Popup>
@@ -421,7 +605,7 @@ function LayerDialogBody({ children }: LayerDialogBodyProps) {
   const [condensed, setCondensed] = useState(false);
   const descriptionClipRef = useRef<HTMLDivElement>(null);
   const dismissDisabled = useContext(DismissDisabledContext);
-  const { title, description, actions, showCloseButton, closeLabel } =
+  const { title, description, actions, showCloseButton, closeLabel, hasBody } =
     useContext(BodySlotsContext);
   const isDesktop = useContext(DesktopContext);
 
@@ -456,7 +640,13 @@ function LayerDialogBody({ children }: LayerDialogBodyProps) {
 
   return (
     <LayerCard.Primary className="min-h-0 flex-1 gap-0 p-0">
-      <div className="z-10 flex shrink-0 items-start justify-between gap-4 rounded-t-lg bg-kumo-base px-4 py-4 sm:px-4.5">
+      <div
+        className={cn(
+          "z-10 flex shrink-0 items-start justify-between gap-4 rounded-t-lg bg-kumo-base px-4 py-4 sm:px-4.5",
+          // Description-only dialogs: the header is the whole card.
+          !hasBody && "rounded-b-lg sm:pb-4.5",
+        )}
+      >
         <div className="flex min-w-0 flex-col">
           {title}
           {description && (
@@ -482,35 +672,37 @@ function LayerDialogBody({ children }: LayerDialogBodyProps) {
           <LayerDialogIconClose disabled={dismissDisabled} label={closeLabel} />
         )}
       </div>
-      <ScrollAreaBase.Root className="relative flex min-h-0 flex-1 flex-col">
-        {/* no-scrollbar keeps the native scrollbars of Base UI's
+      {hasBody && (
+        <ScrollAreaBase.Root className="relative flex min-h-0 flex-1 flex-col">
+          {/* no-scrollbar keeps the native scrollbars of Base UI's
             `overflow: scroll` viewport hidden. Base UI hides them only with a
             <style> it adds to <head> once per document, which head-swapping
             client routers and strict CSPs can drop. */}
-        <ScrollAreaBase.Viewport
-          className="no-scrollbar min-h-0 flex-1 overscroll-none"
-          onScroll={handleScroll}
-        >
-          {/* pt-0.5 keeps a first-child control's ring-drawn border and
+          <ScrollAreaBase.Viewport
+            className="no-scrollbar min-h-0 flex-1 overscroll-none"
+            onScroll={handleScroll}
+          >
+            {/* pt-0.5 keeps a first-child control's ring-drawn border and
               1.5px focus ring inside the viewport, which clips its edges. */}
-          {isDesktop ? (
-            <ScrollAreaBase.Content className="px-4.5 pt-0.5 pb-4.5">
-              {content}
-            </ScrollAreaBase.Content>
-          ) : (
-            <ScrollAreaBase.Content className="px-4 pt-0.5 pb-4">
-              {content}
-            </ScrollAreaBase.Content>
-          )}
-        </ScrollAreaBase.Viewport>
-        <ScrollAreaBase.Scrollbar
-          keepMounted
-          orientation="vertical"
-          className="my-1.5 mr-0.5 hidden w-2 p-px opacity-0 transition-opacity data-[has-overflow-y]:block data-[hovering]:opacity-100 data-[scrolling]:opacity-100"
-        >
-          <ScrollAreaBase.Thumb className="w-full rounded-full bg-kumo-contrast opacity-10 transition-opacity hover:opacity-20 active:opacity-30" />
-        </ScrollAreaBase.Scrollbar>
-      </ScrollAreaBase.Root>
+            {isDesktop ? (
+              <ScrollAreaBase.Content className="px-4.5 pt-0.5 pb-4.5">
+                {content}
+              </ScrollAreaBase.Content>
+            ) : (
+              <ScrollAreaBase.Content className="px-4 pt-0.5 pb-4">
+                {content}
+              </ScrollAreaBase.Content>
+            )}
+          </ScrollAreaBase.Viewport>
+          <ScrollAreaBase.Scrollbar
+            keepMounted
+            orientation="vertical"
+            className="my-1.5 mr-0.5 hidden w-2 p-px opacity-0 transition-opacity data-[has-overflow-y]:block data-[hovering]:opacity-100 data-[scrolling]:opacity-100"
+          >
+            <ScrollAreaBase.Thumb className="w-full rounded-full bg-kumo-contrast opacity-10 transition-opacity hover:opacity-20 active:opacity-30" />
+          </ScrollAreaBase.Scrollbar>
+        </ScrollAreaBase.Root>
+      )}
       {!isDesktop && actions && (
         <div className="shrink-0 border-t border-kumo-hairline p-4">
           {actions}
@@ -729,87 +921,11 @@ function LayerDialogDismiss({
   return <DrawerBase.Close render={close} />;
 }
 
-/* -------------------------------------------------------------------------- */
-/* LayerDialog.Footer (proposal)                                               */
-/* -------------------------------------------------------------------------- */
-
-/** A footer action that runs a handler or submits a form. */
-export type LayerDialogFooterButtonAction = Omit<
-  LayerDialogActionProps,
-  "children"
-> & {
-  label: ReactNode;
-  href?: never;
-};
-
-/** A footer action that navigates. Rendered as an anchor styled as a button. */
-export interface LayerDialogFooterLinkAction {
-  label: ReactNode;
-  href: string;
-  /** Open in a new tab with `rel="noopener noreferrer"`. */
-  external?: boolean;
-  onClick?: MouseEventHandler<HTMLAnchorElement>;
-  /** @default "primary" */
-  variant?: KumoLayerDialogPrimaryVariant;
-  menu?: never;
-  type?: never;
-  form?: never;
-}
-
-export type LayerDialogFooterAction =
-  | LayerDialogFooterButtonAction
-  | LayerDialogFooterLinkAction;
-
-/** A contextual docs link. Always link-styled and placed on the left. */
-export interface LayerDialogFooterLink {
-  label: ReactNode;
-  href: string;
-  /** Open in a new tab with `rel="noopener noreferrer"`. */
-  external?: boolean;
-  /** Compose a router link, e.g. `render={<RouterLink to="/docs" />}`. */
-  render?: ReactElement;
-  onClick?: MouseEventHandler<HTMLAnchorElement>;
-}
-
-/** A dismiss button that is the dialog's primary way forward ("Got it"). */
-export interface LayerDialogFooterPrimaryDismiss {
-  label: string;
-  primary: true;
-}
-
-/**
- * Every supported footer, as a type. The layout is fixed:
- *
- *   [ link? ]  ---------------  [ dismiss ] [ action? ]
- *
- * Each part looks the same regardless of what else is present.
- */
-export type LayerDialogFooterProps =
-  | {
-      /** The primary action on the right. */
-      action: LayerDialogFooterAction;
-      /**
-       * Label of the dismiss button, always ghost (secondary on mobile).
-       * @default "Close" ("Cancel" inside LayerDialog.Alert)
-       */
-      dismiss?: string;
-      /** Optional docs link on the left. Not allowed in LayerDialog.Alert. */
-      link?: LayerDialogFooterLink;
-    }
-  | {
-      action?: never;
-      /**
-       * Without an action, name the dismiss button explicitly. Pass
-       * `{ label, primary: true }` when dismissing is the way forward.
-       */
-      dismiss: string | LayerDialogFooterPrimaryDismiss;
-      link?: LayerDialogFooterLink;
-    };
-
+/** Proposal: the footer built from Content props. Internal on purpose. */
 function LayerDialogFooterActionButton({
   action,
 }: {
-  action: LayerDialogFooterAction;
+  action: LayerDialogContentAction;
 }) {
   if (action.href !== undefined) {
     const { label, variant = "primary", ...anchorProps } = action;
@@ -828,7 +944,7 @@ function LayerDialogFooterDocsLink({
   label,
   external,
   ...props
-}: LayerDialogFooterLink) {
+}: LayerDialogContentLink) {
   return (
     <Link
       {...props}
@@ -837,18 +953,20 @@ function LayerDialogFooterDocsLink({
       {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
     >
       {label}
-      <ArrowUpRightIcon aria-hidden size={14} />
+      {external && <Link.ExternalIcon />}
     </Link>
   );
 }
 
-/**
- * Proposal: a typed, single-element footer. Replaces `LayerDialog.Actions`,
- * `LayerDialog.Action`, and `dismissLabel` with one set of props whose type
- * lists every supported footer.
- */
-function LayerDialogFooter(props: LayerDialogFooterProps) {
-  const { action, dismiss, link } = props;
+function LayerDialogFooter({
+  action,
+  dismiss,
+  link,
+}: {
+  action?: LayerDialogContentAction;
+  dismiss?: string | LayerDialogPrimaryDismiss;
+  link?: LayerDialogContentLink;
+}) {
   const dismissDisabled = useContext(DismissDisabledContext);
   const isAlert = useContext(AlertContext);
   const isDesktop = useContext(DesktopContext);
@@ -856,17 +974,17 @@ function LayerDialogFooter(props: LayerDialogFooterProps) {
 
   if (isAlert && (!action || link)) {
     throw new Error(
-      "LayerDialog.Footer inside LayerDialog.Alert requires an action and does not accept a link.",
+      "LayerDialog.Alert requires an action and does not accept a link.",
     );
   }
   if (!action && (dismiss === undefined || dismiss === "")) {
     throw new Error(
-      "LayerDialog.Footer without an action requires an explicit dismiss label.",
+      "LayerDialog.Content without an action requires an explicit dismiss label when it has a footer.",
     );
   }
   if (action && typeof dismiss === "object") {
     throw new Error(
-      "LayerDialog.Footer cannot make dismiss primary when an action is present.",
+      "LayerDialog.Content cannot make dismiss primary when an action is present.",
     );
   }
 
@@ -893,8 +1011,6 @@ function LayerDialogFooter(props: LayerDialogFooterProps) {
   );
 }
 
-LayerDialogFooter.displayName = "LayerDialog.Footer";
-
 const LayerDialog = Object.assign(LayerDialogRoot, {
   Root: LayerDialogRoot,
   Alert: LayerDialogAlert,
@@ -906,7 +1022,6 @@ const LayerDialog = Object.assign(LayerDialogRoot, {
   Separator: LayerDialogSeparator,
   Action: LayerDialogAction,
   Actions: LayerDialogActions,
-  Footer: LayerDialogFooter,
 });
 
 export {
@@ -921,5 +1036,4 @@ export {
   LayerDialogSeparator,
   LayerDialogAction,
   LayerDialogActions,
-  LayerDialogFooter,
 };

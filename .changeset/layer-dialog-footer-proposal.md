@@ -2,4 +2,4 @@
 "@cloudflare/kumo": minor
 ---
 
-Add `LayerDialog.Footer` (proposal, for discussion): a typed footer whose props list every supported LayerDialog footer. Added alongside `LayerDialog.Actions`; nothing is removed.
+LayerDialog proposal (for discussion): `LayerDialog.Content` accepts `title`, `description`, `action`, `dismiss`, and `link` props, with children as the body. The body is optional when there is a description. The current slot API keeps working.
