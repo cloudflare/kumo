@@ -3787,8 +3787,9 @@ describe("Artifacts", () => {
       );
       fireEvent.click(screen.getByText("Revoke token"));
       await waitFor(() =>
-        expect(screen.getAllByText("Revoke")).toHaveLength(1),
+        expect(screen.queryByText("Revoke token")).toBeNull(),
       );
+      expect(screen.getAllByText("Revoke")).toHaveLength(1);
       expect(shownTokenIds()).toEqual([
         "alpha-token",
         "revoked-token",
