@@ -257,6 +257,10 @@ export function Tabs({
             (isSm
               ? "-top-1 -mx-0.5 h-7.5 rounded px-0.5 py-1"
               : "-top-1 -mx-0.5 h-10 rounded-md px-0.5 py-1"),
+          // When the tabs fit, the list's padding reaches past the root; let
+          // clicks there through to neighbouring content. Only while it fits,
+          // so an overflowing list still takes wheel, touch and drag scrolling.
+          isSegmented && !isOverflowing && "pointer-events-none",
           isOverflowing && "cursor-grab active:cursor-grabbing",
           isRtl && "[--scroll-fade-direction:to_left]",
           isUnderline && "gap-4 border-b border-kumo-hairline pb-2",
@@ -277,7 +281,7 @@ export function Tabs({
               scrollTabIntoList(listRef.current, e.currentTarget, isRtl);
             }}
             className={cn(
-              "relative z-2 flex items-center rounded bg-transparent whitespace-nowrap focus:ring-kumo-focus/50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-kumo-brand",
+              "pointer-events-auto relative z-2 flex items-center rounded bg-transparent whitespace-nowrap focus:ring-kumo-focus/50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-kumo-brand",
               // The scrolling list clips external outlines; keep the forced-colors
               // fallback inside the tab, like the segmented variant's focus ring.
               "forced-colors:focus-visible:-outline-offset-2",

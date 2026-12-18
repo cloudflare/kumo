@@ -149,6 +149,11 @@ describe("Tabs", () => {
         .sort();
 
     const fitting = layoutClasses();
+    // The padding reaching past the root lets clicks through while the tabs fit.
+    expect(list.className).toContain("pointer-events-none");
+    expect(screen.getByRole("tab", { name: "Overview" }).className).toContain(
+      "pointer-events-auto",
+    );
     expect(fitting).toEqual(
       expect.arrayContaining(["-top-1", "-mx-0.5", "px-0.5", "py-1", "h-10"]),
     );
@@ -159,6 +164,7 @@ describe("Tabs", () => {
       expect(list.hasAttribute("data-overflowing")).toBe(true),
     );
     expect(layoutClasses()).toEqual(fitting);
+    expect(list.className).not.toContain("pointer-events-none");
 
     setTabListSize(list, { clientWidth: 600, scrollWidth: 600 });
     fireEvent.scroll(list);
