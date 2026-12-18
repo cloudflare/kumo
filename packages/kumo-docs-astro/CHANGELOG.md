@@ -1,5 +1,13 @@
 # @cloudflare/kumo-docs-astro
 
+## 1.5.33
+
+### Patch Changes
+
+- Updated dependencies [7026ae8]
+- Updated dependencies [cc10d37]
+  - @cloudflare/kumo@2.22.1
+
 ## 1.5.32
 
 ### Patch Changes
