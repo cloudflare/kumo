@@ -38,7 +38,7 @@ Everything below works today in this branch. The current API keeps working along
 1. **The body is yours. Everything else is a fixed slot with a plain-text label.** The title, description, and footer buttons take strings. There's no `className` and no custom footer content.
 2. **Each part always looks the same.** Adding a docs link doesn't restyle the dismiss button or move the close button.
 3. **No hidden behavior.** Handlers, loading state, closing, and routing are plain React that you own.
-4. **The types list what's allowed.** An empty footer, two primary buttons, or a link with nothing to close the dialog doesn't compile.
+4. **The types list what's allowed.** An empty footer, two primary buttons, a link with nothing to close the dialog, or an Alert without an action doesn't compile. At runtime, a misuse warns in development and renders a safe fallback in production; it never throws.
 </ComponentSection>
 
 <ComponentSection>
@@ -92,9 +92,12 @@ The dialog's structure is `Content`'s props. Whatever you put inside is the body
 | `title` | `string` | Required. |
 | `description` | `string` | Optional if there's a body. |
 | `children` | anything | The body. Optional if there's a description. |
-| `action` | `{ label, onClick?, type?, form?, loading?, disabled?, variant?, menu?, href?, target?, routerOptions? }` | The primary button. `variant` is `"primary"` (default) or `"destructive"`. `href` makes it a `Button` link, resolved through `LinkProvider`. |
-| `dismiss` | `string` or `{ label, primary: true }` | Defaults to "Close" ("Cancel" in an Alert). Required when there's no action but there is a footer. |
+| `action` | `{ label, onClick?, type?, form?, loading?, disabled?, variant?, menu?, menuLabel? }` or `{ label, href, target?, routerOptions?, onClick?, disabled?, variant? }` | The primary button. Only these props: no `style`, `className` or other button attributes. `variant` is `"primary"` (default) or `"destructive"`. `href` makes it a `Button` link, resolved through `LinkProvider`. |
+| `action.menu` | `{ label, onClick, disabled? }[]` or `{ label, href, target?, routerOptions? }[]`, mixed | Split-button items, as data. Kumo renders them as `DropdownMenu.Item` and `DropdownMenu.LinkItem`. |
+| `dismiss` | `string` or `{ label, onClick?, variant? }` | Defaults to "Close" ("Cancel" in an Alert). Required when there's no action but there is a footer. `onClick` runs before the dialog closes. `variant: "primary"` only without an action. |
 | `link` | `{ label, href, target?, routerOptions? }` | A docs link on the left. Resolves through `LinkProvider` like every Kumo link. |
+
+Inside `LayerDialog.Alert`, use `LayerDialog.AlertContent`. It takes the same props, but its types require `action`, keep `dismiss` ghost, and have no `link`.
 
 Everything else stays as it is today: `size`, `verticalAlign`, `closeLabel`, `initialFocus`, `finalFocus` on `Content`, and `dismissDisabled` on `Root`.
 </ComponentSection>
@@ -106,8 +109,8 @@ Everything else stays as it is today: `size`, `verticalAlign`, `closeLabel`, `in
 2. A dialog needs a `description`, a body, or both.
 3. No `action`, `dismiss`, or `link` means no footer, and the dialog shows an X.
 4. The footer layout is fixed: link on the left, dismiss and action on the right.
-5. Dismiss is ghost (secondary on mobile). It's primary only when you pass `{ label, primary: true }`, and only when there's no action.
-6. `LayerDialog.Alert` requires an action, never shows an X, defaults dismiss to "Cancel", and doesn't allow a link.
+5. Dismiss is ghost (secondary on mobile). It's primary only when you pass `{ label, variant: "primary" }`, and only when there's no action.
+6. `LayerDialog.Alert` takes `LayerDialog.AlertContent`, which requires an action, never shows an X, defaults dismiss to "Cancel", and doesn't allow a link.
 </ComponentSection>
 
 <ComponentSection>
@@ -183,7 +186,11 @@ Your own state drives `loading` and `dismissDisabled`. Nothing happens automatic
 
 | Question | Decision | Why |
 |---|---|---|
-| Can "Got it" be primary? | Yes, with `dismiss={{ label, primary: true }}`, only without an action | Onboarding needs it. It's explicit, and the type stops it from appearing next to an action. |
+| Can "Got it" be primary? | Yes, with `dismiss={{ label, variant: "primary" }}`, only without an action | Onboarding needs it. It's explicit, and the type stops it from appearing next to an action. Same `variant` key as `action`. |
+| Can dismiss run code? | Yes, `dismiss={{ label, onClick }}`, before it closes | "Remind me later" usually records a snooze. |
+| Split-action menu items? | Data: `{ label, onClick }` or `{ label, href }` | The menu is part of the footer, so it follows the plain-text rule. Links resolve through `LinkProvider`. |
+| How are Alert rules enforced? | `LayerDialog.AlertContent` has its own props type | `Content` can't know it's inside an Alert, so only a separate type can make a missing action fail to compile. |
+| Invalid usage at runtime? | Warn in development, render a fallback | A throw inside a dialog only surfaces when a user opens it, and takes down the subtree. |
 | Props or children? | Props for structure, children for the body | One system instead of two, invalid shapes don't compile, and wrapping in your own components can't break it. |
 | Where does Close go? | Always on the right, next to the action | One layout for every dialog, and the left side is only ever a link, so a link can't be mistaken for Close. |
 | Icon on docs links? | Only when it opens in a new tab | Kumo's `Link` adds the icon and announcement itself. With Close no longer on the left, link color is enough otherwise. |
@@ -201,7 +208,8 @@ Your own state drives `loading` and `dismissDisabled`. Nothing happens automatic
 - A link with nothing to close the dialog
 - A link inside an Alert, since a critical decision shouldn't send people away
 - A primary dismiss next to an action, which would mean two primary buttons
-- `className` on any part
+- `className`, `style` or other HTML attributes on any part
+- Custom elements in the split-action menu
 
 If a real need comes up for one of these, it should change this page first.
 </ComponentSection>

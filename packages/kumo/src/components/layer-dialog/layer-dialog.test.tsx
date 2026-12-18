@@ -1069,7 +1069,7 @@ describe("LayerDialog.Content props (proposal)", () => {
   it("allows a description without a body", () => {
     const { getByRole, restore } = renderOpen(
       <LayerDialog.Alert open>
-        <LayerDialog.Content
+        <LayerDialog.AlertContent
           title="Promote build?"
           description="Traffic switches immediately."
           action={{ label: "Promote" }}
@@ -1112,7 +1112,7 @@ describe("LayerDialog.Content props (proposal)", () => {
       <LayerDialog.Root open>
         <LayerDialog.Content
           title="Welcome"
-          dismiss={{ label: "Got it", primary: true }}
+          dismiss={{ label: "Got it", variant: "primary" }}
         >
           Body
         </LayerDialog.Content>
@@ -1125,10 +1125,30 @@ describe("LayerDialog.Content props (proposal)", () => {
     restore();
   });
 
+  it("runs the dismiss handler and closes", () => {
+    const onClick = vi.fn();
+    const onOpenChange = vi.fn();
+    const { getByRole, restore } = renderOpen(
+      <LayerDialog.Root open onOpenChange={onOpenChange}>
+        <LayerDialog.Content
+          title="Secure your account"
+          dismiss={{ label: "Remind me later", onClick }}
+        >
+          Body
+        </LayerDialog.Content>
+      </LayerDialog.Root>,
+    );
+
+    fireEvent.click(getByRole("button", { name: "Remind me later" }));
+    expect(onClick).toHaveBeenCalledOnce();
+    expect(onOpenChange).toHaveBeenCalledWith(false, expect.anything());
+    restore();
+  });
+
   it("renders a navigating action as a link", () => {
     const { getByRole, restore } = renderOpen(
       <LayerDialog.Alert open>
-        <LayerDialog.Content
+        <LayerDialog.AlertContent
           title="Finish setup"
           description="Verify your nameservers."
           action={{ label: "Go to domains", href: "/domains" }}
@@ -1139,6 +1159,35 @@ describe("LayerDialog.Content props (proposal)", () => {
     expect(
       getByRole("link", { name: "Go to domains" }).getAttribute("href"),
     ).toBe("/domains");
+    restore();
+  });
+
+  it("renders data menu items, including links", () => {
+    const onDraft = vi.fn();
+    const { getByRole, restore } = renderOpen(
+      <LayerDialog.Root open>
+        <LayerDialog.Content
+          title="Edit release notes"
+          action={{
+            label: "Publish",
+            menuLabel: "Publish options",
+            menu: [
+              { label: "Save as draft", onClick: onDraft },
+              { label: "Preview", href: "/preview" },
+            ],
+          }}
+        >
+          Body
+        </LayerDialog.Content>
+      </LayerDialog.Root>,
+    );
+
+    fireEvent.click(getByRole("button", { name: "Publish options" }));
+    expect(
+      getByRole("menuitem", { name: "Preview" }).getAttribute("href"),
+    ).toBe("/preview");
+    fireEvent.click(getByRole("menuitem", { name: "Save as draft" }));
+    expect(onDraft).toHaveBeenCalledOnce();
     restore();
   });
 
@@ -1167,96 +1216,157 @@ describe("LayerDialog.Content props (proposal)", () => {
     restore();
   });
 
-  it("rejects a dialog with neither a description nor a body", () => {
-    const restore = mockMatchMedia(true);
-    expect(() =>
-      render(
-        <LayerDialog.Root open>
-          {/* @ts-expect-error: a description or body is required */}
-          <LayerDialog.Content title="Empty" />
-        </LayerDialog.Root>,
-      ),
-    ).toThrow("needs a description, body content, or both");
-    restore();
-  });
+  describe("invalid shapes don't compile, and warn in development", () => {
+    function renderWarning(node: ReactNode) {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+      const { getByRole, queryByRole, restore } = renderOpen(node);
+      const messages = warn.mock.calls.map((call) => String(call[0]));
+      warn.mockRestore();
+      return { getByRole, queryByRole, messages, restore };
+    }
 
-  it("rejects a primary dismiss next to an action", () => {
-    const restore = mockMatchMedia(true);
-    expect(() =>
-      render(
+    it("only takes the action props it lists", () => {
+      const { restore } = renderWarning(
         <LayerDialog.Root open>
-          {/* @ts-expect-error: primary dismiss is only allowed without an action */}
           <LayerDialog.Content
             title="Save"
-            action={{ label: "Save" }}
-            dismiss={{ label: "Got it", primary: true }}
+            action={{
+              label: "Save",
+              // @ts-expect-error: no style, className or other button props
+              style: { color: "red" },
+            }}
           >
             Body
           </LayerDialog.Content>
         </LayerDialog.Root>,
-      ),
-    ).toThrow("cannot make dismiss primary");
-    restore();
-  });
+      );
+      restore();
+    });
 
-  it("rejects a link without an action or dismiss", () => {
-    const restore = mockMatchMedia(true);
-    expect(() =>
-      render(
+    it("takes menu items as data, not elements", () => {
+      const { restore } = renderWarning(
+        <LayerDialog.Root open>
+          <LayerDialog.Content
+            title="Save"
+            action={{
+              label: "Save",
+              // @ts-expect-error: menu items are { label, onClick } or { label, href }
+              menu: [<DropdownMenu.Item key="draft">Draft</DropdownMenu.Item>],
+            }}
+          >
+            Body
+          </LayerDialog.Content>
+        </LayerDialog.Root>,
+      );
+      restore();
+    });
+
+    it("renders a title-only dialog when there's neither description nor body", () => {
+      const { getByRole, messages, restore } = renderWarning(
+        <LayerDialog.Root open>
+          {/* @ts-expect-error: a description or body is required */}
+          <LayerDialog.Content title="Empty" />
+        </LayerDialog.Root>,
+      );
+      expect(getByRole("heading", { name: "Empty" })).toBeTruthy();
+      expect(messages.join("\n")).toContain(
+        "needs a description, body content, or both",
+      );
+      restore();
+    });
+
+    it("renders a ghost dismiss when primary is asked for next to an action", () => {
+      const { getByRole, messages, restore } = renderWarning(
+        <LayerDialog.Root open>
+          {/* @ts-expect-error: dismiss is ghost next to an action */}
+          <LayerDialog.Content
+            title="Save"
+            action={{ label: "Save" }}
+            dismiss={{ label: "Got it", variant: "primary" }}
+          >
+            Body
+          </LayerDialog.Content>
+        </LayerDialog.Root>,
+      );
+      expect(getByRole("button", { name: "Got it" }).className).not.toContain(
+        "--kumo-button-emphasis-bg",
+      );
+      expect(messages.join("\n")).toContain("can't make dismiss primary");
+      restore();
+    });
+
+    it("falls back to Close when a link has nothing to close the dialog", () => {
+      const { getByRole, messages, restore } = renderWarning(
         <LayerDialog.Root open>
           {/* @ts-expect-error: a link needs a dismiss label or an action */}
           <LayerDialog.Content title="Docs" link={{ label: "Docs", href: "/" }}>
             Body
           </LayerDialog.Content>
         </LayerDialog.Root>,
-      ),
-    ).toThrow("requires an explicit dismiss label");
-    restore();
-  });
+      );
+      expect(getByRole("button", { name: "Close" }).textContent).toBe("Close");
+      expect(messages.join("\n")).toContain("needs a dismiss label");
+      restore();
+    });
 
-  it("requires an action inside an alert", () => {
-    const restore = mockMatchMedia(true);
-    expect(() =>
-      render(
+    it("requires an action in AlertContent, and keeps a Cancel when it's missing", () => {
+      const { getByRole, messages, restore } = renderWarning(
         <LayerDialog.Alert open>
-          <LayerDialog.Content
+          {/* @ts-expect-error: AlertContent requires an action */}
+          <LayerDialog.AlertContent
             title="Heads up"
             description="Something happened."
           />
         </LayerDialog.Alert>,
-      ),
-    ).toThrow("LayerDialog.Alert requires an action");
-    restore();
-  });
+      );
+      expect(getByRole("button", { name: "Cancel" })).toBeTruthy();
+      expect(messages.join("\n")).toContain(
+        "LayerDialog.Alert requires an action",
+      );
+      restore();
+    });
 
-  it("rejects a link inside an alert", () => {
-    const restore = mockMatchMedia(true);
-    expect(() =>
-      render(
+    it("rules out a link in AlertContent, and drops one at runtime", () => {
+      const { queryByRole, messages, restore } = renderWarning(
         <LayerDialog.Alert open>
-          <LayerDialog.Content
+          <LayerDialog.AlertContent
             title="Delete Worker"
             description="This cannot be undone."
+            // @ts-expect-error: AlertContent has no docs link
             link={{ label: "Learn more", href: "/docs" }}
             action={{ label: "Delete", variant: "destructive" }}
           />
         </LayerDialog.Alert>,
-      ),
-    ).toThrow("does not accept a link");
-    restore();
-  });
+      );
+      expect(queryByRole("link", { name: "Learn more" })).toBeNull();
+      expect(messages.join("\n")).toContain("does not accept a link");
+      restore();
+    });
 
-  it("rejects mixing props with slot children", () => {
-    const restore = mockMatchMedia(true);
-    expect(() =>
-      render(
+    it("points props-based Content inside an Alert to AlertContent", () => {
+      const { messages, restore } = renderWarning(
+        <LayerDialog.Alert open>
+          <LayerDialog.Content
+            title="Promote build?"
+            description="Traffic switches immediately."
+            action={{ label: "Promote" }}
+          />
+        </LayerDialog.Alert>,
+      );
+      expect(messages.join("\n")).toContain("use LayerDialog.AlertContent");
+      restore();
+    });
+
+    it("warns when props are mixed with slot children", () => {
+      const { messages, restore } = renderWarning(
         <LayerDialog.Root open>
           <LayerDialog.Content title="Mixed">
             <LayerDialog.Body>Body</LayerDialog.Body>
           </LayerDialog.Content>
         </LayerDialog.Root>,
-      ),
-    ).toThrow("not both");
-    restore();
+      );
+      expect(messages.join("\n")).toContain("not both");
+      restore();
+    });
   });
 });

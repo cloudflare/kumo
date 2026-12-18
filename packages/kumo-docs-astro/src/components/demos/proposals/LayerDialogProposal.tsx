@@ -13,13 +13,7 @@ import {
   KeyIcon,
   StackIcon,
 } from "@phosphor-icons/react";
-import {
-  Button,
-  DropdownMenu,
-  Input,
-  LayerDialog,
-  Text,
-} from "@cloudflare/kumo";
+import { Button, Input, LayerDialog, Text } from "@cloudflare/kumo";
 
 function Row({
   icon,
@@ -163,11 +157,7 @@ export function ProposalSplitActionDemo() {
           label: "Save and publish",
           type: "submit",
           form: formId,
-          menu: [
-            <DropdownMenu.Item key="draft" onClick={() => setOpen(false)}>
-              Save as draft
-            </DropdownMenu.Item>,
-          ],
+          menu: [{ label: "Save as draft", onClick: () => setOpen(false) }],
           menuLabel: "Save options",
         }}
       >
@@ -201,7 +191,7 @@ export function ProposalOnboardingDemo() {
       <LayerDialog.Content
         title="Welcome to Workers Analytics"
         description="Monitor request volume, latency, and reliability in real time."
-        dismiss={{ label: "Got it", primary: true }}
+        dismiss={{ label: "Got it", variant: "primary" }}
       >
         <div className="flex flex-col gap-4">
           <Row icon={<ChartLineIcon size={18} />} title="Live traffic">
@@ -227,7 +217,11 @@ export function ProposalBodyActionsDemo() {
         size="lg"
         title="Secure your account with 2FA"
         description="Choose which method you prefer to protect your account."
-        dismiss="Remind me later"
+        dismiss={{
+          label: "Remind me later",
+          // Record the snooze before the dialog closes.
+          onClick: () => console.info("2FA reminder snoozed"),
+        }}
       >
         <div className="rounded-lg border border-kumo-line">
           <MethodRow
@@ -263,7 +257,7 @@ export function ProposalOnboardingWithLinkDemo() {
         title="Welcome to the new DNS experience"
         description="Records are easier to manage."
         link={{ label: "Learn more", href: "#dns" }}
-        dismiss={{ label: "Got it", primary: true }}
+        dismiss={{ label: "Got it", variant: "primary" }}
       >
         <div className="flex flex-col gap-4">
           <Row icon={<GearIcon size={18} />} title="Nameserver settings">
@@ -289,7 +283,7 @@ export function ProposalAlertDemo() {
       <LayerDialog.Trigger
         render={(props) => <Button {...props}>Promote build</Button>}
       />
-      <LayerDialog.Content
+      <LayerDialog.AlertContent
         size="sm"
         title="Promote build to production?"
         description="Traffic switches immediately to build 2026.12.16. You can roll back at any time."
@@ -306,7 +300,7 @@ export function ProposalAlertNavigateDemo() {
       <LayerDialog.Trigger
         render={(props) => <Button {...props}>Finish domain setup</Button>}
       />
-      <LayerDialog.Content
+      <LayerDialog.AlertContent
         size="sm"
         title="Finish domain configuration"
         description="Your domain needs nameserver verification before traffic can route through Cloudflare."
@@ -328,7 +322,7 @@ export function ProposalDestructiveDemo() {
           </Button>
         )}
       />
-      <LayerDialog.Content
+      <LayerDialog.AlertContent
         size="sm"
         title="Delete billing-api?"
         description="This permanently removes the Worker and its routes. This cannot be undone."
