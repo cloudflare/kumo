@@ -137,6 +137,37 @@ describe("Tabs", () => {
     );
   });
 
+  it("keeps the segmented tabs at the same offset inside the list when it starts or stops overflowing", async () => {
+    render(<Tabs selectedValue="overview" tabs={baseTabs} />);
+    const list = screen.getByRole("tablist");
+    // Classes that position the tabs inside the list (the indicator's offsets
+    // are measured against them and aren't re-measured on a class change).
+    const layoutClasses = () =>
+      list.className
+        .split(/\s+/)
+        .filter((c) => /^-?(top|m[xy]?|p[xy]?|h)-/.test(c))
+        .sort();
+
+    const fitting = layoutClasses();
+    expect(fitting).toEqual(
+      expect.arrayContaining(["-top-1", "-mx-0.5", "px-0.5", "py-1", "h-10"]),
+    );
+
+    setTabListSize(list, { clientWidth: 200, scrollWidth: 600 });
+    fireEvent.scroll(list);
+    await waitFor(() =>
+      expect(list.hasAttribute("data-overflowing")).toBe(true),
+    );
+    expect(layoutClasses()).toEqual(fitting);
+
+    setTabListSize(list, { clientWidth: 600, scrollWidth: 600 });
+    fireEvent.scroll(list);
+    await waitFor(() =>
+      expect(list.hasAttribute("data-overflowing")).toBe(false),
+    );
+    expect(layoutClasses()).toEqual(fitting);
+  });
+
   it("transitions cleanly between empty and non-empty tabs without violating rules of hooks", () => {
     const onValueChange = vi.fn();
     const { container, rerender } = render(

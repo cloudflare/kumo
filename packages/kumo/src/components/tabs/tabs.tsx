@@ -248,14 +248,15 @@ export function Tabs({
           isSegmented && !isOverflowing
             ? "overflow-visible"
             : "overflow-x-auto overflow-y-hidden",
+          // Room for the active pill's ring and shadow, so an overflowing list
+          // doesn't clip them. Applied whether or not the list overflows: the
+          // tabs must sit at the same offset inside the list in both states,
+          // because Base UI's indicator doesn't re-measure when only the
+          // list's padding changes (#1055).
           isSegmented &&
-            (isOverflowing
-              ? isSm
-                ? "-top-1 -mx-0.5 h-7.5 rounded px-0.5 py-1"
-                : "-top-1 -mx-0.5 h-10 rounded-md px-0.5 py-1"
-              : isSm
-                ? "h-5.5 rounded"
-                : "h-8 rounded-md"),
+            (isSm
+              ? "-top-1 -mx-0.5 h-7.5 rounded px-0.5 py-1"
+              : "-top-1 -mx-0.5 h-10 rounded-md px-0.5 py-1"),
           isOverflowing && "cursor-grab active:cursor-grabbing",
           isRtl && "[--scroll-fade-direction:to_left]",
           isUnderline && "gap-4 border-b border-kumo-hairline pb-2",
