@@ -328,6 +328,10 @@
       "types": "./dist/primitives/input.d.ts",
       "import": "./dist/primitives/input.js"
     },
+    "./primitives/listbox": {
+      "types": "./dist/primitives/listbox.d.ts",
+      "import": "./dist/primitives/listbox.js"
+    },
     "./primitives/menu": {
       "types": "./dist/primitives/menu.d.ts",
       "import": "./dist/primitives/menu.js"
@@ -351,6 +355,10 @@
     "./primitives/otp-field": {
       "types": "./dist/primitives/otp-field.d.ts",
       "import": "./dist/primitives/otp-field.js"
+    },
+    "./primitives/password-field": {
+      "types": "./dist/primitives/password-field.d.ts",
+      "import": "./dist/primitives/password-field.js"
     },
     "./primitives/popover": {
       "types": "./dist/primitives/popover.d.ts",
@@ -474,7 +482,7 @@
     "test:visual-contracts": "vp test run --config=vitest.visual-contracts.config.ts"
   },
   "dependencies": {
-    "@base-ui/react": "^1.9.0",
+    "@base-ui/react": "^1.10.0",
     "@shikijs/langs": "^4.0.0",
     "@shikijs/themes": "^4.0.0",
     "cn": "0.4.0",
