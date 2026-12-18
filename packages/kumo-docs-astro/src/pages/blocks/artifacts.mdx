@@ -402,7 +402,7 @@ import { forwardRef } from "react";
 import NextLink from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useArtifactsLoaders } from "@cloudflare/artifacts/react";
-import { LinkProvider, type LinkComponentProps } from "@cloudflare/kumo";
+import { LinkProvider, type RouterLinkProps } from "@cloudflare/kumo";
 import {
   Artifacts,
   formatLocation,
@@ -410,9 +410,9 @@ import {
   type ArtifactsLocation,
 } from "@/components/kumo/artifacts/artifacts";
 
-// Kumo's links may have no href; Next's Link needs one.
-const AppLink = forwardRef<HTMLAnchorElement, LinkComponentProps>(
-  ({ href, ...rest }, ref) => <NextLink ref={ref} href={href ?? ""} {...rest} />,
+// Kumo only sends internal links to the router, always with an href.
+const AppLink = forwardRef<HTMLAnchorElement, RouterLinkProps>(
+  ({ href, ...rest }, ref) => <NextLink ref={ref} href={href} {...rest} />,
 );
 AppLink.displayName = "AppLink";
 
@@ -427,7 +427,7 @@ export function RepoBrowser() {
   };
 
   return (
-    <LinkProvider component={AppLink}>
+    <LinkProvider router={AppLink}>
       <Artifacts
         {...loaders}
         location={location}
@@ -453,7 +453,7 @@ export function RepoBrowser() {
 import { forwardRef } from "react";
 import { Link, useSearchParams } from "react-router";
 import { useArtifactsLoaders } from "@cloudflare/artifacts/react";
-import { LinkProvider, type LinkComponentProps } from "@cloudflare/kumo";
+import { LinkProvider, type RouterLinkProps } from "@cloudflare/kumo";
 import {
   Artifacts,
   formatLocation,
@@ -461,8 +461,8 @@ import {
 } from "./components/kumo/artifacts/artifacts";
 
 // Kumo passes `href`; React Router's Link takes `to`.
-const AppLink = forwardRef<HTMLAnchorElement, LinkComponentProps>(
-  ({ href, ...rest }, ref) => <Link ref={ref} to={href ?? ""} {...rest} />,
+const AppLink = forwardRef<HTMLAnchorElement, RouterLinkProps>(
+  ({ href, ...rest }, ref) => <Link ref={ref} to={href} {...rest} />,
 );
 AppLink.displayName = "AppLink";
 
@@ -470,7 +470,7 @@ export function RepoBrowser() {
   const loaders = useArtifactsLoaders();
   const [params, setParams] = useSearchParams();
   return (
-    <LinkProvider component={AppLink}>
+    <LinkProvider router={AppLink}>
       <Artifacts
         {...loaders}
         location={parseLocation(params.toString())}

@@ -10,7 +10,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
-import { cn, useLinkComponent } from "@cloudflare/kumo";
+import { cn, ResolvedLink } from "@cloudflare/kumo";
 import {
   indexFileTree,
   parents,
@@ -164,7 +164,6 @@ export const FileTree = forwardRef<FileTreeHandle, FileTreeProps>(
     },
     ref,
   ) {
-    const Link = useLinkComponent();
     const [ownSelection, setOwnSelection] = useState<string | null>(null);
     const selected = selectedPath === undefined ? ownSelection : selectedPath;
     const target = selected || (directoryPath ? directoryPath + "/" : "");
@@ -475,7 +474,7 @@ export const FileTree = forwardRef<FileTreeHandle, FileTreeProps>(
                   {contents}
                 </button>
               ) : (
-                <Link
+                <ResolvedLink
                   key={path}
                   {...props}
                   href={href}
@@ -494,7 +493,7 @@ export const FileTree = forwardRef<FileTreeHandle, FileTreeProps>(
                   }}
                 >
                   {contents}
-                </Link>
+                </ResolvedLink>
               );
             })}
         </div>

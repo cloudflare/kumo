@@ -9,10 +9,7 @@ import {
 } from "@testing-library/react";
 import { forwardRef, useState } from "react";
 import { describe, expect, it, onTestFinished, vi } from "vite-plus/test";
-import {
-  LinkProvider,
-  type LinkComponentProps,
-} from "../../utils/link-provider";
+import { LinkProvider, type RouterLinkProps } from "../../utils/link-provider";
 import {
   ArtifactsLayout,
   formatLocation,
@@ -1204,7 +1201,7 @@ describe("Artifacts", () => {
   });
 
   it("renders links through LinkProvider with getHref, and leaves modified clicks to the browser", async () => {
-    const AppLink = forwardRef<HTMLAnchorElement, LinkComponentProps>(
+    const AppLink = forwardRef<HTMLAnchorElement, RouterLinkProps>(
       function AppLink(props, ref) {
         // oxlint-disable-next-line jsx-a11y/anchor-has-content -- children arrive in props
         return <a ref={ref} data-app-link="" {...props} />;
@@ -1212,17 +1209,17 @@ describe("Artifacts", () => {
     );
     const onLocationChange = vi.fn();
     await mount(
-      <LinkProvider component={AppLink}>
+      <LinkProvider router={AppLink}>
         <Artifacts
           repos={async () => repos}
-          getHref={(location) => `#${formatLocation(location)}`}
+          getHref={(location) => `?${formatLocation(location)}`}
           onLocationChange={onLocationChange}
         />
       </LinkProvider>,
     );
 
     const link = screen.getByRole("link", { name: /site/ });
-    expect(link.getAttribute("href")).toBe("#repo=site");
+    expect(link.getAttribute("href")).toBe("?repo=site");
     expect(link.hasAttribute("data-app-link")).toBe(true);
 
     fireEvent.click(link, { metaKey: true });
@@ -5112,10 +5109,10 @@ describe("Clanky review regressions", () => {
     const view = document.querySelector('[data-artifacts-part="file-view"]')!;
     expect(
       view.querySelector('a[href="https://example.com/docs"]')?.textContent,
-    ).toBe("docs");
+    ).toBe("docs (opens in a new tab)");
     expect(
       view.querySelector('a[href="https://example.com/a.png"]')?.textContent,
-    ).toBe("diagram");
+    ).toBe("diagram (opens in a new tab)");
     expect(elapsed).toBeLessThan(1000);
   });
 

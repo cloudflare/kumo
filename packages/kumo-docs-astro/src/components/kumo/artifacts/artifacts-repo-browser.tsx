@@ -32,7 +32,7 @@ import {
   Popover,
   Tabs,
   cn,
-  useLinkComponent,
+  ResolvedLink,
 } from "@cloudflare/kumo";
 import { ArtifactsFileIcon } from "./artifacts-file-icon";
 import { ArtifactsCloneButton, ArtifactsRepoMenu } from "./artifacts-actions";
@@ -599,7 +599,6 @@ export function ArtifactsRepoTabs({ className }: { className?: string }) {
     labels,
     hasCompare,
   } = useArtifactsView();
-  const LinkComponent = useLinkComponent();
   if (!location) return null;
 
   const items: {
@@ -674,7 +673,7 @@ export function ArtifactsRepoTabs({ className }: { className?: string }) {
             ...(href !== undefined && {
               nativeButton: false,
               render: (tabProps: HTMLAttributes<HTMLAnchorElement>) => (
-                <LinkComponent
+                <ResolvedLink
                   {...tabProps}
                   href={href}
                   onClick={(event: MouseEvent<HTMLAnchorElement>) => {

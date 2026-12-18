@@ -11,7 +11,14 @@ import {
 } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { Badge, Button, LinkProvider, Select, Text } from "@cloudflare/kumo";
+import {
+  Badge,
+  Button,
+  LinkProvider,
+  Select,
+  Text,
+  type RouterLinkProps,
+} from "@cloudflare/kumo";
 import {
   Artifacts,
   ArtifactsLayout,
@@ -298,11 +305,12 @@ export function ArtifactsRouterLinkDemo() {
   // Kumo's LinkProvider passes `href`; this router's Link wants `to`.
   const AppLink = useMemo(
     () =>
-      forwardRef<HTMLAnchorElement, AnchorHTMLAttributes<HTMLAnchorElement>>(
-        function RouterAppLink({ href = "", ...rest }, ref) {
-          return <RouterLink ref={ref} to={href} {...rest} />;
-        },
-      ),
+      forwardRef<HTMLAnchorElement, RouterLinkProps>(function RouterAppLink(
+        { href, ...rest },
+        ref,
+      ) {
+        return <RouterLink ref={ref} to={href} {...rest} />;
+      }),
     [RouterLink],
   );
 
@@ -311,7 +319,7 @@ export function ArtifactsRouterLinkDemo() {
       <Text variant="secondary" size="sm">
         Router URL: <code className="text-kumo-default">{url}</code>
       </Text>
-      <LinkProvider component={AppLink}>
+      <LinkProvider router={AppLink}>
         <Artifacts
           {...starterLoaders()}
           namespace="acme-sites"

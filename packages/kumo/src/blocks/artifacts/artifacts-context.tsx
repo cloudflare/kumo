@@ -14,9 +14,9 @@ import {
   type MouseEvent,
   type ReactNode,
 } from "react";
-import { Button, LinkButton, type ButtonProps } from "../../components/button";
+import { Button, type ButtonProps } from "../../components/button";
 import { cn } from "../../utils/cn";
-import { useLinkComponent } from "../../utils/link-provider";
+import { ResolvedLink } from "../../utils/link-provider";
 import { Authors } from "./artifacts-authors";
 import {
   useArtifactsData,
@@ -593,7 +593,6 @@ export function ArtifactsLink({
     place,
     props: root,
   } = useArtifactsView();
-  const LinkComponent = useLinkComponent();
   const href = hrefFor(to);
   const current = place === formatLocation(withNamespace(to));
   // A controlled root with no `onLocationChange` leaves links to the router.
@@ -633,7 +632,7 @@ export function ArtifactsLink({
         className={cn(className)}
       />
     ) : (
-      <LinkButton
+      <Button
         {...rest}
         {...button}
         {...common}
@@ -653,6 +652,6 @@ export function ArtifactsLink({
     );
   }
   return (
-    <LinkComponent {...rest} {...common} className={className} href={href} />
+    <ResolvedLink {...rest} {...common} className={className} href={href} />
   );
 }

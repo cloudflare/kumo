@@ -31,7 +31,7 @@ import { Popover } from "../../components/popover";
 import { Tabs } from "../../components/tabs";
 import { cn } from "../../utils/cn";
 import { ArtifactsFileIcon } from "./artifacts-file-icon";
-import { useLinkComponent } from "../../utils/link-provider";
+import { ResolvedLink } from "../../utils/link-provider";
 import { ArtifactsCloneButton, ArtifactsRepoMenu } from "./artifacts-actions";
 import { ArtifactsCommits, ArtifactsCommitView } from "./artifacts-commits";
 import { ArtifactsCompare } from "./artifacts-compare";
@@ -596,7 +596,6 @@ export function ArtifactsRepoTabs({ className }: { className?: string }) {
     labels,
     hasCompare,
   } = useArtifactsView();
-  const LinkComponent = useLinkComponent();
   if (!location) return null;
 
   const items: {
@@ -671,7 +670,7 @@ export function ArtifactsRepoTabs({ className }: { className?: string }) {
             ...(href !== undefined && {
               nativeButton: false,
               render: (tabProps: HTMLAttributes<HTMLAnchorElement>) => (
-                <LinkComponent
+                <ResolvedLink
                   {...tabProps}
                   href={href}
                   onClick={(event: MouseEvent<HTMLAnchorElement>) => {

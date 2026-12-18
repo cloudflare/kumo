@@ -1603,7 +1603,7 @@ test("recovery actions fit a compact card even with an unbroken repository name"
 for (const routed of [true, false]) {
   test(
     "the primary repository action uses Kumo " +
-      (routed ? "LinkButton" : "Button"),
+      (routed ? "Button href" : "Button"),
     async () => {
       await page.viewport(390, 800);
       const change = vi.fn();
@@ -1621,7 +1621,7 @@ for (const routed of [true, false]) {
       });
       await expect.element(action).toBeVisible();
       expect(action.element().getAttribute("data-kumo-component")).toBe(
-        routed ? "LinkButton" : "Button",
+        "Button",
       );
       const style = getComputedStyle(action.element());
       expect(
