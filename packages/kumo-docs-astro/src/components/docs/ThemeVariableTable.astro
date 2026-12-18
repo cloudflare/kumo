@@ -1,0 +1,75 @@
+---
+/**
+ * ThemeVariableTable - Lists one group of Kumo theme variables with their
+ * light and dark values, generated from Kumo's theme config and stylesheet.
+ *
+ * Usage:
+ *   <ThemeVariableTable group="colors" />
+ */
+
+import {
+  kumoThemeVariables,
+  type ThemeVariable,
+} from "virtual:kumo-theme-variables";
+
+type Group = Exclude<keyof typeof kumoThemeVariables, "themeOverrides">;
+
+interface Props {
+  group: Group | "themeOverrides";
+}
+
+const { group } = Astro.props;
+
+const rows: Array<ThemeVariable & { theme?: string }> =
+  kumoThemeVariables[group];
+const isColor = rows.every((row) => row.name.includes("color-"));
+const hasModes = rows.some((row) => row.light !== row.dark);
+const showTheme = group === "themeOverrides";
+---
+
+<div class="not-prose overflow-x-auto">
+  <table class="w-full text-sm">
+    <thead>
+      <tr class="border-b border-kumo-hairline text-kumo-strong">
+        {showTheme && <th class="px-4 py-3 text-left font-semibold">Theme</th>}
+        <th class="px-4 py-3 text-left font-semibold">Variable</th>
+        {
+          hasModes ? (
+            <>
+              <th class="px-4 py-3 text-left font-semibold">Light</th>
+              <th class="px-4 py-3 text-left font-semibold">Dark</th>
+            </>
+          ) : (
+            <th class="px-4 py-3 text-left font-semibold">Value</th>
+          )
+        }
+      </tr>
+    </thead>
+    <tbody class="text-kumo-strong">
+      {
+        rows.map((row) => (
+          <tr class="border-b border-kumo-hairline">
+            {showTheme && <td class="px-4 py-3 font-mono text-xs">{row.theme}</td>}
+            <td class="px-4 py-3 font-mono text-xs whitespace-nowrap">
+              <code>{row.name}</code>
+            </td>
+            {(hasModes ? [row.light, row.dark] : [row.light]).map((value) => (
+              <td class="px-4 py-3 font-mono text-xs">
+                <span class="inline-flex items-center gap-2">
+                  {isColor && (
+                    <span
+                      class="inline-block size-4 shrink-0 rounded border border-kumo-hairline"
+                      style={{ background: value }}
+                      aria-hidden="true"
+                    />
+                  )}
+                  <code class="break-words">{value}</code>
+                </span>
+              </td>
+            ))}
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>
