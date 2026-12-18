@@ -32,6 +32,7 @@ export const ARTIFACTS_DEFAULT_LABELS = {
   // Repository list
   repositories: "Repositories",
   newRepository: "New repository",
+  partialRepositories: "Some repositories could not be loaded",
   loadRepositoriesFailed: "Couldn’t load repositories",
   loadMoreRepositoriesFailed: "Couldn’t load more repositories",
   noRepositories: "No repositories yet",

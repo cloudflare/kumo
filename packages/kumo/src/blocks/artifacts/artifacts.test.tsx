@@ -884,6 +884,27 @@ describe("Artifacts", () => {
     expect(screen.queryByRole("button", { name: "New repository" })).toBeNull();
   });
 
+  it("retries partial repository results from the first page without showing a false empty state", async () => {
+    const load = vi
+      .fn()
+      .mockResolvedValueOnce({ items: [], partial: true })
+      .mockResolvedValueOnce(repos);
+    await mount(<Artifacts repos={load} />);
+    expect(
+      await screen.findByText("Some repositories could not be loaded"),
+    ).toBeTruthy();
+    expect(screen.queryByText("No repositories yet")).toBeNull();
+    fireEvent.click(screen.getByText("Try again"));
+    expect(await screen.findByText("site")).toBeTruthy();
+    expect(load.mock.calls[1]?.[0]).toMatchObject({
+      offset: 0,
+      cursor: undefined,
+    });
+    expect(
+      screen.queryByText("Some repositories could not be loaded"),
+    ).toBeNull();
+  });
+
   it("recovers from a loader that throws before returning a promise", async () => {
     let first = true;
     await mount(

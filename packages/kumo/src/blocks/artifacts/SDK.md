@@ -14,9 +14,15 @@ export default function Repositories() {
 import { ArtifactsProvider } from "@cloudflare/artifacts/react";
 import Repositories from "./Repositories";
 
-export default function App() {
+// Change this opaque key whenever the viewer or their permissions change.
+export default function App({ sessionKey }: { sessionKey: string }) {
   return (
-    <ArtifactsProvider baseUrl="/api/artifacts" namespace="acme">
+    <ArtifactsProvider
+      key={sessionKey}
+      sessionKey={sessionKey}
+      baseUrl="/api/artifacts"
+      namespace="acme"
+    >
       <Repositories />
     </ArtifactsProvider>
   );
@@ -37,6 +43,7 @@ type Page<T> = {
   hasMore: boolean;
   cursor?: string;
   totalCount?: number;
+  partial?: boolean; // A scope failed. Retry from page one.
 };
 
 type Repo = {

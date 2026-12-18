@@ -112,13 +112,17 @@ export function ArtifactsRepoList() {
   const items = repos?.data?.items;
   const hasMore = repos?.data?.hasMore ?? false;
   const visible = items ?? [];
-  const total = repos?.data?.totalCount ?? (hasMore ? 0 : visible.length);
+  const partial = repos?.data?.partial;
+  const total = partial
+    ? 0
+    : (repos?.data?.totalCount ?? (hasMore ? 0 : visible.length));
   const canPage =
     hasMore &&
     visible.length > 0 &&
     (repos?.data?.totalCount === undefined ||
       visible.length < repos.data.totalCount);
-  const empty = !query && items?.length === 0 && !repos?.error && !filterOpen;
+  const empty =
+    !partial && !query && items?.length === 0 && !repos?.error && !filterOpen;
   const rows = useMemo(
     () =>
       items?.map((repo) => (
@@ -163,7 +167,7 @@ export function ArtifactsRepoList() {
     <ArtifactsSkeleton>
       <ArtifactsSkeletonRows count={6} row={RepoRowSkeleton} />
     </ArtifactsSkeleton>
-  ) : items.length === 0 && !shownQuery ? (
+  ) : partial && !items.length ? null : items.length === 0 && !shownQuery ? (
     <ArtifactsEmpty
       className="text-center"
       icon={<BookBookmarkIcon size={32} />}
@@ -317,6 +321,25 @@ export function ArtifactsRepoList() {
           onClose={() => setCreating(null)}
           restoreTo={trigger}
         />
+      )}
+      {!held && partial && repos && !repos.error && (
+        <div className="p-4">
+          <Banner
+            variant="alert"
+            size="sm"
+            role="status"
+            title={labels.partialRepositories}
+            action={
+              <Banner.Action
+                variant="secondary"
+                loading={!!repos.isFetching}
+                onClick={repos.retry}
+              >
+                {labels.tryAgain}
+              </Banner.Action>
+            }
+          />
+        </div>
       )}
       {!held && staleListError(repos, labels.loadRepositoriesFailed)}
       {body}

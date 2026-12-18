@@ -105,9 +105,14 @@ function Repositories() {
   return <Artifacts {...loaders} />;
 }
 
-export default function App() {
+export default function App({ sessionKey }: { sessionKey: string }) {
   return (
-    <ArtifactsProvider baseUrl="/api/artifacts" namespace="acme">
+    <ArtifactsProvider
+      key={sessionKey}
+      sessionKey={sessionKey}
+      baseUrl="/api/artifacts"
+      namespace="acme"
+    >
       <Repositories />
     </ArtifactsProvider>
   );
@@ -141,11 +146,17 @@ export function readRepositories(
   <p>
     <code>ArtifactsProvider</code> is required around{" "}
     <code>useArtifactsLoaders()</code> and every React hook from{" "}
-    <code>@cloudflare/artifacts/react</code>. Pass <code>sessionKey</code> when
-    the signed-in user can change so the SDK clears cached data between
-    sessions. <code>useArtifactsLoaders()</code> wires up repositories, refs,
+    <code>@cloudflare/artifacts/react</code>. Use a non-secret key that changes when
+    the viewer or their permissions change. <code>sessionKey</code> clears the
+    SDK cache. The matching React key resets the block’s local state even on
+    older SDK versions. <code>useArtifactsLoaders()</code> wires up repositories, refs,
     folders, files, README previews, file search, commit history, commit diffs
     and Compare automatically.
+  </p>
+  <p>
+    When a repository loader returns <code>partial: true</code>, the block
+    keeps available rows visible, hides the total and offers to retry from
+    the first page. Avoid treating an incomplete search as an empty result.
   </p>
   <p>
     Repository actions (<code>onCreateRepo</code>, <code>onImportRepo</code>,{" "}

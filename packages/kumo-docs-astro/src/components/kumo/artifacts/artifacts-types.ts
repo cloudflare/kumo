@@ -39,6 +39,8 @@ export interface ArtifactsPage<T> {
   cursor?: string;
   /** More items exist after these. Shows "Load more". */
   hasMore?: boolean;
+  /** Some repositories could not be read. Retry without a cursor. */
+  partial?: boolean;
   /** How many items exist in all, when known. Shown next to the title. */
   totalCount?: number;
 }
