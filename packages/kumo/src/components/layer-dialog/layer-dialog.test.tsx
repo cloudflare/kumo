@@ -966,22 +966,7 @@ describe("LayerDialog dismissal", () => {
   ])(
     "renders LayerDialog.Actions as a sibling outside the body surface on %s",
     (_layout, desktop) => {
-      const originalMatchMedia = window.matchMedia;
-      Object.defineProperty(window, "matchMedia", {
-        configurable: true,
-        writable: true,
-        value: (query: string) => ({
-          matches: desktop && query.includes("min-width: 640px"),
-          media: query,
-          onchange: null,
-          addListener: () => {},
-          removeListener: () => {},
-          addEventListener: () => {},
-          removeEventListener: () => {},
-          dispatchEvent: () => false,
-        }),
-      });
-
+      const restore = mockMatchMedia(desktop);
       const onOpenChange = vi.fn();
 
       try {
@@ -1018,11 +1003,7 @@ describe("LayerDialog dismissal", () => {
           expect.objectContaining({ reason: "close-press" }),
         );
       } finally {
-        Object.defineProperty(window, "matchMedia", {
-          configurable: true,
-          writable: true,
-          value: originalMatchMedia,
-        });
+        restore();
       }
     },
   );
