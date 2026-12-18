@@ -1142,7 +1142,7 @@ describe("LayerDialog.Content props (proposal)", () => {
     restore();
   });
 
-  it("marks external docs links", () => {
+  it("marks docs links that open in a new tab", () => {
     const { getByRole, restore } = renderOpen(
       <LayerDialog.Root open>
         <LayerDialog.Content
@@ -1150,7 +1150,7 @@ describe("LayerDialog.Content props (proposal)", () => {
           link={{
             label: "Learn more",
             href: "https://example.com",
-            external: true,
+            target: "_blank",
           }}
           action={{ label: "Save" }}
         >
@@ -1161,7 +1161,9 @@ describe("LayerDialog.Content props (proposal)", () => {
 
     const link = getByRole("link", { name: /Learn more/ });
     expect(link.getAttribute("target")).toBe("_blank");
-    expect(link.getAttribute("rel")).toBe("noopener noreferrer");
+    expect(link.getAttribute("rel")).toBe("noopener");
+    expect(link.hasAttribute("data-kumo-new-tab-icon")).toBe(true);
+    expect(link.textContent).toContain("opens in a new tab");
     restore();
   });
 

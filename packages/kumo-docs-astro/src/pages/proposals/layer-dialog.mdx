@@ -92,9 +92,9 @@ The dialog's structure is `Content`'s props. Whatever you put inside is the body
 | `title` | `string` | Required. |
 | `description` | `string` | Optional if there's a body. |
 | `children` | anything | The body. Optional if there's a description. |
-| `action` | `{ label, onClick?, type?, form?, loading?, disabled?, variant?, menu?, href? }` | The primary button. `variant` is `"primary"` (default) or `"destructive"`. `href` makes it navigate. |
+| `action` | `{ label, onClick?, type?, form?, loading?, disabled?, variant?, menu?, href?, target?, routerOptions? }` | The primary button. `variant` is `"primary"` (default) or `"destructive"`. `href` makes it a `Button` link, resolved through `LinkProvider`. |
 | `dismiss` | `string` or `{ label, primary: true }` | Defaults to "Close" ("Cancel" in an Alert). Required when there's no action but there is a footer. |
-| `link` | `{ label, href, external?, render? }` | A docs link on the left. `render` is for router links. |
+| `link` | `{ label, href, target?, routerOptions? }` | A docs link on the left. Resolves through `LinkProvider` like every Kumo link. |
 
 Everything else stays as it is today: `size`, `verticalAlign`, `closeLabel`, `initialFocus`, `finalFocus` on `Content`, and `dismissDisabled` on `Root`.
 </ComponentSection>
@@ -186,7 +186,7 @@ Your own state drives `loading` and `dismissDisabled`. Nothing happens automatic
 | Can "Got it" be primary? | Yes, with `dismiss={{ label, primary: true }}`, only without an action | Onboarding needs it. It's explicit, and the type stops it from appearing next to an action. |
 | Props or children? | Props for structure, children for the body | One system instead of two, invalid shapes don't compile, and wrapping in your own components can't break it. |
 | Where does Close go? | Always on the right, next to the action | One layout for every dialog, and the left side is only ever a link, so a link can't be mistaken for Close. |
-| Icon on docs links? | Only for external links | With Close no longer on the left, link color is enough. Matches Kumo's `Link`. |
+| Icon on docs links? | Only when it opens in a new tab | Kumo's `Link` adds the icon and announcement itself. With Close no longer on the left, link color is enough otherwise. |
 | Is a body required? | No, when there's a description | Covers short-message dialogs in Root and Alert alike. |
 | Labels: text or anything? | Plain text only | Keeps every dialog consistent and makes translation and review simpler. |
 | Async handling? | Plain React | No hidden behavior. You own loading and closing. |

@@ -16,7 +16,7 @@ import { Drawer as DrawerBase } from "@base-ui/react/drawer";
 import { ScrollArea as ScrollAreaBase } from "@base-ui/react/scroll-area";
 import { useMediaQuery } from "@base-ui/react/unstable-use-media-query";
 import { CaretDownIcon, X } from "@phosphor-icons/react";
-import { Button, LinkButton } from "../button/button";
+import { Button } from "../button/button";
 import { ButtonGroup } from "../button-group/button-group";
 import { DropdownMenu } from "../dropdown/dropdown";
 import { LayerCard } from "../layer-card/layer-card";
@@ -28,6 +28,7 @@ import {
   usePortalContainer,
   type PortalContainer,
 } from "../../utils/portal-provider";
+import type { RouterOptions } from "../../utils/link-provider";
 import { useKumoLocale } from "../../utils/locale-provider";
 
 export const KUMO_LAYER_DIALOG_VARIANTS = {
@@ -240,12 +241,17 @@ export type LayerDialogButtonAction = Omit<
   href?: never;
 };
 
-/** An action that navigates. Rendered as an anchor styled as a button. */
+/**
+ * An action that navigates. Rendered as a `Button` with `href`, resolved
+ * through `LinkProvider` like every Kumo link.
+ */
 export interface LayerDialogLinkAction {
   label: string;
   href: string;
-  /** Open in a new tab with `rel="noopener noreferrer"`. */
-  external?: boolean;
+  /** Overrides the provider's new-tab policy, e.g. `"_blank"`. */
+  target?: string;
+  /** Options for your router, such as React Router's `state` or `replace`. */
+  routerOptions?: RouterOptions;
   onClick?: MouseEventHandler<HTMLAnchorElement>;
   /** @default "primary" */
   variant?: KumoLayerDialogPrimaryVariant;
@@ -263,10 +269,13 @@ export type LayerDialogContentAction =
 export interface LayerDialogContentLink {
   label: string;
   href: string;
-  /** Open in a new tab with `rel="noopener noreferrer"` and an external icon. */
-  external?: boolean;
-  /** Compose a router link, e.g. `render={<RouterLink to="/docs" />}`. */
-  render?: ReactElement;
+  /**
+   * Overrides the provider's new-tab policy, e.g. `"_blank"`. Links that open
+   * in a new tab show an icon and announce it, like every Kumo link.
+   */
+  target?: string;
+  /** Options for your router, such as React Router's `state` or `replace`. */
+  routerOptions?: RouterOptions;
   onClick?: MouseEventHandler<HTMLAnchorElement>;
 }
 
@@ -930,9 +939,9 @@ function LayerDialogFooterActionButton({
   if (action.href !== undefined) {
     const { label, variant = "primary", ...anchorProps } = action;
     return (
-      <LinkButton {...anchorProps} variant={variant}>
+      <Button {...anchorProps} variant={variant}>
         {label}
-      </LinkButton>
+      </Button>
     );
   }
 
@@ -942,7 +951,6 @@ function LayerDialogFooterActionButton({
 
 function LayerDialogFooterDocsLink({
   label,
-  external,
   ...props
 }: LayerDialogContentLink) {
   return (
@@ -950,10 +958,8 @@ function LayerDialogFooterDocsLink({
       {...props}
       variant="plain"
       className="mr-auto inline-flex min-h-9 items-center gap-1 text-base sm:px-3"
-      {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
     >
       {label}
-      {external && <Link.ExternalIcon />}
     </Link>
   );
 }
