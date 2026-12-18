@@ -102,7 +102,12 @@ export function extractDemoSnippet(
           ts.isNamedImports(importClause.namedBindings)
         ) {
           for (const el of importClause.namedBindings.elements) {
-            namedImports.push(el.name.text);
+            namedImports.push(
+              (el.isTypeOnly ||
+              importClause.phaseModifier === ts.SyntaxKind.TypeKeyword
+                ? "type "
+                : "") + el.name.text,
+            );
           }
         }
         // Namespace import: import * as Foo from "..."
@@ -133,6 +138,9 @@ export function extractDemoSnippet(
     return `// Could not find function "${functionName}"`;
   }
 
+  const standalone = ts
+    .getJSDocTags(targetFunctionNode)
+    .some((tag) => tag.tagName.text === "standalone");
   const snippetFunctions = new Set<ts.FunctionDeclaration>([
     targetFunctionNode,
   ]);
@@ -155,7 +163,11 @@ export function extractDemoSnippet(
 
   const snippetText = [...snippetFunctions]
     .sort((a, b) => a.pos - b.pos)
-    .map((statement) => source.slice(statement.pos, statement.end).trim())
+    .map((statement) =>
+      standalone && statement === targetFunctionNode
+        ? `export default function App() ${statement.body!.getText(sourceFile)}`
+        : source.slice(statement.pos, statement.end).trim(),
+    )
     .join("\n\n");
 
   // Rebuild imports with only the used specifiers
@@ -165,7 +177,7 @@ export function extractDemoSnippet(
     const usedDefault =
       imp.defaultImport && usedIdentifiers.has(imp.defaultImport);
     const usedNamed = imp.namedImports.filter((name) =>
-      usedIdentifiers.has(name),
+      usedIdentifiers.has(name.replace(/^type /, "")),
     );
     const usedNamespace =
       imp.namespaceImport && usedIdentifiers.has(imp.namespaceImport);
@@ -189,9 +201,11 @@ export function extractDemoSnippet(
       parts.push(`* as ${imp.namespaceImport}`);
     }
 
-    usedImports.push(
-      `import ${parts.join(", ")} from "${imp.moduleSpecifier}";`,
+    const path = imp.moduleSpecifier.replace(
+      /^\.\.\/kumo\//,
+      "./components/kumo/",
     );
+    usedImports.push(`import ${parts.join(", ")} from "${path}";`);
   }
 
   const importBlock = usedImports.join("\n");

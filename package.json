@@ -33,7 +33,6 @@
   "devDependencies": {
     "@changesets/cli": "2.29.7",
     "@octokit/rest": "22.0.1",
-    "@oxlint/plugins": "catalog:",
     "@types/node": "catalog:",
     "@types/pngjs": "^6.0.5",
     "pixelmatch": "^7.1.0",

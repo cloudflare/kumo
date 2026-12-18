@@ -17,6 +17,7 @@
  * - Skip inherited props by default: Opt-in with --inherited-props flag
  */
 
+import { readBlockApi } from "./block-api.js";
 import { writeFileSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -42,6 +43,7 @@ import {
   saveCache,
   getCachedComponent,
   hashFileContent,
+  hashRegistryInputs,
   createCacheEntry,
 } from "./cache.js";
 import {
@@ -356,7 +358,7 @@ function generatePropsFromType(
     // Convert each property
     for (const [propName, propDef] of Object.entries(allProperties)) {
       // Skip internal React props and inherited DOM props we don't want to expose
-      if (shouldSkipProp(propName, CLI_FLAGS)) {
+      if (shouldSkipProp(propName, CLI_FLAGS, config.name)) {
         continue;
       }
 
@@ -478,8 +480,17 @@ async function processComponent(
     `${config.dirName}.stories.tsx`,
   );
 
-  // Compute hashes for cache checking
-  const sourceHash = hashFileContent(sourcePath);
+  const examples =
+    config.examples ??
+    input.storyExamples.get(config.name)?.aiExamples ??
+    input.storyExamples.get(toPascalCase(config.dirName))?.aiExamples ??
+    [];
+  const blockFiles =
+    config.type === "block"
+      ? getBlockFiles(config.sourceDir, config.dirName)
+      : [];
+  const sources = blockFiles.length ? blockFiles : [getSourceFile(config)];
+  const sourceHash = hashRegistryInputs(config.sourceDir, sources, examples);
   const storyHash = hashFileContent(storyPath);
 
   // Check cache
@@ -498,10 +509,11 @@ async function processComponent(
       console.log(`✓ ${config.name} (cached)`);
     }
     const colors = extractSemanticColors(sourcePath);
+    const schema = { ...cachedMetadata, category: config.category };
     return {
       name: config.name,
       category: config.category,
-      schema: cachedMetadata,
+      schema,
       colors,
       cached: true,
       cacheEntry: {
@@ -510,7 +522,7 @@ async function processComponent(
         storyHash,
         cacheVersion: CACHE_VERSION,
         generatedAt: cache.entries[config.name]?.generatedAt || Date.now(),
-        metadata: cachedMetadata,
+        metadata: schema,
       },
     };
   }
@@ -522,7 +534,9 @@ async function processComponent(
     console.log(`→ ${config.name} (regenerating)`);
   }
 
-  const props = generatePropsFromType(config);
+  const blockApi =
+    blockFiles.length > 1 ? readBlockApi(sourcePath, config.name) : undefined;
+  const props = blockApi?.()?.props ?? generatePropsFromType(config);
 
   // Inject additional props for components with important inherited props
   const additionalProps = ADDITIONAL_COMPONENT_PROPS[config.name];
@@ -553,25 +567,6 @@ async function processComponent(
 
   const colors = extractSemanticColors(sourcePath);
 
-  // Determine examples
-  // Demo metadata keys are derived from file names (e.g. DropdownDemo.tsx → "Dropdown")
-  // which may differ from the component's export name (e.g. "DropdownMenu").
-  // Try the component name first, then fall back to the PascalCase directory name.
-  let examples: readonly string[];
-  if (config.examples !== undefined) {
-    examples = config.examples;
-  } else {
-    const extracted =
-      input.storyExamples.get(config.name) ??
-      input.storyExamples.get(toPascalCase(config.dirName));
-    examples = extracted?.aiExamples ?? [];
-    if (examples.length > 0 && CLI_FLAGS.verbose) {
-      console.log(
-        `    → Auto-extracted ${examples.length} examples from stories`,
-      );
-    }
-  }
-
   // Merge SUB_COMPONENT_OVERRIDES after source detection.
   // Detected entries win on name conflict so source-level patterns aren't masked.
   const detectedSubComponents = detectSubComponents(sourcePath);
@@ -587,8 +582,10 @@ async function processComponent(
     subComponentSchemas = {};
 
     for (const subComp of mergedSubComponents) {
-      let subProps = extractSubComponentProps(sourcePath, subComp, CLI_FLAGS);
-      let description = subComp.description;
+      const part = blockApi?.(subComp.name);
+      let subProps =
+        part?.props ?? extractSubComponentProps(sourcePath, subComp, CLI_FLAGS);
+      let description = part?.description || subComp.description;
       let usageExamples: string[] | undefined;
       let renderElement: string | undefined;
 
@@ -643,7 +640,7 @@ async function processComponent(
     name: config.name,
     type: config.type,
     description: config.description,
-    importPath: "@cloudflare/kumo",
+    importPath: blockFiles[0]?.replace(/\.tsx?$/, "") ?? "@cloudflare/kumo",
     category: config.category,
     props,
     examples,
@@ -778,15 +775,20 @@ async function generateRegistry(): Promise<GenerateRegistryResult> {
   // Process block results and build BlockSchema with files and dependencies
   for (const result of blockResults) {
     const blockConfig = BLOCKS.find((b) => b.name === result.name)!;
-    const mainFilePath = join(blockConfig.sourceDir, blockConfig.sourceFile);
-
-    // Extract dependencies and files
-    const dependencies = extractBlockDependencies(mainFilePath);
+    // Extract files, then the Kumo components any of them import
     const files = getBlockFiles(blockConfig.sourceDir, blockConfig.dirName);
+    const dependencies = [
+      ...new Set(
+        files.flatMap((file) =>
+          extractBlockDependencies(join(blockConfig.sourceDir, file)),
+        ),
+      ),
+    ].sort();
 
     blocks[result.name] = {
       ...result.schema,
       type: "block",
+      installCommand: `kumo add ${result.name}`,
       files,
       dependencies,
     };

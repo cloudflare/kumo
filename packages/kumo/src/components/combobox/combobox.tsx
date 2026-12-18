@@ -214,6 +214,8 @@ function Content({
   sticky,
   disableAnchorTracking,
   container: containerProp,
+  initialFocus,
+  finalFocus,
 }: PropsWithChildren<{
   className?: string;
   align?: ComboboxBase.Positioner.Props["align"];
@@ -227,6 +229,15 @@ function Content({
   collisionPadding?: ComboboxBase.Positioner.Props["collisionPadding"];
   sticky?: ComboboxBase.Positioner.Props["sticky"];
   disableAnchorTracking?: ComboboxBase.Positioner.Props["disableAnchorTracking"];
+  /**
+   * Element to focus when the popup opens. Pass a ref to focus a field inside
+   * the popup, such as a search input under a `TriggerValue` button.
+   */
+  initialFocus?: ComboboxBase.Popup.Props["initialFocus"];
+  /**
+   * Element to focus when the popup closes. Defaults to the trigger or input.
+   */
+  finalFocus?: ComboboxBase.Popup.Props["finalFocus"];
   /**
    * Container element for the portal. Use this to render the combobox inside
    * a Shadow DOM or custom container. Overrides `KumoPortalProvider` context.
@@ -254,6 +265,8 @@ function Content({
         disableAnchorTracking={disableAnchorTracking}
       >
         <ComboboxBase.Popup
+          initialFocus={initialFocus}
+          finalFocus={finalFocus}
           className={cn(
             "flex flex-col", // flexbox layout for sticky input + scrollable list
             "max-h-[min(var(--available-height),24rem)] max-w-(--available-width) min-w-(--anchor-width) py-1.5",
@@ -596,52 +609,62 @@ function TriggerMultipleWithInput<ValueType>({
   const { size, hasError } = useContext(ComboboxContext);
   // Determine which value to use for rendering chips
   const chipsToRender = controlledValue;
-  const renderTriggerInput = (className: string) => (
+  const renderTriggerInput = (inputClassName: string) => (
     <ComboboxBase.Input
       {...omitUndefined(inputProps)}
       placeholder={placeholder}
-      className={className}
+      className={inputClassName}
     />
   );
 
   return (
-    <ComboboxBase.Chips
+    <ComboboxBase.InputGroup
+      data-kumo-component="Combobox"
+      data-kumo-part="trigger-multiple"
       className={cn(
-        inputVariants({ size, variant: hasError ? "error" : "default" }),
-        "flex flex-col",
-        "gap-1 px-1.5 py-1",
+        inputVariants({
+          size,
+          variant: hasError ? "error" : "default",
+          parentFocusIndicator: true,
+        }),
+        "flex cursor-text flex-col",
+        "px-1.5 py-1",
         sizeToMinHeight[size],
         "h-auto",
         "data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50",
         className,
       )}
     >
-      {inputSide === "top" &&
-        renderTriggerInput("w-full border-0 bg-inherit px-2 py-1")}
-      {/* Chips container */}
-      <div className="flex flex-1 flex-wrap items-center gap-1.5">
-        {/* Render chips from controlled value if provided */}
-        {chipsToRender !== undefined &&
-          chipsToRender.length > 0 &&
-          chipsToRender.map((item) => renderItem(item))}
-        {/* Also render from BaseUI's internal value for user selections */}
-        <ComboboxBase.Value>
-          {(internalValue: ValueType[]) => {
-            // Skip rendering if using controlled value (to avoid duplicates)
-            if (chipsToRender !== undefined) return null;
-            return (
-              <Fragment>
-                {internalValue.map((item) => renderItem(item))}
-              </Fragment>
-            );
-          }}
-        </ComboboxBase.Value>
-        {inputSide === "right" &&
+      <ComboboxBase.Chips className="flex flex-1 flex-col gap-1">
+        {inputSide === "top" &&
           renderTriggerInput(
-            "min-w-[100px] flex-1 border-0 bg-inherit px-2 py-1",
+            "w-full border-0 bg-transparent px-2 py-1 outline-none",
           )}
-      </div>
-    </ComboboxBase.Chips>
+        {/* Chips container */}
+        <div className="flex flex-1 flex-wrap items-center gap-1.5">
+          {/* Render chips from controlled value if provided */}
+          {chipsToRender !== undefined &&
+            chipsToRender.length > 0 &&
+            chipsToRender.map((item) => renderItem(item))}
+          {/* Also render from BaseUI's internal value for user selections */}
+          <ComboboxBase.Value>
+            {(internalValue: ValueType[]) => {
+              // Skip rendering if using controlled value (to avoid duplicates)
+              if (chipsToRender !== undefined) return null;
+              return (
+                <Fragment>
+                  {internalValue.map((item) => renderItem(item))}
+                </Fragment>
+              );
+            }}
+          </ComboboxBase.Value>
+          {inputSide === "right" &&
+            renderTriggerInput(
+              "min-w-[100px] flex-1 border-0 bg-transparent px-2 py-1 outline-none",
+            )}
+        </div>
+      </ComboboxBase.Chips>
+    </ComboboxBase.InputGroup>
   );
 }
 

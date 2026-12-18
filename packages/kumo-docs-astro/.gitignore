@@ -1,6 +1,7 @@
 # build output
 dist/
 public/skill.md
+public/.well-known/agent-skills/index.json
 # generated types
 .astro/
 

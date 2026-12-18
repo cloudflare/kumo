@@ -1,0 +1,1158 @@
+---
+layout: ~/layouts/MdxDocLayout.astro
+title: "Artifacts"
+description: "A repository browser for Cloudflare Artifacts powered by @cloudflare/artifacts: list repositories, create one, browse files, inspect diffs and commits, and clone."
+sourceFile: "blocks/artifacts"
+---
+
+import ComponentSection from "~/components/docs/ComponentSection.astro";
+import ComponentPreview from "~/components/docs/ComponentPreview.astro";
+import PropsTable from "~/components/docs/PropsTable.astro";
+import {
+  ArtifactsRepositoryDemo,
+  ArtifactsHeroDemo,
+  ArtifactsStateDemo,
+  ArtifactsHashDemo,
+  ArtifactsRouterLinkDemo,
+  ArtifactsLoadStatesDemo,
+  ArtifactsRenderersDemo,
+  ArtifactsComposedDemo,
+} from "~/components/demos/ArtifactsDemo";
+
+{/* Hero Demo */}
+
+<ComponentSection>
+  <ComponentPreview
+    id="try-the-full-browser"
+    class="not-prose overflow-hidden rounded-lg"
+    data-vr-demo=""
+    data-vr-section="artifacts-hero"
+  >
+    <ArtifactsHeroDemo client:load />
+  </ComponentPreview>
+  <p>
+    This interactive demo uses the docs site’s mock API. In your app, connect
+    it with <code>@cloudflare/artifacts</code> as shown below. Browse files,
+    commits and branch comparisons, or open <code>locked-repo</code> and{" "}
+    <code>empty-repo</code>. Two repositories show the extremes: one with the
+    longest name and description the API takes (256 and 1,024 characters), and{" "}
+    <code>x</code> with the shortest name and none.
+  </p>
+</ComponentSection>
+
+{/* Installation */}
+
+<ComponentSection>
+
+## Installation
+
+  <p>
+    Pair the Kumo <code>Artifacts</code> block with{" "}
+    <a href="https://github.com/cloudflare/artifacts-sdk">
+      <code>@cloudflare/artifacts</code>
+    </a>{" "}
+    (the Artifacts SDK), which handles data fetching, caching, request
+    cancellation, commit diffs and branch comparison out of the box. In a React
+    app with <a href="/installation">Kumo, Phosphor icons and Tailwind v4</a>{" "}
+    set up, install both from your project root.
+  </p>
+
+```bash
+npx @cloudflare/kumo add Artifacts
+npm install @cloudflare/artifacts
+```
+
+  <p>
+    The CLI copies the block into <code>src/components/kumo/artifacts/</code>.
+    If your <code>kumo.json</code> sets <code>blocksDir</code>, look for
+    <code> artifacts/</code> there. You can edit those files.
+    The examples assume <code>src/App.tsx</code> and the default directory.
+    Make sure Tailwind scans the copied files and add <code>{'className="isolate"'}</code>
+    to your app wrapper so popups stack above its content.
+  </p>
+  <p>
+    Connecting to a custom backend without the SDK? See{" "}
+    <a href="#manual-data-wiring-without-the-sdk">
+      Manual data wiring (without the SDK)
+    </a>{" "}
+    at the end of this page.
+  </p>
+</ComponentSection>
+
+{/* Quick start */}
+
+<ComponentSection>
+
+## Quick start
+
+  <p>
+    Wrap the block in <code>ArtifactsProvider</code> from{" "}
+    <code>@cloudflare/artifacts/react</code> with your API base URL and
+    namespace, then spread <code>useArtifactsLoaders()</code> into{" "}
+    <code>Artifacts</code>.
+  </p>
+
+```tsx
+// src/App.tsx
+import {
+  ArtifactsProvider,
+  useArtifactsLoaders,
+} from "@cloudflare/artifacts/react";
+import { Artifacts } from "./components/kumo/artifacts/artifacts";
+
+function Repositories() {
+  const loaders = useArtifactsLoaders();
+  return <Artifacts {...loaders} />;
+}
+
+export default function App() {
+  return (
+    <ArtifactsProvider baseUrl="/api/artifacts" namespace="acme">
+      <Repositories />
+    </ArtifactsProvider>
+  );
+}
+```
+
+  <p>
+    On your Worker, mount <code>handleArtifacts</code> from{" "}
+    <code>@cloudflare/artifacts/server</code> behind your app’s access check
+    and map each namespace to its Artifacts binding.
+  </p>
+
+```ts
+// worker.ts
+import {
+  handleArtifacts,
+  type ArtifactsWorkerBinding,
+} from "@cloudflare/artifacts/server";
+
+export function readRepositories(
+  request: Request,
+  env: { ACME: ArtifactsWorkerBinding },
+) {
+  return handleArtifacts(request, {
+    bindings: { acme: env.ACME },
+    basePath: "/api/artifacts",
+  });
+}
+```
+
+  <p>
+    <code>ArtifactsProvider</code> is required around{" "}
+    <code>useArtifactsLoaders()</code> and every React hook from{" "}
+    <code>@cloudflare/artifacts/react</code>. Pass <code>sessionKey</code> when
+    the signed-in user can change so the SDK clears cached data between
+    sessions. <code>useArtifactsLoaders()</code> wires up repositories, refs,
+    folders, files, README previews, file search, commit history, commit diffs
+    and Compare automatically.
+  </p>
+  <p>
+    Repository actions (<code>onCreateRepo</code>, <code>onImportRepo</code>,{" "}
+    <code>onForkRepo</code>, <code>onDeleteRepo</code>), Clone (
+    <code>onCreateToken</code>) and token management (<code>tokens</code>,{" "}
+    <code>onRevokeToken</code>) require separate server permissions. Pass only
+    the callbacks the viewer can use alongside <code>{"{...loaders}"}</code>.
+  </p>
+  <p>
+    For a custom UI, <code>@cloudflare/artifacts/react</code> also exports
+    single-object hooks. See the{" "}
+    <a href="https://github.com/cloudflare/artifacts-sdk">
+      Artifacts SDK repository
+    </a>{" "}
+    for full server and client options.
+  </p>
+
+### One repository
+
+  <p>
+    Set <code>defaultLocation</code> to open a repository on first render while
+    keeping Back and repository search available.
+  </p>
+
+  <ComponentPreview
+    class="not-prose overflow-hidden rounded-lg"
+    data-vr-demo=""
+    data-vr-section="artifacts-repository"
+  >
+    <ArtifactsRepositoryDemo client:visible />
+  </ComponentPreview>
+
+```tsx
+import { useArtifactsLoaders } from "@cloudflare/artifacts/react";
+import { Artifacts } from "./components/kumo/artifacts/artifacts";
+
+export function DocsRepository() {
+  const loaders = useArtifactsLoaders();
+  return <Artifacts {...loaders} defaultLocation={{ repo: "docs" }} />;
+}
+```
+
+### Refreshing and retrying
+
+  <p>
+    Set <code>refreshInterval</code> in milliseconds to refresh visible data
+    while the page is active. A refresh skips requests already in flight and
+    keeps loaded pages visible. Choose Failed below and try again.
+  </p>
+
+  <ComponentPreview
+    class="not-prose overflow-hidden rounded-lg"
+    data-vr-demo=""
+    data-vr-section="artifacts-load-states"
+  >
+    <ArtifactsLoadStatesDemo client:visible />
+  </ComponentPreview>
+
+```tsx
+import { useArtifactsLoaders } from "@cloudflare/artifacts/react";
+import { Artifacts } from "./components/kumo/artifacts/artifacts";
+
+export function AutoRefreshingRepositories() {
+  const loaders = useArtifactsLoaders();
+  return <Artifacts {...loaders} refreshInterval={30_000} />;
+}
+```
+</ComponentSection>
+
+{/* Diffs */}
+
+<ComponentSection>
+
+## Diffs and compare
+
+  <p>
+    <code>useArtifactsLoaders()</code> from{" "}
+    <code>@cloudflare/artifacts/react</code> supplies both{" "}
+    <code>commitDiff</code> and <code>compare</code>, so commit diffs and the
+    Compare tab work out of the box. Commits show changes as diffs, defaulting
+    to Split layout (with Unified available), Collapse all and, on wide
+    screens, a file tree of the changed files to jump to. The Compare tab
+    (placed between Files and Commits) lets people pick a base and a branch,
+    tag or commit to inspect changes since they diverged (
+    <code>base...head</code>) along with the commits only on the compare side.
+    Open Compare or Commits in{" "}
+    <a href="#try-the-full-browser">the interactive demo above</a> to try both.
+  </p>
+  <p>
+    To draw diff lines with another library, pass a component as{" "}
+    <code>renderDiff</code>. The block keeps the file headers and passes the
+    patch, both texts when known, and the layout.
+  </p>
+
+```tsx
+import { useArtifactsLoaders } from "@cloudflare/artifacts/react";
+import {
+  Artifacts,
+  type ArtifactsRenderDiffInput,
+} from "./components/kumo/artifacts/artifacts";
+
+function PlainDiff({ patch }: ArtifactsRenderDiffInput) {
+  return <pre className="overflow-x-auto p-3 font-mono text-xs">{patch}</pre>;
+}
+
+export function Repositories() {
+  const loaders = useArtifactsLoaders();
+  return <Artifacts {...loaders} renderDiff={PlainDiff} />;
+}
+```
+
+  <p>
+    <code>ArtifactsDiffList</code> and <code>ArtifactsDiff</code> in
+    <code> artifacts-diff.tsx</code> show diffs anywhere inside the block,
+    such as in your own layout. <code>.diff</code> and <code>.patch</code>
+    files preview with the same viewer.
+  </p>
+  <p>
+    Each changed file uses a unified <code>patch</code>, with optional full
+    text in <code>oldFile</code> and <code>newFile</code> so people can expand
+    hidden lines around each change. When server limits leave files out,{" "}
+    <code>truncated</code> and <code>omittedFiles</code> tell the user how many
+    are missing instead of showing a partial list as the whole change. A file
+    with <code>approximate: true</code> is marked as an approximate diff. When{" "}
+    <code>compare</code> rejects with <code>NOT_FOUND</code> (such as in an
+    empty repository), the tab shows that there is nothing to compare.
+  </p>
+</ComponentSection>
+
+{/* Routing */}
+
+<ComponentSection>
+
+## Routing and state
+
+  <p>
+    The <code>location</code> value selects the current view. Use
+    <code> null</code> for the list, <code>{'{ view: "create" }'}</code> for
+    creation or <code>{'{ repo, tab?, ref?, path?, file?, commit?, base?, head?, compareMode? }'}</code>
+    for a repository. Leave it out
+    and the block keeps it. Pass <code>location</code> and
+    <code> onLocationChange</code> to keep it in <code>useState</code>, a store,
+    or the URL. <code>formatLocation</code> and <code>parseLocation</code> turn
+    it into a query string (<code>repo=site&amp;file=README.md</code>) and back.
+  </p>
+  <p>
+    Pass <code>getHref</code> and every row, tab and breadcrumb becomes a real
+    link (open in a new tab works). Links render with Kumo’s
+    <code> LinkProvider</code> component, so your router’s Link does the
+    navigation. Nothing reads <code>window</code> on import, so it renders on
+    the server.
+  </p>
+
+### React state
+
+<ComponentPreview
+  class="not-prose overflow-hidden rounded-lg"
+  data-vr-demo=""
+  data-vr-section="artifacts-state"
+>
+  <ArtifactsStateDemo client:visible />
+</ComponentPreview>
+
+```tsx
+import { useState } from "react";
+import { useArtifactsLoaders } from "@cloudflare/artifacts/react";
+import {
+  Artifacts,
+  type ArtifactsLocation,
+} from "./components/kumo/artifacts/artifacts";
+
+export function ControlledRepositories() {
+  const loaders = useArtifactsLoaders();
+  const [location, setLocation] = useState<ArtifactsLocation | null>(null);
+
+  return (
+    <Artifacts
+      {...loaders}
+      location={location}
+      onLocationChange={setLocation}
+    />
+  );
+}
+```
+
+### URL fragment and fork
+
+  <p>
+    Open <code>docs</code> and select Fork. The example prints the source and
+    destination and adds the fork to the local list. Back and Forward restore
+    the selected repository and its scope.
+  </p>
+
+<ComponentPreview
+  class="not-prose overflow-hidden rounded-lg"
+  data-vr-demo=""
+  data-vr-section="artifacts-hash"
+>
+  <ArtifactsHashDemo client:visible />
+</ComponentPreview>
+
+```tsx
+import { useEffect, useState } from "react";
+import { useArtifactsLoaders } from "@cloudflare/artifacts/react";
+import {
+  Artifacts,
+  formatLocation,
+  parseLocation,
+  type ArtifactsLocation,
+} from "./components/kumo/artifacts/artifacts";
+
+export function HashRoutedRepositories() {
+  const loaders = useArtifactsLoaders();
+  const [location, setLocation] = useState<ArtifactsLocation | null>(null);
+
+  useEffect(() => {
+    const read = () => setLocation(parseLocation(window.location.hash));
+    read();
+    window.addEventListener("hashchange", read);
+    return () => window.removeEventListener("hashchange", read);
+  }, []);
+
+  return (
+    <Artifacts
+      {...loaders}
+      location={location}
+      getHref={(next) => `#${formatLocation(next)}`}
+      onLocationChange={(next, { replace }) => {
+        const hash = `#${formatLocation(next)}`;
+        if (replace) window.history.replaceState(null, "", hash);
+        else window.history.pushState(null, "", hash);
+        setLocation(next);
+      }}
+    />
+  );
+}
+```
+
+### Your router’s Link
+
+<ComponentPreview
+  class="not-prose overflow-hidden rounded-lg"
+  data-vr-demo=""
+  data-vr-section="artifacts-router-link"
+>
+  <ArtifactsRouterLinkDemo client:visible />
+</ComponentPreview>
+
+### Next.js (App Router)
+
+```tsx
+"use client";
+import { forwardRef } from "react";
+import NextLink from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useArtifactsLoaders } from "@cloudflare/artifacts/react";
+import { LinkProvider, type RouterLinkProps } from "@cloudflare/kumo";
+import {
+  Artifacts,
+  formatLocation,
+  parseLocation,
+  type ArtifactsLocation,
+} from "@/components/kumo/artifacts/artifacts";
+
+// Kumo only sends internal links to the router, always with an href.
+const AppLink = forwardRef<HTMLAnchorElement, RouterLinkProps>(
+  ({ href, ...rest }, ref) => <NextLink ref={ref} href={href} {...rest} />,
+);
+AppLink.displayName = "AppLink";
+
+export function RepoBrowser() {
+  const loaders = useArtifactsLoaders();
+  const router = useRouter();
+  const pathname = usePathname();
+  const location = parseLocation(useSearchParams().toString());
+  const href = (next: ArtifactsLocation | null) => {
+    const query = formatLocation(next);
+    return query ? `${pathname}?${query}` : pathname;
+  };
+
+  return (
+    <LinkProvider router={AppLink}>
+      <Artifacts
+        {...loaders}
+        location={location}
+        getHref={href}
+        onLocationChange={(next, { replace }) =>
+          replace ? router.replace(href(next)) : router.push(href(next))
+        }
+      />
+    </LinkProvider>
+  );
+}
+```
+
+  <p>
+    Render <code>RepoBrowser</code> inside <code>ArtifactsProvider</code>.{" "}
+    <code>useSearchParams</code> needs a <code>{"<Suspense>"}</code> around
+    the component in a page that is otherwise static.
+  </p>
+
+### React Router
+
+```tsx
+import { forwardRef } from "react";
+import { Link, useSearchParams } from "react-router";
+import { useArtifactsLoaders } from "@cloudflare/artifacts/react";
+import { LinkProvider, type RouterLinkProps } from "@cloudflare/kumo";
+import {
+  Artifacts,
+  formatLocation,
+  parseLocation,
+} from "./components/kumo/artifacts/artifacts";
+
+// Kumo passes `href`; React Router's Link takes `to`.
+const AppLink = forwardRef<HTMLAnchorElement, RouterLinkProps>(
+  ({ href, ...rest }, ref) => <Link ref={ref} to={href} {...rest} />,
+);
+AppLink.displayName = "AppLink";
+
+export function RepoBrowser() {
+  const loaders = useArtifactsLoaders();
+  const [params, setParams] = useSearchParams();
+  return (
+    <LinkProvider router={AppLink}>
+      <Artifacts
+        {...loaders}
+        location={parseLocation(params.toString())}
+        getHref={(next) => `?${formatLocation(next)}`}
+        onLocationChange={(next, { replace }) =>
+          setParams(new URLSearchParams(formatLocation(next)), { replace })
+        }
+      />
+    </LinkProvider>
+  );
+}
+```
+
+### Vite SPA, no router
+
+  <p>
+    Keep the location in React state or the URL fragment. With a store
+    such as Zustand or Redux, pass the store’s value as <code>location</code>
+    and its setter as <code>onLocationChange</code>.
+  </p>
+</ComponentSection>
+
+{/* Customising */}
+
+<ComponentSection>
+
+## Editing the installed block
+
+  <p>
+    Your app owns the files copied by the CLI. Start in
+    <code> artifacts.tsx</code> for the three routes. To change the repository
+    view, edit the JSX in <code>artifacts-repo-browser.tsx</code>. The
+    repository list and create form keep their own routes, so Back still works.
+  </p>
+
+| To change | Edit |
+| --- | --- |
+| Header, tabs and path bar | `artifacts-repo-browser.tsx` |
+| Creation, import and the repository list | `artifacts-repo-list.tsx` |
+| Clone, fork and delete controls | `artifacts-actions.tsx` |
+| Clone command formatting | `defaultCloneCommands` in `artifacts-utils.ts` |
+| Copy and translations | `artifacts-labels.tsx` |
+| Author lookup, avatars and agent labels | `artifacts-authors.tsx` and `artifacts-commits.tsx` |
+| File previews and syntax highlighting | `artifacts-previews.tsx` and `artifacts-code.tsx` |
+| File icons | `artifacts-file-icon.tsx` |
+| Diffs and the Compare tab | `artifacts-diff.tsx` and `artifacts-compare.tsx` |
+
+### Your own layout
+
+  <p>
+    This example adds a sidebar to the repository view and changes the copy
+    to French. Use the back arrow or the list link to see the default list.
+    To change one button, edit its Kumo props where the header renders it.
+  </p>
+
+<ComponentPreview class="not-prose overflow-hidden rounded-lg" data-vr-demo="" data-vr-section="artifacts-composed">
+  <ArtifactsComposedDemo client:visible />
+</ComponentPreview>
+
+### Scope the browser in code
+
+  <p>
+    <code>ArtifactsProvider</code> sets the default <code>namespace</code> for{" "}
+    <code>useArtifactsLoaders()</code>. You can also pass{" "}
+    <code>namespace</code> on <code>Artifacts</code> as a string or a list of
+    permitted namespaces. When combining results, return the namespace on each
+    row. The browser keeps it in routes, requests and action targets without
+    adding labels or a picker. Use descriptions to distinguish repositories that
+    share a name. Create and import use the namespace on the route, then the
+    first configured value, then the server default. If a route falls outside
+    the configured scope, the browser stops loading that view. Pass{" "}
+    <code>sessionKey</code> to <code>ArtifactsProvider</code> (or change the
+    React <code>key</code>) when switching accounts or backends to reset local
+    state.
+  </p>
+
+### Find and reveal files
+
+  <p>
+    Press <kbd>/</kbd> while browsing files to search. Type part of a filename,
+    an abbreviation such as <code>pymcrd</code> for <code>payment-card.tsx</code>,
+    or a folder followed by a space and a filename. Recent files win ties.
+    On desktop, use the tree button on a result to reveal it without opening it.
+    Escape brings back the original preview. Pass <code>filterTreeOnSearch</code>
+    to narrow the sidebar to matching paths while searching.
+  </p>
+
+  <p>
+    The file tree combines single-child
+    folders when they fit and pins up to two ancestors while scrolling.
+    Use the arrow keys to navigate, type a name to move focus, then press Enter
+    to open a file. Selection stays on the open file when switching views.
+  </p>
+
+### Previews and code
+
+  <p>
+    Below 640 px the filename opens the file sheet. At 640 px and above,
+    the toolbar shows a sidebar button and breadcrumbs for nested paths.
+    The sidebar starts closed below 768 px. At these narrower widths,
+    switching to Commits expands the branch icon to show the selected
+    branch or tag. Below 640 px the picker fills the toolbar.
+  </p>
+
+  <p>
+    For text files with a preview, Preview and Code appear beside search
+    when the browser is at least 768 px wide. In narrower panels, open the
+    three-dot menu and choose Show code or Show preview. Below 640 px,
+    use the repository menu beside the title. Keep <code>ArtifactsRepoMenu</code>
+    in a custom header so phone users can reach these actions.
+  </p>
+
+  <p>
+    Edit the <code>previews</code> array in <code>artifacts-previews.tsx</code>.
+    Remove an entry to disable it, or add a renderer. A filename match wins
+    over an extension. Longer extensions win, and a later entry wins a tie.
+    Every text file can open as code with <code>plain: true</code> in its location.
+  </p>
+
+```tsx partial
+// Add this entry to the previews array in artifacts-previews.tsx.
+{
+  id: "todo",
+  match: { extensions: ["todo"] },
+  label: "Checklist",
+  render: ({ text }) => (
+    <ul>
+      {text.split("\n").map((line, index) => <li key={index}>{line}</li>)}
+    </ul>
+  ),
+}
+```
+
+| Built-in (`id`) | Files | Needs | Shows |
+| --- | --- | --- | --- |
+| `markdown` | `.md`, `.markdown`, `.mdx` | text | The block's safe Markdown: no raw HTML, no images from other hosts, relative links open in the block |
+| `svg` | `.svg` | text | The image, drawn from the file's text in an `<img>`, so scripts inside never run |
+| `image` | `.png`, `.jpg`, `.jpeg`, `.gif`, `.webp`, `.avif`, `.ico`, `.bmp`, `.apng` | `url` | The image |
+| `csv` | `.csv`, `.tsv` | text | A Kumo Table, first 1,000 rows (up to 2 MiB) |
+| `json` | `.json`, `.jsonc`, `.geojson`, `.webmanifest` | text | A tree that folds; `.jsonc` comments and trailing commas are fine |
+| `diff` | `.diff`, `.patch` | text | Each changed file's diff, in the same viewer as commits. A file with no changes in it shows as code |
+| `pdf` | `.pdf` | `url` | The browser's PDF viewer, from bytes fetched and re-typed as PDF (up to 50 MiB) |
+| `audio` | `.mp3`, `.wav`, `.ogg`, `.oga`, `.m4a`, `.flac`, `.aac`, `.opus` | `url` | The browser's audio player |
+| `video` | `.mp4`, `.webm`, `.mov`, `.m4v`, `.ogv` | `url` | The browser's video player |
+| `html` | `.html`, `.htm` | text | **Opt in by adding `builtins.html`.** The page in a `sandbox=""` iframe: no scripts, forms or requests to other hosts |
+
+  <p>
+    Text previews skip binary files. URL previews require <code>file.url</code>.
+    The default text preview limit is 1 MiB. Set <code>maxBytes</code> to
+    change a format’s preview limit. Files above that limit ask before
+    rendering unless the text also exceeds the inline source limit. The built-in
+    PDF viewer caps previews at 50 MiB. Larger PDFs offer Download.
+  </p>
+
+  <p>
+    CSV and TSV previews show up to 1,000 data rows. JSON previews show up
+    to 1,000 entries per array or object. When a preview is incomplete, the
+    count and Download stay visible as you scroll. Download saves the full file.
+  </p>
+
+  <p>
+    For source over 1 MiB, the viewer shows the size and line count.
+    <strong> View raw</strong> opens the complete text in a new tab.
+    <strong> Download</strong> saves the original file when the loader supplies
+    a URL, or the decoded text otherwise. The loader still returns the full
+    text. Providing <code>size</code> and <code>lineCount</code> saves the
+    browser from measuring it.
+  </p>
+
+  <p>
+    Code uses <code>@cloudflare/kumo/code</code> to highlight supported file
+    extensions in light and dark mode. Shiki loads the grammar when you open
+    the source. Unknown formats and expanded files over 5,000 lines use plain
+    text with line numbers. To replace this renderer, provide your own
+    <code> CodeView.Provider</code> from <code>artifacts-code.tsx</code>.
+  </p>
+  <p>
+    This demo also uses React Markdown for Markdown and a custom checklist
+    for <code>.todo</code> files.
+  </p>
+
+<ComponentPreview class="not-prose overflow-hidden rounded-lg" data-vr-demo="" data-vr-section="artifacts-renderers">
+  <ArtifactsRenderersDemo client:visible />
+</ComponentPreview>
+
+### More preview recipes
+
+  <p>
+    Add any of these entries to your local list. Install the parser or renderer
+    only for the formats you use. The preview boundary handles failed imports
+    and parse errors, and offers a way back to code.
+  </p>
+
+```tsx
+import { lazy } from "react";
+import { parse as parseYaml } from "yaml";
+import { parse as parseToml } from "smol-toml";
+import { useArtifactsLoaders } from "@cloudflare/artifacts/react";
+import {
+  Artifacts,
+  type ArtifactsPreviewInput,
+  type ArtifactsPreview,
+} from "./components/kumo/artifacts/artifacts";
+import { builtins, FilePreviews, previews } from "./components/kumo/artifacts/artifacts-previews";
+import { NotebookPreview } from "./notebook-preview";
+import { FontPreview } from "./font-preview";
+import { AnsiLogPreview } from "./ansi-preview";
+
+const MermaidPreview = lazy(() => import("./mermaid-preview"));
+
+// YAML and TOML: parse, then draw with the built-in JSON tree.
+const asTree = (parse: (text: string) => unknown) => (input: ArtifactsPreviewInput) =>
+  builtins.json.render({
+    ...input,
+    text: JSON.stringify(parse(input.text)),
+  });
+
+const recipes: readonly ArtifactsPreview[] = [
+  ...previews,
+  { id: "mermaid",
+    match: { extensions: ["mmd", "mermaid"] },
+    label: "Diagram",
+    render: (input) => <MermaidPreview {...input} />,
+  },
+  { id: "yaml", match: { extensions: ["yaml", "yml"] }, render: asTree(parseYaml) },
+  { id: "toml", match: { extensions: ["toml"] }, render: asTree(parseToml) },
+  { id: "notebook",
+    match: { extensions: ["ipynb"] },
+    label: "Notebook",
+    maxBytes: 5_000_000,
+    render: (input) => <NotebookPreview {...input} />,
+  },
+  { id: "font",
+    match: { extensions: ["woff2", "woff", "ttf", "otf"] },
+    needs: "url",
+    render: (input) => <FontPreview {...input} />,
+  },
+  { id: "log",
+    match: { extensions: ["log"] },
+    label: "Colours",
+    render: (input) => <AnsiLogPreview {...input} />,
+  },
+  { ...builtins.json, id: "har", match: { extensions: ["har"] } },
+];
+
+export function Demo() {
+  const loaders = useArtifactsLoaders();
+  return (
+    <FilePreviews.Provider value={recipes}>
+      <Artifacts {...loaders} />
+    </FilePreviews.Provider>
+  );
+}
+```
+
+  <p>
+    <strong>Mermaid.</strong> Loaded with <code>React.lazy</code>, so the
+    library downloads only when a diagram opens. <code>securityLevel:
+    "strict"</code> escapes HTML in labels and drops click handlers, and the
+    SVG is shown as an <code>&lt;img&gt;</code>, where nothing in it can run.
+    The theme follows Kumo’s dark mode. For <code>mermaid</code> code
+    blocks inside Markdown, override <code>markdown</code> with your own renderer (as the
+    demo above does with <code>react-markdown</code>) and render those code
+    blocks with the same component.
+  </p>
+
+```tsx
+// mermaid-preview.tsx
+import { useEffect, useId, useState } from "react";
+import mermaid from "mermaid";
+import type { ArtifactsPreviewInput } from "./components/kumo/artifacts/artifacts";
+
+export default function MermaidPreview({ text }: ArtifactsPreviewInput) {
+  const id = `mermaid-${useId().replace(/\W/g, "")}`;
+  const [svg, setSvg] = useState<string>();
+  const [error, setError] = useState<unknown>();
+  useEffect(() => {
+    let live = true;
+    mermaid.initialize({
+      startOnLoad: false,
+      securityLevel: "strict", // no click handlers, HTML in labels is escaped
+      htmlLabels: false, // plain SVG text, so it shows inside an <img>
+      theme: document.documentElement.dataset.mode === "dark" ? "dark" : "neutral",
+    });
+    mermaid.render(id, text).then(
+      (result) => live && setSvg(result.svg),
+      (reason: unknown) => live && setError(reason),
+    );
+    return () => {
+      live = false;
+    };
+  }, [id, text]);
+  if (error) throw error; // the block shows "can't be previewed" and Show code
+  if (!svg) return null;
+  // An <img>, not innerHTML: nothing in the SVG can run.
+  return (
+    <img
+      alt=""
+      src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`}
+      className="mx-auto max-h-[70vh] max-w-full p-4"
+    />
+  );
+}
+```
+
+  <p>
+    <strong>Jupyter notebooks.</strong> Markdown cells use
+    <code> ArtifactsMarkdown</code>, so links and safety match READMEs. Code
+    cells show their source and their text and PNG outputs. HTML and
+    JavaScript outputs are skipped; to show them, put them in an iframe with
+    <code> sandbox=""</code>.
+  </p>
+
+```tsx
+// notebook-preview.tsx
+import type { ArtifactsPreviewInput } from "./components/kumo/artifacts/artifacts";
+import { ArtifactsMarkdown } from "./components/kumo/artifacts/artifacts-previews";
+
+type Source = string | string[];
+interface Cell {
+  cell_type: "markdown" | "code" | "raw";
+  source: Source;
+  outputs?: { text?: Source; data?: Record<string, Source> }[];
+}
+const join = (value: Source = "") => (Array.isArray(value) ? value.join("") : value);
+
+export function NotebookPreview({ text, path }: ArtifactsPreviewInput) {
+  const { cells } = JSON.parse(text) as { cells: Cell[] };
+  return (
+    <div className="flex flex-col gap-3 p-4">
+      {cells.map((cell, i) =>
+        cell.cell_type === "markdown" ? (
+          <ArtifactsMarkdown key={i} source={join(cell.source)} path={path} />
+        ) : (
+          <div key={i} className="overflow-hidden rounded-md ring ring-kumo-hairline">
+            <pre className="overflow-x-auto bg-kumo-tint p-3 font-mono text-xs">
+              {join(cell.source)}
+            </pre>
+            {cell.outputs?.map((output, j) => {
+              const png = output.data?.["image/png"];
+              if (png)
+                return (
+                  <img
+                    key={j}
+                    alt=""
+                    src={`data:image/png;base64,${join(png).trim()}`}
+                    className="max-w-full p-3"
+                  />
+                );
+              // HTML and JavaScript outputs are skipped on purpose: showing
+              // them safely takes a sandboxed iframe.
+              const plain = output.text ?? output.data?.["text/plain"];
+              return plain ? (
+                <pre key={j} className="overflow-x-auto p-3 font-mono text-xs">
+                  {join(plain)}
+                </pre>
+              ) : null;
+            })}
+          </div>
+        ),
+      )}
+    </div>
+  );
+}
+```
+
+  <p>
+    <strong>Fonts.</strong> Reads <code>url</code>, so set
+    <code> needs: "url"</code>. The browser checks the font file before it
+    uses it, and the face is removed when the preview closes.
+  </p>
+
+```tsx
+// font-preview.tsx
+import { useEffect, useState } from "react";
+import type { ArtifactsPreviewInput } from "./components/kumo/artifacts/artifacts";
+
+export function FontPreview({ url }: ArtifactsPreviewInput) {
+  const [family, setFamily] = useState<string>();
+  const [error, setError] = useState<unknown>();
+  useEffect(() => {
+    if (!url) return undefined;
+    const name = `preview-${crypto.randomUUID()}`;
+    const face = new FontFace(name, `url(${JSON.stringify(url)})`);
+    face.load().then(() => {
+      document.fonts.add(face);
+      setFamily(name);
+    }, setError);
+    return () => void document.fonts.delete(face);
+  }, [url]);
+  if (error) throw error;
+  if (!family) return null;
+  return (
+    <div
+      style={{ fontFamily: `"${family}"` }}
+      className="flex flex-col gap-3 p-6 text-kumo-default"
+    >
+      <p className="text-4xl">The quick brown fox jumps over the lazy dog</p>
+      <p className="text-xl">
+        ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789
+      </p>
+    </div>
+  );
+}
+```
+
+  <p>
+    <strong>Logs with ANSI colours.</strong> No dependencies. Colour codes
+    become Kumo text colours, so they work in dark mode; other escape codes
+    are dropped. The text is never turned into HTML.
+  </p>
+
+```tsx
+// ansi-preview.tsx
+import type { ArtifactsPreviewInput } from "./components/kumo/artifacts/artifacts";
+
+// Black, red, green, yellow, blue, magenta, cyan, white, as Kumo colours.
+const COLOURS = [
+  "text-kumo-default",
+  "text-kumo-danger",
+  "text-kumo-success",
+  "text-kumo-warning",
+  "text-kumo-info",
+  "text-kumo-brand",
+  "text-kumo-info",
+  "text-kumo-subtle",
+];
+const SGR = /\u001b\[([\d;]*)m/g;
+
+export function AnsiLogPreview({ text }: ArtifactsPreviewInput) {
+  // Drop cursor moves and other escapes; keep colours (SGR, ending in "m").
+  const clean = text.replace(/\u001b\[[\d;?]*[A-Za-ln-z]/g, "");
+  const parts: { text: string; className: string }[] = [];
+  let colour = "";
+  let bold = false;
+  let last = 0;
+  for (const match of clean.matchAll(SGR)) {
+    parts.push({
+      text: clean.slice(last, match.index),
+      className: `${colour} ${bold ? "font-bold" : ""}`,
+    });
+    for (const code of (match[1] || "0").split(";").map(Number)) {
+      if (code === 0) [colour, bold] = ["", false];
+      else if (code === 1) bold = true;
+      else if (code === 22) bold = false;
+      else if (code === 39) colour = "";
+      else if (code >= 30 && code <= 37) colour = COLOURS[code - 30] ?? "";
+      else if (code >= 90 && code <= 97) colour = COLOURS[code - 90] ?? "";
+    }
+    last = match.index + match[0].length;
+  }
+  parts.push({
+    text: clean.slice(last),
+    className: `${colour} ${bold ? "font-bold" : ""}`,
+  });
+  // React escapes the text: a log can't inject HTML.
+  return (
+    <pre className="overflow-x-auto px-4 py-3 font-mono text-xs leading-5">
+      {parts.map(
+        (part, i) =>
+          part.text && (
+            <span key={i} className={part.className}>
+              {part.text}
+            </span>
+          ),
+      )}
+    </pre>
+  );
+}
+```
+
+  <p>
+    <strong>YAML, TOML and HAR</strong> need no component: YAML and TOML are
+    parsed and handed to the built-in JSON tree, and HAR, which is JSON,
+    reuses the built-in with its own <code>id</code> and extension. Neither
+    parser runs code from the file.
+  </p>
+
+### Custom file icons
+
+  <p>
+    Every file icon in the tree, file finder, headers and diffs renders through
+    <code> ArtifactsFileIcon</code> in <code>artifacts-file-icon.tsx</code>.
+    Set <code>icon</code> on a custom preview entry to give matching files a
+    custom icon, or pass <code>renderFileIcon</code> on <code>Artifacts</code>
+    {" "}for file types without a preview. <code>renderFileIcon</code> takes
+    precedence over a preview’s <code>icon</code>; returning <code>null</code>
+    {" "}or <code>undefined</code> falls through to the next layer and then the
+    built-in icon.
+  </p>
+
+```tsx
+import { GameControllerIcon, MusicNoteIcon } from "@phosphor-icons/react";
+import { useArtifactsLoaders } from "@cloudflare/artifacts/react";
+import {
+  Artifacts,
+  type ArtifactsPreview,
+} from "./components/kumo/artifacts/artifacts";
+import {
+  FilePreviews,
+  previews,
+} from "./components/kumo/artifacts/artifacts-previews";
+
+const customPreviews: readonly ArtifactsPreview[] = [
+  ...previews,
+  {
+    id: "arcade",
+    match: { extensions: ["arcade"] },
+    icon: <GameControllerIcon />,
+    render: ({ text }) => (
+      <pre className="p-4 font-mono text-xs">{text}</pre>
+    ),
+  },
+];
+
+export function RepositoriesWithCustomIcons() {
+  const loaders = useArtifactsLoaders();
+  return (
+    <FilePreviews.Provider value={customPreviews}>
+      <Artifacts
+        {...loaders}
+        renderFileIcon={(path) =>
+          path.endsWith(".beat") ? <MusicNoteIcon /> : null
+        }
+      />
+    </FilePreviews.Provider>
+  );
+}
+```
+
+### Authors and avatars
+
+  <p>
+    Commit history and details show each author’s photo or initials in a
+    rounded square. Agents have a visible “· Agent” label beside their name
+    at every width. The browser recognizes <code>[bot]</code> in Git names
+    and email addresses. Set <code>agent</code> to override that detection.
+    In <code>artifacts-authors.tsx</code>, supply
+    <code> getAuthor</code> for local matches or <code>loadAuthors</code> for
+    a batched lookup. The results stay with that browser until it unmounts.
+    For example, set the default directory to a lookup from your app.
+  </p>
+
+```tsx partial
+const people = new Map([["sam@example.com", { name: "Sam", href: "/team/sam" }]]);
+export const AuthorDirectory = createContext<Directory>({
+  getAuthor: ({ email }) => people.get(email.toLowerCase()),
+});
+```
+
+### Styling
+
+  <p>
+    Use <code>className</code> on the browser for sizing. Edit the Kumo
+    classes in each file for local styling. Compact controls respond to the
+    width of the block, including in a narrow panel on a wide screen.
+  </p>
+</ComponentSection>
+
+{/* Manual data wiring */}
+
+<ComponentSection>
+
+## Manual data wiring (without the SDK)
+
+  <p>
+    If you cannot use{" "}
+    <a href="https://github.com/cloudflare/artifacts-sdk">
+      <code>@cloudflare/artifacts</code>
+    </a>{" "}
+    — for example, when backing the browser with your own API — pass the{" "}
+    <code>ArtifactsLoaders</code> callbacks (and any optional write or token
+    callbacks) directly to <code>Artifacts</code>.
+  </p>
+
+### What the browser needs
+
+Supply all eight readers together. A folder’s README uses the same `file` loader as every other file.
+
+| Pass | To enable |
+| --- | --- |
+| `repos` | List, repository switcher and search across all accessible pages |
+| `repo` | Repository description, default branch and clone URL |
+| `tree` and `paths` | Expandable sidebar, mobile file picker and repository-wide file search |
+| `file` | File contents and README previews |
+| `refs` | Branch and tag selection |
+| `commits` | Paginated history on the Commits tab |
+| `commit` | One commit by hash with every changed file in `files`. Return an empty array when no files changed, or omit `files` when too many files changed to list. Set `truncated` (and `omittedFiles` when known) when limits left some out. |
+| `commitDiff` | Optional. A commit's changes as diffs instead of a list of paths |
+| `compare` | Optional. The Compare tab, for the changes between two branches, tags or commits |
+| `tokens`, `onRevokeToken` | Token list and revocation |
+| `onCreateRepo`, `onImportRepo` | Create an empty repository or import an HTTPS remote |
+| `onForkRepo`, `onDeleteRepo` | Fork or delete the selected repository |
+| `onCreateToken` | Clone with a short-lived token |
+
+  <p>
+    Provide only the callbacks the viewer can use. The server must authorize
+    every request. Clone requests a read-only token by default. Set
+    <code> allowWriteTokens</code> to request write access. The block reuses
+    an unexpired token only for the same repository, namespace, remote and scope.
+  </p>
+
+### Loader contract
+
+  <p>
+    Each loader receives the arguments for the current view and an
+    <code> AbortSignal</code> in its second argument. Return a promise and
+    throw an error to show a retry button. The block cancels obsolete requests
+    when you navigate. Recreating an inline loader alone does not trigger a
+    request.
+  </p>
+  <p>
+    Return immediate entries and their metadata from <code>tree</code>.
+    Use <code>paths</code> for a complete index at the same revision. Reject
+    incomplete indexes. If indexing fails, search can recover by walking up to
+    256 folders. People can keep browsing even when that limit is reached.
+  </p>
+  <p>
+    Fetch history with <code>commits</code>. Look up a commit by hash with
+    <code> commit</code> so a shared link works before any history loads.
+    If you enable token history, return a page of authorized metadata per call.
+    The browser collects every page before sorting. Revocation requires its own permission.
+  </p>
+  <p>
+    Repository requests include <code>namespace</code> and <code>repo</code>.
+    The empty namespace uses your server’s default. An empty <code>ref</code>
+    means the default branch. When a branch and tag share a name, loaders receive
+    qualified Git refs such as <code>refs/heads/v1</code> and <code>refs/tags/v1</code>.
+    Paths start at the repository root without a
+    leading slash. The root folder has an empty path.
+  </p>
+
+### Connecting a paginated endpoint
+
+  <p>
+    Implement <code>repos</code> like this when your endpoint returns{" "}
+    <code>repositories</code> and an optional <code>next</code> cursor. Forward
+    the signal to cancel work on navigation. Check permissions for the requested
+    namespaces on your server.
+  </p>
+
+```tsx
+import type { ArtifactsPageArgs, ArtifactsRepo, ArtifactsReposArgs } from "./components/kumo/artifacts/artifacts";
+
+async function repos(
+  { namespaces, cursor, query: term }: ArtifactsReposArgs & ArtifactsPageArgs,
+  { signal }: { signal: AbortSignal },
+) {
+  const query = new URLSearchParams();
+  for (const ns of namespaces) query.append("namespace", ns);
+  if (term) query.set("query", term);
+  if (cursor) query.set("cursor", cursor);
+  const response = await fetch(`/api/repos?${query}`, { signal });
+  if (!response.ok) throw new Error(`Could not load repositories (${response.status})`);
+  const page: { repositories: ArtifactsRepo[]; next?: string } = await response.json();
+  return {
+    items: page.repositories,
+    hasMore: Boolean(page.next),
+    ...(page.next && { cursor: page.next }),
+  };
+}
+```
+
+  <p>
+    Use <code>repos</code> for the list and for search. An empty query lists
+    all accessible repositories. Match names and descriptions within the requested scope
+    before paging. Return a cursor only when more matches exist. Clearing the
+    search restores the original rows and cursor.
+  </p>
+
+  <p>
+    The list, search and history loaders return a page with
+    <code> items</code>. Set <code>hasMore</code> to show Load more. The
+    next request includes the number of loaded items as <code>offset</code>
+    and the previous page’s optional <code>cursor</code>. Additional history
+    pages use the first commit’s hash as their ref.
+  </p>
+</ComponentSection>
+
+<ComponentSection>
+
+## API Reference
+
+  <PropsTable component="Artifacts" />
+</ComponentSection>

@@ -314,39 +314,80 @@ export function ToastCustomContentDemo() {
   );
 }
 
-function ToastActionsButton() {
+const TOAST_ACTION_EXAMPLES = [
+  {
+    label: "Default with Actions",
+    variant: "default",
+    title: "Need help?",
+    description: "Get assistance with your deployment.",
+    secondary: "Support",
+    primary: "Ask AI",
+  },
+  {
+    label: "Error with Actions",
+    variant: "error",
+    title: "Deployment failed",
+    description: "Your Worker could not be deployed.",
+    secondary: "View logs",
+    primary: "Retry",
+  },
+  {
+    label: "Warning with Actions",
+    variant: "warning",
+    title: "Rate limit warning",
+    description: "You're approaching your API quota.",
+    secondary: "View usage",
+    primary: "Upgrade plan",
+  },
+  {
+    label: "Info with Actions",
+    variant: "info",
+    title: "Update available",
+    description: "A new version of Wrangler is ready to install.",
+    secondary: "Release notes",
+    primary: "Update",
+  },
+] as const;
+
+function ToastActionsButtons() {
   const toastManager = useKumoToastManager();
 
   return (
-    <Button
-      onClick={() =>
-        toastManager.add({
-          title: "Need help?",
-          description: "Get assistance with your deployment.",
-          actions: [
-            {
-              children: "Support",
-              variant: "secondary",
-              onClick: () => console.log("Support clicked"),
-            },
-            {
-              children: "Ask AI",
-              variant: "primary",
-              onClick: () => console.log("Ask AI clicked"),
-            },
-          ],
-        })
-      }
-    >
-      Show with actions
-    </Button>
+    <div className="flex flex-wrap gap-2">
+      {TOAST_ACTION_EXAMPLES.map((example) => (
+        <Button
+          key={example.variant}
+          onClick={() =>
+            toastManager.add({
+              title: example.title,
+              description: example.description,
+              variant: example.variant,
+              actions: [
+                {
+                  children: example.secondary,
+                  variant: "secondary",
+                  onClick: () => console.log(`${example.secondary} clicked`),
+                },
+                {
+                  children: example.primary,
+                  variant: "primary",
+                  onClick: () => console.log(`${example.primary} clicked`),
+                },
+              ],
+            })
+          }
+        >
+          {example.label}
+        </Button>
+      ))}
+    </div>
   );
 }
 
 export function ToastActionsDemo() {
   return (
     <Toasty>
-      <ToastActionsButton />
+      <ToastActionsButtons />
     </Toasty>
   );
 }

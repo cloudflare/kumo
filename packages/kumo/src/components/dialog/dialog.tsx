@@ -184,7 +184,20 @@ export type DialogProps = KumoDialogVariantsProps & {
    * @default document.body (or KumoPortalProvider container if set)
    */
   container?: PortalContainer;
+  /**
+   * Element to focus when the dialog opens. Defaults to the first tabbable
+   * element, or the popup when there is none. Pass a ref to focus a specific
+   * field, or a function of the interaction type to choose per input method.
+   */
+  initialFocus?: DialogPopupProps["initialFocus"];
+  /**
+   * Element to focus when the dialog closes. Defaults to the trigger, or the
+   * element that had focus before the dialog opened.
+   */
+  finalFocus?: DialogPopupProps["finalFocus"];
 };
+
+type DialogPopupProps = ComponentPropsWithoutRef<typeof DialogBase.Popup>;
 
 /**
  * Modal dialog overlay with backdrop. Compound component with `Dialog.Root`,
@@ -214,6 +227,8 @@ export type DialogProps = KumoDialogVariantsProps & {
  *   </Dialog>
  * </Dialog.Root>
  * ```
+ *
+ * @deprecated Use `LayerDialog.Content` (inside `LayerDialog.Root`) instead. `Dialog` will be removed in a future major release.
  */
 function DialogContent({
   className,
@@ -221,6 +236,8 @@ function DialogContent({
   style,
   size = KUMO_DIALOG_DEFAULT_VARIANTS.size,
   container: containerProp,
+  initialFocus,
+  finalFocus,
 }: DialogProps) {
   const role = useDialogRole();
   const contextContainer = usePortalContainer();
@@ -237,7 +254,9 @@ function DialogContent({
     <BasePortal container={container}>
       <BaseBackdrop className="fixed inset-0 bg-kumo-recessed opacity-80 transition-all duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0" />
       <LayerCard
-        render={<BasePopup />}
+        render={
+          <BasePopup initialFocus={initialFocus} finalFocus={finalFocus} />
+        }
         className={cn(dialogVariants({ size }), className)}
         style={
           {
@@ -282,11 +301,22 @@ type StandardDialogRootProps = BaseDialogRootProps & {
 };
 
 type AlertDialogRootProps = BaseAlertDialogRootProps & {
+  /**
+   * Renders an alert dialog for destructive or confirmation flows. Outside
+   * clicks never dismiss it.
+   *
+   * Do not include a header close button (`Dialog.Close` with an X icon) in an
+   * alert dialog. Users must respond through explicit action buttons in the
+   * footer (for example, Cancel and Delete).
+   */
   role: "alertdialog";
 };
 
 export type DialogRootProps = StandardDialogRootProps | AlertDialogRootProps;
 
+/**
+ * @deprecated Use `LayerDialog.Root` instead (or `LayerDialog.Alert` for `role="alertdialog"`). `Dialog` will be removed in a future major release.
+ */
 function DialogRoot(props: DialogRootProps) {
   if (props.role === "alertdialog") {
     const { children, role, ...rootProps } = props;
@@ -327,6 +357,9 @@ type BaseAlertDialogTriggerProps = ComponentPropsWithoutRef<
 export type DialogTriggerProps =
   BaseDialogTriggerProps | BaseAlertDialogTriggerProps;
 
+/**
+ * @deprecated Use `LayerDialog.Trigger` instead. `Dialog` will be removed in a future major release.
+ */
 function DialogTrigger({ children, ...props }: DialogTriggerProps) {
   const role = useDialogRole();
 
@@ -363,11 +396,23 @@ type BaseDialogTitleProps = ComponentPropsWithoutRef<typeof DialogBase.Title>;
 
 export type DialogTitleProps = BaseDialogTitleProps;
 
+/**
+ * @deprecated Use `LayerDialog.Title` instead. `Dialog` will be removed in a future major release.
+ */
 function DialogTitle({ className, ...props }: DialogTitleProps) {
   const role = useDialogRole();
   const BaseTitle =
     role === "alertdialog" ? AlertDialogBase.Title : DialogBase.Title;
-  return <BaseTitle className={className} {...props} />;
+  return (
+    <BaseTitle
+      className={
+        typeof className === "function"
+          ? (state) => cn("text-pretty", className(state))
+          : cn("text-pretty", className)
+      }
+      {...props}
+    />
+  );
 }
 
 DialogTitle.displayName = "Dialog.Title";
@@ -382,6 +427,9 @@ type BaseDialogDescriptionProps = ComponentPropsWithoutRef<
 
 export type DialogDescriptionProps = BaseDialogDescriptionProps;
 
+/**
+ * @deprecated Use `LayerDialog.Description` instead. `Dialog` will be removed in a future major release.
+ */
 function DialogDescription({ className, ...props }: DialogDescriptionProps) {
   const role = useDialogRole();
   const BaseDescription =
@@ -401,6 +449,9 @@ type BaseDialogCloseProps = ComponentPropsWithoutRef<typeof DialogBase.Close>;
 
 export type DialogCloseProps = BaseDialogCloseProps;
 
+/**
+ * @deprecated Use `LayerDialog.Actions` instead; it renders the Close or Cancel button automatically. `Dialog` will be removed in a future major release.
+ */
 function DialogClose({ children, ...props }: DialogCloseProps) {
   const role = useDialogRole();
   const BaseClose =
@@ -418,6 +469,9 @@ DialogClose.displayName = "Dialog.Close";
 // Compound Component Export
 // ============================================================================
 
+/**
+ * @deprecated Use {@link LayerDialog} instead. `Dialog` will be removed in a future major release.
+ */
 const Dialog = Object.assign(DialogContent, {
   Root: DialogRoot,
   Trigger: DialogTrigger,

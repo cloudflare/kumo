@@ -210,7 +210,12 @@ export function generateAIContext(
     context += "\n";
   }
 
-  context += `## Quick Reference
+  context +=
+    "## Installable blocks\n\nUse `kumo blocks` to list blocks. Paths are relative to `blocksDir`.\n\n";
+  for (const block of Object.values(registry.blocks ?? {})) {
+    context += `- **${block.name}** — ${block.description} \`${block.installCommand}\` installs \`${block.importPath}.tsx\`. Run \`kumo doc ${block.name}\` for props, parts and examples.\n`;
+  }
+  context += `\n## Quick Reference
 
 **Components by Category:**
 `;

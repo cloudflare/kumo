@@ -13,6 +13,7 @@ import {
   ButtonGroupSplitDemo,
   ButtonGroupSecondaryDemo,
   ButtonGroupSizesDemo,
+  ButtonGroupDisabledDemo,
 } from "~/components/demos/ButtonGroupDemo";
 
 {/* Demo */}
@@ -138,6 +139,17 @@ export default function Example() {
 <p>Match the `size` on both buttons to keep the split button aligned.</p>
 <ComponentExample demo="ButtonGroupSizesDemo">
   <ButtonGroupSizesDemo client:visible />
+</ComponentExample>
+
+### Disabled
+
+<p>
+  Set `disabled` on each button. Disable both when the whole split button is
+  unavailable, or only the dropdown trigger when the primary action is still
+  available but no alternate action is.
+</p>
+<ComponentExample demo="ButtonGroupDisabledDemo">
+  <ButtonGroupDisabledDemo client:visible />
 </ComponentExample>
 
 </ComponentSection>

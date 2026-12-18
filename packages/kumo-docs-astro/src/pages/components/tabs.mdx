@@ -99,8 +99,8 @@ export default function Example() {
 ### Small Size
 
 <p>
-  Use `size="sm"` for a compact tab bar that matches `Input size="sm"` height (h-6.5 / 26px).
-  Useful inside toolbars and filter rows.
+  Use `size="sm"` for a compact tab bar (`h-5.5` / 22px segmented, `h-6.5` /
+  26px underline). Useful inside toolbars and filter rows.
 </p>
 <ComponentExample demo="TabsSmDemo">
   <TabsSmDemo client:visible />
@@ -125,7 +125,9 @@ export default function Example() {
 <p>
   When segmented tabs overflow their container, scroll buttons appear at the
   clipped edge. Use them, horizontal scrolling, or mouse drag to reveal
-  off-screen tabs.
+  off-screen tabs. In a right-to-left layout (<code>dir="rtl"</code>), the
+  buttons and the edge fades mirror, and the default button labels name the
+  side each button is on.
 </p>
 <ComponentExample demo="TabsOverflowDemo">
   <TabsOverflowDemo client:visible />
@@ -186,6 +188,11 @@ export default function Example() {
       </tr>
       <tr class="border-b border-kumo-hairline">
         <td class="px-4 py-3 font-mono text-xs">nativeButton</td>
+        <td class="px-4 py-3 font-mono text-xs">boolean</td>
+        <td class="px-4 py-3 font-mono text-xs">No</td>
+      </tr>
+      <tr class="border-b border-kumo-hairline">
+        <td class="px-4 py-3 font-mono text-xs">disabled</td>
         <td class="px-4 py-3 font-mono text-xs">boolean</td>
         <td class="px-4 py-3 font-mono text-xs">No</td>
       </tr>

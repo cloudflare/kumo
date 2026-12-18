@@ -48,10 +48,14 @@ export function fieldVariants({
 
     // Control first: use flexbox with row-reverse to flip visual order without affecting text direction
     // flex-row-reverse in LTR: Control→Label, in RTL: Label→Control (opposite of grid default)
+    // justify-end packs items toward the inline start (row-reverse flips main-start to the inline end).
     controlFirst && [
-      "has-[input[type=checkbox]]:flex has-[input[type=checkbox]]:flex-row-reverse has-[input[type=checkbox]]:flex-wrap has-[input[type=checkbox]]:items-center",
-      "has-[[role=switch]]:flex has-[[role=switch]]:flex-row-reverse has-[[role=switch]]:flex-wrap has-[[role=switch]]:items-center",
-      "[&>label]:flex-1",
+      "has-[input[type=checkbox]]:flex has-[input[type=checkbox]]:flex-row-reverse has-[input[type=checkbox]]:flex-wrap has-[input[type=checkbox]]:items-center has-[input[type=checkbox]]:justify-end",
+      "has-[[role=switch]]:flex has-[[role=switch]]:flex-row-reverse has-[[role=switch]]:flex-wrap has-[[role=switch]]:items-center has-[[role=switch]]:justify-end",
+      // flex-1 (basis 0) keeps long labels wrapping beside the control instead of
+      // dropping to their own line; max-w-fit stops the <label> from stretching
+      // across the row, which would make the empty space a click target (#990).
+      "[&>label]:max-w-fit [&>label]:flex-1",
     ],
   );
 }
@@ -167,8 +171,8 @@ export function Field({
         <FieldBase.Error
           className={cn(
             "text-sm leading-snug text-kumo-danger",
-            // Span full width in horizontal layout
-            "col-span-full",
+            // Span full width in horizontal layout (col-span for grid, basis for the controlFirst flex row)
+            "col-span-full basis-full",
           )}
           match={error.match}
         >
@@ -179,8 +183,8 @@ export function Field({
           <FieldBase.Description
             className={cn(
               "text-sm leading-snug text-kumo-subtle",
-              // Span full width in horizontal layout
-              "col-span-full",
+              // Span full width in horizontal layout (col-span for grid, basis for the controlFirst flex row)
+              "col-span-full basis-full",
             )}
           >
             {description}

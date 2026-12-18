@@ -126,6 +126,7 @@ describe("Banner", () => {
   it("routes link actions through LinkProvider", () => {
     const AppLink = forwardRef<HTMLAnchorElement, RouterLinkProps>(
       function AppLink(props, ref) {
+        // oxlint-disable-next-line jsx-a11y/anchor-has-content -- children arrive in props
         return <a ref={ref} data-app-link="" {...props} />;
       },
     );
