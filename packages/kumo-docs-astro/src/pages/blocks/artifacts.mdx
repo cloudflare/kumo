@@ -155,8 +155,10 @@ export function readRepositories(
   </p>
   <p>
     When a repository loader returns <code>partial: true</code>, the block
-    keeps available rows visible, hides the total and offers to retry from
-    the first page. Avoid treating an incomplete search as an empty result.
+    hides the total and keeps available rows under a warning banner. If no
+    rows are available, an empty state explains that some namespaces didn’t
+    load. <strong>Try again</strong> starts at the first page and keeps the
+    current search query.
   </p>
   <p>
     Repository actions (<code>onCreateRepo</code>, <code>onImportRepo</code>,{" "}

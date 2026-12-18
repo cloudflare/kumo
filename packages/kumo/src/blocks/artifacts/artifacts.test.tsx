@@ -884,25 +884,69 @@ describe("Artifacts", () => {
     expect(screen.queryByRole("button", { name: "New repository" })).toBeNull();
   });
 
-  it("retries partial repository results from the first page without showing a false empty state", async () => {
+  it("explains a partial list with no rows and retries from the first page", async () => {
     const load = vi
       .fn()
-      .mockResolvedValueOnce({ items: [], partial: true })
+      .mockResolvedValueOnce({ items: [], partial: true, cursor: "partial" })
       .mockResolvedValueOnce(repos);
     await mount(<Artifacts repos={load} />);
+    const notice = within(screen.getByRole("status"));
     expect(
-      await screen.findByText("Some repositories could not be loaded"),
+      notice.getByRole("heading", { name: "Couldn’t load all repositories" }),
     ).toBeTruthy();
+    expect(notice.getByText(/Some namespaces didn’t load/)).toBeTruthy();
     expect(screen.queryByText("No repositories yet")).toBeNull();
-    fireEvent.click(screen.getByText("Try again"));
+    expect(
+      screen.queryByText("Some repositories could not be loaded"),
+    ).toBeNull();
+    fireEvent.click(notice.getByRole("button", { name: "Try again" }));
     expect(await screen.findByText("site")).toBeTruthy();
     expect(load.mock.calls[1]?.[0]).toMatchObject({
       offset: 0,
       cursor: undefined,
     });
+    expect(screen.queryByText("Couldn’t load all repositories")).toBeNull();
+  });
+
+  it("keeps the query when retrying an incomplete search with no matches", async () => {
+    const load = vi
+      .fn()
+      .mockResolvedValueOnce(repos)
+      .mockResolvedValueOnce({ items: [], partial: true })
+      .mockResolvedValueOnce({ items: [{ name: "docs" }] });
+    await mount(<Artifacts repos={load} />);
+    fireEvent.click(
+      screen.getByRole("button", { name: "Search repositories" }),
+    );
+    const field = screen.getByRole("searchbox");
+    fireEvent.change(field, { target: { value: "docs" } });
+    await screen.findByRole("heading", { name: "Search incomplete" });
+    expect(screen.getByText(/There may still be matches/)).toBeTruthy();
+    expect(screen.queryByText(/No repositories match/)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    await screen.findByText("docs");
+    expect(load.mock.calls[2]?.[0]).toMatchObject({
+      query: "docs",
+      offset: 0,
+      cursor: undefined,
+    });
+    expect(screen.getByRole("searchbox")).toBe(field);
+    expect(screen.queryByText("Search incomplete")).toBeNull();
+  });
+
+  it("keeps the compact warning above available rows and hides the partial count", async () => {
+    await mount(
+      <Artifacts
+        repos={async () => ({ ...repos, partial: true, totalCount: 2 })}
+      />,
+    );
+    expect(screen.getByText("site")).toBeTruthy();
     expect(
-      screen.queryByText("Some repositories could not be loaded"),
-    ).toBeNull();
+      screen.getByText("Some repositories could not be loaded"),
+    ).toBeTruthy();
+    expect(screen.queryByText("Couldn’t load all repositories")).toBeNull();
+    expect(screen.queryByText("2")).toBeNull();
+    expect(screen.getByRole("button", { name: "Try again" })).toBeTruthy();
   });
 
   it("recovers from a loader that throws before returning a promise", async () => {

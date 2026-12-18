@@ -1,5 +1,6 @@
 import {
   BookBookmarkIcon,
+  CloudWarningIcon,
   WarningIcon,
   CaretRightIcon,
   MagnifyingGlassIcon,
@@ -163,11 +164,39 @@ export function ArtifactsRepoList() {
       onRetry={repos.retry}
       retrying={repos.isFetching}
     />
-  ) : !items ? (
+  ) : !items || (held && partial && !items.length) ? (
     <ArtifactsSkeleton>
       <ArtifactsSkeletonRows count={6} row={RepoRowSkeleton} />
     </ArtifactsSkeleton>
-  ) : partial && !items.length ? null : items.length === 0 && !shownQuery ? (
+  ) : partial && !items.length && repos ? (
+    <div role="status">
+      <ArtifactsEmpty
+        icon={
+          <CloudWarningIcon
+            size={40}
+            weight="duotone"
+            className="text-kumo-warning"
+            aria-hidden
+          />
+        }
+        title={shownQuery ? labels.partialSearchTitle : labels.partialListTitle}
+        description={
+          shownQuery ? labels.partialSearchHint : labels.partialListHint
+        }
+        contents={
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            loading={!!repos.isFetching}
+            onClick={repos.retry}
+          >
+            {labels.tryAgain}
+          </Button>
+        }
+      />
+    </div>
+  ) : items.length === 0 && !shownQuery ? (
     <ArtifactsEmpty
       className="text-center"
       icon={<BookBookmarkIcon size={32} />}
@@ -322,7 +351,7 @@ export function ArtifactsRepoList() {
           restoreTo={trigger}
         />
       )}
-      {!held && partial && repos && !repos.error && (
+      {!held && partial && visible.length > 0 && repos && !repos.error && (
         <div className="p-4">
           <Banner
             variant="alert"
