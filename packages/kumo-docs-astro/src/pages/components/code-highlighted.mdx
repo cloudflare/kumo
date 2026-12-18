@@ -22,6 +22,9 @@ import {
   CodeHighlightedSharedProviderDemo,
   CodeHighlightedCssDemo,
   CodeHighlightedCustomHighlightDemo,
+  CodeBlockHighlightRangeDemo,
+  CodeBlockDiffDemo,
+  CodeBlockFocusDemo,
 } from "~/components/demos/CodeHighlightedDemo";
 
 {/* Hero Demo */}
@@ -195,11 +198,41 @@ export function App() {
 ### Shared Provider
 
   <p>
-    Multiple code blocks can share a single `ShikiProvider`.
-    Shiki loads once and is reused for all blocks.
+    Multiple code blocks can share a single `CodeProvider` (or deprecated `ShikiProvider`).
+    The highlighter loads once and is reused for all blocks.
   </p>
   <ComponentExample demo="CodeHighlightedSharedProviderDemo">
     <CodeHighlightedSharedProviderDemo client:visible />
+  </ComponentExample>
+
+### Line Highlight Ranges &amp; Title (`CodeBlock`)
+
+  <p>
+    The unified `CodeBlock` component accepts `title`, `showLineNumbers`, and
+    line ranges like `highlightLines={[2, [5, 7]]}`.
+  </p>
+  <ComponentExample demo="CodeBlockHighlightRangeDemo">
+    <CodeBlockHighlightRangeDemo client:visible />
+  </ComponentExample>
+
+### Diff Lines (`CodeBlock`)
+
+  <p>
+    Mark added and removed lines with `diffLines`. Lines include `+`/`-` gutter
+    markers and screen-reader labels in addition to semantic surface tints.
+  </p>
+  <ComponentExample demo="CodeBlockDiffDemo">
+    <CodeBlockDiffDemo client:visible />
+  </ComponentExample>
+
+### Focus Lines (`CodeBlock`)
+
+  <p>
+    Use `focusLines` to keep key lines sharp while dimming surrounding context.
+    Hover or focus the code block to reveal all lines.
+  </p>
+  <ComponentExample demo="CodeBlockFocusDemo">
+    <CodeBlockFocusDemo client:visible />
   </ComponentExample>
 </ComponentSection>
 

@@ -257,6 +257,12 @@ export default defineConfig({
             case id === "use-sync-external-store":
             case id.startsWith("use-sync-external-store/"):
               return true;
+            // Externalize @pierre/highlights so consumers' runtimes and bundlers
+            // resolve its conditional exports (e.g. `workerd` pre-compiled WASM
+            // in Cloudflare Workers vs Node/browser ESM) and lazy language modules.
+            case id === "@pierre/highlights":
+            case id.startsWith("@pierre/highlights/"):
+              return true;
             // Externalize shiki for server entry - it should be resolved at runtime in Node.js
             // This prevents shiki from being bundled with "use client" directives
             case id === "shiki":
@@ -283,10 +289,13 @@ export default defineConfig({
         hashCharacters: "base36",
         hoistTransitiveImports: false,
         // Rolldown drops "use client" directives; re-add on client chunks.
+        // Skip server-only and pure isomorphic code-highlighting helper chunks.
         banner: (chunk) => {
           if (
             chunk.name === "code/server" ||
-            chunk.fileName?.includes("code/server")
+            chunk.fileName?.includes("code/server") ||
+            chunk.name === "languages" ||
+            chunk.name === "normalize"
           ) {
             return "";
           }

@@ -1,257 +1,229 @@
 /**
- * Server-side utilities for Shiki syntax highlighting.
+ * Server-side utilities for syntax highlighting powered by `@pierre/highlights`.
  *
- * Use these in SSR frameworks (Next.js, Astro, Remix) or build-time scripts.
- * These functions are async and should NOT be imported in client bundles.
+ * Works in Node.js (Next.js RSC, Astro, Remix, build scripts) and Cloudflare
+ * Workers (`workerd` conditional exports load pre-compiled `.wasm` modules).
  *
- * Uses hardcoded themes: `github-light` for light mode, `vesper` for dark mode.
+ * Uses `github-light` for light mode and `vesper` for dark mode via CSS `light-dark()`.
  *
  * @example
  * ```tsx
- * // Next.js RSC
- * import { highlightCode, CodeBlock } from "@cloudflare/kumo/code/server";
+ * // Next.js RSC / Astro — structured tokens for unified <CodeBlock>
+ * import { tokenizeCode } from "@cloudflare/kumo/code/server";
+ * import { CodeBlock } from "@cloudflare/kumo/code";
  *
  * export default async function Page() {
- *   const html = await highlightCode(`const x = 1;`, "tsx");
- *   return <CodeBlock html={html} />;
+ *   const code = `const x = 1;`;
+ *   const highlighted = await tokenizeCode(code, "tsx");
+ *   return <CodeBlock code={code} highlighted={highlighted} showLineNumbers />;
  * }
  * ```
  */
 
-import type { HighlighterCore } from "shiki/core";
-import type { ShikiEngine, SupportedLanguage } from "./types";
+import { createHighlighter } from "@pierre/highlights/core";
 import type { ReactNode } from "react";
-
-/**
- * Pre-bundled languages - only these languages are included in the Kumo bundle.
- * Using fine-grained imports from @shikijs/langs to minimize bundle size.
- */
-const BUNDLED_LANGS: Record<
+import {
+  convertTokensResult,
+  loadPierreLanguages,
+  loadPierreThemes,
+  normalizeLanguage,
+} from "./languages";
+import type {
+  HighlightedCode,
+  LanguageInput,
+  ShikiEngine,
   SupportedLanguage,
-  () => Promise<{ default: unknown }>
-> = {
-  javascript: () => import("@shikijs/langs/javascript"),
-  typescript: () => import("@shikijs/langs/typescript"),
-  jsx: () => import("@shikijs/langs/jsx"),
-  tsx: () => import("@shikijs/langs/tsx"),
-  json: () => import("@shikijs/langs/json"),
-  jsonc: () => import("@shikijs/langs/jsonc"),
-  html: () => import("@shikijs/langs/html"),
-  css: () => import("@shikijs/langs/css"),
-  python: () => import("@shikijs/langs/python"),
-  yaml: () => import("@shikijs/langs/yaml"),
-  markdown: () => import("@shikijs/langs/markdown"),
-  graphql: () => import("@shikijs/langs/graphql"),
-  sql: () => import("@shikijs/langs/sql"),
-  bash: () => import("@shikijs/langs/bash"),
-  shell: () => import("@shikijs/langs/shellscript"),
-  diff: () => import("@shikijs/langs/diff"),
-  hcl: () => import("@shikijs/langs/hcl"),
-  toml: () => import("@shikijs/langs/toml"),
-};
+} from "./types";
+
+const utf8Decoder = new TextDecoder();
 
 export interface HighlightCodeOptions {
-  /** Highlighting engine (default: "javascript") */
+  /** @deprecated Engine selection is no longer needed; ignored. */
   engine?: ShikiEngine;
 }
 
 export interface CreateHighlighterOptions {
-  /** Highlighting engine (default: "javascript") */
+  /** @deprecated Engine selection is no longer needed; ignored. */
   engine?: ShikiEngine;
-  /** Languages to support */
-  languages: SupportedLanguage[];
+  /** Languages to support. Accepts canonical names or common aliases. */
+  languages: LanguageInput[];
 }
 
 export interface ServerHighlighter {
-  /** Highlight code and return HTML string */
-  highlight: (code: string, lang: SupportedLanguage) => string;
-  /** Dispose the highlighter when done */
+  /** Highlight code and return an HTML string with `light-dark()` colors. */
+  highlight: (code: string, lang: LanguageInput | (string & {})) => string;
+  /** Tokenize code into structured `HighlightedCode` for `<CodeBlock highlighted={...} />`. */
+  tokenize: (
+    code: string,
+    lang: LanguageInput | (string & {}),
+  ) => HighlightedCode;
+  /** Dispose the highlighter when done. */
   dispose: () => void;
 }
 
 /**
- * One-off highlighting for a single code snippet.
+ * One-off HTML highlighting for a single code snippet.
  *
- * Creates a highlighter, highlights the code, and disposes.
- * For multiple highlights, use `createServerHighlighter` instead.
- *
- * Uses hardcoded themes: `github-light` for light mode, `vesper` for dark mode.
- *
- * @example
- * ```tsx
- * const html = await highlightCode(code, "tsx");
- * ```
+ * For multiple snippets, prefer `createServerHighlighter()`.
+ * For `<CodeBlock highlighted={...} />`, prefer `tokenizeCode()`.
  */
 export async function highlightCode(
   code: string,
-  lang: SupportedLanguage,
-  options: HighlightCodeOptions = {},
+  lang: LanguageInput | (string & {}),
+  _options: HighlightCodeOptions = {},
 ): Promise<string> {
-  const { createHighlighterCore } = await import("shiki/core");
+  const normalized = normalizeLanguage(lang);
+  if (!normalized) {
+    throw new Error(`[Kumo Code] Unsupported language "${lang}".`);
+  }
 
-  const engine = options.engine ?? "javascript";
-  const engineInstance =
-    engine === "wasm"
-      ? await import("shiki/engine/oniguruma").then((m) =>
-          m.createOnigurumaEngine(import("shiki/wasm")),
-        )
-      : await import("shiki/engine/javascript").then((m) =>
-          m.createJavaScriptRegexEngine(),
-        );
-
-  // Load themes
-  const [githubLight, vesper] = await Promise.all([
-    import("@shikijs/themes/github-light"),
-    import("@shikijs/themes/vesper"),
+  const [themes, langModules] = await Promise.all([
+    loadPierreThemes(),
+    loadPierreLanguages([normalized]),
   ]);
 
-  // Load only the requested language
-  const langModule = await BUNDLED_LANGS[lang]();
-
-  const highlighter = await createHighlighterCore({
-    themes: [githubLight.default, vesper.default],
-
-    langs: [langModule.default] as any,
-    engine: engineInstance,
+  const highlighter = await createHighlighter({
+    langs: langModules,
+    themes: [themes.light, themes.dark],
   });
 
-  const html = highlighter.codeToHtml(code, {
-    lang,
-    themes: {
-      light: "github-light",
-      dark: "vesper",
-    },
-  });
-
-  highlighter.dispose();
-
-  return html;
+  return utf8Decoder.decode(
+    highlighter.codeToHtml(code, {
+      lang: normalized,
+      themes: { light: "github-light", dark: "vesper" },
+      defaultColor: "light-dark()",
+    }),
+  );
 }
 
 /**
- * Create a reusable highlighter for multiple code snippets.
+ * One-off structured tokenization for a single code snippet.
  *
- * More efficient than `highlightCode` when highlighting multiple snippets.
- * Remember to call `dispose()` when done.
- *
- * Uses hardcoded themes: `github-light` for light mode, `vesper` for dark mode.
- *
- * @example
- * ```tsx
- * const highlighter = await createServerHighlighter({
- *   languages: ["tsx", "bash", "json"],
- * });
- *
- * const html1 = highlighter.highlight(code1, "tsx");
- * const html2 = highlighter.highlight(code2, "bash");
- *
- * highlighter.dispose();
- * ```
+ * Pass the returned `HighlightedCode` to `<CodeBlock code={code} highlighted={highlighted} />`
+ * for zero-client-JS syntax highlighting with line numbers, diff lines, and focus lines.
+ */
+export async function tokenizeCode(
+  code: string,
+  lang: LanguageInput | (string & {}),
+): Promise<HighlightedCode> {
+  const normalized = normalizeLanguage(lang);
+  if (!normalized) {
+    throw new Error(`[Kumo Code] Unsupported language "${lang}".`);
+  }
+
+  const [themes, langModules] = await Promise.all([
+    loadPierreThemes(),
+    loadPierreLanguages([normalized]),
+  ]);
+
+  const highlighter = await createHighlighter({
+    langs: langModules,
+    themes: [themes.light, themes.dark],
+  });
+
+  return convertTokensResult(
+    highlighter.codeToTokens(code, {
+      lang: normalized,
+      themes: { light: "github-light", dark: "vesper" },
+      defaultColor: "light-dark()",
+    }),
+    normalized,
+  );
+}
+
+/**
+ * Create a reusable server highlighter for multiple code snippets.
  */
 export async function createServerHighlighter(
   options: CreateHighlighterOptions,
 ): Promise<ServerHighlighter> {
-  const { createHighlighterCore } = await import("shiki/core");
+  const validLanguages = [
+    ...new Set(
+      options.languages
+        .map((lang) => normalizeLanguage(lang))
+        .filter((lang): lang is SupportedLanguage => lang !== null),
+    ),
+  ];
 
-  const engine = options.engine ?? "javascript";
-  const engineInstance =
-    engine === "wasm"
-      ? await import("shiki/engine/oniguruma").then((m) =>
-          m.createOnigurumaEngine(import("shiki/wasm")),
-        )
-      : await import("shiki/engine/javascript").then((m) =>
-          m.createJavaScriptRegexEngine(),
-        );
-
-  // Load themes
-  const [githubLight, vesper] = await Promise.all([
-    import("@shikijs/themes/github-light"),
-    import("@shikijs/themes/vesper"),
+  const [themes, langModules] = await Promise.all([
+    loadPierreThemes(),
+    loadPierreLanguages(validLanguages),
   ]);
 
-  // Load only the requested languages from our bundled set
-  const validLanguages = options.languages.filter(
-    (lang): lang is SupportedLanguage => lang in BUNDLED_LANGS,
-  );
-
-  const langModules = await Promise.all(
-    validLanguages.map((lang) => BUNDLED_LANGS[lang]()),
-  );
-
-  const highlighter: HighlighterCore = await createHighlighterCore({
-    themes: [githubLight.default, vesper.default],
-
-    langs: langModules.map((m) => m.default) as any,
-    engine: engineInstance,
+  const highlighter = await createHighlighter({
+    langs: langModules,
+    themes: [themes.light, themes.dark],
   });
 
   return {
-    highlight: (code: string, lang: SupportedLanguage): string => {
-      return highlighter.codeToHtml(code, {
-        lang,
-        themes: {
-          light: "github-light",
-          dark: "vesper",
-        },
-      });
+    highlight: (code: string, lang: LanguageInput | (string & {})): string => {
+      const normalized = normalizeLanguage(lang) ?? lang;
+      return utf8Decoder.decode(
+        highlighter.codeToHtml(code, {
+          lang: normalized,
+          themes: { light: "github-light", dark: "vesper" },
+          defaultColor: "light-dark()",
+        }),
+      );
+    },
+    tokenize: (
+      code: string,
+      lang: LanguageInput | (string & {}),
+    ): HighlightedCode => {
+      const normalized = normalizeLanguage(lang) ?? lang;
+      return convertTokensResult(
+        highlighter.codeToTokens(code, {
+          lang: normalized,
+          themes: { light: "github-light", dark: "vesper" },
+          defaultColor: "light-dark()",
+        }),
+        normalized,
+      );
     },
     dispose: () => {
-      highlighter.dispose();
+      // @pierre/highlights instances are garbage-collected cleanly
     },
   };
 }
 
 /**
- * Props for the CodeBlock component.
+ * Props for the server `CodeBlock` HTML wrapper component.
  */
 export interface CodeBlockProps {
-  /** Pre-rendered HTML from highlightCode() or createServerHighlighter().highlight() */
+  /** Pre-rendered HTML from `highlightCode()` or `createServerHighlighter().highlight()` */
   html: string;
+  /** Accessible label for the scrollable code region. @default "Code snippet" */
+  ariaLabel?: string;
   /** Additional CSS classes for the container */
   className?: string;
 }
 
 /**
- * Server component that wraps highlighted code HTML with proper styling.
+ * Server component that wraps pre-rendered HTML from `highlightCode()`.
  *
- * Use this with `highlightCode()` or `createServerHighlighter().highlight()`
- * to render syntax-highlighted code blocks with consistent Kumo styling.
- *
- * @example
- * ```tsx
- * import { highlightCode, CodeBlock } from "@cloudflare/kumo/code/server";
- *
- * export default async function Page() {
- *   const html = await highlightCode(`const x = 1;`, "tsx");
- *   return <CodeBlock html={html} />;
- * }
- * ```
- *
- * @example
- * ```tsx
- * // With createServerHighlighter for multiple blocks
- * const highlighter = await createServerHighlighter({ languages: ["tsx", "bash"] });
- *
- * return (
- *   <>
- *     <CodeBlock html={highlighter.highlight(code1, "tsx")} />
- *     <CodeBlock html={highlighter.highlight(code2, "bash")} />
- *   </>
- * );
- *
- * highlighter.dispose();
- * ```
+ * For full features (line numbers, diff lines, focus lines, copy button),
+ * use `tokenizeCode()` with `<CodeBlock highlighted={...} />` from `@cloudflare/kumo/code`.
  */
-export function CodeBlock({ html, className }: CodeBlockProps): ReactNode {
+export function CodeBlock({
+  html,
+  ariaLabel = "Code snippet",
+  className,
+}: CodeBlockProps): ReactNode {
   const containerClass = className
     ? `group relative w-full min-w-0 rounded-md border border-kumo-fill bg-kumo-base ${className}`
     : "group relative w-full min-w-0 rounded-md border border-kumo-fill bg-kumo-base";
 
   return (
     <div className={containerClass}>
-      <div className="overflow-x-auto">
+      <div
+        // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- scrollable code region must be keyboard-focusable (WCAG 2.1.1)
+        tabIndex={0}
+        role="region"
+        aria-label={ariaLabel}
+        className="overflow-x-auto rounded-md focus-visible:ring-2 focus-visible:ring-kumo-brand focus-visible:outline-hidden focus-visible:ring-inset"
+      >
         <div
-          className="kumo-shiki [&>pre]:p-4 [&>pre]:font-mono [&>pre]:text-sm [&>pre]:leading-relaxed"
+          className="kumo-code kumo-shiki [&>pre]:!m-0 [&>pre]:!bg-transparent [&>pre]:p-4 [&>pre]:font-mono [&>pre]:text-sm [&>pre]:leading-relaxed"
           dangerouslySetInnerHTML={{ __html: html }}
         />
       </div>

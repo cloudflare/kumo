@@ -1,23 +1,20 @@
 /**
- * Shiki-powered syntax highlighting for Kumo.
+ * Syntax highlighting for Kumo powered by `@pierre/highlights`.
  *
  * This module is intentionally separate from the main `@cloudflare/kumo` export
- * to avoid bundling Shiki (~65-250KB) for consumers who don't need it.
+ * to avoid bundling syntax highlighting for consumers who don't need it.
  *
- * Uses hardcoded themes: `github-light` for light mode, `vesper` for dark mode.
+ * Uses `github-light` for light mode and `vesper` for dark mode via CSS `light-dark()`.
  *
  * @example
  * ```tsx
- * import { ShikiProvider, CodeHighlighted } from "@cloudflare/kumo/code";
+ * import { CodeProvider, CodeBlock } from "@cloudflare/kumo/code";
  *
  * function App() {
  *   return (
- *     <ShikiProvider
- *       engine="javascript"
- *       languages={['tsx', 'bash', 'json']}
- *     >
- *       <CodeHighlighted code="const x = 1;" lang="tsx" />
- *     </ShikiProvider>
+ *     <CodeProvider languages={["tsx", "bash", "json"]}>
+ *       <CodeBlock code="const x = 1;" lang="tsx" />
+ *     </CodeProvider>
  *   );
  * }
  * ```
@@ -26,10 +23,12 @@
  */
 
 // Components
-export { ShikiProvider, normalizeLanguage } from "./provider";
+export { CodeProvider, ShikiProvider, normalizeLanguage } from "./provider";
+export { CodeBlock } from "./code-block";
 export { CodeHighlighted } from "./code-highlighted";
 
-// Hook
+// Hooks
+export { useCodeHighlighter } from "./use-code-highlighter";
 export { useShikiHighlighter } from "./use-shiki-highlighter";
 
 // Constants
@@ -37,12 +36,24 @@ export { LANGUAGE_ALIASES } from "./types";
 
 // Types
 export type {
+  CodeProviderProps,
+  CodeBlockProps,
+  CodeBlockVariant,
+  CodeBlockLabels,
+  CodeBlockDiffLines,
+  CodeToken,
+  HighlightedCode,
+  LineRange,
+  UseCodeHighlighterResult,
+  SupportedLanguage,
+  LanguageAlias,
+  LanguageInput,
+  // Deprecated Shiki-era types (kept for backwards compatibility)
   ShikiProviderProps,
   CodeHighlightedProps,
   CodeHighlightedVariant,
+  CodeHighlightedLabels,
   UseShikiHighlighterResult,
   ShikiEngine,
   BundledLanguage,
-  LanguageAlias,
-  LanguageInput,
 } from "./types";
