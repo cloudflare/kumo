@@ -1,5 +1,12 @@
 # @cloudflare/kumo
 
+## 2.22.1
+
+### Patch Changes
+
+- 7026ae8: `Tabs`: match segmented tab track and flush active indicator heights and radii to `Button` (`h-9` / `rounded-lg` for `base`, `h-6.5` / `rounded-md` for `sm`), and expand the overflowing list viewport to `h-11` (`base`) / `h-8.5` (`sm`) so the active pill's outer ring and shadow never clip.
+- cc10d37: `Tabs`: keep the segmented active indicator on the active tab when the tab list starts or stops overflowing after mount. The list now keeps the same inner padding in both states, so the tabs no longer shift 2px / 4px inside it while the indicator keeps its old offsets.
+
 ## 2.22.0
 
 ### Minor Changes
