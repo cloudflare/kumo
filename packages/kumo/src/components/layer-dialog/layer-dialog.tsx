@@ -83,7 +83,6 @@ const LayerDialogPortalContainerContext = createContext<
 interface BodySlots {
   title: ReactNode;
   description: ReactNode;
-  actions: ReactNode;
   showCloseButton: boolean;
   closeLabel: string;
 }
@@ -91,7 +90,6 @@ interface BodySlots {
 const BodySlotsContext = createContext<BodySlots>({
   title: null,
   description: null,
-  actions: null,
   showCloseButton: false,
   closeLabel: "",
 });
@@ -296,7 +294,6 @@ function LayerDialogContent({
   const bodySlots: BodySlots = {
     title: title.element,
     description: description.element ?? null,
-    actions: actions.element ?? null,
     showCloseButton: actions.count === 0,
     closeLabel: closeLabel ?? layerDialog.close,
   };
@@ -346,7 +343,7 @@ function LayerDialogContent({
                 <BodySlotsContext.Provider value={bodySlots}>
                   {body.element}
                 </BodySlotsContext.Provider>
-                {isDesktop && actions.element}
+                {actions.element}
               </DrawerBase.Content>
             </LayerCard>
           </DrawerBase.Popup>
@@ -412,7 +409,7 @@ function LayerDialogBody({ children }: LayerDialogBodyProps) {
   const [condensed, setCondensed] = useState(false);
   const descriptionClipRef = useRef<HTMLDivElement>(null);
   const dismissDisabled = useContext(DismissDisabledContext);
-  const { title, description, actions, showCloseButton, closeLabel } =
+  const { title, description, showCloseButton, closeLabel } =
     useContext(BodySlotsContext);
   const isDesktop = useContext(DesktopContext);
 
@@ -502,11 +499,6 @@ function LayerDialogBody({ children }: LayerDialogBodyProps) {
           <ScrollAreaBase.Thumb className="w-full rounded-full bg-kumo-contrast opacity-10 transition-opacity hover:opacity-20 active:opacity-30" />
         </ScrollAreaBase.Scrollbar>
       </ScrollAreaBase.Root>
-      {!isDesktop && actions && (
-        <div className="shrink-0 border-t border-kumo-hairline p-4">
-          {actions}
-        </div>
-      )}
     </LayerCard.Primary>
   );
 }
@@ -654,7 +646,6 @@ const LayerDialogActions = Object.assign(
   }: LayerDialogActionsProps) {
     const dismissDisabled = useContext(DismissDisabledContext);
     const isAlert = useContext(AlertContext);
-    const isDesktop = useContext(DesktopContext);
     const { layerDialog } = useKumoLocale();
     const label =
       dismissLabel ?? (isAlert ? layerDialog.cancel : layerDialog.close);
@@ -678,12 +669,7 @@ const LayerDialogActions = Object.assign(
     const primaryAction = action[0];
 
     return (
-      <div
-        className={cn(
-          "flex w-full items-center justify-between gap-2",
-          isDesktop && "shrink-0 pt-1.75",
-        )}
-      >
+      <div className="flex w-full shrink-0 items-center justify-between gap-2 p-4 sm:p-0 sm:pt-1.75">
         <LayerDialogDismiss disabled={dismissDisabled} label={label} />
         {primaryAction}
       </div>
