@@ -1,6 +1,5 @@
 import {
   BookBookmarkIcon,
-  CloudWarningIcon,
   WarningIcon,
   CaretRightIcon,
   MagnifyingGlassIcon,
@@ -172,12 +171,7 @@ export function ArtifactsRepoList() {
     <div role="status">
       <ArtifactsEmpty
         icon={
-          <CloudWarningIcon
-            size={40}
-            weight="duotone"
-            className="text-kumo-warning"
-            aria-hidden
-          />
+          <WarningIcon size={40} className="text-kumo-warning" aria-hidden />
         }
         title={shownQuery ? labels.partialSearchTitle : labels.partialListTitle}
         description={
