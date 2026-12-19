@@ -1,0 +1,178 @@
+/*
+ * EXPERIMENTAL — Opt-in research tokens for semantic elevation shadows and
+ * single-input concentric (nested) border radii.
+ *
+ * NOT imported by default from `@cloudflare/kumo/styles`. Existing components
+ * are unchanged unless a consumer explicitly imports this stylesheet:
+ *
+ *   @import "@cloudflare/kumo/styles";
+ *   @import "@cloudflare/kumo/styles/elevation-radius-experimental";
+ *   @import "tailwindcss";
+ *
+ * Scope a radius override to any subtree with `data-kumo-radius`:
+ *
+ *   <section data-kumo-radius style="--kumo-radius: 12px">
+ *     ...
+ *   </section>
+ *
+ * Wrap portaled overlays (Dialog, Popover) in `<KumoPortalProvider>` pointing
+ * at the scoped element so portaled content inherits the subtree's radius.
+ */
+
+/* ==========================================================================
+   1. Single-Input Concentric Radius Scale
+   ========================================================================== */
+
+:root,
+[data-kumo-radius] {
+  /* Single input (0px–100px, defaults to 6px) */
+  --kumo-radius-base: clamp(0px, var(--kumo-radius, 6px), 100px);
+
+  /*
+   * Uncapped control radii.
+   * - Below 6px: shrink proportionally so 0px makes every corner square.
+   * - At 6px: each step equals the pixel value in its name.
+   * - Above 6px: grow 1:1 with the input so buttons/inputs become pills.
+   */
+  --kumo-corner-1: max(
+    calc(var(--kumo-radius-base) * 1 / 6),
+    calc(var(--kumo-radius-base) - 5px)
+  );
+  --kumo-corner-2: max(
+    calc(var(--kumo-radius-base) * 2 / 6),
+    calc(var(--kumo-radius-base) - 4px)
+  );
+  --kumo-corner-3: max(
+    calc(var(--kumo-radius-base) * 3 / 6),
+    calc(var(--kumo-radius-base) - 3px)
+  );
+  --kumo-corner-4: max(
+    calc(var(--kumo-radius-base) * 4 / 6),
+    calc(var(--kumo-radius-base) - 2px)
+  );
+  --kumo-corner-6: var(--kumo-radius-base);
+  --kumo-corner-8: min(
+    calc(var(--kumo-radius-base) * 8 / 6),
+    calc(var(--kumo-radius-base) + 2px)
+  );
+  --kumo-corner-10: min(
+    calc(var(--kumo-radius-base) * 10 / 6),
+    calc(var(--kumo-radius-base) + 4px)
+  );
+
+  /* Checkboxes cap at 5px so they never read as circular radios */
+  --kumo-corner-check: min(var(--kumo-corner-3), 5px);
+
+  /*
+   * Capped box radii for containers (>40px tall or variable height).
+   * Follow the same single input but stop growing so cards/dialogs never turn
+   * into pills.
+   */
+  --kumo-corner-box-4: min(var(--kumo-corner-4), 14px);
+  --kumo-corner-box-6: min(var(--kumo-corner-6), 16px);
+  --kumo-corner-box-8: min(var(--kumo-corner-8), 24px);
+  --kumo-corner-box-10: min(var(--kumo-corner-10), 28px);
+
+  /*
+   * Concentric nesting helpers: inner = max(0px, outer - inset).
+   * Keeps nested corners visually parallel at any --kumo-radius value.
+   */
+  --kumo-corner-box-6-inset: max(0px, calc(var(--kumo-corner-box-6) - 4px));
+  --kumo-corner-box-8-inset: max(0px, calc(var(--kumo-corner-box-8) - 4px));
+  --kumo-corner-box-8-inset-md: max(0px, calc(var(--kumo-corner-box-8) - 8px));
+  --kumo-corner-box-10-inset: max(0px, calc(var(--kumo-corner-box-10) - 4px));
+  --kumo-corner-box-10-inset-md: max(
+    0px,
+    calc(var(--kumo-corner-box-10) - 8px)
+  );
+}
+
+/* ==========================================================================
+   2. Composable Semantic Elevation Shadows
+   ========================================================================== */
+
+:root {
+  /*
+   * Composable shadow layers using light-dark().
+   * Auto-adapt to Kumo's data-mode="light" / data-mode="dark" without dark:.
+   */
+  --kumo-shadow-part-border: 0 0 0 1px
+    light-dark(oklch(0% 0 0 / 0.08), oklch(100% 0 0 / 0.12));
+  --kumo-shadow-part-inset: inset 0 1px 0 0
+    light-dark(oklch(100% 0 0 / 0.8), oklch(100% 0 0 / 0.07));
+  --kumo-shadow-part-layer-1: 0 1px 2px 0
+    light-dark(oklch(0% 0 0 / 0.05), oklch(0% 0 0 / 0.35));
+  --kumo-shadow-part-layer-2: 0 4px 10px -2px
+    light-dark(oklch(0% 0 0 / 0.06), oklch(0% 0 0 / 0.42));
+  --kumo-shadow-part-layer-3: 0 12px 24px -4px
+    light-dark(oklch(0% 0 0 / 0.09), oklch(0% 0 0 / 0.48));
+  --kumo-shadow-part-layer-4: 0 24px 48px -8px
+    light-dark(oklch(0% 0 0 / 0.13), oklch(0% 0 0 / 0.56));
+}
+
+/* ==========================================================================
+   3. Tailwind v4 Theme Utilities (inline so runtime CSS var changes propagate)
+   ========================================================================== */
+
+@theme inline {
+  /* Control & small-part radii -> rounded-kumo-* */
+  --radius-kumo-1: var(--kumo-corner-1);
+  --radius-kumo-2: var(--kumo-corner-2);
+  --radius-kumo-3: var(--kumo-corner-3);
+  --radius-kumo-4: var(--kumo-corner-4);
+  --radius-kumo-6: var(--kumo-corner-6);
+  --radius-kumo-8: var(--kumo-corner-8);
+  --radius-kumo-10: var(--kumo-corner-10);
+  --radius-kumo-check: var(--kumo-corner-check);
+
+  /* Capped box radii -> rounded-kumo-box-* */
+  --radius-kumo-box-4: var(--kumo-corner-box-4);
+  --radius-kumo-box-6: var(--kumo-corner-box-6);
+  --radius-kumo-box-8: var(--kumo-corner-box-8);
+  --radius-kumo-box-10: var(--kumo-corner-box-10);
+
+  /* Concentric inset radii -> rounded-kumo-box-*-inset */
+  --radius-kumo-box-6-inset: var(--kumo-corner-box-6-inset);
+  --radius-kumo-box-8-inset: var(--kumo-corner-box-8-inset);
+  --radius-kumo-box-8-inset-md: var(--kumo-corner-box-8-inset-md);
+  --radius-kumo-box-10-inset: var(--kumo-corner-box-10-inset);
+  --radius-kumo-box-10-inset-md: var(--kumo-corner-box-10-inset-md);
+
+  /* Elevation ladder (5 steps) -> shadow-kumo-* */
+  --shadow-kumo-subtle:
+    var(--kumo-shadow-part-inset), var(--kumo-shadow-part-border),
+    var(--kumo-shadow-part-layer-1);
+
+  --shadow-kumo-base:
+    var(--kumo-shadow-part-inset), var(--kumo-shadow-part-border),
+    var(--kumo-shadow-part-layer-1), var(--kumo-shadow-part-layer-2);
+
+  --shadow-kumo-strong:
+    var(--kumo-shadow-part-inset), var(--kumo-shadow-part-border),
+    var(--kumo-shadow-part-layer-1), var(--kumo-shadow-part-layer-2),
+    var(--kumo-shadow-part-layer-3);
+
+  --shadow-kumo-stronger:
+    var(--kumo-shadow-part-inset), var(--kumo-shadow-part-border),
+    var(--kumo-shadow-part-layer-1), var(--kumo-shadow-part-layer-2),
+    var(--kumo-shadow-part-layer-3), var(--kumo-shadow-part-layer-4);
+
+  --shadow-kumo-toast:
+    var(--kumo-shadow-part-inset), var(--kumo-shadow-part-border),
+    var(--kumo-shadow-part-layer-1), var(--kumo-shadow-part-layer-2),
+    var(--kumo-shadow-part-layer-3), var(--kumo-shadow-part-layer-4);
+
+  /* State shadow swaps (keep lift, swap border ring without layout jump) */
+  --shadow-kumo-subtle-no-inset:
+    var(--kumo-shadow-part-border), var(--kumo-shadow-part-layer-1);
+
+  --shadow-kumo-subtle-focus:
+    var(--kumo-shadow-part-inset), 0 0 0 1px var(--color-kumo-brand),
+    0 0 0 3px color-mix(in oklch, var(--color-kumo-brand) 22%, transparent),
+    var(--kumo-shadow-part-layer-1);
+
+  --shadow-kumo-subtle-danger:
+    var(--kumo-shadow-part-inset), 0 0 0 1px var(--color-kumo-danger),
+    0 0 0 3px color-mix(in oklch, var(--color-kumo-danger) 20%, transparent),
+    var(--kumo-shadow-part-layer-1);
+}
