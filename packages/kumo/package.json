@@ -252,6 +252,10 @@
       "types": "./dist/components/tooltip.d.ts",
       "import": "./dist/components/tooltip.js"
     },
+    "./oxlint": {
+      "types": "./dist/oxlint.d.ts",
+      "import": "./dist/oxlint.js"
+    },
     "./primitives": {
       "types": "./dist/primitives.d.ts",
       "import": "./dist/primitives.js"
@@ -438,6 +442,7 @@
     },
     "./registry/component-registry.json": "./ai/component-registry.json",
     "./registry/component-registry.md": "./ai/component-registry.md",
+    "./oxlint/preset.json": "./dist/oxlint.preset.json",
     "./styles/tailwind": "./dist/styles/kumo.css",
     "./styles/standalone": "./dist/styles/kumo-standalone.css",
     "./styles": "./dist/styles/kumo.css",
