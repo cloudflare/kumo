@@ -84,6 +84,12 @@ const coreDocs: LlmLink[] = [
     description: "Semantic color tokens and theme behavior.",
   },
   {
+    title: "Prose",
+    path: "/prose.md",
+    description:
+      "Opt-in stylesheet for rendered Markdown and long-form HTML using Kumo semantic tokens.",
+  },
+  {
     title: "Figma Resources",
     path: "/figma.md",
     description: "Design resources and Figma integration notes.",

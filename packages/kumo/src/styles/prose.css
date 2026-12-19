@@ -1,0 +1,428 @@
+/*
+ * Kumo Prose — opt-in typography stylesheet for rendered Markdown and long-form HTML.
+ *
+ * Usage:
+ *   @import "@cloudflare/kumo/styles/prose";
+ *
+ *   <div class="kumo-prose">...</div>
+ *   <div class="kumo-prose kumo-prose-sm">...</div>
+ *
+ * Rules live in @layer components with :where() (zero specificity) so Tailwind
+ * utilities and Kumo components always win. Descendants inside `.not-prose` or
+ * `[data-kumo-component]` are left untouched, while `.kumo-prose` nested inside
+ * a Kumo Dialog/Drawer continues to work.
+ */
+
+@layer components {
+  :where(.kumo-prose) {
+    --kumo-prose-size: 0.9375rem;
+    --kumo-prose-leading: 1.6;
+    --kumo-prose-gap: 0.75rem;
+    color: var(--text-color-kumo-default);
+    font-size: var(--kumo-prose-size);
+    line-height: var(--kumo-prose-leading);
+    overflow-wrap: break-word;
+  }
+
+  :where(.kumo-prose-sm) {
+    --kumo-prose-size: 0.875rem;
+    --kumo-prose-leading: 1.5;
+    --kumo-prose-gap: 0.5rem;
+  }
+
+  /* Headings */
+  :where(.kumo-prose)
+    :where(h1, h2, h3, h4, h5, h6):not(
+      :where(
+        .kumo-prose .not-prose,
+        .kumo-prose .not-prose *,
+        .kumo-prose [data-kumo-component],
+        .kumo-prose [data-kumo-component] *
+      )
+    ) {
+    color: var(--text-color-kumo-strong);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.3;
+    margin: calc(var(--kumo-prose-gap) * 2) 0 calc(var(--kumo-prose-gap) * 0.75);
+    padding: 0;
+  }
+
+  :where(.kumo-prose)
+    :where(h1):not(
+      :where(
+        .kumo-prose .not-prose,
+        .kumo-prose .not-prose *,
+        .kumo-prose [data-kumo-component],
+        .kumo-prose [data-kumo-component] *
+      )
+    ) {
+    font-size: 1.5em;
+  }
+
+  :where(.kumo-prose)
+    :where(h2):not(
+      :where(
+        .kumo-prose .not-prose,
+        .kumo-prose .not-prose *,
+        .kumo-prose [data-kumo-component],
+        .kumo-prose [data-kumo-component] *
+      )
+    ) {
+    font-size: 1.25em;
+  }
+
+  :where(.kumo-prose)
+    :where(h3):not(
+      :where(
+        .kumo-prose .not-prose,
+        .kumo-prose .not-prose *,
+        .kumo-prose [data-kumo-component],
+        .kumo-prose [data-kumo-component] *
+      )
+    ) {
+    font-size: 1.1em;
+  }
+
+  :where(.kumo-prose)
+    :where(h4, h5, h6):not(
+      :where(
+        .kumo-prose .not-prose,
+        .kumo-prose .not-prose *,
+        .kumo-prose [data-kumo-component],
+        .kumo-prose [data-kumo-component] *
+      )
+    ) {
+    font-size: 1em;
+  }
+
+  /* Paragraphs & inline emphasis */
+  :where(.kumo-prose)
+    :where(p):not(
+      :where(
+        .kumo-prose .not-prose,
+        .kumo-prose .not-prose *,
+        .kumo-prose [data-kumo-component],
+        .kumo-prose [data-kumo-component] *
+      )
+    ) {
+    margin: var(--kumo-prose-gap) 0;
+    padding: 0;
+  }
+
+  :where(.kumo-prose)
+    :where(strong, b):not(
+      :where(
+        .kumo-prose .not-prose,
+        .kumo-prose .not-prose *,
+        .kumo-prose [data-kumo-component],
+        .kumo-prose [data-kumo-component] *
+      )
+    ) {
+    color: var(--text-color-kumo-strong);
+    font-weight: 600;
+  }
+
+  /* Links */
+  :where(.kumo-prose)
+    :where(a):not(
+      :where(
+        .kumo-prose .not-prose,
+        .kumo-prose .not-prose *,
+        .kumo-prose [data-kumo-component],
+        .kumo-prose [data-kumo-component] *
+      )
+    ) {
+    color: var(--text-color-kumo-link);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+    text-decoration-thickness: 0.0625em;
+  }
+
+  :where(.kumo-prose)
+    :where(a):not(
+      :where(
+        .kumo-prose .not-prose,
+        .kumo-prose .not-prose *,
+        .kumo-prose [data-kumo-component],
+        .kumo-prose [data-kumo-component] *
+      )
+    ):hover {
+    text-decoration-thickness: 0.1em;
+  }
+
+  /* Lists */
+  :where(.kumo-prose)
+    :where(ul, ol):not(
+      :where(
+        .kumo-prose .not-prose,
+        .kumo-prose .not-prose *,
+        .kumo-prose [data-kumo-component],
+        .kumo-prose [data-kumo-component] *
+      )
+    ) {
+    margin: var(--kumo-prose-gap) 0;
+    padding: 0 0 0 1.5em;
+  }
+
+  :where(.kumo-prose)
+    :where(ul):not(
+      :where(
+        .kumo-prose .not-prose,
+        .kumo-prose .not-prose *,
+        .kumo-prose [data-kumo-component],
+        .kumo-prose [data-kumo-component] *
+      )
+    ) {
+    list-style-type: disc;
+  }
+
+  :where(.kumo-prose)
+    :where(ol):not(
+      :where(
+        .kumo-prose .not-prose,
+        .kumo-prose .not-prose *,
+        .kumo-prose [data-kumo-component],
+        .kumo-prose [data-kumo-component] *
+      )
+    ) {
+    list-style-type: decimal;
+  }
+
+  :where(.kumo-prose)
+    :where(ul.contains-task-list):not(
+      :where(
+        .kumo-prose .not-prose,
+        .kumo-prose .not-prose *,
+        .kumo-prose [data-kumo-component],
+        .kumo-prose [data-kumo-component] *
+      )
+    ) {
+    list-style-type: none;
+    padding-left: 0;
+  }
+
+  :where(.kumo-prose)
+    :where(li):not(
+      :where(
+        .kumo-prose .not-prose,
+        .kumo-prose .not-prose *,
+        .kumo-prose [data-kumo-component],
+        .kumo-prose [data-kumo-component] *
+      )
+    ) {
+    margin: calc(var(--kumo-prose-gap) * 0.35) 0;
+    padding: 0;
+  }
+
+  :where(.kumo-prose) :where(li)::marker {
+    color: var(--text-color-kumo-subtle);
+  }
+
+  :where(.kumo-prose)
+    :where(li > ul, li > ol):not(
+      :where(
+        .kumo-prose .not-prose,
+        .kumo-prose .not-prose *,
+        .kumo-prose [data-kumo-component],
+        .kumo-prose [data-kumo-component] *
+      )
+    ) {
+    margin: calc(var(--kumo-prose-gap) * 0.35) 0;
+  }
+
+  /* Blockquotes */
+  :where(.kumo-prose)
+    :where(blockquote):not(
+      :where(
+        .kumo-prose .not-prose,
+        .kumo-prose .not-prose *,
+        .kumo-prose [data-kumo-component],
+        .kumo-prose [data-kumo-component] *
+      )
+    ) {
+    border: 0;
+    border-left: 2px solid var(--color-kumo-hairline);
+    color: var(--text-color-kumo-subtle);
+    margin: calc(var(--kumo-prose-gap) * 1.25) 0;
+    padding: 0.125rem 0 0.125rem 1rem;
+  }
+
+  :where(.kumo-prose) :where(blockquote > :first-child) {
+    margin-top: 0;
+  }
+
+  :where(.kumo-prose) :where(blockquote > :last-child) {
+    margin-bottom: 0;
+  }
+
+  /* Inline code & code blocks */
+  :where(.kumo-prose)
+    :where(code):not(
+      :where(
+        pre code,
+        .kumo-prose .not-prose,
+        .kumo-prose .not-prose *,
+        .kumo-prose [data-kumo-component],
+        .kumo-prose [data-kumo-component] *
+      )
+    ) {
+    background-color: var(--color-kumo-tint);
+    border: 1px solid var(--color-kumo-hairline);
+    border-radius: 0.25rem;
+    color: var(--text-color-kumo-default);
+    font-family: var(
+      --font-mono,
+      ui-monospace,
+      SFMono-Regular,
+      Menlo,
+      Monaco,
+      Consolas,
+      monospace
+    );
+    font-size: 0.875em;
+    padding: 0.1em 0.35em;
+  }
+
+  :where(.kumo-prose)
+    :where(pre):not(
+      :where(
+        .kumo-prose .not-prose,
+        .kumo-prose .not-prose *,
+        .kumo-prose [data-kumo-component],
+        .kumo-prose [data-kumo-component] *
+      )
+    ) {
+    background-color: var(--color-kumo-recessed);
+    border: 1px solid var(--color-kumo-hairline);
+    border-radius: 0.5rem;
+    color: var(--text-color-kumo-default);
+    font-family: var(
+      --font-mono,
+      ui-monospace,
+      SFMono-Regular,
+      Menlo,
+      Monaco,
+      Consolas,
+      monospace
+    );
+    font-size: 0.85em;
+    line-height: 1.6;
+    margin: calc(var(--kumo-prose-gap) * 1.25) 0;
+    overflow-x: auto;
+    padding: 0.75rem 1rem;
+  }
+
+  :where(.kumo-prose)
+    :where(pre code):not(
+      :where(
+        .kumo-prose .not-prose,
+        .kumo-prose .not-prose *,
+        .kumo-prose [data-kumo-component],
+        .kumo-prose [data-kumo-component] *
+      )
+    ) {
+    background-color: transparent;
+    border: 0;
+    border-radius: 0;
+    color: inherit;
+    font-size: inherit;
+    padding: 0;
+  }
+
+  /* Tables */
+  :where(.kumo-prose)
+    :where(table):not(
+      :where(
+        .kumo-prose .not-prose,
+        .kumo-prose .not-prose *,
+        .kumo-prose [data-kumo-component],
+        .kumo-prose [data-kumo-component] *
+      )
+    ) {
+    border-collapse: collapse;
+    font-size: 0.925em;
+    margin: calc(var(--kumo-prose-gap) * 1.25) 0;
+    text-align: left;
+    width: 100%;
+  }
+
+  :where(.kumo-prose)
+    :where(thead):not(
+      :where(
+        .kumo-prose .not-prose,
+        .kumo-prose .not-prose *,
+        .kumo-prose [data-kumo-component],
+        .kumo-prose [data-kumo-component] *
+      )
+    ) {
+    background-color: var(--color-kumo-tint);
+  }
+
+  :where(.kumo-prose)
+    :where(th, td):not(
+      :where(
+        .kumo-prose .not-prose,
+        .kumo-prose .not-prose *,
+        .kumo-prose [data-kumo-component],
+        .kumo-prose [data-kumo-component] *
+      )
+    ) {
+    border: 1px solid var(--color-kumo-hairline);
+    padding: 0.5rem 0.75rem;
+    vertical-align: top;
+  }
+
+  :where(.kumo-prose)
+    :where(th):not(
+      :where(
+        .kumo-prose .not-prose,
+        .kumo-prose .not-prose *,
+        .kumo-prose [data-kumo-component],
+        .kumo-prose [data-kumo-component] *
+      )
+    ) {
+    color: var(--text-color-kumo-strong);
+    font-weight: 600;
+  }
+
+  /* Horizontal rules & media */
+  :where(.kumo-prose)
+    :where(hr):not(
+      :where(
+        .kumo-prose .not-prose,
+        .kumo-prose .not-prose *,
+        .kumo-prose [data-kumo-component],
+        .kumo-prose [data-kumo-component] *
+      )
+    ) {
+    border: 0;
+    border-top: 1px solid var(--color-kumo-hairline);
+    margin: calc(var(--kumo-prose-gap) * 2) 0;
+  }
+
+  :where(.kumo-prose)
+    :where(img):not(
+      :where(
+        .kumo-prose .not-prose,
+        .kumo-prose .not-prose *,
+        .kumo-prose [data-kumo-component],
+        .kumo-prose [data-kumo-component] *
+      )
+    ) {
+    border-radius: 0.5rem;
+    display: block;
+    height: auto;
+    margin: calc(var(--kumo-prose-gap) * 1.25) 0;
+    max-width: 100%;
+  }
+
+  /* Trim outer edge margins so prose sits flush inside cards, dialogs, and chat bubbles */
+  :where(.kumo-prose) > :where(:first-child) {
+    margin-top: 0;
+  }
+
+  :where(.kumo-prose) > :where(:last-child) {
+    margin-bottom: 0;
+  }
+}

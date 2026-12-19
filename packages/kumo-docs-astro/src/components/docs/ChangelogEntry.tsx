@@ -7,7 +7,7 @@ const GITHUB_COMMIT_URL = "https://github.com/cloudflare/kumo/commit/";
 
 // Override prose defaults for rendered markdown inside changelog entries.
 const proseStyles = cn(
-  "kumo-prose prose prose-sm max-w-none flex-1",
+  "docs-prose prose prose-sm max-w-none flex-1",
   "[&>:first-child]:mt-0 [&>:last-child]:mb-0",
   "[&_h1]:text-xl [&_h2]:text-lg [&_h3]:text-base",
   "[&_:is(h1,h2,h3)]:font-semibold [&_:is(h1,h2,h3)]:text-kumo-default",

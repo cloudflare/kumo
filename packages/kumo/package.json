@@ -440,6 +440,7 @@
     "./registry/component-registry.md": "./ai/component-registry.md",
     "./styles/tailwind": "./dist/styles/kumo.css",
     "./styles/standalone": "./dist/styles/kumo-standalone.css",
+    "./styles/prose": "./dist/styles/prose.css",
     "./styles": "./dist/styles/kumo.css",
     "./styles/*": "./dist/styles/*.css"
   },
