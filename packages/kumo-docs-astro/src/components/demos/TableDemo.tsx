@@ -10,6 +10,7 @@ import {
   DotsThree,
   EnvelopeSimple,
   Eye,
+  FolderOpenIcon,
   PencilSimple,
   Trash,
 } from "@phosphor-icons/react";
@@ -512,5 +513,127 @@ export function TableFullDemo() {
         </Table.Body>
       </Table>
     </LayerCard>
+  );
+}
+
+const apiKeysData = [
+  {
+    id: "1",
+    name: "Production",
+    key: "cf_live_9f8a7b6c5d4e3f2a",
+    lastUsed: "2 minutes ago",
+  },
+  {
+    id: "2",
+    name: "Staging",
+    key: "cf_test_1a2b3c4d5e6f7a8b",
+    lastUsed: null,
+  },
+  {
+    id: "3",
+    name: "CI Deploy",
+    key: "cf_test_4c5d6e7f8a9b0c1d",
+    lastUsed: "3 days ago",
+  },
+];
+
+export function TableCopyAndEmptyCellsDemo() {
+  return (
+    <LayerCard className="p-0">
+      <Table>
+        <Table.Header>
+          <Table.Row>
+            <Table.Head>Name</Table.Head>
+            <Table.Head>Key</Table.Head>
+            <Table.Head>Last Used</Table.Head>
+          </Table.Row>
+        </Table.Header>
+        <Table.Body>
+          {apiKeysData.map((row) => (
+            <Table.Row key={row.id}>
+              <Table.Cell>{row.name}</Table.Cell>
+              <Table.CopyCell
+                value={row.key}
+                mono
+                revealOnHover={false}
+                copyLabel={`Copy ${row.name} key`}
+              />
+              {row.lastUsed ? (
+                <Table.Cell>{row.lastUsed}</Table.Cell>
+              ) : (
+                <Table.EmptyCell label="Never used" />
+              )}
+            </Table.Row>
+          ))}
+        </Table.Body>
+      </Table>
+    </LayerCard>
+  );
+}
+
+export function TableEmptyRowDemo() {
+  return (
+    <LayerCard className="p-0">
+      <Table>
+        <Table.Header>
+          <Table.Row>
+            <Table.Head>Name</Table.Head>
+            <Table.Head>Status</Table.Head>
+            <Table.Head>Updated</Table.Head>
+          </Table.Row>
+        </Table.Header>
+        <Table.Body>
+          <Table.EmptyRow
+            colSpan={3}
+            icon={<FolderOpenIcon size={32} />}
+            title="No routes configured"
+            description="Add a route to start forwarding traffic to your Worker."
+            actions={<Button variant="primary">Add route</Button>}
+          />
+        </Table.Body>
+      </Table>
+    </LayerCard>
+  );
+}
+
+export function TableSkeletonRowsDemo() {
+  const [loading, setLoading] = useState(true);
+
+  return (
+    <div className="flex w-full flex-col gap-3">
+      <div className="flex justify-end">
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={() => setLoading((prev) => !prev)}
+        >
+          {loading ? "Show loaded rows" : "Show skeleton rows"}
+        </Button>
+      </div>
+      <LayerCard className="p-0">
+        <Table>
+          <Table.Header>
+            <Table.Row>
+              <Table.Head>Subject</Table.Head>
+              <Table.Head>From</Table.Head>
+              <Table.Head>Date</Table.Head>
+            </Table.Row>
+          </Table.Header>
+          <Table.Body aria-busy={loading}>
+            {loading ? (
+              <Table.SkeletonRows rows={3} columns={["w-44", "w-28", "w-24"]} />
+            ) : (
+              emailData.slice(0, 3).map((row) => (
+                <Table.Row key={row.id}>
+                  <Table.Cell>{row.subject}</Table.Cell>
+                  <Table.Cell>{row.from}</Table.Cell>
+                  <Table.Cell>{row.date}</Table.Cell>
+                </Table.Row>
+              ))
+            )}
+          </Table.Body>
+        </Table>
+      </LayerCard>
+    </div>
   );
 }
