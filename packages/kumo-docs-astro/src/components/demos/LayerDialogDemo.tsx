@@ -43,6 +43,56 @@ export function LayerDialogInformationalDemo() {
   );
 }
 
+/** A native, right-aligned dismiss footer without a global primary action. */
+export function LayerDialogDismissOnlyDemo() {
+  return (
+    <LayerDialog.Root>
+      <LayerDialog.Trigger render={<Button />}>
+        Open dismiss-only dialog
+      </LayerDialog.Trigger>
+      <LayerDialog.Content>
+        <LayerDialog.Title>Explore available features</LayerDialog.Title>
+        <LayerDialog.Description>
+          Review the available features at your own pace.
+        </LayerDialog.Description>
+        <LayerDialog.Body>
+          <LongContent />
+        </LayerDialog.Body>
+        <LayerDialog.Actions dismissLabel="Maybe later" />
+      </LayerDialog.Content>
+    </LayerDialog.Root>
+  );
+}
+
+/** Contextual navigation stays separate from the primary-styled native dismiss. */
+export function LayerDialogContextualLinkDemo() {
+  return (
+    <LayerDialog.Root>
+      <LayerDialog.Trigger render={<Button />}>
+        Open dialog with contextual link
+      </LayerDialog.Trigger>
+      <LayerDialog.Content>
+        <LayerDialog.Title>Discover the new experience</LayerDialog.Title>
+        <LayerDialog.Description>
+          Browse the documentation for details about the updated features.
+        </LayerDialog.Description>
+        <LayerDialog.Body>
+          <LongContent />
+        </LayerDialog.Body>
+        <LayerDialog.Actions dismissLabel="Got it">
+          <LayerDialog.Link
+            href="https://developers.cloudflare.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Learn more
+          </LayerDialog.Link>
+        </LayerDialog.Actions>
+      </LayerDialog.Content>
+    </LayerDialog.Root>
+  );
+}
+
 export function LayerDialogActionDemo() {
   const [name, setName] = useState("Production API");
   const [hostname, setHostname] = useState("api.example.com");

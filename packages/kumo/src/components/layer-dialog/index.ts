@@ -6,6 +6,7 @@ export {
   type LayerDialogBodyProps,
   type LayerDialogContentProps,
   type LayerDialogDescriptionProps,
+  type LayerDialogLinkProps,
   type LayerDialogPrimaryProps,
   type LayerDialogRootProps,
   type LayerDialogTitleProps,
