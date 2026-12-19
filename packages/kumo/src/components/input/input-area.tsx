@@ -1,5 +1,6 @@
 import { inputVariants } from "./input";
 import { cn } from "../../utils/cn";
+import { usePreventIOSInputZoom } from "../../utils/prevent-ios-input-zoom";
 import {
   useCallback,
   useEffect,
@@ -165,6 +166,8 @@ export const InputArea = React.forwardRef<HTMLTextAreaElement, InputAreaProps>(
       ...inputProps
     } = props;
 
+    const preventFocusZoomProps = usePreventIOSInputZoom();
+
     // Deprecation warning for variant="error"
     if (process.env.NODE_ENV !== "production" && variantProp === "error") {
       console.warn(
@@ -248,6 +251,7 @@ export const InputArea = React.forwardRef<HTMLTextAreaElement, InputAreaProps>(
               <textarea
                 {...controlProps}
                 ref={setTextareaRef}
+                {...preventFocusZoomProps}
                 className={textareaClassName}
                 onChange={handleChange}
                 rows={autoResize ? minRows : rows}
@@ -263,6 +267,7 @@ export const InputArea = React.forwardRef<HTMLTextAreaElement, InputAreaProps>(
     return (
       <textarea
         ref={setTextareaRef}
+        {...preventFocusZoomProps}
         className={textareaClassName}
         onChange={handleChange}
         rows={autoResize ? minRows : rows}

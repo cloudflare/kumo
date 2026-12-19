@@ -18,6 +18,7 @@ import {
 import { LayerCard } from "../layer-card";
 import { Loader } from "../loader";
 import { cn } from "../../utils";
+import { usePreventIOSInputZoom } from "../../utils/prevent-ios-input-zoom";
 import {
   usePortalContainer,
   type PortalContainer,
@@ -753,6 +754,7 @@ function PanelInput({
 }: CommandPaletteInputProps) {
   const { onInputKeyDown } = useContext(PanelContext);
   const { onClose } = useContext(DialogContext);
+  const preventFocusZoomProps = usePreventIOSInputZoom();
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -779,6 +781,7 @@ function PanelInput({
   return (
     <InputHeader leading={leading} trailing={trailing}>
       <Autocomplete.Input
+        {...preventFocusZoomProps}
         placeholder={placeholder}
         className={cn(
           "kumo-input-placeholder flex-1 border-none bg-transparent text-base",
