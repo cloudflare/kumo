@@ -23,6 +23,7 @@ import {
   SelectLoadingDataDemo,
   SelectMultipleDemo,
   SelectComplexDemo,
+  SelectDisabledDemo,
   SelectDisabledOptionsDemo,
   SelectDisabledItemsDemo,
   SelectGroupedDemo,
@@ -352,6 +353,25 @@ export default function Example() {
 
   <ComponentExample demo="SelectComplexDemo">
     <SelectComplexDemo client:load />
+  </ComponentExample>
+</ComponentSection>
+
+{/* Read-only and disabled */}
+
+<ComponentSection>
+
+### Read-only and disabled
+
+<p>
+  Use `readOnly` when the value is real but the user can't change it, for
+  example because they lack permission. The trigger stays focusable and the
+  value is submitted with a form, but the popup doesn't open. Use `disabled` when the field doesn't apply in the current context.
+  A disabled trigger is skipped by keyboard focus and its value is not
+  submitted. Both keep the current value readable.
+</p>
+
+  <ComponentExample demo="SelectDisabledDemo">
+    <SelectDisabledDemo client:load />
   </ComponentExample>
 </ComponentSection>
 

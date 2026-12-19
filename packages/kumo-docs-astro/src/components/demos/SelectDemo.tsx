@@ -383,6 +383,36 @@ const regions: Region[] = [
   { value: "ap-south", label: "AP South", disabled: true },
 ];
 
+const statusItems = { off: "Off", monitor: "Monitor", arm: "Arm" };
+
+/** Editable, read-only and disabled Selects side by side. */
+export function SelectDisabledDemo() {
+  return (
+    <div className="flex flex-wrap gap-4">
+      <Select
+        label="Editable"
+        className="w-[160px]"
+        defaultValue="arm"
+        items={statusItems}
+      />
+      <Select
+        label="Read-only"
+        className="w-[160px]"
+        defaultValue="arm"
+        items={statusItems}
+        readOnly
+      />
+      <Select
+        label="Disabled"
+        className="w-[160px]"
+        defaultValue="arm"
+        items={statusItems}
+        disabled
+      />
+    </div>
+  );
+}
+
 /** Select with disabled options that cannot be selected. */
 export function SelectDisabledOptionsDemo() {
   const [value, setValue] = useState<Region | null>(null);
