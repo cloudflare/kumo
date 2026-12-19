@@ -204,6 +204,10 @@
       "types": "./dist/components/sensitive-input.d.ts",
       "import": "./dist/components/sensitive-input.js"
     },
+    "./components/separator": {
+      "types": "./dist/components/separator.d.ts",
+      "import": "./dist/components/separator.js"
+    },
     "./components/sidebar": {
       "types": "./dist/components/sidebar.d.ts",
       "import": "./dist/components/sidebar.js"
