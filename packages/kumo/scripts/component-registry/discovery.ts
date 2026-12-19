@@ -60,6 +60,7 @@ export const CATEGORY_MAP: Record<string, string> = {
   input: "Input",
   "input-group": "Input",
   label: "Input",
+  "otp-input": "Input",
   radio: "Input",
   select: "Input",
   "sensitive-input": "Input",
