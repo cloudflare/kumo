@@ -1,0 +1,153 @@
+---
+layout: ~/layouts/MdxDocLayout.astro
+title: "Number Input"
+description: "A numeric input built on Base UI's NumberField with Kumo Input sizing, stepper buttons, min/max/step, scrubbing, and Field wiring."
+sourceFile: "components/number-input"
+baseUIComponent: "number-field"
+---
+
+import ComponentExample from "~/components/docs/ComponentExample.astro";
+import ComponentSection from "~/components/docs/ComponentSection.astro";
+import CodeBlock from "~/components/docs/CodeBlock.astro";
+import PropsTable from "~/components/docs/PropsTable.astro";
+import {
+  NumberInputBasicDemo,
+  NumberInputSizesDemo,
+  NumberInputStepBoundsDemo,
+  NumberInputScrubDemo,
+  NumberInputFormatDemo,
+  NumberInputStatesDemo,
+  NumberInputHideSteppersDemo,
+  NumberInputControlledDemo,
+} from "~/components/demos/NumberInputDemo";
+
+{/* Hero Demo */}
+
+<ComponentSection>
+  <ComponentExample demo="NumberInputBasicDemo">
+    <NumberInputBasicDemo client:load />
+  </ComponentExample>
+</ComponentSection>
+
+{/* Installation */}
+
+<ComponentSection>
+
+## Installation
+
+### Barrel
+
+<CodeBlock code={`import { NumberInput } from "@cloudflare/kumo";`} lang="tsx" />
+
+### Granular
+
+<CodeBlock
+  code={`import { NumberInput } from "@cloudflare/kumo/components/number-input";`}
+  lang="tsx"
+/>
+
+</ComponentSection>
+
+{/* Usage */}
+
+<ComponentSection>
+
+## Usage
+
+```tsx
+import { NumberInput } from "@cloudflare/kumo";
+
+export default function Example() {
+  return <NumberInput label="Seats" defaultValue={5} min={1} max={100} />;
+}
+```
+
+`NumberInput` wraps [Base UI's NumberField](https://base-ui.com/react/components/number-field) with the same sizes, error/disabled states, and `Field` label/description/error wiring as `Input`.
+
+</ComponentSection>
+
+{/* Examples */}
+
+<ComponentSection>
+
+## Examples
+
+### Sizes
+
+<p>Matches `Input` sizes: `xs`, `sm`, `base` (default), and `lg`.</p>
+<ComponentExample demo="NumberInputSizesDemo">
+  <NumberInputSizesDemo client:visible />
+</ComponentExample>
+
+### Min, Max, and Step
+
+<p>
+  Set `min`, `max`, `step`, `smallStep` (Alt), and `largeStep` (Shift). Stepper
+  buttons disable automatically at the bounds.
+</p>
+<ComponentExample demo="NumberInputStepBoundsDemo">
+  <NumberInputStepBoundsDemo client:visible />
+</ComponentExample>
+
+### Scrub to Adjust
+
+<p>
+  Enable `scrub` so users can click and drag the label horizontally (or
+  vertically with `scrubDirection="vertical"`) to change the value. Without a
+  label, an inline scrub grip appears inside the control.
+</p>
+<ComponentExample demo="NumberInputScrubDemo">
+  <NumberInputScrubDemo client:visible />
+</ComponentExample>
+
+### Formatting
+
+<p>
+  Pass `Intl.NumberFormatOptions` via `format` (and optional `locale`) for
+  currency, percentages, or plain numbers without grouping.
+</p>
+<ComponentExample demo="NumberInputFormatDemo">
+  <NumberInputFormatDemo client:visible />
+</ComponentExample>
+
+### States
+
+<p>
+  Supports `error` (auto-applies error ring), `disabled`, `readOnly`, and
+  `required={false}` for optional fields.
+</p>
+<ComponentExample demo="NumberInputStatesDemo">
+  <NumberInputStatesDemo client:visible />
+</ComponentExample>
+
+### Without Steppers
+
+<p>
+  Set `hideSteppers` to hide the increment and decrement buttons while keeping
+  numeric parsing, formatting, and keyboard stepping.
+</p>
+<ComponentExample demo="NumberInputHideSteppersDemo">
+  <NumberInputHideSteppersDemo client:visible />
+</ComponentExample>
+
+### Controlled
+
+<p>
+  Use `value` and `onValueChange` to control the numeric value (`number |
+  null`).
+</p>
+<ComponentExample demo="NumberInputControlledDemo">
+  <NumberInputControlledDemo client:load />
+</ComponentExample>
+
+</ComponentSection>
+
+{/* API Reference */}
+
+<ComponentSection>
+
+## API Reference
+
+<PropsTable component="NumberInput" />
+
+</ComponentSection>
