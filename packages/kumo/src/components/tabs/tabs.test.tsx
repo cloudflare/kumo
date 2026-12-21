@@ -155,7 +155,7 @@ describe("Tabs", () => {
       "pointer-events-auto",
     );
     expect(fitting).toEqual(
-      expect.arrayContaining(["-top-1", "-mx-0.5", "px-0.5", "py-1", "h-10"]),
+      expect.arrayContaining(["-top-1", "-mx-0.5", "px-0.5", "py-1", "h-11"]),
     );
 
     setTabListSize(list, { clientWidth: 200, scrollWidth: 600 });
@@ -172,6 +172,49 @@ describe("Tabs", () => {
       expect(list.hasAttribute("data-overflowing")).toBe(false),
     );
     expect(layoutClasses()).toEqual(fitting);
+  });
+
+  it("matches Button heights and radii for segmented base and sm sizes with an expanded list viewport", () => {
+    const { container, rerender } = render(
+      <Tabs
+        variant="segmented"
+        size="base"
+        selectedValue="overview"
+        tabs={baseTabs}
+      />,
+    );
+    const list = screen.getByRole("tablist");
+    const root = list.parentElement!;
+    const track = container.querySelector('[data-kumo-part="track"]')!;
+    const indicator = container.querySelector('[data-kumo-part="indicator"]')!;
+
+    for (const el of [root, track]) {
+      expect(el.className).toContain("h-9");
+      expect(el.className).toContain("rounded-lg");
+    }
+    expect(indicator.className).toContain("rounded-lg");
+    expect(list.className).toContain("h-11");
+    expect(list.className).toContain("rounded-lg");
+    expect(list.className).toContain("-top-1");
+    expect(list.className).toContain("-mx-0.5");
+    expect(list.className).toContain("px-0.5");
+    expect(list.className).toContain("py-1");
+
+    rerender(
+      <Tabs
+        variant="segmented"
+        size="sm"
+        selectedValue="overview"
+        tabs={baseTabs}
+      />,
+    );
+    for (const el of [root, track]) {
+      expect(el.className).toContain("h-6.5");
+      expect(el.className).toContain("rounded-md");
+    }
+    expect(indicator.className).toContain("rounded-md");
+    expect(list.className).toContain("h-8.5");
+    expect(list.className).toContain("rounded-md");
   });
 
   it("transitions cleanly between empty and non-empty tabs without violating rules of hooks", () => {
