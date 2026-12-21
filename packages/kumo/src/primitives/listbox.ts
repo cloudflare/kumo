@@ -6,7 +6,7 @@
  *
  * @example
  * ```tsx
- * import { Listbox } from '@cloudflare/kumo/primitives/listbox';
+ * import { ListboxPreview } from '@cloudflare/kumo/primitives/listbox';
  * ```
  */
 

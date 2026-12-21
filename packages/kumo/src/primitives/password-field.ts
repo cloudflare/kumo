@@ -6,7 +6,7 @@
  *
  * @example
  * ```tsx
- * import { PasswordField } from '@cloudflare/kumo/primitives/password-field';
+ * import { PasswordFieldPreview } from '@cloudflare/kumo/primitives/password-field';
  * ```
  */
 
