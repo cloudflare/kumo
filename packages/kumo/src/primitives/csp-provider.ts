@@ -6,7 +6,7 @@
  *
  * @example
  * ```tsx
- * import { CspProvider } from '@cloudflare/kumo/primitives/csp-provider';
+ * import { CSPProvider } from '@cloudflare/kumo/primitives/csp-provider';
  * ```
  */
 
