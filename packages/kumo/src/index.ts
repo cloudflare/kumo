@@ -45,7 +45,10 @@ export {
   type CheckboxLegendProps,
   type CheckboxChangeEventDetails,
 } from "./components/checkbox";
-export { ClipboardText } from "./components/clipboard-text";
+export {
+  ClipboardText,
+  type ClipboardTextProps,
+} from "./components/clipboard-text";
 export {
   InlineCopyText,
   KUMO_INLINE_COPY_TEXT_DEFAULT_VARIANTS,

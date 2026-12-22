@@ -1,5 +1,6 @@
 import {
   Children,
+  Fragment,
   cloneElement,
   forwardRef,
   isValidElement,
@@ -40,6 +41,7 @@ export const Addon = forwardRef<HTMLDivElement, InputGroupAddonProps>(
     let containsButton = false;
     const sizedChildren = Children.map(children, (child) => {
       if (!isValidElement(child)) return child;
+      if (child.type === Fragment) return child;
       if (child.type === Button) {
         containsButton = true;
         return child;

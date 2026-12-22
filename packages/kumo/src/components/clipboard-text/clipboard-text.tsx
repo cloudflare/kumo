@@ -1,24 +1,33 @@
-import {
-  CheckIcon,
-  CopyIcon,
-  EyeIcon,
-  EyeSlashIcon,
-} from "@phosphor-icons/react";
-import { forwardRef, useCallback, useEffect, useRef, useState } from "react";
-import { Toast } from "@base-ui/react/toast";
-import { Tooltip } from "@base-ui/react/tooltip";
+import { CheckIcon, EyeIcon, EyeSlashIcon } from "@phosphor-icons/react";
+import { forwardRef, useEffect, useId, useState, type ReactNode } from "react";
 import { Button } from "../button";
 import { inputVariants } from "../input";
 import { cn } from "../../utils/cn";
 import { resolveVariant } from "../../utils/resolve-variant";
-
-// External manager — same-id re-adds update + reset timeout in Base UI's store
-const clipboardToastManager = Toast.createToastManager();
+import { useClipboardCopy } from "../../utils/use-clipboard-copy";
+import { CopyControlIcon } from "../../utils/copy-control-icon";
+import {
+  CopyFeedbackTooltip,
+  COPY_FEEDBACK_SLIDE_ANIMATION,
+  COPY_FEEDBACK_MOTION,
+} from "../../utils/copy-feedback-tooltip";
+import { InputGroup } from "../input-group/input-group";
 
 const COPIED_FEEDBACK_MS = 1500;
 
 /** ClipboardText size variant definitions mapping sizes to their Tailwind classes. */
 export const KUMO_CLIPBOARD_TEXT_VARIANTS = {
+  variant: {
+    default: {
+      classes: "",
+      description: "Divided field with vertical action separators",
+    },
+    simple: {
+      classes: "",
+      description:
+        "Selectable field with ghost actions and no vertical separators",
+    },
+  },
   size: {
     sm: {
       classes: "text-xs",
@@ -40,15 +49,7 @@ export const KUMO_CLIPBOARD_TEXT_VARIANTS = {
 
 export const KUMO_CLIPBOARD_TEXT_DEFAULT_VARIANTS = {
   size: "lg",
-} as const;
-
-const clipboardTextAnimations = {
-  slide: {
-    initial:
-      "pointer-events-none absolute inset-0 flex items-center justify-center opacity-0 translate-y-full",
-    animate: "translate-y-0 opacity-100",
-    end: "pointer-events-none absolute inset-0 flex items-center justify-center opacity-0 -translate-y-full",
-  },
+  variant: "default",
 } as const;
 
 // Derived types from KUMO_CLIPBOARD_TEXT_VARIANTS
@@ -94,6 +95,16 @@ export type ClipboardTextSize = KumoClipboardTextSize;
  * ```
  */
 export interface ClipboardTextProps extends KumoClipboardTextVariantsProps {
+  /** Visual treatment, independent of tooltip feedback. @default "default" */
+  variant?: "default" | "simple";
+  /** Visible field label for the simple variant. */
+  label?: ReactNode;
+  /** Optional trailing InputGroup.Button controls, only in the simple variant. */
+  actions?: ReactNode;
+  /** Value typography and other input classes, only in the simple variant. */
+  inputClassName?: string;
+  /** Custom idle copy icon, only in the simple variant. Default glyph: 12px at sm, otherwise 16px. */
+  copyIcon?: ReactNode;
   /** The text to display and copy to clipboard. */
   text: string;
   /** If provided, this text will be copied to clipboard instead of the `text` prop. */
@@ -105,7 +116,9 @@ export interface ClipboardTextProps extends KumoClipboardTextVariantsProps {
   /** Callback fired after text is copied to clipboard. */
   onCopy?: () => void;
   /**
-   * Tooltip config. Shows tooltip on hover, anchored toast on click.
+   * Opt into copy/reveal tooltips and animated copy feedback in either variant.
+   * Omit to use icon and live-region feedback without built-in tooltips.
+   * Caller-owned actions configure their own tooltips.
    * @example
    * ```tsx
    * <ClipboardText
@@ -115,11 +128,11 @@ export interface ClipboardTextProps extends KumoClipboardTextVariantsProps {
    * ```
    */
   tooltip?: {
-    /** Text shown in tooltip on hover. @default "Copy" */
+    /** Text shown on hover/focus. Defaults to labels.copyAction ("Copy to clipboard"). */
     text?: string;
-    /** Text shown in toast after copying. @default "Copied" */
+    /** Text shown in the tooltip and live region after copying. @default "Copied!" */
     copiedText?: string;
-    /** Tooltip/toast placement. @default "top" */
+    /** Tooltip placement. @default "top" */
     side?: "top" | "bottom" | "left" | "right";
   };
   /** Accessible labels for i18n. */
@@ -130,51 +143,11 @@ export interface ClipboardTextProps extends KumoClipboardTextVariantsProps {
     revealAction?: string;
     /** @default "Hide value" */
     hideAction?: string;
+    /** Accessible input name when no visible label is provided. @default "Value to copy" */
+    value?: string;
+    /** Copy failure feedback for either variant. @default "Could not copy. Try again." */
+    copyFailed?: string;
   };
-}
-
-/**
- * Anchored toasts viewport - renders "Copied" toasts anchored to buttons
- */
-function AnchoredToasts() {
-  const { toasts } = Toast.useToastManager();
-  return (
-    <Toast.Viewport className="pointer-events-none fixed inset-0 isolate">
-      {toasts.map((toast) => {
-        const updateKey = toast.updateKey ?? 0;
-        return (
-          <Toast.Positioner key={toast.id} toast={toast} className="absolute">
-            {/* key forces a fresh animation instance on every bump */}
-            <Toast.Root
-              key={updateKey}
-              toast={toast}
-              className={cn(
-                "flex origin-[var(--transform-origin)] flex-col rounded-md bg-kumo-base px-3 py-1.5 font-sans text-xs text-kumo-default",
-                "shadow-lg outline outline-kumo-line",
-                updateKey > 0 && "animate-clipboard-toast-bump",
-              )}
-            >
-              <Toast.Description />
-            </Toast.Root>
-          </Toast.Positioner>
-        );
-      })}
-    </Toast.Viewport>
-  );
-}
-
-/**
- * Internal wrapper that provides Toast context when tooltip is enabled.
- */
-function TooltipWrapper({ children }: { children: React.ReactNode }) {
-  return (
-    <Tooltip.Provider>
-      <Toast.Provider toastManager={clipboardToastManager}>
-        <AnchoredToasts />
-        {children}
-      </Toast.Provider>
-    </Tooltip.Provider>
-  );
 }
 
 /**
@@ -185,7 +158,7 @@ function TooltipWrapper({ children }: { children: React.ReactNode }) {
  * <ClipboardText text="0c239dd2" />
  * ```
  */
-export const ClipboardText = forwardRef<HTMLDivElement, ClipboardTextProps>(
+const DefaultClipboardText = forwardRef<HTMLDivElement, ClipboardTextProps>(
   (
     {
       text,
@@ -199,147 +172,69 @@ export const ClipboardText = forwardRef<HTMLDivElement, ClipboardTextProps>(
         copyAction = "Copy to clipboard",
         revealAction = "Reveal value",
         hideAction = "Hide value",
+        copyFailed = "Could not copy. Try again.",
       } = {},
     },
     ref,
   ) => {
-    const [copied, setCopied] = useState(false);
-    const [revealed, setRevealed] = useState(false);
-    const buttonRef = useRef<HTMLButtonElement | null>(null);
-    const resetTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-    const toastIdRef = useRef<string | null>(null);
+    const [revealedText, setRevealedText] = useState<string | null>(null);
+    const revealed = revealedText === text;
+    const [pointerMotion, setPointerMotion] = useState(false);
+    const { copied, failed, announcementKey, copy } = useClipboardCopy(
+      textToCopy ?? text,
+      tooltip ? 3000 : COPIED_FEEDBACK_MS,
+      onCopy,
+    );
+    const copiedLabel = tooltip?.copiedText ?? "Copied!";
     const sizeConfig = resolveVariant(
       KUMO_CLIPBOARD_TEXT_VARIANTS.size,
       size,
       KUMO_CLIPBOARD_TEXT_DEFAULT_VARIANTS.size,
     );
 
-    // Destructure tooltip config with defaults
-    const {
-      text: tooltipText = "Copy",
-      copiedText = "Copied",
-      side: tooltipSide = "top",
-    } = tooltip ?? {};
-
-    useEffect(() => {
-      return () => {
-        if (resetTimeoutRef.current !== null) {
-          clearTimeout(resetTimeoutRef.current);
-        }
-      };
-    }, []);
-
-    const scheduleCopiedReset = useCallback(() => {
-      if (resetTimeoutRef.current !== null) {
-        clearTimeout(resetTimeoutRef.current);
-      }
-      resetTimeoutRef.current = setTimeout(() => {
-        setCopied(false);
-        resetTimeoutRef.current = null;
-      }, COPIED_FEEDBACK_MS);
-    }, []);
-
-    const copyToClipboard = useCallback(async () => {
-      try {
-        if (
-          typeof navigator !== "undefined" &&
-          navigator.clipboard &&
-          typeof navigator.clipboard.writeText === "function"
-        ) {
-          await navigator.clipboard.writeText(textToCopy ?? text);
-        } else if (typeof document !== "undefined") {
-          // Fallback for older browsers
-          const textarea = document.createElement("textarea");
-          textarea.value = textToCopy ?? text;
-          textarea.setAttribute("readonly", "");
-          textarea.style.position = "absolute";
-          textarea.style.left = "-9999px";
-          document.body.appendChild(textarea);
-          const selection = document.getSelection();
-          const previousRange = selection?.rangeCount
-            ? selection.getRangeAt(0)
-            : null;
-          textarea.select();
-          try {
-            document.execCommand("copy");
-          } finally {
-            document.body.removeChild(textarea);
-            if (previousRange) {
-              selection?.removeAllRanges();
-              selection?.addRange(previousRange);
-            }
-          }
-        }
-
-        setCopied(true);
-
-        // Show anchored toast if tooltip mode is enabled
-        if (tooltip) {
-          toastIdRef.current = clipboardToastManager.add({
-            id: toastIdRef.current ?? undefined,
-            description: copiedText,
-            positionerProps: {
-              anchor: buttonRef.current,
-              side: tooltipSide,
-              sideOffset: 8,
-            },
-            timeout: COPIED_FEEDBACK_MS,
-            onClose() {
-              toastIdRef.current = null;
-              setCopied(false);
-            },
-          });
-        } else {
-          // Keep check icon visible; only reset after the last click settles
-          scheduleCopiedReset();
-        }
-
-        onCopy?.();
-      } catch (error) {
-        console.warn("Clipboard copy failed", error);
-      }
-    }, [
-      text,
-      textToCopy,
-      onCopy,
-      tooltip,
-      copiedText,
-      tooltipSide,
-      scheduleCopiedReset,
-    ]);
+    useEffect(() => setRevealedText(null), [text, masked]);
 
     const copyButton = (
       <Button
-        ref={buttonRef}
+        type="button"
         size={sizeConfig.buttonSize}
         variant="ghost"
         className={cn(
-          "relative isolate overflow-hidden rounded-l-none rounded-r-[inherit] border-l! border-kumo-line! px-3 transition-all duration-200",
+          "relative isolate overflow-hidden rounded-l-none rounded-r-[inherit] border-l! border-kumo-line! px-3",
           "focus:ring-kumo-focus/50 focus:ring-inset",
           "focus-visible:ring-2 focus-visible:ring-kumo-brand focus-visible:ring-inset",
         )}
-        onClick={copyToClipboard}
+        onClick={() => void copy()}
+        data-copy-feedback-motion={pointerMotion ? "pointer" : "none"}
+        onPointerDownCapture={() => setPointerMotion(true)}
+        onKeyDownCapture={() => setPointerMotion(false)}
         aria-label={copyAction}
       >
         <span
+          aria-hidden
+          data-slot="copy-feedback-check"
           className={cn(
-            "flex items-center gap-1 transition-all duration-200",
+            "flex items-center justify-center transition-[translate,opacity] motion-reduce:translate-y-0 motion-reduce:transition-opacity",
+            COPY_FEEDBACK_MOTION,
             copied
-              ? clipboardTextAnimations.slide.animate
-              : clipboardTextAnimations.slide.initial,
+              ? COPY_FEEDBACK_SLIDE_ANIMATION.animate
+              : COPY_FEEDBACK_SLIDE_ANIMATION.initial,
           )}
         >
           <CheckIcon />
         </span>
         <span
+          aria-hidden
+          data-slot="copy-feedback-copy"
           className={cn(
-            "flex items-center justify-center transition-all duration-200",
+            "flex items-center justify-center transition-[translate,opacity] motion-reduce:translate-y-0 motion-reduce:transition-opacity",
+            COPY_FEEDBACK_MOTION,
             copied
-              ? clipboardTextAnimations.slide.end
-              : clipboardTextAnimations.slide.animate,
+              ? COPY_FEEDBACK_SLIDE_ANIMATION.end
+              : COPY_FEEDBACK_SLIDE_ANIMATION.animate,
           )}
         >
-          <CopyIcon />
+          <CopyControlIcon />
         </span>
       </Button>
     );
@@ -353,9 +248,10 @@ export const ClipboardText = forwardRef<HTMLDivElement, ClipboardTextProps>(
           "focus:ring-kumo-focus/50 focus:ring-inset",
           "focus-visible:ring-2 focus-visible:ring-kumo-brand focus-visible:ring-inset",
         )}
-        onClick={() => setRevealed((value) => !value)}
+        onClick={() => setRevealedText(revealed ? null : text)}
         aria-label={revealed ? hideAction : revealAction}
         aria-pressed={revealed}
+        title={tooltip ? (revealed ? hideAction : revealAction) : undefined}
       >
         {revealed ? <EyeSlashIcon /> : <EyeIcon />}
       </Button>
@@ -364,6 +260,7 @@ export const ClipboardText = forwardRef<HTMLDivElement, ClipboardTextProps>(
     return (
       <div
         ref={ref}
+        data-kumo-component="ClipboardText"
         className={cn(
           inputVariants({ size: sizeConfig.buttonSize }),
           clipboardTextVariants({ size }),
@@ -375,40 +272,211 @@ export const ClipboardText = forwardRef<HTMLDivElement, ClipboardTextProps>(
         </span>
         {visibilityButton}
         {tooltip ? (
-          <TooltipWrapper>
-            <Tooltip.Root
-              disabled={copied}
-              onOpenChange={(open, eventDetails) => {
-                // Prevent tooltip from closing when button is clicked
-                if (eventDetails.reason === "trigger-press") {
-                  eventDetails.cancel();
-                }
-              }}
-            >
-              <Tooltip.Trigger render={copyButton} />
-              <Tooltip.Portal>
-                <Tooltip.Positioner side={tooltipSide} sideOffset={8}>
-                  <Tooltip.Popup
-                    className={cn(
-                      "flex origin-[var(--transform-origin)] flex-col rounded-md bg-kumo-base px-3 py-1.5 text-xs text-kumo-default",
-                      "shadow-md outline outline-kumo-line",
-                    )}
-                  >
-                    {tooltipText}
-                  </Tooltip.Popup>
-                </Tooltip.Positioner>
-              </Tooltip.Portal>
-            </Tooltip.Root>
-          </TooltipWrapper>
+          <CopyFeedbackTooltip
+            copied={copied}
+            failed={failed}
+            announcementKey={announcementKey}
+            copyLabel={tooltip.text ?? copyAction}
+            copiedLabel={copiedLabel}
+            copiedIcon={null}
+            failedLabel={copyFailed}
+            side={tooltip.side}
+          >
+            {copyButton}
+          </CopyFeedbackTooltip>
         ) : (
           copyButton
         )}
-        <span className="sr-only" aria-live="polite">
-          {copied ? copiedText : ""}
+        <span className="sr-only" aria-live="polite" aria-atomic="true">
+          <span key={announcementKey}>
+            {copied ? copiedLabel : failed ? copyFailed : ""}
+          </span>
         </span>
       </div>
     );
   },
 );
 
+DefaultClipboardText.displayName = "ClipboardText.Default";
+
+const SimpleClipboardText = forwardRef<HTMLDivElement, ClipboardTextProps>(
+  function SimpleClipboardText(
+    {
+      text,
+      textToCopy,
+      masked = false,
+      size = KUMO_CLIPBOARD_TEXT_DEFAULT_VARIANTS.size,
+      className,
+      inputClassName,
+      copyIcon,
+      label,
+      actions,
+      tooltip,
+      onCopy,
+      labels: {
+        copyAction = "Copy to clipboard",
+        revealAction = "Reveal value",
+        hideAction = "Hide value",
+        value: valueLabel = "Value to copy",
+        copyFailed = "Could not copy. Try again.",
+      } = {},
+    },
+    ref,
+  ) {
+    const [revealedText, setRevealedText] = useState<string | null>(null);
+    const [pointerMotion, setPointerMotion] = useState(false);
+    const revealed = revealedText === text;
+    const labelId = useId();
+    const { copied, failed, announcementKey, copy } = useClipboardCopy(
+      textToCopy ?? text,
+      tooltip ? 3000 : COPIED_FEEDBACK_MS,
+      onCopy,
+    );
+    const copiedLabel = tooltip?.copiedText ?? "Copied!";
+
+    useEffect(() => setRevealedText(null), [text, masked]);
+
+    const copyButton = (
+      <InputGroup.Button
+        shape="square"
+        aria-label={copyAction}
+        data-copy-feedback-motion={pointerMotion ? "pointer" : "none"}
+        onPointerDownCapture={() => setPointerMotion(true)}
+        onKeyDownCapture={() => setPointerMotion(false)}
+        className="text-kumo-default opacity-50 hover:opacity-100 focus:opacity-100"
+        icon={
+          <span
+            aria-hidden
+            className="relative flex size-4 items-center justify-center overflow-hidden"
+          >
+            <span
+              data-slot="copy-feedback-check"
+              className={cn(
+                "flex items-center justify-center transition-[translate,opacity] motion-reduce:translate-y-0 motion-reduce:transition-opacity",
+                COPY_FEEDBACK_MOTION,
+                copied
+                  ? COPY_FEEDBACK_SLIDE_ANIMATION.animate
+                  : COPY_FEEDBACK_SLIDE_ANIMATION.initial,
+              )}
+            >
+              <CheckIcon size={16} />
+            </span>
+            <span
+              data-slot="copy-feedback-copy"
+              className={cn(
+                "flex items-center justify-center transition-[translate,opacity] motion-reduce:translate-y-0 motion-reduce:transition-opacity",
+                COPY_FEEDBACK_MOTION,
+                copied
+                  ? COPY_FEEDBACK_SLIDE_ANIMATION.end
+                  : COPY_FEEDBACK_SLIDE_ANIMATION.animate,
+              )}
+            >
+              {copyIcon ?? <CopyControlIcon size={16} />}
+            </span>
+          </span>
+        }
+        onClick={() => void copy()}
+      />
+    );
+
+    return (
+      <div
+        ref={ref}
+        data-kumo-component="ClipboardText"
+        className={cn("min-w-0", className)}
+      >
+        <InputGroup
+          label={label ? <span id={labelId}>{label}</span> : undefined}
+          size={size}
+        >
+          <InputGroup.Input
+            value={text}
+            type={masked && !revealed ? "password" : "text"}
+            readOnly
+            aria-label={label ? undefined : valueLabel}
+            aria-labelledby={label ? labelId : undefined}
+            className={cn("font-mono", inputClassName)}
+          />
+          <InputGroup.Addon
+            align="end"
+            className={cn(
+              "gap-px [&>button]:relative [&>button]:shrink-0 [&>button]:cursor-pointer",
+              size === "sm"
+                ? "pr-0.75 [&>button]:size-5 [&>button]:min-h-5 [&>button]:min-w-5 [&>button_svg]:size-3"
+                : "pr-1.25 [&>button]:min-h-6 [&>button]:min-w-6",
+              size === "lg" && "[&>button]:size-7.5",
+              "[&>button:not(:last-child)]:after:absolute [&>button:not(:last-child)]:after:inset-y-0 [&>button:not(:last-child)]:after:-inset-e-px [&>button:not(:last-child)]:after:w-px [&>button:not(:last-child)]:after:content-['']",
+            )}
+          >
+            {tooltip ? (
+              <CopyFeedbackTooltip
+                copied={copied}
+                failed={failed}
+                announcementKey={announcementKey}
+                copyLabel={tooltip.text ?? copyAction}
+                copiedLabel={copiedLabel}
+                copiedIcon={null}
+                failedLabel={copyFailed}
+                side={tooltip.side}
+              >
+                {copyButton}
+              </CopyFeedbackTooltip>
+            ) : (
+              copyButton
+            )}
+            {masked ? (
+              <InputGroup.Button
+                shape="square"
+                aria-label={revealed ? hideAction : revealAction}
+                aria-pressed={revealed}
+                tooltip={
+                  tooltip ? (revealed ? hideAction : revealAction) : undefined
+                }
+                tooltipSide="top"
+                className="text-kumo-default opacity-50 hover:opacity-100 focus:opacity-100"
+                icon={
+                  revealed ? (
+                    <EyeSlashIcon aria-hidden size={16} />
+                  ) : (
+                    <EyeIcon aria-hidden size={16} />
+                  )
+                }
+                onClick={() => setRevealedText(revealed ? null : text)}
+              />
+            ) : null}
+            {actions}
+          </InputGroup.Addon>
+          <span className="sr-only" aria-live="polite" aria-atomic="true">
+            <span key={announcementKey}>
+              {copied ? copiedLabel : failed ? copyFailed : ""}
+            </span>
+          </span>
+        </InputGroup>
+      </div>
+    );
+  },
+);
+SimpleClipboardText.displayName = "ClipboardText.Simple";
+
+/** Read-only copy control with independent aesthetic and tooltip options. */
+export const ClipboardText = forwardRef<HTMLDivElement, ClipboardTextProps>(
+  function ClipboardText(
+    { variant = KUMO_CLIPBOARD_TEXT_DEFAULT_VARIANTS.variant, ...props },
+    ref,
+  ) {
+    if (variant === "simple")
+      return <SimpleClipboardText {...props} ref={ref} />;
+    if (
+      props.actions != null ||
+      props.label != null ||
+      props.inputClassName != null ||
+      props.copyIcon != null
+    ) {
+      throw new Error(
+        'ClipboardText label, actions, inputClassName, and copyIcon require variant="simple".',
+      );
+    }
+    return <DefaultClipboardText {...props} ref={ref} />;
+  },
+);
 ClipboardText.displayName = "ClipboardText";

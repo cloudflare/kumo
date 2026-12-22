@@ -1,1 +1,1 @@
-export { ClipboardText } from "./clipboard-text";
+export { ClipboardText, type ClipboardTextProps } from "./clipboard-text";
