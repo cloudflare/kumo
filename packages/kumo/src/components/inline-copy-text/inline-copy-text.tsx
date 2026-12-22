@@ -1,16 +1,21 @@
-import { CheckIcon, CopySimpleIcon } from "@phosphor-icons/react";
+import { CheckIcon } from "@phosphor-icons/react";
 import {
   forwardRef,
-  useCallback,
-  useEffect,
-  useRef,
   useState,
   type ComponentPropsWithoutRef,
   type ReactNode,
 } from "react";
 import { cn } from "../../utils/cn";
+import { useClipboardCopy } from "../../utils/use-clipboard-copy";
+import { CopyControlIcon } from "../../utils/copy-control-icon";
+import {
+  CopyFeedbackTooltip,
+  COPY_FEEDBACK_SLIDE_ANIMATION,
+  COPY_FEEDBACK_MOTION,
+} from "../../utils/copy-feedback-tooltip";
 import {
   Text,
+  textVariants,
   type KumoTextSize,
   type KumoTextVariant,
   type TextProps,
@@ -28,24 +33,35 @@ function resolveCopyValue(children: ReactNode, value: string | undefined) {
 }
 
 /**
- * InlineCopyText has no visual variants. The required exports are kept for the
- * Kumo variant standard.
+ * Presentation is independent of Text's typography variants.
  */
-export const KUMO_INLINE_COPY_TEXT_VARIANTS = {} as const;
+export const KUMO_INLINE_COPY_TEXT_VARIANTS = {
+  presentation: {
+    icon: { classes: "", description: "Reveal a copy icon on hover or focus" },
+    tooltip: {
+      classes: "",
+      description: "Icon-free text with tooltip feedback",
+    },
+  },
+} as const;
 
-export const KUMO_INLINE_COPY_TEXT_DEFAULT_VARIANTS = {} as const;
+export const KUMO_INLINE_COPY_TEXT_DEFAULT_VARIANTS = {
+  presentation: "icon",
+} as const;
 
 /** Base classes shared by every InlineCopyText. */
 export const KUMO_INLINE_COPY_TEXT_STYLING = {
   baseClasses:
-    "group/inline-copy flex min-w-0 max-w-full cursor-pointer items-center gap-1 rounded-xs border-0 bg-transparent p-0 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-kumo-brand",
+    "group/inline-copy flex w-fit min-w-0 max-w-full cursor-pointer items-center gap-1 rounded-xs border-0 bg-transparent p-0 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-kumo-brand",
 } as const;
 
 export interface InlineCopyTextLabels {
   /** Accessible name before the text is copied. @default "Copy to clipboard" */
   copyAction?: string;
-  /** Accessible name and live-region message after copying. @default "Copied" */
+  /** Accessible name and live-region message after copying. @default "Copied!" */
   copied?: string;
+  /** Failure feedback; never includes the copied value. @default "Could not copy. Try again." */
+  copyFailed?: string;
 }
 
 type InlineCopyTextHeadingVariant = Extract<
@@ -100,7 +116,7 @@ type InlineCopyTextContentProps =
  * @example
  * ```tsx
  * <InlineCopyText
- *   labels={{ copyAction: "Copy database ID", copied: "Copied" }}
+ *   labels={{ copyAction: "Copy database ID", copied: "Copied!" }}
  * >
  *   0c239dd2
  * </InlineCopyText>
@@ -116,6 +132,8 @@ export type InlineCopyTextProps = Omit<
     onCopy?: () => void;
     /** Accessible labels for localization. */
     labels?: InlineCopyTextLabels;
+    /** Feedback presentation, independent of the text `variant`. @default "icon" */
+    presentation?: "icon" | "tooltip";
   };
 
 /**
@@ -143,49 +161,32 @@ export const InlineCopyText = forwardRef<
       className,
       onClick,
       onCopy,
+      presentation = KUMO_INLINE_COPY_TEXT_DEFAULT_VARIANTS.presentation,
       labels: {
         copyAction = "Copy to clipboard",
-        copied: copiedLabel = "Copied",
+        copied: copiedLabel = "Copied!",
+        copyFailed = "Could not copy. Try again.",
       } = {},
       ...props
     },
     ref,
   ) => {
-    const [copied, setCopied] = useState(false);
-    const resetTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const valueToCopy = resolveCopyValue(children, value);
-
-    useEffect(() => {
-      return () => {
-        if (resetTimeoutRef.current !== null) {
-          clearTimeout(resetTimeoutRef.current);
-        }
-      };
-    }, []);
-
-    const copyToClipboard = useCallback(async () => {
-      if (resetTimeoutRef.current !== null) {
-        clearTimeout(resetTimeoutRef.current);
-      }
-
-      try {
-        await navigator.clipboard.writeText(valueToCopy);
-        setCopied(true);
-        resetTimeoutRef.current = setTimeout(() => {
-          setCopied(false);
-          resetTimeoutRef.current = null;
-        }, COPIED_FEEDBACK_MS);
-        onCopy?.();
-      } catch (error) {
-        setCopied(false);
-        console.warn("Clipboard copy failed", error);
-      }
-    }, [onCopy, valueToCopy]);
+    const [pointerMotion, setPointerMotion] = useState(false);
+    const { copied, failed, announcementKey, copy } = useClipboardCopy(
+      valueToCopy,
+      presentation === "tooltip" ? 2000 : COPIED_FEEDBACK_MS,
+      onCopy,
+    );
 
     const textHoverClasses =
       variant === "mono-secondary"
-        ? "group-hover/inline-copy:text-kumo-default group-focus-visible/inline-copy:text-kumo-default"
+        ? "hover:text-kumo-default focus-visible:text-kumo-default"
         : undefined;
+    const iconSizeClass =
+      variant === "mono" || variant === "mono-secondary"
+        ? "size-[calc(1em+2px)]"
+        : "size-[calc(1em+1px)]";
     const renderedText =
       variant === "mono" || variant === "mono-secondary" ? (
         <Text<InlineCopyTextMonospaceVariant>
@@ -193,7 +194,7 @@ export const InlineCopyText = forwardRef<
           size={size === "lg" ? size : undefined}
           truncate={truncate}
           variant={variant}
-          DANGEROUS_className={textHoverClasses}
+          DANGEROUS_className="text-inherit"
         >
           {children}
         </Text>
@@ -204,45 +205,93 @@ export const InlineCopyText = forwardRef<
           size={size}
           truncate={truncate}
           variant={variant}
-          DANGEROUS_className={textHoverClasses}
+          DANGEROUS_className="text-inherit"
         >
           {children}
         </Text>
       );
 
-    return (
+    const button = (
       <button
         {...props}
         ref={ref}
         type="button"
         data-kumo-component="InlineCopyText"
-        className={cn(KUMO_INLINE_COPY_TEXT_STYLING.baseClasses, className)}
+        data-copy-feedback-motion={pointerMotion ? "pointer" : "none"}
+        className={cn(
+          KUMO_INLINE_COPY_TEXT_STYLING.baseClasses,
+          textVariants({ variant, size }),
+          textHoverClasses,
+          className,
+        )}
         onClick={(event) => {
           onClick?.(event);
           if (!event.defaultPrevented) {
-            void copyToClipboard();
+            setPointerMotion(event.detail > 0);
+            void copy();
           }
         }}
         aria-label={copied ? copiedLabel : copyAction}
       >
         {renderedText}
-        {copied ? (
-          <CheckIcon aria-hidden size={14} className="shrink-0" />
-        ) : (
-          <CopySimpleIcon
+        {presentation === "tooltip" ? null : (
+          <span
             aria-hidden
-            size={14}
             className={cn(
-              "shrink-0 opacity-0 transition-opacity motion-reduce:transition-none",
-              "group-hover/inline-copy:opacity-100 group-focus-visible/inline-copy:opacity-100",
-              "group-focus-within:opacity-100 group-hover:opacity-100",
+              "relative inline-flex shrink-0 items-center justify-center overflow-hidden transition-opacity motion-reduce:transition-none",
+              iconSizeClass,
+              copied
+                ? "opacity-100"
+                : "opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 group-hover/inline-copy:opacity-100 group-focus-visible/inline-copy:opacity-100",
             )}
-          />
+          >
+            <span
+              data-slot="copy-feedback-check"
+              className={cn(
+                "absolute inset-0 flex items-center justify-center transition-[translate,opacity] motion-reduce:translate-y-0 motion-reduce:transition-opacity",
+                COPY_FEEDBACK_MOTION,
+                copied
+                  ? COPY_FEEDBACK_SLIDE_ANIMATION.animate
+                  : COPY_FEEDBACK_SLIDE_ANIMATION.initial,
+              )}
+            >
+              <CheckIcon className="size-full" />
+            </span>
+            <span
+              data-slot="copy-feedback-copy"
+              className={cn(
+                "absolute inset-0 flex items-center justify-center transition-[translate,opacity] motion-reduce:translate-y-0 motion-reduce:transition-opacity",
+                COPY_FEEDBACK_MOTION,
+                copied
+                  ? COPY_FEEDBACK_SLIDE_ANIMATION.end
+                  : COPY_FEEDBACK_SLIDE_ANIMATION.animate,
+              )}
+            >
+              <CopyControlIcon className="size-full" />
+            </span>
+          </span>
         )}
-        <span className="sr-only" aria-live="polite">
-          {copied ? copiedLabel : ""}
+        <span className="sr-only" aria-live="polite" aria-atomic="true">
+          <span key={announcementKey}>
+            {copied ? copiedLabel : failed ? copyFailed : ""}
+          </span>
         </span>
       </button>
+    );
+
+    return presentation === "tooltip" ? (
+      <CopyFeedbackTooltip
+        copied={copied}
+        failed={failed}
+        announcementKey={announcementKey}
+        copyLabel={copyAction}
+        copiedLabel={copiedLabel}
+        failedLabel={copyFailed}
+      >
+        {button}
+      </CopyFeedbackTooltip>
+    ) : (
+      button
     );
   },
 );

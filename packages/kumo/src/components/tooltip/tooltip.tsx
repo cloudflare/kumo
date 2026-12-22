@@ -205,22 +205,34 @@ export function Tooltip({
               "kumo-tooltip-popup",
             )}
           >
-            <TooltipBase.Arrow
-              className={cn(
-                "flex",
-                "data-[side=bottom]:top-[-8px]",
-                "data-[side=left]:right-[-13px] data-[side=left]:rotate-90",
-                "data-[side=right]:left-[-13px] data-[side=right]:-rotate-90",
-                "data-[side=top]:bottom-[-8px] data-[side=top]:rotate-180",
-              )}
-            >
-              <ArrowSvg />
-            </TooltipBase.Arrow>
+            <TooltipArrow />
             {content}
           </TooltipBase.Popup>
         </TooltipBase.Positioner>
       </TooltipBase.Portal>
     </TooltipBase.Root>
+  );
+}
+
+/** @internal Shared tail for Kumo tooltips and their copy-feedback presentation. */
+export function TooltipArrow({
+  className,
+  ...props
+}: ComponentPropsWithoutRef<typeof TooltipBase.Arrow> = {}) {
+  return (
+    <TooltipBase.Arrow
+      {...props}
+      className={cn(
+        "flex",
+        "data-[side=bottom]:top-[-8px]",
+        "data-[side=left]:right-[-13px] data-[side=left]:rotate-90",
+        "data-[side=right]:left-[-13px] data-[side=right]:-rotate-90",
+        "data-[side=top]:bottom-[-8px] data-[side=top]:rotate-180",
+        className,
+      )}
+    >
+      <ArrowSvg />
+    </TooltipBase.Arrow>
   );
 }
 
