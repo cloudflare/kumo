@@ -423,8 +423,9 @@ export interface LayerDialogAlertSecondaryAction {
  *
  *   [ secondaryAction? ]  ---------------  [ primaryAction? ]
  *
- * The header X is always visible on `LayerDialog.Content`. Both slots cannot
- * close the dialog at the same time.
+ * Every dialog has a single close control: the header X renders whenever
+ * neither footer slot has `type: "close"`, and both slots cannot close the
+ * dialog at the same time.
  */
 type FooterShape =
   | {
@@ -665,11 +666,18 @@ function LayerDialogContentImpl(
     KUMO_LAYER_DIALOG_DEFAULT_VARIANTS.verticalAlign,
   );
 
+  const hasFooterClose =
+    isPropsApi &&
+    (props.primaryAction?.type === "close" ||
+      props.secondaryAction?.type === "close");
+
   const bodySlots: BodySlots = {
     title: slots.title,
     description: slots.description,
     actions: slots.actions,
-    showCloseButton: isPropsApi ? !isAlert : slots.actions === null,
+    showCloseButton: isPropsApi
+      ? !isAlert && !hasFooterClose
+      : slots.actions === null,
     closeLabel: closeLabel ?? layerDialog.close,
     hasBody: slots.hasBody,
   };
@@ -1319,6 +1327,7 @@ function LayerDialogFooter({
   const isDesktop = useContext(DesktopContext);
   const { layerDialog } = useKumoLocale();
 
+  let shownPrimary: LayerDialogPrimaryAction | undefined = primaryAction;
   let shownSecondary: LayerDialogSecondaryAction | undefined = secondaryAction;
 
   if (isAlert) {
@@ -1326,6 +1335,11 @@ function LayerDialogFooter({
       warnInDev(
         'LayerDialog.AlertContent primaryAction cannot have type "close".',
       );
+      shownPrimary = {
+        label: primaryAction.label,
+        onClick: primaryAction.onClick,
+        type: "button",
+      };
     }
     if (secondaryAction && hasDisallowedAlertSecondaryProps(secondaryAction)) {
       warnInDev(
@@ -1356,9 +1370,9 @@ function LayerDialogFooter({
       {shownSecondary && (
         <LayerDialogSecondaryActionButton action={shownSecondary} />
       )}
-      {primaryAction && (
+      {shownPrimary && (
         <div className="ml-auto">
-          <LayerDialogPrimaryActionButton action={primaryAction} />
+          <LayerDialogPrimaryActionButton action={shownPrimary} />
         </div>
       )}
     </div>

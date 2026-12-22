@@ -55,7 +55,7 @@ function MethodRow({
   );
 }
 
-/** 1. Informational: no footer props. The header X is always available. */
+/** 1. Informational: no footer props. The header X closes the dialog. */
 export function ProposalInformationalDemo() {
   return (
     <LayerDialog.Root>

@@ -27,7 +27,7 @@ import {
 
 LayerDialog is meant to be the one dialog everyone uses: simple and intuitive, but strict, so nobody ends up with four buttons of different shapes in a footer.
 
-Lately, several PRs have each added one more kind of dialog: a footer that's only a close button, a docs link, a dialog with only a title and a short message. Each one is reasonable, but adding cases one at a time makes the API harder to predict. This page shapes one API around two fixed footer slots (`secondaryAction` on the left, `primaryAction` on the right) and an always-visible header `X` on standard dialogs.
+Lately, several PRs have each added one more kind of dialog: a footer that's only a close button, a docs link, a dialog with only a title and a short message. Each one is reasonable, but adding cases one at a time makes the API harder to predict. This page shapes one API around two fixed footer slots (`secondaryAction` on the left, `primaryAction` on the right) and a single close control per dialog (the header `X` whenever there isn't a footer `type: "close"` action).
 
 Everything below works today in this branch. The current API keeps working alongside it.
 </ComponentSection>
@@ -81,7 +81,7 @@ The dialog's structure is `Content`'s props. Whatever you put inside is the body
 
 ```
 ┌──────────────────────────────────────────┐
-│ Dialog title                         [X] │  X always visible (except LayerDialog.Alert)
+│ Dialog title                         [X] │  X shown unless either footer slot has type "close"
 │ Dialog description text here             │
 │                                          │
 │ children (the body)                      │
@@ -122,7 +122,7 @@ Everything else stays as it is today: `size`, `verticalAlign`, `closeLabel` (on 
 
 1. `title` is required.
 2. A dialog needs a `description`, a body, or both.
-3. On `LayerDialog.Content`, the header `X` is always visible. Omitting both `primaryAction` and `secondaryAction` renders no footer.
+3. Every dialog has a single close control: `LayerDialog.Content` shows the header `X` when neither footer slot has `type: "close"`, and hides it when either `primaryAction` or `secondaryAction` has `type: "close"`. Omitting both `primaryAction` and `secondaryAction` renders no footer.
 4. The footer layout is fixed: `secondaryAction` on the left, `primaryAction` on the right.
 5. `primaryAction` and `secondaryAction` can't both have `type: "close"`.
 6. `LayerDialog.Alert` takes `LayerDialog.AlertContent`, which has no `X`, requires a non-closing `primaryAction`, and always renders a closing `secondaryAction` defaulting to `"Cancel"`.
@@ -153,7 +153,7 @@ No footer props; the header `X` closes the dialog.
 
 ### 4. Form with Cancel
 
-Pass an explicit `secondaryAction={{ label: "Cancel", type: "close" }}` when a workflow has a cancel outcome.
+Pass an explicit `secondaryAction={{ label: "Cancel", type: "close" }}` when a workflow has a cancel outcome. Because the footer provides the close action, the header `X` is hidden.
 
 <ComponentExample demo="ProposalFormDemo"><ProposalFormDemo client:load /></ComponentExample>
 
@@ -163,19 +163,19 @@ Pass an explicit `secondaryAction={{ label: "Cancel", type: "close" }}` when a w
 
 ### 6. Onboarding
 
-Closing is the way forward here, so `primaryAction` uses `type: "close"`.
+Closing is the way forward here, so `primaryAction` uses `type: "close"` (hiding the header `X`).
 
 <ComponentExample demo="ProposalOnboardingDemo"><ProposalOnboardingDemo client:load /></ComponentExample>
 
 ### 7. Actions in the body
 
-The real actions are in the body, so the footer only offers a quiet `secondaryAction` with `type: "close"`.
+The real actions are in the body, so the footer only offers a quiet `secondaryAction` with `type: "close"` (hiding the header `X`).
 
 <ComponentExample demo="ProposalBodyActionsDemo"><ProposalBodyActionsDemo client:load /></ComponentExample>
 
 ### 8. Onboarding with a docs link
 
-`secondaryAction` with `type: "link"` on the left, `primaryAction` with `type: "close"` on the right.
+`secondaryAction` with `type: "link"` on the left, `primaryAction` with `type: "close"` on the right (hiding the header `X`).
 
 <ComponentExample demo="ProposalOnboardingWithLinkDemo"><ProposalOnboardingWithLinkDemo client:load /></ComponentExample>
 
@@ -208,7 +208,7 @@ Your own state drives `loading` and `dismissDisabled`. Nothing happens automatic
 | Question | Decision | Why |
 |---|---|---|
 | Why two slots instead of `action` + `dismiss` + `link`? | `primaryAction` and `secondaryAction` cover every footer pattern | Each slot has one fixed visual weight and position, and `secondaryAction` can be a handler (`Back`), a link (`Learn more`), or a close (`Cancel`, `Remind me later`). |
-| Why is header `X` always visible on `Content`? | Always on `Content`, never on `Alert` | Guarantees a way out regardless of footer actions, avoids needing a third footer slot for docs links, and eliminates redundant footer "Close" buttons. |
+| When is the header `X` shown? | On `Content` unless either footer slot has `type: "close"`; never on `Alert` | Keeps every dialog to a single close control—no duplicate `X` alongside a closing footer button (`Cancel`, `Got it`, `Remind me later`), while still guaranteeing a way out when neither slot closes (such as a docs link or Save-only footer). |
 | Why `type: "close"` instead of a separate `dismiss` prop? | `type` declares what the button does (`button` \| `submit` \| `link` \| `close`) | Reuses an existing discriminant, works identically on both slots, and keeps `primaryAction` / `secondaryAction` symmetric. |
 | Why `variant: "default" \| "destructive"` on `primaryAction`? | Default maps to Kumo's primary button | Avoids redundant `primaryAction={{ variant: "primary" }}`. |
 | How are Alert rules enforced? | `LayerDialog.AlertContent` has its own props type | `Content` can't know it's inside an Alert, so a separate type requires `primaryAction`, rules out `type: "close"` on `primaryAction`, and restricts `secondaryAction` to `{ label }`. |
@@ -222,7 +222,7 @@ Your own state drives `loading` and `dismissDisabled`. Nothing happens automatic
 
 - Icons or custom markup in the title, description, or footer buttons
 - More than two footer buttons
-- Two close buttons in the same footer
+- More than one close control in the same dialog (the header `X` hides whenever either footer slot has `type: "close"`, and both slots can't close at once)
 - Custom footer content
 - A header `X`, a non-closing `secondaryAction`, or a closing `primaryAction` inside an Alert
 - `className`, `style`, or arbitrary HTML attributes on any part

@@ -1087,6 +1087,7 @@ describe("LayerDialog.Content props (proposal)", () => {
 
     const back = getByRole("button", { name: "Back" });
     const next = getByRole("button", { name: "Next" });
+    expect(getByRole("button", { name: "Close" }).textContent).toBe("");
     expect(back.className).not.toContain("--kumo-button-emphasis-bg");
     expect(next.className).toContain("--kumo-button-emphasis-bg");
     expect(
@@ -1102,10 +1103,10 @@ describe("LayerDialog.Content props (proposal)", () => {
     restore();
   });
 
-  it("supports primaryAction with type close and runs onClick before closing", () => {
+  it("supports primaryAction with type close, hides the header X, and runs onClick before closing", () => {
     const onClick = vi.fn();
     const onOpenChange = vi.fn();
-    const { getByRole, restore } = renderOpen(
+    const { getByRole, queryByRole, restore } = renderOpen(
       <LayerDialog.Root open onOpenChange={onOpenChange}>
         <LayerDialog.Content
           title="Welcome"
@@ -1116,6 +1117,7 @@ describe("LayerDialog.Content props (proposal)", () => {
       </LayerDialog.Root>,
     );
 
+    expect(queryByRole("button", { name: "Close" })).toBeNull();
     const gotIt = getByRole("button", { name: "Got it" });
     expect(gotIt.className).toContain("--kumo-button-emphasis-bg");
     fireEvent.click(gotIt);
@@ -1124,10 +1126,10 @@ describe("LayerDialog.Content props (proposal)", () => {
     restore();
   });
 
-  it("supports secondaryAction with type close alone and runs onClick before closing", () => {
+  it("supports secondaryAction with type close alone, hides the header X, and runs onClick before closing", () => {
     const onClick = vi.fn();
     const onOpenChange = vi.fn();
-    const { getByRole, restore } = renderOpen(
+    const { getByRole, queryByRole, restore } = renderOpen(
       <LayerDialog.Root open onOpenChange={onOpenChange}>
         <LayerDialog.Content
           title="Secure your account"
@@ -1142,6 +1144,7 @@ describe("LayerDialog.Content props (proposal)", () => {
       </LayerDialog.Root>,
     );
 
+    expect(queryByRole("button", { name: "Close" })).toBeNull();
     const remind = getByRole("button", { name: "Remind me later" });
     expect(remind.className).not.toContain("--kumo-button-emphasis-bg");
     fireEvent.click(remind);
@@ -1150,8 +1153,8 @@ describe("LayerDialog.Content props (proposal)", () => {
     restore();
   });
 
-  it("renders secondaryAction type link with new-tab cue and primaryAction type close", () => {
-    const { getByRole, restore } = renderOpen(
+  it("renders secondaryAction type link with new-tab cue and primaryAction type close, hiding the header X", () => {
+    const { getByRole, queryByRole, restore } = renderOpen(
       <LayerDialog.Root open>
         <LayerDialog.Content
           title="Configure DNSSEC"
@@ -1168,6 +1171,7 @@ describe("LayerDialog.Content props (proposal)", () => {
       </LayerDialog.Root>,
     );
 
+    expect(queryByRole("button", { name: "Close" })).toBeNull();
     const link = getByRole("link", { name: /Learn more/ });
     const gotIt = getByRole("button", { name: "Got it" });
     expect(link.getAttribute("href")).toBe("https://example.com");
@@ -1181,9 +1185,9 @@ describe("LayerDialog.Content props (proposal)", () => {
     restore();
   });
 
-  it("renders data menu items on primaryAction, including links", () => {
+  it("renders data menu items on primaryAction, including links, and hides the header X with a closing secondaryAction", () => {
     const onDraft = vi.fn();
-    const { getByRole, restore } = renderOpen(
+    const { getByRole, queryByRole, restore } = renderOpen(
       <LayerDialog.Root open>
         <LayerDialog.Content
           title="Edit release notes"
@@ -1202,6 +1206,7 @@ describe("LayerDialog.Content props (proposal)", () => {
       </LayerDialog.Root>,
     );
 
+    expect(queryByRole("button", { name: "Close" })).toBeNull();
     fireEvent.click(getByRole("button", { name: "Publish options" }));
     expect(
       getByRole("menuitem", { name: "Preview" }).getAttribute("href"),
@@ -1418,6 +1423,7 @@ describe("LayerDialog.Content props (proposal)", () => {
       );
       expect(getByRole("button", { name: "Got it" })).toBeTruthy();
       expect(queryByRole("button", { name: "Dismiss" })).toBeNull();
+      expect(queryByRole("button", { name: "Close" })).toBeNull();
       expect(messages.join("\n")).toContain("two close actions");
       restore();
     });
@@ -1439,9 +1445,10 @@ describe("LayerDialog.Content props (proposal)", () => {
       restore();
     });
 
-    it("rules out type close on AlertContent primaryAction", () => {
-      const { messages, restore } = renderWarning(
-        <LayerDialog.Alert open>
+    it("rules out type close on AlertContent primaryAction and keeps Cancel as the only close control", () => {
+      const onOpenChange = vi.fn();
+      const { getByRole, queryByRole, messages, restore } = renderWarning(
+        <LayerDialog.Alert open onOpenChange={onOpenChange}>
           <LayerDialog.AlertContent
             title="Heads up"
             description="Something happened."
@@ -1451,6 +1458,11 @@ describe("LayerDialog.Content props (proposal)", () => {
         </LayerDialog.Alert>,
       );
       expect(messages.join("\n")).toContain('cannot have type "close"');
+      expect(queryByRole("button", { name: "Close" })).toBeNull();
+      fireEvent.click(getByRole("button", { name: "Got it" }));
+      expect(onOpenChange).not.toHaveBeenCalled();
+      fireEvent.click(getByRole("button", { name: "Cancel" }));
+      expect(onOpenChange).toHaveBeenCalledWith(false, expect.anything());
       restore();
     });
 
