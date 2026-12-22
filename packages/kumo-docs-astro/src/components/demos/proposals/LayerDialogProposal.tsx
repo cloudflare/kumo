@@ -55,7 +55,7 @@ function MethodRow({
   );
 }
 
-/** 1. Informational: no footer props, so the dialog shows an X. */
+/** 1. Informational: no footer props. The header X closes the dialog. */
 export function ProposalInformationalDemo() {
   return (
     <LayerDialog.Root>
@@ -72,7 +72,7 @@ export function ProposalInformationalDemo() {
   );
 }
 
-/** 2. Save: one action. Dismiss defaults to "Close". */
+/** 2. Save: primaryAction on the right, header X to close. */
 export function ProposalSaveDemo() {
   const [open, setOpen] = useState(false);
   return (
@@ -82,7 +82,7 @@ export function ProposalSaveDemo() {
       />
       <LayerDialog.Content
         title="Update hostname settings"
-        action={{ label: "Save", onClick: () => setOpen(false) }}
+        primaryAction={{ label: "Save", onClick: () => setOpen(false) }}
       >
         <Input defaultValue="api.example.com" label="Hostname" />
       </LayerDialog.Content>
@@ -90,7 +90,7 @@ export function ProposalSaveDemo() {
   );
 }
 
-/** 3. Save with a docs link: Close stays in the footer, no X. */
+/** 3. Save with a docs link: secondaryAction link on the left, primaryAction on the right. */
 export function ProposalSaveWithLinkDemo() {
   const [open, setOpen] = useState(false);
   return (
@@ -101,8 +101,12 @@ export function ProposalSaveWithLinkDemo() {
       <LayerDialog.Content
         title="Configure DNSSEC"
         description="Sign your zone records cryptographically to prevent spoofing."
-        link={{ label: "Learn more", href: "#dnssec" }}
-        action={{ label: "Save", onClick: () => setOpen(false) }}
+        secondaryAction={{
+          label: "Learn more",
+          type: "link",
+          href: "#dnssec",
+        }}
+        primaryAction={{ label: "Save", onClick: () => setOpen(false) }}
       >
         <Input defaultValue="example.com" label="Zone" />
       </LayerDialog.Content>
@@ -110,7 +114,7 @@ export function ProposalSaveWithLinkDemo() {
   );
 }
 
-/** 4. Form: submit through the form id. Dismiss labelled "Cancel". */
+/** 4. Form: submit through the form id, explicit Cancel close action on the left. */
 export function ProposalFormDemo() {
   const [open, setOpen] = useState(false);
   const formId = useId();
@@ -122,8 +126,8 @@ export function ProposalFormDemo() {
       <LayerDialog.Content
         title="Create API token"
         description="Generate a scoped token for automated deployments and CI workflows."
-        dismiss="Cancel"
-        action={{ label: "Submit", type: "submit", form: formId }}
+        secondaryAction={{ label: "Cancel", type: "close" }}
+        primaryAction={{ label: "Submit", type: "submit", form: formId }}
       >
         <form
           id={formId}
@@ -141,7 +145,7 @@ export function ProposalFormDemo() {
   );
 }
 
-/** 5. Split action: related outcomes live in the action's menu. */
+/** 5. Split action: related outcomes live in primaryAction's menu. */
 export function ProposalSplitActionDemo() {
   const [open, setOpen] = useState(false);
   const formId = useId();
@@ -152,8 +156,8 @@ export function ProposalSplitActionDemo() {
       />
       <LayerDialog.Content
         title="Edit release notes"
-        dismiss="Cancel"
-        action={{
+        secondaryAction={{ label: "Cancel", type: "close" }}
+        primaryAction={{
           label: "Save and publish",
           type: "submit",
           form: formId,
@@ -181,7 +185,7 @@ export function ProposalSplitActionDemo() {
   );
 }
 
-/** 6. Onboarding: closing is the way forward, so dismiss is explicitly primary. */
+/** 6. Onboarding: closing is the way forward, so primaryAction has type "close". */
 export function ProposalOnboardingDemo() {
   return (
     <LayerDialog.Root>
@@ -191,7 +195,7 @@ export function ProposalOnboardingDemo() {
       <LayerDialog.Content
         title="Welcome to Workers Analytics"
         description="Monitor request volume, latency, and reliability in real time."
-        dismiss={{ label: "Got it", variant: "primary" }}
+        primaryAction={{ label: "Got it", type: "close" }}
       >
         <div className="flex flex-col gap-4">
           <Row icon={<ChartLineIcon size={18} />} title="Live traffic">
@@ -206,7 +210,7 @@ export function ProposalOnboardingDemo() {
   );
 }
 
-/** 7. Actions in the body: the footer only offers a quiet way out. */
+/** 7. Actions in the body: only a quiet secondary close action in the footer. */
 export function ProposalBodyActionsDemo() {
   return (
     <LayerDialog.Root>
@@ -217,8 +221,9 @@ export function ProposalBodyActionsDemo() {
         size="lg"
         title="Secure your account with 2FA"
         description="Choose which method you prefer to protect your account."
-        dismiss={{
+        secondaryAction={{
           label: "Remind me later",
+          type: "close",
           // Record the snooze before the dialog closes.
           onClick: () => console.info("2FA reminder snoozed"),
         }}
@@ -245,7 +250,7 @@ export function ProposalBodyActionsDemo() {
   );
 }
 
-/** 8. Onboarding with a docs link: adding the link changes nothing else. */
+/** 8. Onboarding with a docs link: secondary link on the left, primary close on the right. */
 export function ProposalOnboardingWithLinkDemo() {
   return (
     <LayerDialog.Root>
@@ -256,8 +261,8 @@ export function ProposalOnboardingWithLinkDemo() {
         size="lg"
         title="Welcome to the new DNS experience"
         description="Records are easier to manage."
-        link={{ label: "Learn more", href: "#dns" }}
-        dismiss={{ label: "Got it", variant: "primary" }}
+        secondaryAction={{ label: "Learn more", type: "link", href: "#dns" }}
+        primaryAction={{ label: "Got it", type: "close" }}
       >
         <div className="flex flex-col gap-4">
           <Row icon={<GearIcon size={18} />} title="Nameserver settings">
@@ -275,7 +280,7 @@ export function ProposalOnboardingWithLinkDemo() {
   );
 }
 
-/** 9. Alert with only a description: no body needed. */
+/** 9. Alert with only a description: no header X, default Cancel on the left. */
 export function ProposalAlertDemo() {
   const [open, setOpen] = useState(false);
   return (
@@ -287,13 +292,13 @@ export function ProposalAlertDemo() {
         size="sm"
         title="Promote build to production?"
         description="Traffic switches immediately to build 2026.12.16. You can roll back at any time."
-        action={{ label: "Promote", onClick: () => setOpen(false) }}
+        primaryAction={{ label: "Promote", onClick: () => setOpen(false) }}
       />
     </LayerDialog.Alert>
   );
 }
 
-/** 10. Alert that navigates: the action takes an href. */
+/** 10. Alert that navigates: primaryAction has type "link". */
 export function ProposalAlertNavigateDemo() {
   return (
     <LayerDialog.Alert>
@@ -304,13 +309,17 @@ export function ProposalAlertNavigateDemo() {
         size="sm"
         title="Finish domain configuration"
         description="Your domain needs nameserver verification before traffic can route through Cloudflare."
-        action={{ label: "Go to domains", href: "#domains" }}
+        primaryAction={{
+          label: "Go to domains",
+          type: "link",
+          href: "#domains",
+        }}
       />
     </LayerDialog.Alert>
   );
 }
 
-/** Destructive confirmation: the only other action variant. */
+/** Destructive confirmation with custom secondary close label. */
 export function ProposalDestructiveDemo() {
   const [open, setOpen] = useState(false);
   return (
@@ -326,7 +335,8 @@ export function ProposalDestructiveDemo() {
         size="sm"
         title="Delete billing-api?"
         description="This permanently removes the Worker and its routes. This cannot be undone."
-        action={{
+        secondaryAction={{ label: "Keep editing" }}
+        primaryAction={{
           label: "Delete",
           variant: "destructive",
           onClick: () => setOpen(false),
@@ -359,7 +369,8 @@ export function ProposalPendingDemo() {
       />
       <LayerDialog.Content
         title="Rename Worker"
-        action={{ label: "Save", loading: saving, onClick: save }}
+        secondaryAction={{ label: "Cancel", type: "close" }}
+        primaryAction={{ label: "Save", loading: saving, onClick: save }}
       >
         <Input defaultValue="billing-api" label="Name" />
       </LayerDialog.Content>
