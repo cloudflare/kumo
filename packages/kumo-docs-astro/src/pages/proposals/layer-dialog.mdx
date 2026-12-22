@@ -1,7 +1,7 @@
 ---
 layout: ~/layouts/MdxDocLayout.astro
 title: "Proposal: LayerDialog API"
-description: "Where LayerDialog could go: one strict, typed API that covers every dialog format we need. For discussion, not shipped."
+description: "Where LayerDialog could go: one strict, typed two-slot API that covers every dialog format we need. For discussion, not shipped."
 sourceFile: "components/layer-dialog"
 ---
 
@@ -27,7 +27,7 @@ import {
 
 LayerDialog is meant to be the one dialog everyone uses: simple and intuitive, but strict, so nobody ends up with four buttons of different shapes in a footer.
 
-Lately, several PRs have each added one more kind of dialog: a footer that's only a close button, a docs link, a dialog with only a title and a short message. Each one is reasonable, but adding cases one at a time makes the API harder to predict. This page starts from the full list of dialog formats we need and shapes one API around it.
+Lately, several PRs have each added one more kind of dialog: a footer that's only a close button, a docs link, a dialog with only a title and a short message. Each one is reasonable, but adding cases one at a time makes the API harder to predict. This page shapes one API around two fixed footer slots (`secondaryAction` on the left, `primaryAction` on the right) and an always-visible header `X` on standard dialogs.
 
 Everything below works today in this branch. The current API keeps working alongside it.
 </ComponentSection>
@@ -36,9 +36,9 @@ Everything below works today in this branch. The current API keeps working along
 ## Principles
 
 1. **The body is yours. Everything else is a fixed slot with a plain-text label.** The title, description, and footer buttons take strings. There's no `className` and no custom footer content.
-2. **Each part always looks the same.** Adding a docs link doesn't restyle the dismiss button or move the close button.
+2. **Each slot has one fixed emphasis and position.** `secondaryAction` is always a ghost button on the left (secondary on mobile). `primaryAction` is always a primary (or destructive) button on the right.
 3. **No hidden behavior.** Handlers, loading state, closing, and routing are plain React that you own.
-4. **The types list what's allowed.** An empty footer, two primary buttons, a link with nothing to close the dialog, or an Alert without an action doesn't compile. At runtime, a misuse warns in development and renders a safe fallback in production; it never throws.
+4. **The types list what's allowed.** Two close buttons in the footer, a closing `primaryAction` in an Alert, or non-label options on an Alert's `secondaryAction` don't compile. At runtime, a misuse warns in development and renders a safe fallback in production; it never throws.
 </ComponentSection>
 
 <ComponentSection>
@@ -65,7 +65,7 @@ Proposed:
 <LayerDialog.Content
   title="Update hostname settings"
   description="Changes apply to all zones."
-  action={{ label: "Save", onClick: save }}
+  primaryAction={{ label: "Save", onClick: save }}
 >
   <Input label="Hostname" />
 </LayerDialog.Content>
@@ -77,14 +77,16 @@ The dialog's structure is `Content`'s props. Whatever you put inside is the body
 <ComponentSection>
 ## How a dialog is built
 
+### `LayerDialog.Content`
+
 ```
 ┌──────────────────────────────────────────┐
-│ title                                [X] │  X only when there's no footer
-│ description                              │
+│ Dialog title                         [X] │  X always visible (except LayerDialog.Alert)
+│ Dialog description text here             │
 │                                          │
 │ children (the body)                      │
 └──────────────────────────────────────────┘
-  [ link ]  ——————————  [ dismiss ] [ action ]
+  [ secondaryAction ]    [ primaryAction ]
 ```
 
 | Prop | Type | Notes |
@@ -92,14 +94,27 @@ The dialog's structure is `Content`'s props. Whatever you put inside is the body
 | `title` | `string` | Required. |
 | `description` | `string` | Optional if there's a body. |
 | `children` | anything | The body. Optional if there's a description. |
-| `action` | `{ label, onClick?, type?, form?, loading?, disabled?, variant?, menu?, menuLabel? }` or `{ label, href, target?, routerOptions?, onClick?, disabled?, variant? }` | The primary button. Only these props: no `style`, `className` or other button attributes. `variant` is `"primary"` (default) or `"destructive"`. `href` makes it a `Button` link, resolved through `LinkProvider`. |
-| `action.menu` | `{ label, onClick, disabled? }[]` or `{ label, href, target?, routerOptions? }[]`, mixed | Split-button items, as data. Kumo renders them as `DropdownMenu.Item` and `DropdownMenu.LinkItem`. |
-| `dismiss` | `string` or `{ label, onClick?, variant? }` | Defaults to "Close" ("Cancel" in an Alert). Required when there's no action but there is a footer. `onClick` runs before the dialog closes. `variant: "primary"` only without an action. |
-| `link` | `{ label, href, target?, routerOptions? }` | A docs link on the left. Resolves through `LinkProvider` like every Kumo link. |
+| `primaryAction` | `type?: "button" \| "submit"`, `type: "link"`, or `type: "close"` | Primary button on the right (`variant`: `"default"` or `"destructive"`). Supports `menu` and `menuLabel` on `button` / `submit`, `href` / `target` / `routerOptions` on `link`, and `onClick` on `close`. No `style`, `className`, or arbitrary button attributes. |
+| `secondaryAction` | `type?: "button"`, `type: "link"`, or `type: "close"` | Optional ghost button on the left (secondary on mobile). Supports `onClick` / `disabled` / `loading` on `button`, `href` / `target` / `routerOptions` on `link`, and `onClick` on `close`. |
+| `primaryAction.menu` | `{ label, onClick, disabled? }[]` or `{ label, href, target?, routerOptions? }[]`, mixed | Split-button items, as data. Kumo renders them as `DropdownMenu.Item` and `DropdownMenu.LinkItem`. |
 
-Inside `LayerDialog.Alert`, use `LayerDialog.AlertContent`. It takes the same props, but its types require `action`, keep `dismiss` ghost, and have no `link`.
+### `LayerDialog.AlertContent`
 
-Everything else stays as it is today: `size`, `verticalAlign`, `closeLabel`, `initialFocus`, `finalFocus` on `Content`, and `dismissDisabled` on `Root`.
+```
+┌──────────────────────────────────────────┐
+│ Alert dialog title                       │  Alerts have no X icon
+│ Alert dialog description text here       │
+└──────────────────────────────────────────┘
+  [ Cancel ]             [ primaryAction ]
+```
+
+Inside `LayerDialog.Alert`, use `LayerDialog.AlertContent`:
+
+- Never renders the header `X` (and omits `closeLabel`).
+- Requires `primaryAction` with `type: "button" | "submit" | "link"` (never `"close"`) and `variant?: "default" | "destructive"`.
+- Always renders a closing `secondaryAction` on the left defaulting to `"Cancel"`. Override only the label with `secondaryAction={{ label: "Keep editing" }}`.
+
+Everything else stays as it is today: `size`, `verticalAlign`, `closeLabel` (on `Content`), `initialFocus`, `finalFocus`, and `dismissDisabled` on `Root`.
 </ComponentSection>
 
 <ComponentSection>
@@ -107,34 +122,38 @@ Everything else stays as it is today: `size`, `verticalAlign`, `closeLabel`, `in
 
 1. `title` is required.
 2. A dialog needs a `description`, a body, or both.
-3. No `action`, `dismiss`, or `link` means no footer, and the dialog shows an X.
-4. The footer layout is fixed: link on the left, dismiss and action on the right.
-5. Dismiss is ghost (secondary on mobile). It's primary only when you pass `{ label, variant: "primary" }`, and only when there's no action.
-6. `LayerDialog.Alert` takes `LayerDialog.AlertContent`, which requires an action, never shows an X, defaults dismiss to "Cancel", and doesn't allow a link.
+3. On `LayerDialog.Content`, the header `X` is always visible. Omitting both `primaryAction` and `secondaryAction` renders no footer.
+4. The footer layout is fixed: `secondaryAction` on the left, `primaryAction` on the right.
+5. `primaryAction` and `secondaryAction` can't both have `type: "close"`.
+6. `LayerDialog.Alert` takes `LayerDialog.AlertContent`, which has no `X`, requires a non-closing `primaryAction`, and always renders a closing `secondaryAction` defaulting to `"Cancel"`.
 </ComponentSection>
 
 <ComponentSection>
 ## Every format
 
-The ten formats from the LayerDialog formats doc, plus destructive confirmation and async work. Each one is a single `Content` element.
+The ten formats from the LayerDialog formats doc, plus destructive confirmation and async work. Each one is a single `Content` or `AlertContent` element.
 
 ### 1. Informational
 
-No footer props, so the dialog shows an X.
+No footer props; the header `X` closes the dialog.
 
 <ComponentExample demo="ProposalInformationalDemo"><ProposalInformationalDemo client:load /></ComponentExample>
 
 ### 2. Save
 
+`primaryAction` sits on the right; the header `X` handles closing without a redundant footer button.
+
 <ComponentExample demo="ProposalSaveDemo"><ProposalSaveDemo client:load /></ComponentExample>
 
 ### 3. Save with a docs link
 
-The link sits on the left. Close stays next to Save.
+`secondaryAction` with `type: "link"` sits on the left, and the header `X` stays in place.
 
 <ComponentExample demo="ProposalSaveWithLinkDemo"><ProposalSaveWithLinkDemo client:load /></ComponentExample>
 
 ### 4. Form with Cancel
+
+Pass an explicit `secondaryAction={{ label: "Cancel", type: "close" }}` when a workflow has a cancel outcome.
 
 <ComponentExample demo="ProposalFormDemo"><ProposalFormDemo client:load /></ComponentExample>
 
@@ -144,25 +163,25 @@ The link sits on the left. Close stays next to Save.
 
 ### 6. Onboarding
 
-Closing is the way forward here, so the dismiss button is explicitly primary.
+Closing is the way forward here, so `primaryAction` uses `type: "close"`.
 
 <ComponentExample demo="ProposalOnboardingDemo"><ProposalOnboardingDemo client:load /></ComponentExample>
 
 ### 7. Actions in the body
 
-The real actions are in the body, so the footer only offers a quiet way out.
+The real actions are in the body, so the footer only offers a quiet `secondaryAction` with `type: "close"`.
 
 <ComponentExample demo="ProposalBodyActionsDemo"><ProposalBodyActionsDemo client:load /></ComponentExample>
 
 ### 8. Onboarding with a docs link
 
-Same as 6 with a link added. Nothing else changes.
+`secondaryAction` with `type: "link"` on the left, `primaryAction` with `type: "close"` on the right.
 
 <ComponentExample demo="ProposalOnboardingWithLinkDemo"><ProposalOnboardingWithLinkDemo client:load /></ComponentExample>
 
 ### 9. Alert with only a description
 
-No body needed when the description says everything.
+No header `X`, no body needed when the description says everything, and `"Cancel"` is rendered automatically on the left.
 
 <ComponentExample demo="ProposalAlertDemo"><ProposalAlertDemo client:load /></ComponentExample>
 
@@ -171,6 +190,8 @@ No body needed when the description says everything.
 <ComponentExample demo="ProposalAlertNavigateDemo"><ProposalAlertNavigateDemo client:load /></ComponentExample>
 
 ### Destructive confirmation
+
+Uses `variant: "destructive"` on `primaryAction` and customizes the alert's close label with `secondaryAction={{ label: "Keep editing" }}`.
 
 <ComponentExample demo="ProposalDestructiveDemo"><ProposalDestructiveDemo client:load /></ComponentExample>
 
@@ -186,15 +207,12 @@ Your own state drives `loading` and `dismissDisabled`. Nothing happens automatic
 
 | Question | Decision | Why |
 |---|---|---|
-| Can "Got it" be primary? | Yes, with `dismiss={{ label, variant: "primary" }}`, only without an action | Onboarding needs it. It's explicit, and the type stops it from appearing next to an action. Same `variant` key as `action`. |
-| Can dismiss run code? | Yes, `dismiss={{ label, onClick }}`, before it closes | "Remind me later" usually records a snooze. |
-| Split-action menu items? | Data: `{ label, onClick }` or `{ label, href }` | The menu is part of the footer, so it follows the plain-text rule. Links resolve through `LinkProvider`. |
-| How are Alert rules enforced? | `LayerDialog.AlertContent` has its own props type | `Content` can't know it's inside an Alert, so only a separate type can make a missing action fail to compile. |
+| Why two slots instead of `action` + `dismiss` + `link`? | `primaryAction` and `secondaryAction` cover every footer pattern | Each slot has one fixed visual weight and position, and `secondaryAction` can be a handler (`Back`), a link (`Learn more`), or a close (`Cancel`, `Remind me later`). |
+| Why is header `X` always visible on `Content`? | Always on `Content`, never on `Alert` | Guarantees a way out regardless of footer actions, avoids needing a third footer slot for docs links, and eliminates redundant footer "Close" buttons. |
+| Why `type: "close"` instead of a separate `dismiss` prop? | `type` declares what the button does (`button` \| `submit` \| `link` \| `close`) | Reuses an existing discriminant, works identically on both slots, and keeps `primaryAction` / `secondaryAction` symmetric. |
+| Why `variant: "default" \| "destructive"` on `primaryAction`? | Default maps to Kumo's primary button | Avoids redundant `primaryAction={{ variant: "primary" }}`. |
+| How are Alert rules enforced? | `LayerDialog.AlertContent` has its own props type | `Content` can't know it's inside an Alert, so a separate type requires `primaryAction`, rules out `type: "close"` on `primaryAction`, and restricts `secondaryAction` to `{ label }`. |
 | Invalid usage at runtime? | Warn in development, render a fallback | A throw inside a dialog only surfaces when a user opens it, and takes down the subtree. |
-| Props or children? | Props for structure, children for the body | One system instead of two, invalid shapes don't compile, and wrapping in your own components can't break it. |
-| Where does Close go? | Always on the right, next to the action | One layout for every dialog, and the left side is only ever a link, so a link can't be mistaken for Close. |
-| Icon on docs links? | Only when it opens in a new tab | Kumo's `Link` adds the icon and announcement itself. With Close no longer on the left, link color is enough otherwise. |
-| Is a body required? | No, when there's a description | Covers short-message dialogs in Root and Alert alike. |
 | Labels: text or anything? | Plain text only | Keeps every dialog consistent and makes translation and review simpler. |
 | Async handling? | Plain React | No hidden behavior. You own loading and closing. |
 </ComponentSection>
@@ -203,12 +221,11 @@ Your own state drives `loading` and `dismissDisabled`. Nothing happens automatic
 ## What it won't do, on purpose
 
 - Icons or custom markup in the title, description, or footer buttons
-- More than one action, or more than one link
+- More than two footer buttons
+- Two close buttons in the same footer
 - Custom footer content
-- A link with nothing to close the dialog
-- A link inside an Alert, since a critical decision shouldn't send people away
-- A primary dismiss next to an action, which would mean two primary buttons
-- `className`, `style` or other HTML attributes on any part
+- A header `X`, a non-closing `secondaryAction`, or a closing `primaryAction` inside an Alert
+- `className`, `style`, or arbitrary HTML attributes on any part
 - Custom elements in the split-action menu
 
 If a real need comes up for one of these, it should change this page first.
@@ -224,14 +241,9 @@ If we adopt this, it's a breaking change, but a mechanical one:
 | `<LayerDialog.Title>X</LayerDialog.Title>` | `title="X"` |
 | `<LayerDialog.Description>X</LayerDialog.Description>` | `description="X"` |
 | `<LayerDialog.Body>…</LayerDialog.Body>` | the children |
-| `<LayerDialog.Actions dismissLabel="X">` | `dismiss="X"` |
-| `<LayerDialog.Action {...props}>Y</LayerDialog.Action>` | `action={{ label: "Y", ...props }}` |
+| `<LayerDialog.Actions dismissLabel="Cancel">` | `secondaryAction={{ label: "Cancel", type: "close" }}` (or `secondaryAction={{ label: "Keep editing" }}` on `AlertContent`) |
+| `<LayerDialog.Action {...props}>Y</LayerDialog.Action>` | `primaryAction={{ label: "Y", ...props }}` |
 | `<LayerDialog.Body>{null}</LayerDialog.Body>` workaround | leave out children |
-
-Visible changes:
-
-1. Close moves from the far left to sit next to the action.
-2. Dialogs can drop an empty body.
 
 A codemod can handle nearly all of it. The slot components would stay as deprecated for one release, then be removed.
 </ComponentSection>
@@ -239,7 +251,6 @@ A codemod can handle nearly all of it. The slot components would stay as depreca
 <ComponentSection>
 ## Still open
 
-- **Close on the right:** does design sign off on moving it everywhere?
 - **Split action menu:** keep `menu` as is, or limit it to one item?
 - **Rollout:** ship the new props next to the slots now and deprecate later, or land it with the codemod in one major release?
 
