@@ -48,8 +48,8 @@ describe("InlineCopyText", () => {
     await clickCopyButton();
 
     expect(writeText).toHaveBeenCalledWith("namespace-id");
-    expect(screen.getByRole("button", { name: "Copied" })).toBeTruthy();
-    expect(screen.getByText("Copied")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Copied!" })).toBeTruthy();
+    expect(screen.getByText("Copied!")).toBeTruthy();
   });
 
   it("copies value instead of string children when provided", async () => {
@@ -130,7 +130,6 @@ describe("InlineCopyText", () => {
   });
 
   it("keeps the copy label when writing to the clipboard fails", async () => {
-    const warning = vi.spyOn(console, "warn").mockImplementation(() => {});
     writeText.mockRejectedValue(new Error("Copy failed"));
     render(<InlineCopyText>namespace-id</InlineCopyText>);
 
@@ -139,10 +138,7 @@ describe("InlineCopyText", () => {
     expect(
       screen.getByRole("button", { name: "Copy to clipboard" }),
     ).toBeTruthy();
-    expect(warning).toHaveBeenCalledWith(
-      "Clipboard copy failed",
-      expect.any(Error),
-    );
+    expect(screen.getByText("Could not copy. Try again.")).toBeTruthy();
   });
 
   it("resets copied feedback after the last click", async () => {
@@ -156,7 +152,7 @@ describe("InlineCopyText", () => {
     await act(() => Promise.resolve());
     await act(async () => vi.advanceTimersByTime(1000));
 
-    expect(screen.getByRole("button", { name: "Copied" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Copied!" })).toBeTruthy();
 
     await act(async () => vi.advanceTimersByTime(500));
 
@@ -176,5 +172,58 @@ describe("InlineCopyText", () => {
     expect(ref.current?.tagName).toBe("BUTTON");
     expect(ref.current?.classList.contains("custom-class")).toBe(true);
     expect(ref.current?.dataset.kumoComponent).toBe("InlineCopyText");
+  });
+
+  it("keeps tooltip presentation icon-free and copies the full separate value", async () => {
+    const ref = createRef<HTMLButtonElement>();
+    const onCopy = vi.fn();
+    const { container } = render(
+      <InlineCopyText
+        ref={ref}
+        presentation="tooltip"
+        variant="body"
+        value="complete-synthetic-resource-id"
+        onCopy={onCopy}
+        labels={{ copied: "ID copied!" }}
+      >
+        short-id
+      </InlineCopyText>,
+    );
+    const button = screen.getByRole("button", { name: "Copy to clipboard" });
+    expect(ref.current).toBe(button);
+    expect(button.querySelector("svg")).toBeNull();
+    await clickCopyButton(button);
+    expect(writeText).toHaveBeenCalledWith("complete-synthetic-resource-id");
+    expect(onCopy).toHaveBeenCalledOnce();
+    expect(ref.current).toBe(button);
+    expect(button.querySelector("svg")).toBeNull();
+    expect(container.querySelector('[aria-live="polite"]')?.textContent).toBe(
+      "ID copied!",
+    );
+  });
+
+  it("reports tooltip copy failure and allows retry without a success callback", async () => {
+    const onCopy = vi.fn();
+    writeText.mockRejectedValueOnce(new Error("Permission denied"));
+    const { container } = render(
+      <InlineCopyText
+        presentation="tooltip"
+        onCopy={onCopy}
+        labels={{ copyFailed: "Unable to copy. Retry." }}
+      >
+        synthetic-id
+      </InlineCopyText>,
+    );
+    const button = screen.getByRole("button", { name: "Copy to clipboard" });
+    await clickCopyButton(button);
+    expect(onCopy).not.toHaveBeenCalled();
+    expect(container.querySelector('[aria-live="polite"]')?.textContent).toBe(
+      "Unable to copy. Retry.",
+    );
+    await clickCopyButton(button);
+    expect(onCopy).toHaveBeenCalledOnce();
+    expect(container.querySelector('[aria-live="polite"]')?.textContent).toBe(
+      "Copied!",
+    );
   });
 });

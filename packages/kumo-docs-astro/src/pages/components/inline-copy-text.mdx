@@ -12,6 +12,8 @@ import {
   InlineCopyTextBasicDemo,
   InlineCopyTextResourceRowDemo,
   InlineCopyTextRichContentDemo,
+  InlineCopyTextTooltipDemo,
+  InlineCopyTextTruncationDemo,
 } from "~/components/demos/InlineCopyTextDemo";
 
 <ComponentSection>
@@ -44,13 +46,20 @@ import { InlineCopyText } from "@cloudflare/kumo/components/inline-copy-text";
 
 Use `InlineCopyText` for short identifiers and values in dense interfaces such as table cells. Use [`ClipboardText`](/components/clipboard-text) when the value should appear in a read-only, input-like field with an always-visible copy button.
 
+`presentation` controls copy feedback independently of the typography `variant`:
+
+- `presentation="icon"` (default): a Copy icon appears on hover or keyboard focus, with its space reserved. Success shows a Check icon for 1.5 seconds.
+- `presentation="tooltip"`: a text-only trigger with no reserved icon space. Instructions appear on hover or visible keyboard focus; success shows a checkmarked tooltip for two seconds.
+
+Both presentations default to **Copied!** after a successful write. Customize the accessible action with `labels.copyAction` and the success message with `labels.copied`.
+
 ```tsx
 import { InlineCopyText } from "@cloudflare/kumo";
 
 export default function Example() {
   return (
     <InlineCopyText
-      labels={{ copyAction: "Copy database ID", copied: "Database ID copied" }}
+      labels={{ copyAction: "Copy database ID" }}
     >
       f86b3f10-32e9-4db7-ae95-84a1b2c3d4e5
     </InlineCopyText>
@@ -64,6 +73,42 @@ export default function Example() {
 
 ## Examples
 
+### Typography and sizes
+
+The default `variant="mono-secondary"` uses subtle monospace text that becomes the default text color on hover or keyboard focus. Choose `mono` for default-color monospace text, or `body`, `secondary`, `success`, and `error` for regular text styles. Heading variants are not supported.
+
+- `mono` and `mono-secondary` support their default size or `size="lg"`; they do not accept `bold`.
+- Regular text variants support `xs`, `sm`, `base` (default), and `lg`, with optional `bold`.
+- In the icon presentation, Copy and Check scale with the resolved text size and inherit `currentColor`, including semantic variants and custom hover/focus colors. The icon slot stays the same size when feedback changes.
+
+```tsx
+<InlineCopyText variant="mono" size="lg">
+  synthetic-resource-id
+</InlineCopyText>
+
+<InlineCopyText variant="body" size="sm" bold>
+  synthetic-resource-id
+</InlineCopyText>
+
+<InlineCopyText variant="error" presentation="tooltip">
+  synthetic-resource-id
+</InlineCopyText>
+```
+
+### Tooltip presentation
+
+Use `presentation="tooltip"` when the text itself should be the affordance. The content-sized trigger anchors the tooltip to the text rather than stretching across a containing table or grid cell. This example is subtle at rest and uses the default text color on hover or keyboard focus.
+
+<ComponentExample demo="InlineCopyTextTooltipDemo" vrSection="tooltip-presentation" vrTitle="Tooltip presentation">
+  <InlineCopyTextTooltipDemo client:visible />
+</ComponentExample>
+
+The tooltip defaults to **Copy to clipboard**, then shows **Copied!** with a checkmark only after copying succeeds. The example overrides these messages through `labels`. Successful feedback resets after two seconds, even if the pointer has left.
+
+Pointer-triggered feedback coordinates a 150ms vertical label slide and bubble resize using Motion, keeping text centered and unscaled. The popup retains Kumo's native scale/fade, outline, shadow, and tail. If the tooltip remains open when feedback expires, its default label slides back in. During dismissal, the current feedback stays still while the popup exits. Interrupted copying and reopening continue from the current frame rather than restarting.
+
+Escape or an outside press dismisses the tooltip. Wrap neighboring hints in `TooltipProvider` to share hover delays; copied feedback yields when a neighboring tooltip opens.
+
 ### Resource row
 
 An enclosing Tailwind `group` can reveal the copy icon when the entire row is hovered or receives focus within.
@@ -74,11 +119,32 @@ An enclosing Tailwind `group` can reveal the copy icon when the entire row is ho
 
 ### Rich content
 
-String children are copied by default. When the children are not a string, provide the required `value` prop with the value to copy. `InlineCopyText` also accepts Text props such as `variant`, `size`, `bold`, `truncate`, and `as`; heading variants are not supported.
+String children are copied by default. When the children are not a string, provide the required `value` prop with the value to copy. You can also use `value` to override what is copied when displaying a string.
 
 <ComponentExample demo="InlineCopyTextRichContentDemo">
   <InlineCopyTextRichContentDemo client:visible />
 </ComponentExample>
+
+### Truncation
+
+Truncation is enabled by default. Constrain the available width to show an ellipsis; Copy always uses the complete `value` or string children, not the visible truncated text. Set `truncate={false}` to opt out.
+
+<ComponentExample demo="InlineCopyTextTruncationDemo" vrSection="truncation" vrTitle="Truncation">
+  <InlineCopyTextTruncationDemo client:visible />
+</ComponentExample>
+
+</ComponentSection>
+
+<ComponentSection>
+
+## Accessibility and copy behavior
+
+- The control is a native button with visible keyboard focus. Enter and Space copy once, without moving focus. The forwarded ref targets that `HTMLButtonElement`; `as` only changes the nested Text element.
+- Supply translated `labels.copyAction`, `labels.copied`, and `labels.copyFailed`. Keep sensitive copied values out of these messages.
+- Success and failure are announced in a polite live region, including repeated attempts. Failures never show success or call `onCopy`; they remain retryable and use `labels.copyFailed` in the tooltip presentation.
+- `onCopy` runs only after a successful, current clipboard write. Changing the copied value resets feedback, and stale asynchronous writes cannot overwrite the current attempt.
+- A consumer `onClick` handler can call `event.preventDefault()` to cancel copying. Avoid nesting other interactive elements inside the button.
+- Pointer-triggered Copy/Check icons slide vertically over 150ms. Keyboard-triggered feedback is instant in both presentations; reduced motion removes the movement and animated resizing while retaining opacity feedback.
 
 </ComponentSection>
 

@@ -29,6 +29,7 @@
 @theme {
   /* Easings & transitions */
   --ease-bounce: cubic-bezier(0.2, 0, 0, 1.5);
+  --ease-kumo-feedback: cubic-bezier(0.37, 0, 0.63, 1);
   --default-transition-duration: 100ms;
 
   /* Animation */
