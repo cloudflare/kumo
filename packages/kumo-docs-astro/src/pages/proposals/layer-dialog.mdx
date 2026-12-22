@@ -94,8 +94,8 @@ The dialog's structure is `Content`'s props. Whatever you put inside is the body
 | `title` | `string` | Required. |
 | `description` | `string` | Optional if there's a body. |
 | `children` | anything | The body. Optional if there's a description. |
-| `primaryAction` | `type?: "button" \| "submit"`, `type: "link"`, or `type: "close"` | Primary button on the right (`variant`: `"default"` or `"destructive"`). Supports `menu` and `menuLabel` on `button` / `submit`, `href` / `target` / `routerOptions` on `link`, and `onClick` on `close`. No `style`, `className`, or arbitrary button attributes. |
-| `secondaryAction` | `type?: "button"`, `type: "link"`, or `type: "close"` | Optional ghost button on the left (secondary on mobile). Supports `onClick` / `disabled` / `loading` on `button`, `href` / `target` / `routerOptions` on `link`, and `onClick` on `close`. |
+| `primaryAction` | `type?: "button" \| "submit"`, `type: "link"`, or `type: "close"` | Primary button on the right (`variant`: `"default"` or `"destructive"`). Supports `form`, `name`, `aria-describedby`, `menu`, and `menuLabel` on `button` / `submit`; `href`, `target`, `routerOptions`, `disabled`, and `aria-describedby` on `link`; and `onClick` on `close`. No `style`, `className`, or arbitrary button attributes. |
+| `secondaryAction` | `type?: "button"`, `type: "link"`, or `type: "close"` | Optional ghost button on the left (secondary on mobile). Supports `onClick`, `disabled`, `loading`, and `aria-describedby` on `button`; `href`, `target`, `routerOptions`, `disabled`, and `aria-describedby` on `link`; and `onClick` on `close`. |
 | `primaryAction.menu` | `{ label, onClick, disabled? }[]` or `{ label, href, target?, routerOptions? }[]`, mixed | Split-button items, as data. Kumo renders them as `DropdownMenu.Item` and `DropdownMenu.LinkItem`. |
 
 ### `LayerDialog.AlertContent`

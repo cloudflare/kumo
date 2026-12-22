@@ -1270,6 +1270,80 @@ describe("LayerDialog.Content props (proposal)", () => {
     restore();
   });
 
+  it("forwards name and aria-describedby on button and link actions", () => {
+    const buttonDialog = renderOpen(
+      <LayerDialog.Root open>
+        <LayerDialog.Content
+          title="Delete record"
+          secondaryAction={{
+            label: "Reset",
+            "aria-describedby": "reset-notice",
+          }}
+          primaryAction={{
+            label: "Delete",
+            type: "submit",
+            form: "delete-form",
+            name: "confirm-delete",
+            "aria-describedby": "permission-notice",
+          }}
+        >
+          <p id="permission-notice">You need edit permission.</p>
+          <p id="reset-notice">Resets the draft values.</p>
+        </LayerDialog.Content>
+      </LayerDialog.Root>,
+    );
+
+    const submit = buttonDialog.getByRole("button", { name: "Delete" });
+    expect(submit.getAttribute("type")).toBe("submit");
+    expect(submit.getAttribute("form")).toBe("delete-form");
+    expect(submit.getAttribute("name")).toBe("confirm-delete");
+    expect(submit.getAttribute("aria-describedby")).toBe("permission-notice");
+    expect(
+      buttonDialog
+        .getByRole("button", { name: "Reset" })
+        .getAttribute("aria-describedby"),
+    ).toBe("reset-notice");
+    buttonDialog.unmount();
+    buttonDialog.restore();
+
+    const linkDialog = renderOpen(
+      <LayerDialog.Root open>
+        <LayerDialog.Content
+          title="Quota limit reached"
+          secondaryAction={{
+            label: "View quota docs",
+            type: "link",
+            href: "/docs/quotas",
+            "aria-describedby": "quota-docs-hint",
+          }}
+          primaryAction={{
+            label: "Upgrade plan",
+            type: "link",
+            href: "/billing",
+            disabled: true,
+            "aria-describedby": "quota-notice",
+          }}
+        >
+          <p id="quota-notice">Ask an account admin to upgrade.</p>
+          <p id="quota-docs-hint">Opens quota documentation.</p>
+        </LayerDialog.Content>
+      </LayerDialog.Root>,
+    );
+
+    expect(
+      linkDialog
+        .getByRole("link", { name: "View quota docs" })
+        .getAttribute("aria-describedby"),
+    ).toBe("quota-docs-hint");
+    expect(
+      linkDialog
+        .getByRole("button", { name: "Upgrade plan" })
+        .getAttribute("aria-describedby"),
+    ).toBe("quota-notice");
+    linkDialog.unmount();
+    linkDialog.restore();
+  });
+
   describe("invalid shapes don't compile, and warn in development", () => {
     function renderWarning(node: ReactNode) {
       const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
@@ -1394,6 +1468,8 @@ describe("LayerDialog.Content props (proposal)", () => {
               type: "button",
               // @ts-expect-error: AlertContent secondaryAction cannot set onClick
               onClick: onSecondary,
+              // @ts-expect-error: AlertContent secondaryAction cannot set aria-describedby
+              "aria-describedby": "notice",
             }}
             primaryAction={{ label: "Delete", variant: "destructive" }}
           />

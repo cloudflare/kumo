@@ -267,6 +267,10 @@ export interface LayerDialogPrimaryButtonAction {
   onClick?: MouseEventHandler<HTMLButtonElement>;
   /** Id of the form a `type: "submit"` action submits. */
   form?: string;
+  /** Form control name submitted with a `type: "submit"` action. */
+  name?: string;
+  /** Id(s) of elements describing the action (e.g. permission or quota notices). */
+  "aria-describedby"?: string;
   disabled?: boolean;
   loading?: boolean;
   /** @default "default" */
@@ -299,9 +303,12 @@ export interface LayerDialogPrimaryLinkAction {
   onClick?: MouseEventHandler<HTMLAnchorElement>;
   /** Renders a disabled button instead of the link. */
   disabled?: boolean;
+  /** Id(s) of elements describing the action (e.g. permission or quota notices). */
+  "aria-describedby"?: string;
   /** @default "default" */
   variant?: LayerDialogPrimaryActionVariant;
   form?: never;
+  name?: never;
   loading?: never;
   menu?: never;
   menuLabel?: never;
@@ -320,6 +327,8 @@ export interface LayerDialogPrimaryCloseAction {
   target?: never;
   routerOptions?: never;
   form?: never;
+  name?: never;
+  "aria-describedby"?: never;
   disabled?: never;
   loading?: never;
   variant?: never;
@@ -343,6 +352,8 @@ export interface LayerDialogSecondaryButtonAction {
   /** @default "button" */
   type?: "button";
   onClick?: MouseEventHandler<HTMLButtonElement>;
+  /** Id(s) of elements describing the action (e.g. permission or quota notices). */
+  "aria-describedby"?: string;
   disabled?: boolean;
   loading?: boolean;
   href?: never;
@@ -366,6 +377,8 @@ export interface LayerDialogSecondaryLinkAction {
   onClick?: MouseEventHandler<HTMLAnchorElement>;
   /** Renders a disabled button instead of the link. */
   disabled?: boolean;
+  /** Id(s) of elements describing the action (e.g. permission or quota notices). */
+  "aria-describedby"?: string;
   loading?: never;
 }
 
@@ -378,6 +391,7 @@ export interface LayerDialogSecondaryCloseAction {
   href?: never;
   target?: never;
   routerOptions?: never;
+  "aria-describedby"?: never;
   disabled?: never;
   loading?: never;
 }
@@ -399,6 +413,7 @@ export interface LayerDialogAlertSecondaryAction {
   target?: never;
   routerOptions?: never;
   onClick?: never;
+  "aria-describedby"?: never;
   disabled?: never;
   loading?: never;
 }
@@ -1157,7 +1172,15 @@ function LayerDialogPrimaryActionButton({
     action.variant === "destructive" ? "destructive" : "primary";
 
   if (action.type === "link") {
-    const { label, href, target, routerOptions, onClick, disabled } = action;
+    const {
+      label,
+      href,
+      target,
+      routerOptions,
+      onClick,
+      disabled,
+      "aria-describedby": ariaDescribedBy,
+    } = action;
     return (
       <Button
         href={href}
@@ -1165,6 +1188,7 @@ function LayerDialogPrimaryActionButton({
         routerOptions={routerOptions}
         onClick={onClick}
         disabled={disabled}
+        aria-describedby={ariaDescribedBy}
         variant={buttonVariant}
       >
         {label}
@@ -1172,13 +1196,25 @@ function LayerDialogPrimaryActionButton({
     );
   }
 
-  const { label, onClick, type, form, disabled, loading, menu, menuLabel } =
-    action;
+  const {
+    label,
+    onClick,
+    type,
+    form,
+    name,
+    "aria-describedby": ariaDescribedBy,
+    disabled,
+    loading,
+    menu,
+    menuLabel,
+  } = action;
   return (
     <LayerDialogAction
       onClick={onClick}
       type={type}
       form={form}
+      name={name}
+      aria-describedby={ariaDescribedBy}
       disabled={disabled}
       loading={loading}
       variant={buttonVariant}
@@ -1210,7 +1246,15 @@ function LayerDialogSecondaryActionButton({
   }
 
   if (action.type === "link") {
-    const { label, href, target, routerOptions, onClick, disabled } = action;
+    const {
+      label,
+      href,
+      target,
+      routerOptions,
+      onClick,
+      disabled,
+      "aria-describedby": ariaDescribedBy,
+    } = action;
     return (
       <Button
         href={href}
@@ -1218,6 +1262,7 @@ function LayerDialogSecondaryActionButton({
         routerOptions={routerOptions}
         onClick={onClick}
         disabled={disabled}
+        aria-describedby={ariaDescribedBy}
         variant={variant}
         className="hover:bg-kumo-fill/50"
       >
@@ -1226,11 +1271,18 @@ function LayerDialogSecondaryActionButton({
     );
   }
 
-  const { label, onClick, disabled, loading } = action;
+  const {
+    label,
+    onClick,
+    "aria-describedby": ariaDescribedBy,
+    disabled,
+    loading,
+  } = action;
   return (
     <Button
       type="button"
       onClick={onClick}
+      aria-describedby={ariaDescribedBy}
       disabled={disabled}
       loading={loading}
       variant={variant}
@@ -1250,6 +1302,7 @@ function hasDisallowedAlertSecondaryProps(
     action.target !== undefined ||
     action.routerOptions !== undefined ||
     action.onClick !== undefined ||
+    action["aria-describedby"] !== undefined ||
     action.disabled !== undefined ||
     action.loading !== undefined
   );
