@@ -5,7 +5,10 @@ import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
-  optimizeDeps: { include: ["@base-ui/react/slider"] },
+  // Prebundle feedback runtime imports to avoid reloading the test iframe mid-test.
+  optimizeDeps: {
+    include: ["motion/react", "motion/react-mini", "@base-ui/react/slider"],
+  },
   test: {
     include: ["**/*.visual.browser.test.tsx"],
     setupFiles: ["./tests/setup-browser.css"],

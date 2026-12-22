@@ -1,7 +1,7 @@
 ---
 layout: ~/layouts/MdxDocLayout.astro
 title: "Clipboard Text"
-description: "A text component with a copy-to-clipboard button."
+description: "Copy text with divided or ghost actions, optional tooltips, and masking."
 sourceFile: "components/clipboard-text"
 ---
 
@@ -16,6 +16,10 @@ import {
   ClipboardTextAlternateTextToCopyDemo,
   ClipboardTextLongDemo,
   ClipboardTextWithTooltipDemo,
+  ClipboardTextSimpleDemo,
+  ClipboardTextActionsDemo,
+  ClipboardTextMaskedSimpleDemo,
+  ClipboardTextSizesDemo,
 } from "~/components/demos/ClipboardTextDemo";
 
 {/* Hero Demo */}
@@ -52,11 +56,25 @@ import { ClipboardText } from "@cloudflare/kumo/components/clipboard-text";
 
 ## Usage
 
+`variant` controls the appearance; `tooltip` independently enables built-in tooltips:
+
+- `variant="default"` (the default) divides the value and action buttons with vertical separators.
+- `variant="simple"` uses a read-only, selectable input with ghost actions and no vertical separators.
+- Add `tooltip={{}}` to either variant for Copy and Reveal/Hide tooltips. Omit it for icon and live-region feedback without built-in tooltips.
+
 ```tsx
 import { ClipboardText } from "@cloudflare/kumo";
 
 export default function Example() {
-  return <ClipboardText text="Copy this text" />;
+  const value = "synthetic-resource-id";
+
+  return (
+    <div className="grid gap-4">
+      <ClipboardText text={value} />
+      <ClipboardText variant="simple" text={value} />
+      <ClipboardText variant="simple" text={value} tooltip={{}} />
+    </div>
+  );
 }
 ```
 
@@ -68,42 +86,125 @@ export default function Example() {
 
 ## Examples
 
-### Short Text
+### Simple variant
 
-<ComponentExample demo="ClipboardTextShortDemo">
-  <ClipboardTextShortDemo client:visible />
+The simple variant uses `InputGroup` for selectable text, a visible label, and integrated controls. Long values truncate visually; Copy always uses the complete value.
+
+<ComponentExample demo="ClipboardTextSimpleDemo" vrSection="simple-presentation" vrTitle="Simple variant">
+  <ClipboardTextSimpleDemo client:visible />
 </ComponentExample>
 
-### API Key
+Use `label` for a visible field label, or `labels.value` for a more specific accessible name when there is no visible label. `inputClassName` controls the value's typography, and `copyIcon` replaces the idle copy glyph. These props and `actions` are supported only with `variant="simple"`.
 
-<ComponentExample demo="ClipboardTextApiKeyDemo">
-  <ClipboardTextApiKeyDemo client:visible />
+### Sizes
+
+Both variants support `sm`, `base`, and `lg`. The default is `lg`.
+
+- `sm`: 26px field; simple actions are 20px squares with 12px icons and a 3px trailing inset.
+- `base`: 36px field; simple actions are 26px squares with 16px icons and a 5px trailing inset.
+- `lg`: 40px field; simple actions are 30px squares with 16px icons and a 5px trailing inset.
+
+<ComponentExample demo="ClipboardTextSizesDemo" vrSection="sizes" vrTitle="Sizes">
+  <ClipboardTextSizesDemo client:visible />
 </ComponentExample>
 
-### Masked Value
+Simple Copy and Reveal/Hide actions are subtle at rest and fully opaque on hover or focus. Their square hit areas do not shrink, and changing Copy to Check does not move the value.
+
+### Tooltip feedback
+
+Pass `tooltip={{}}` to opt into built-in Copy and Reveal/Hide tooltips in either variant. The default success label is **Copied!**, without a redundant checkmark in the tooltip; the button itself changes from Copy to Check.
+
+<ComponentExample demo="ClipboardTextWithTooltipDemo">
+  <ClipboardTextWithTooltipDemo client:visible />
+</ComponentExample>
+
+Customize the copy tooltip's instructions, success label, and placement:
+
+```tsx
+<ClipboardText
+  variant="simple"
+  text="synthetic-resource-id"
+  tooltip={{
+    text: "Copy resource ID",
+    copiedText: "Resource ID copied!",
+    side: "top",
+  }}
+/>
+```
+
+Successful tooltip feedback remains visible for up to three seconds. Escape dismisses it, and opening a neighboring tooltip yields to that tooltip. Without `tooltip`, the Check icon resets after 1.5 seconds and the live region still announces success.
+
+Both variants use Kumo's native tooltip surface, tail, and scale/fade entrance and exit. Pointer-triggered Copy/Check and tooltip labels slide vertically over 150ms; the bubble resizes around centered, unscaled text. Keyboard-triggered copy feedback updates instantly. Reduced motion removes the vertical movement and uses an opacity crossfade.
+
+### Integrated actions
+
+Pass caller-owned `InputGroup.Button` controls through `actions`. Use `shape="square"` for icon-only actions so they have no padding, and give each one an `aria-label`. For neutral actions that match Copy and Reveal, use `className="text-kumo-default opacity-50 hover:opacity-100 focus:opacity-100"`.
+
+<ComponentExample demo="ClipboardTextActionsDemo" vrSection="simple-actions" vrTitle="Integrated actions">
+  <ClipboardTextActionsDemo client:visible />
+</ComponentExample>
+
+Copy, Reveal/Hide, and additional actions retain DOM and keyboard order inside the end addon. The 1px gaps remain clickable without covering adjacent buttons' interiors.
+
+Wrap the composition in `TooltipProvider` to share hover delays across neighboring hints. Caller-owned actions configure their own `tooltip` props independently of ClipboardText's `tooltip`; omitting ClipboardText's tooltip does not disable a tooltip explicitly supplied on an action.
+
+Additional actions remain independent of copying. In this example, Refresh changes only the synthetic value, and the details action controls its own disclosure.
+
+### Masked values
+
+Set `masked` to hide the displayed value initially and add an independent Reveal/Hide button. Masking only changes presentation, not access to the value or what gets copied. Copy still writes the complete `textToCopy ?? text` value, even while it is hidden. Changing `text` hides a previously revealed value again.
 
 <ComponentExample demo="ClipboardTextMaskedDemo">
   <ClipboardTextMaskedDemo client:visible />
 </ComponentExample>
 
-### Copy Alternate Text
+The simple variant supports the same behavior. Its Reveal/Hide tooltip appears only when `tooltip` is provided.
+
+<ComponentExample demo="ClipboardTextMaskedSimpleDemo" vrSection="masked-simple" vrTitle="Masked input">
+  <ClipboardTextMaskedSimpleDemo client:visible />
+</ComponentExample>
+
+### Copy alternate text
+
+Use `textToCopy` when the displayed text differs from the value that should go on the clipboard.
 
 <ComponentExample demo="ClipboardTextAlternateTextToCopyDemo">
   <ClipboardTextAlternateTextToCopyDemo client:visible />
 </ComponentExample>
 
-### Long Text
+### Short text
+
+<ComponentExample demo="ClipboardTextShortDemo">
+  <ClipboardTextShortDemo client:visible />
+</ComponentExample>
+
+### API key
+
+<ComponentExample demo="ClipboardTextApiKeyDemo">
+  <ClipboardTextApiKeyDemo client:visible />
+</ComponentExample>
+
+### Long text
+
+Constrain the control's width to truncate long values with an ellipsis. Truncation never changes the copied text.
 
 <ComponentExample demo="ClipboardTextLongDemo">
   <ClipboardTextLongDemo client:visible />
 </ComponentExample>
 
-### With Tooltip
+</ComponentSection>
 
-<p>Shows "Copy" tooltip on hover, "Copied!" toast on click.</p>
-<ComponentExample demo="ClipboardTextWithTooltipDemo">
-  <ClipboardTextWithTooltipDemo client:visible />
-</ComponentExample>
+<ComponentSection>
+
+## Accessibility and copy behavior
+
+- Copy and Reveal/Hide remain keyboard-operable buttons with visible focus indicators. Copying and showing feedback do not move focus.
+- Provide translated `labels.copyAction`, `labels.revealAction`, `labels.hideAction`, `labels.value`, and `labels.copyFailed`. Use `tooltip.text` and `tooltip.copiedText` to customize the copy tooltip's labels.
+- Success and failure are announced in a polite live region, including repeated attempts. Failed writes show the failure message when tooltips are enabled, never show success or call `onCopy`, and can be retried.
+- `onCopy` runs after a successful write. Feedback resets when the copied value changes, and stale asynchronous writes cannot overwrite feedback for the current value.
+- The forwarded ref targets the outer `HTMLDivElement` in either variant.
+
+Existing `tooltip` objects now use the shared animated tooltip instead of the previous hover popup and anchored copied toast. The `text`, `copiedText`, and `side` options remain supported. The default divided variant, masking, sizes, refs, callbacks, and copied-value overrides remain available.
 
 </ComponentSection>
 
@@ -111,7 +212,7 @@ export default function Example() {
 
 <ComponentSection>
 
-## API Reference
+## API reference
 
   <PropsTable component="ClipboardText" />
 </ComponentSection>
