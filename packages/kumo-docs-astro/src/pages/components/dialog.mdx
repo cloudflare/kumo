@@ -238,7 +238,7 @@ export default function Example() {
 
 ## Migrating to LayerDialog
 
-`LayerDialog` replaces `Dialog`. It has a fixed layout: a sticky title, a scrollable body, and a footer that adds its own Close or Cancel button. You no longer build the footer yourself.
+`LayerDialog` replaces `Dialog`. It has a fixed layout: a sticky title, a scrollable body, and a footer with up to two actions. You pass the title, description, and actions as props instead of building the header and footer yourself.
 
 | Dialog                                | LayerDialog                                      |
 | ------------------------------------- | ------------------------------------------------ |
@@ -246,10 +246,13 @@ export default function Example() {
 | `Dialog.Root role="alertdialog"`      | `LayerDialog.Alert`                              |
 | `Dialog.Trigger`                      | `LayerDialog.Trigger`                            |
 | `Dialog` (the popup)                  | `LayerDialog.Content`                            |
-| `Dialog.Title`                        | `LayerDialog.Title`                              |
-| `Dialog.Description`                  | `LayerDialog.Description`                        |
-| Content placed between header/footer  | `LayerDialog.Body`                               |
-| `Dialog.Close` + action buttons       | `LayerDialog.Actions` with one `LayerDialog.Action` |
+| `Dialog` in an alert dialog           | `LayerDialog.AlertContent`                       |
+| `Dialog.Title`                        | `title` on `LayerDialog.Content`                 |
+| `Dialog.Description`                  | `description` on `LayerDialog.Content`           |
+| Content placed between header/footer  | children of `LayerDialog.Content`                |
+| Main action button                    | `primaryAction`                                  |
+| `Dialog.Close` in the footer          | `secondaryAction` with `type: "close"`           |
+| `Dialog.Close` in the header          | Automatic X, unless a footer action closes the dialog |
 | `size`                                | `size` on `LayerDialog.Content`                  |
 
 ```tsx
@@ -270,15 +273,13 @@ export default function Example() {
 // After
 <LayerDialog.Root>
   <LayerDialog.Trigger render={(p) => <Button {...p}>Edit</Button>} />
-  <LayerDialog.Content>
-    <LayerDialog.Title>Edit profile</LayerDialog.Title>
-    <LayerDialog.Description>Update your name.</LayerDialog.Description>
-    <LayerDialog.Body>
-      <Input label="Name" />
-    </LayerDialog.Body>
-    <LayerDialog.Actions>
-      <LayerDialog.Action onClick={save}>Save</LayerDialog.Action>
-    </LayerDialog.Actions>
+  <LayerDialog.Content
+    title="Edit profile"
+    description="Update your name."
+    secondaryAction={{ label: "Cancel", type: "close" }}
+    primaryAction={{ label: "Save", onClick: save }}
+  >
+    <Input label="Name" />
   </LayerDialog.Content>
 </LayerDialog.Root>
 ```
