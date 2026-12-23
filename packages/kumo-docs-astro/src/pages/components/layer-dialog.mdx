@@ -93,7 +93,7 @@ export default function Example() {
 `LayerDialog.Content` accepts exactly one `Title`, one `Body`, an optional `Description`, and an optional `Actions`. It chooses its dismissal UI automatically:
 
 - Without `Actions`: show an X in the title frame and no footer.
-- With `Actions`: remove the X and show **Close** or **Cancel** plus one primary action. On mobile, they remain visible beneath the scrolling body behind a hairline divider; on desktop, they remain in the fixed footer.
+- With `Actions`: remove the X and show **Close** or **Cancel** plus one primary action in the fixed footer beneath the body surface on both mobile and desktop.
 
 Consumers cannot mix these layouts or add unrelated footer controls. `Actions` accepts one `Action`, which can optionally expose related menu items. Use the X for read-only content, `Actions` when the user must commit a change, and `LayerDialog.Alert` for destructive or critical confirmations.
 
@@ -108,7 +108,7 @@ Consumers cannot mix these layouts or add unrelated footer controls. `Actions` a
 
 <ComponentSection>
 ## Standard action
-Adding `Actions` selects exactly one Kumo primary action and an automatic **Close** button. On mobile, the actions stay visible beneath the scrolling body behind a hairline divider; on desktop, they occupy the fixed footer. Consumers cannot add unrelated footer controls or extra CTAs. The primary action accepts `variant="primary"` (default) or `variant="destructive"`.
+Adding `Actions` selects exactly one Kumo primary action and an automatic **Close** button in the fixed footer beneath the scrolling body surface on both mobile and desktop. Consumers cannot add unrelated footer controls or extra CTAs. The primary action accepts `variant="primary"` (default) or `variant="destructive"`.
 <ComponentExample demo="LayerDialogActionDemo"><LayerDialogActionDemo client:load /></ComponentExample>
 </ComponentSection>
 
