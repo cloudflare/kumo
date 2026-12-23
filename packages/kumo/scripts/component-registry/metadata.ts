@@ -289,6 +289,13 @@ export const ADDITIONAL_COMPONENT_PROPS: Record<
       description: "Minimum value of the meter (default: 0)",
     },
   },
+  MiddleTruncation: {
+    onTruncatedChange: {
+      type: "(truncated: boolean) => void",
+      description:
+        "Called whenever the truncation state changes (including on mount when already truncated).",
+    },
+  },
   Slider: {
     value: {
       type: "number | readonly number[]",
