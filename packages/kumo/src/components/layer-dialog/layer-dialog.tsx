@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
   type ComponentPropsWithoutRef,
+  type MouseEventHandler,
   type ReactElement,
   type ReactNode,
   type UIEvent,
@@ -26,6 +27,7 @@ import {
   usePortalContainer,
   type PortalContainer,
 } from "../../utils/portal-provider";
+import type { RouterOptions } from "../../utils/link-provider";
 import { useKumoLocale } from "../../utils/locale-provider";
 
 export const KUMO_LAYER_DIALOG_VARIANTS = {
@@ -86,6 +88,8 @@ interface BodySlots {
   actions: ReactNode;
   showCloseButton: boolean;
   closeLabel: string;
+  /** False when a props-based dialog has a description but no body content. */
+  hasBody: boolean;
 }
 
 const BodySlotsContext = createContext<BodySlots>({
@@ -94,6 +98,7 @@ const BodySlotsContext = createContext<BodySlots>({
   actions: null,
   showCloseButton: false,
   closeLabel: "",
+  hasBody: true,
 });
 
 type RootProps = ComponentPropsWithoutRef<typeof DrawerBase.Root>;
@@ -192,8 +197,7 @@ function LayerDialogTrigger(props: LayerDialogTriggerProps) {
 
 LayerDialogTrigger.displayName = "LayerDialog.Trigger";
 
-export interface LayerDialogContentProps {
-  children: ReactNode;
+interface LayerDialogContentBaseProps {
   /**
    * Container element for the portal. Overrides `KumoPortalProvider` context.
    * @default document.body (or KumoPortalProvider container if set)
@@ -223,6 +227,279 @@ export interface LayerDialogContentProps {
   finalFocus?: PopupProps["finalFocus"];
 }
 
+/* -------------------------------------------------------------------------- */
+/* The dialog's shape as Content props                                        */
+/* -------------------------------------------------------------------------- */
+
+/** One item in the split action's menu. Plain data: Kumo renders the item. */
+export type LayerDialogMenuItem =
+  | {
+      label: string;
+      onClick: () => void;
+      disabled?: boolean;
+      href?: never;
+      target?: never;
+      routerOptions?: never;
+    }
+  | {
+      label: string;
+      /** Navigates, resolved through `LinkProvider` like every Kumo link. */
+      href: string;
+      /** Overrides the provider's new-tab policy, e.g. `"_blank"`. */
+      target?: string;
+      /** Options for your router, such as React Router's `state` or `replace`. */
+      routerOptions?: RouterOptions;
+      onClick?: never;
+      disabled?: never;
+    };
+
+/** Visual emphasis of `primaryAction`. `"default"` renders a primary button. */
+export type LayerDialogPrimaryActionVariant = "default" | "destructive";
+
+/**
+ * Primary action that runs a handler or submits a form. These are the only
+ * props it takes: nothing else reaches the button.
+ */
+export interface LayerDialogPrimaryButtonAction {
+  label: string;
+  /** @default "button" */
+  type?: "button" | "submit";
+  onClick?: MouseEventHandler<HTMLButtonElement>;
+  /** Id of the form a `type: "submit"` action submits. */
+  form?: string;
+  /** Form control name submitted with a `type: "submit"` action. */
+  name?: string;
+  /** Id(s) of elements describing the action (e.g. permission or quota notices). */
+  "aria-describedby"?: string;
+  disabled?: boolean;
+  loading?: boolean;
+  /** @default "default" */
+  variant?: LayerDialogPrimaryActionVariant;
+  /** Related actions, such as "Save as draft", in a split-button menu. */
+  menu?: LayerDialogMenuItem[];
+  /**
+   * Accessible name of the split-button menu trigger.
+   * @default "More actions"
+   */
+  menuLabel?: string;
+  href?: never;
+  target?: never;
+  routerOptions?: never;
+}
+
+/**
+ * Primary action that navigates. Rendered as a `Button` with `href`, resolved
+ * through `LinkProvider` like every Kumo link.
+ */
+export interface LayerDialogPrimaryLinkAction {
+  label: string;
+  type: "link";
+  /** Navigates, resolved through `LinkProvider` like every Kumo link. */
+  href: string;
+  /** Overrides the provider's new-tab policy, e.g. `"_blank"`. */
+  target?: string;
+  /** Options for your router, such as React Router's `state` or `replace`. */
+  routerOptions?: RouterOptions;
+  onClick?: MouseEventHandler<HTMLAnchorElement>;
+  /** Renders a disabled button instead of the link. */
+  disabled?: boolean;
+  /** Id(s) of elements describing the action (e.g. permission or quota notices). */
+  "aria-describedby"?: string;
+  /** @default "default" */
+  variant?: LayerDialogPrimaryActionVariant;
+  form?: never;
+  name?: never;
+  loading?: never;
+  menu?: never;
+  menuLabel?: never;
+}
+
+/**
+ * Primary action that closes the dialog directly (e.g. "Got it"). Always uses
+ * primary button emphasis.
+ */
+export interface LayerDialogPrimaryCloseAction {
+  label: string;
+  type: "close";
+  /** Runs before the dialog closes. */
+  onClick?: MouseEventHandler<HTMLButtonElement>;
+  href?: never;
+  target?: never;
+  routerOptions?: never;
+  form?: never;
+  name?: never;
+  "aria-describedby"?: never;
+  disabled?: never;
+  loading?: never;
+  variant?: never;
+  menu?: never;
+  menuLabel?: never;
+}
+
+/** Primary footer actions allowed inside `LayerDialog.AlertContent`. */
+export type LayerDialogAlertPrimaryAction =
+  | LayerDialogPrimaryButtonAction
+  | LayerDialogPrimaryLinkAction;
+
+/** The primary footer action. Always on the right. */
+export type LayerDialogPrimaryAction =
+  | LayerDialogAlertPrimaryAction
+  | LayerDialogPrimaryCloseAction;
+
+/** Secondary action that runs a handler. Always ghost (secondary on mobile). */
+export interface LayerDialogSecondaryButtonAction {
+  label: string;
+  /** @default "button" */
+  type?: "button";
+  onClick?: MouseEventHandler<HTMLButtonElement>;
+  /** Id(s) of elements describing the action (e.g. permission or quota notices). */
+  "aria-describedby"?: string;
+  disabled?: boolean;
+  loading?: boolean;
+  href?: never;
+  target?: never;
+  routerOptions?: never;
+}
+
+/**
+ * Secondary action that navigates. Rendered as a ghost `Button` with `href`,
+ * resolved through `LinkProvider` like every Kumo link.
+ */
+export interface LayerDialogSecondaryLinkAction {
+  label: string;
+  type: "link";
+  /** Navigates, resolved through `LinkProvider` like every Kumo link. */
+  href: string;
+  /** Overrides the provider's new-tab policy, e.g. `"_blank"`. */
+  target?: string;
+  /** Options for your router, such as React Router's `state` or `replace`. */
+  routerOptions?: RouterOptions;
+  onClick?: MouseEventHandler<HTMLAnchorElement>;
+  /** Renders a disabled button instead of the link. */
+  disabled?: boolean;
+  /** Id(s) of elements describing the action (e.g. permission or quota notices). */
+  "aria-describedby"?: string;
+  loading?: never;
+}
+
+/** Secondary action that closes the dialog directly (e.g. "Cancel", "Remind me later"). */
+export interface LayerDialogSecondaryCloseAction {
+  label: string;
+  type: "close";
+  /** Runs before the dialog closes, e.g. to record "Remind me later". */
+  onClick?: MouseEventHandler<HTMLButtonElement>;
+  href?: never;
+  target?: never;
+  routerOptions?: never;
+  "aria-describedby"?: never;
+  disabled?: never;
+  loading?: never;
+}
+
+/** The secondary footer action. Always ghost (secondary on mobile) on the left. */
+export type LayerDialogSecondaryAction =
+  | LayerDialogSecondaryButtonAction
+  | LayerDialogSecondaryLinkAction
+  | LayerDialogSecondaryCloseAction;
+
+/**
+ * `LayerDialog.AlertContent` secondary action: overrides the default "Cancel"
+ * label only. Always closes the dialog.
+ */
+export interface LayerDialogAlertSecondaryAction {
+  label: string;
+  type?: never;
+  href?: never;
+  target?: never;
+  routerOptions?: never;
+  onClick?: never;
+  "aria-describedby"?: never;
+  disabled?: never;
+  loading?: never;
+}
+
+/**
+ * Every supported footer on `LayerDialog.Content`. The layout is fixed:
+ *
+ *   [ secondaryAction? ]  ---------------  [ primaryAction? ]
+ *
+ * Every dialog has a single close control: the header X renders whenever
+ * neither footer slot has `type: "close"`, and both slots cannot close the
+ * dialog at the same time.
+ */
+type FooterShape =
+  | {
+      /** The primary action on the right. */
+      primaryAction?: LayerDialogAlertPrimaryAction;
+      /** Optional secondary ghost action on the left. */
+      secondaryAction?: LayerDialogSecondaryAction;
+    }
+  | {
+      /** Primary action that closes the dialog directly. */
+      primaryAction: LayerDialogPrimaryCloseAction;
+      /** Optional non-closing secondary ghost action on the left. */
+      secondaryAction?:
+        | LayerDialogSecondaryButtonAction
+        | LayerDialogSecondaryLinkAction;
+    };
+
+/** A dialog needs a description, body content, or both. */
+type BodyShape =
+  | {
+      /** Supporting copy beneath the title. Also the accessible description. */
+      description: string;
+      /** The body. Optional when there is a description. */
+      children?: ReactNode;
+    }
+  | { description?: string; children: ReactNode };
+
+/** Title, description, and footer as props; children are the body. */
+type PropsShape = {
+  /** The dialog title. Plain text only. */
+  title: string;
+} & BodyShape &
+  FooterShape;
+
+/** Deprecated API: Title, Description, Body, and Actions as slot children. */
+type SlotShape = {
+  children: ReactNode;
+  title?: never;
+  description?: never;
+  primaryAction?: never;
+  secondaryAction?: never;
+};
+
+export type LayerDialogContentProps = LayerDialogContentBaseProps &
+  (PropsShape | SlotShape);
+
+/**
+ * `LayerDialog.AlertContent` props: no header X, a non-closing `primaryAction`
+ * is required, and `secondaryAction` is always a close button defaulting to
+ * "Cancel" (optionally customized via `{ label }`).
+ */
+export type LayerDialogAlertContentProps = Omit<
+  LayerDialogContentBaseProps,
+  "closeLabel"
+> & {
+  /** The dialog title. Plain text only. */
+  title: string;
+} & BodyShape & {
+    /** The action that confirms the decision. Required. */
+    primaryAction: LayerDialogAlertPrimaryAction;
+    /**
+     * Customizes the close button label. Always closes the dialog.
+     * @default { label: "Cancel" }
+     */
+    secondaryAction?: LayerDialogAlertSecondaryAction;
+  };
+
+/** Reports a misused prop in development. Production renders a fallback. */
+function warnInDev(message: string) {
+  if (process.env.NODE_ENV !== "production") {
+    console.warn(`[kumo] ${message}`);
+  }
+}
+
 type PopupProps = ComponentPropsWithoutRef<typeof DrawerBase.Popup>;
 
 type SlotType =
@@ -238,33 +515,90 @@ function collectSlot(children: ReactNode[], type: SlotType) {
   return { element: matches[0], count: matches.length };
 }
 
-function LayerDialogContent({
-  children,
-  closeLabel,
-  container: containerProp,
-  finalFocus,
-  initialFocus,
-  size = KUMO_LAYER_DIALOG_DEFAULT_VARIANTS.size,
-  verticalAlign = KUMO_LAYER_DIALOG_DEFAULT_VARIANTS.verticalAlign,
-}: LayerDialogContentProps) {
-  const { layerDialog } = useKumoLocale();
-  const contextContainer = usePortalContainer();
-  const container = containerProp ?? contextContainer ?? undefined;
-  const isDesktop = useContext(DesktopContext);
-  const dismissDisabled = useContext(DismissDisabledContext);
-  const isAlert = useContext(AlertContext);
+/** Read lazily: LayerDialogActions is declared further down the module. */
+function isSlotType(type: unknown) {
+  return (
+    type === LayerDialogTitle ||
+    type === LayerDialogDescription ||
+    type === LayerDialogBody ||
+    type === LayerDialogActions
+  );
+}
+
+function hasRenderableChildren(children: ReactNode) {
+  return Children.toArray(children).some(
+    (child) => !(typeof child === "string" && child.trim() === ""),
+  );
+}
+
+interface ResolvedSlots {
+  title: ReactNode;
+  description: ReactNode;
+  body: ReactNode;
+  actions: ReactNode;
+  hasBody: boolean;
+}
+
+/** Build the slots from Content props. */
+function resolvePropSlots(props: PropsShape, isAlert: boolean): ResolvedSlots {
+  const { title, description, children, primaryAction, secondaryAction } =
+    props;
+
+  if (
+    Children.toArray(children).some(
+      (child) => isValidElement(child) && isSlotType(child.type),
+    )
+  ) {
+    warnInDev(
+      "LayerDialog.Content: pass title, description, and the footer as props, or use slot children, not both.",
+    );
+  }
+
+  const hasBody = hasRenderableChildren(children);
+  if (!hasBody && !description) {
+    warnInDev(
+      "LayerDialog.Content needs a description, body content, or both.",
+    );
+  }
+
+  if (isAlert && !primaryAction) {
+    warnInDev(
+      "LayerDialog.Alert requires a primaryAction. Use LayerDialog.AlertContent, whose types require one.",
+    );
+  }
+
+  // An alert always has a footer, so it always has a way out.
+  const hasFooter =
+    isAlert || primaryAction !== undefined || secondaryAction !== undefined;
+
+  return {
+    title: <LayerDialogTitle>{title}</LayerDialogTitle>,
+    description: description ? (
+      <LayerDialogDescription>{description}</LayerDialogDescription>
+    ) : null,
+    body: <LayerDialogBody>{children}</LayerDialogBody>,
+    actions: hasFooter ? (
+      <LayerDialogFooter
+        primaryAction={primaryAction}
+        secondaryAction={secondaryAction}
+      />
+    ) : null,
+    hasBody: hasBody || !description,
+  };
+}
+
+/** Deprecated path: read Title, Description, Body, and Actions from children. */
+function resolveChildSlots(
+  children: ReactNode,
+  isAlert: boolean,
+): ResolvedSlots {
   const childArray = Children.toArray(children);
   const title = collectSlot(childArray, LayerDialogTitle);
   const description = collectSlot(childArray, LayerDialogDescription);
   const body = collectSlot(childArray, LayerDialogBody);
   const actions = collectSlot(childArray, LayerDialogActions);
   const hasInvalidChildren = childArray.some(
-    (child) =>
-      !isValidElement(child) ||
-      (child.type !== LayerDialogTitle &&
-        child.type !== LayerDialogDescription &&
-        child.type !== LayerDialogBody &&
-        child.type !== LayerDialogActions),
+    (child) => !isValidElement(child) || !isSlotType(child.type),
   );
 
   if (
@@ -282,6 +616,45 @@ function LayerDialogContent({
     );
   }
 
+  return {
+    title: title.element,
+    description: description.element ?? null,
+    body: body.element,
+    actions: actions.element ?? null,
+    hasBody: true,
+  };
+}
+
+function LayerDialogContentImpl(
+  props: LayerDialogContentProps & { fromAlertContent?: boolean },
+) {
+  const {
+    closeLabel,
+    container: containerProp,
+    finalFocus,
+    initialFocus,
+    size = KUMO_LAYER_DIALOG_DEFAULT_VARIANTS.size,
+    verticalAlign = KUMO_LAYER_DIALOG_DEFAULT_VARIANTS.verticalAlign,
+  } = props;
+  const { layerDialog } = useKumoLocale();
+  const contextContainer = usePortalContainer();
+  const container = containerProp ?? contextContainer ?? undefined;
+  const isDesktop = useContext(DesktopContext);
+  const dismissDisabled = useContext(DismissDisabledContext);
+  const isAlert = useContext(AlertContext);
+  const isPropsApi = props.title !== undefined;
+  if (isPropsApi && isAlert && !props.fromAlertContent) {
+    warnInDev(
+      "Inside LayerDialog.Alert, use LayerDialog.AlertContent: its types require primaryAction and restrict secondaryAction to a close label.",
+    );
+  }
+  if (props.fromAlertContent && !isAlert) {
+    warnInDev("LayerDialog.AlertContent belongs inside LayerDialog.Alert.");
+  }
+  const slots = isPropsApi
+    ? resolvePropSlots(props, isAlert)
+    : resolveChildSlots(props.children, isAlert);
+
   const sizeConfig = resolveVariant(
     KUMO_LAYER_DIALOG_VARIANTS.size,
     size,
@@ -293,12 +666,20 @@ function LayerDialogContent({
     KUMO_LAYER_DIALOG_DEFAULT_VARIANTS.verticalAlign,
   );
 
+  const hasFooterClose =
+    isPropsApi &&
+    (props.primaryAction?.type === "close" ||
+      props.secondaryAction?.type === "close");
+
   const bodySlots: BodySlots = {
-    title: title.element,
-    description: description.element ?? null,
-    actions: actions.element ?? null,
-    showCloseButton: actions.count === 0,
+    title: slots.title,
+    description: slots.description,
+    actions: slots.actions,
+    showCloseButton: isPropsApi
+      ? !isAlert && !hasFooterClose
+      : slots.actions === null,
     closeLabel: closeLabel ?? layerDialog.close,
+    hasBody: slots.hasBody,
   };
 
   return (
@@ -344,9 +725,9 @@ function LayerDialogContent({
               )}
               <DrawerBase.Content className="flex min-h-0 flex-col overflow-visible">
                 <BodySlotsContext.Provider value={bodySlots}>
-                  {body.element}
+                  {slots.body}
                 </BodySlotsContext.Provider>
-                {isDesktop && actions.element}
+                {isDesktop && slots.actions}
               </DrawerBase.Content>
             </LayerCard>
           </DrawerBase.Popup>
@@ -356,8 +737,24 @@ function LayerDialogContent({
   );
 }
 
+function LayerDialogContent(props: LayerDialogContentProps) {
+  return <LayerDialogContentImpl {...props} />;
+}
+
 LayerDialogContent.displayName = "LayerDialog.Content";
 
+/**
+ * The content of a `LayerDialog.Alert`, as props: `primaryAction` is required
+ * and never closes the dialog, and `secondaryAction` always closes it ("Cancel"
+ * by default).
+ */
+function LayerDialogAlertContent(props: LayerDialogAlertContentProps) {
+  return <LayerDialogContentImpl {...props} fromAlertContent />;
+}
+
+LayerDialogAlertContent.displayName = "LayerDialog.AlertContent";
+
+/** @deprecated Use the `title` prop of `LayerDialog.Content` instead. */
 export interface LayerDialogTitleProps {
   children: ReactNode;
 }
@@ -368,7 +765,7 @@ function LayerDialogTitle({ children }: LayerDialogTitleProps) {
       {...props}
       as="h2"
       variant="heading"
-      DANGEROUS_className="font-medium text-pretty"
+      DANGEROUS_className="font-medium text-pretty wrap-anywhere"
     >
       {children}
     </Text>
@@ -379,6 +776,7 @@ function LayerDialogTitle({ children }: LayerDialogTitleProps) {
 
 LayerDialogTitle.displayName = "LayerDialog.Title";
 
+/** @deprecated Use the `description` prop of `LayerDialog.Content` instead. */
 export interface LayerDialogDescriptionProps {
   children: ReactNode;
 }
@@ -389,7 +787,12 @@ export interface LayerDialogDescriptionProps {
  */
 function LayerDialogDescription({ children }: LayerDialogDescriptionProps) {
   const description = (props: ComponentPropsWithoutRef<"p">) => (
-    <Text {...props} as="p" variant="secondary">
+    <Text
+      {...props}
+      as="p"
+      variant="secondary"
+      DANGEROUS_className="text-pretty wrap-anywhere"
+    >
       {children}
     </Text>
   );
@@ -399,6 +802,7 @@ function LayerDialogDescription({ children }: LayerDialogDescriptionProps) {
 
 LayerDialogDescription.displayName = "LayerDialog.Description";
 
+/** @deprecated Pass the body as children of `LayerDialog.Content` instead. */
 export interface LayerDialogBodyProps {
   children: ReactNode;
 }
@@ -412,7 +816,7 @@ function LayerDialogBody({ children }: LayerDialogBodyProps) {
   const [condensed, setCondensed] = useState(false);
   const descriptionClipRef = useRef<HTMLDivElement>(null);
   const dismissDisabled = useContext(DismissDisabledContext);
-  const { title, description, actions, showCloseButton, closeLabel } =
+  const { title, description, actions, showCloseButton, closeLabel, hasBody } =
     useContext(BodySlotsContext);
   const isDesktop = useContext(DesktopContext);
 
@@ -447,7 +851,13 @@ function LayerDialogBody({ children }: LayerDialogBodyProps) {
 
   return (
     <LayerCard.Primary className="min-h-0 flex-1 gap-0 p-0">
-      <div className="z-10 flex shrink-0 items-start justify-between gap-4 rounded-t-lg bg-kumo-base px-4 py-4 sm:px-4.5">
+      <div
+        className={cn(
+          "z-10 flex shrink-0 items-start justify-between gap-4 rounded-t-lg bg-kumo-base px-4 py-4 sm:px-4.5",
+          // Description-only dialogs: the header is the whole card.
+          !hasBody && "rounded-b-lg sm:pb-4.5",
+        )}
+      >
         <div className="flex min-w-0 flex-col">
           {title}
           {description && (
@@ -473,35 +883,37 @@ function LayerDialogBody({ children }: LayerDialogBodyProps) {
           <LayerDialogIconClose disabled={dismissDisabled} label={closeLabel} />
         )}
       </div>
-      <ScrollAreaBase.Root className="relative flex min-h-0 flex-1 flex-col">
-        {/* no-scrollbar keeps the native scrollbars of Base UI's
+      {hasBody && (
+        <ScrollAreaBase.Root className="relative flex min-h-0 flex-1 flex-col">
+          {/* no-scrollbar keeps the native scrollbars of Base UI's
             `overflow: scroll` viewport hidden. Base UI hides them only with a
             <style> it adds to <head> once per document, which head-swapping
             client routers and strict CSPs can drop. */}
-        <ScrollAreaBase.Viewport
-          className="no-scrollbar min-h-0 flex-1 overscroll-none"
-          onScroll={handleScroll}
-        >
-          {/* pt-0.5 keeps a first-child control's ring-drawn border and
+          <ScrollAreaBase.Viewport
+            className="no-scrollbar min-h-0 flex-1 overscroll-none"
+            onScroll={handleScroll}
+          >
+            {/* pt-0.5 keeps a first-child control's ring-drawn border and
               1.5px focus ring inside the viewport, which clips its edges. */}
-          {isDesktop ? (
-            <ScrollAreaBase.Content className="px-4.5 pt-0.5 pb-4.5">
-              {content}
-            </ScrollAreaBase.Content>
-          ) : (
-            <ScrollAreaBase.Content className="px-4 pt-0.5 pb-4">
-              {content}
-            </ScrollAreaBase.Content>
-          )}
-        </ScrollAreaBase.Viewport>
-        <ScrollAreaBase.Scrollbar
-          keepMounted
-          orientation="vertical"
-          className="my-1.5 mr-0.5 hidden w-2 p-px opacity-0 transition-opacity data-[has-overflow-y]:block data-[hovering]:opacity-100 data-[scrolling]:opacity-100"
-        >
-          <ScrollAreaBase.Thumb className="w-full rounded-full bg-kumo-contrast opacity-10 transition-opacity hover:opacity-20 active:opacity-30" />
-        </ScrollAreaBase.Scrollbar>
-      </ScrollAreaBase.Root>
+            {isDesktop ? (
+              <ScrollAreaBase.Content className="px-4.5 pt-0.5 pb-4.5">
+                {content}
+              </ScrollAreaBase.Content>
+            ) : (
+              <ScrollAreaBase.Content className="px-4 pt-0.5 pb-4">
+                {content}
+              </ScrollAreaBase.Content>
+            )}
+          </ScrollAreaBase.Viewport>
+          <ScrollAreaBase.Scrollbar
+            keepMounted
+            orientation="vertical"
+            className="my-1.5 mr-0.5 hidden w-2 p-px opacity-0 transition-opacity data-[has-overflow-y]:block data-[hovering]:opacity-100 data-[scrolling]:opacity-100"
+          >
+            <ScrollAreaBase.Thumb className="w-full rounded-full bg-kumo-contrast opacity-10 transition-opacity hover:opacity-20 active:opacity-30" />
+          </ScrollAreaBase.Scrollbar>
+        </ScrollAreaBase.Root>
+      )}
       {!isDesktop && actions && (
         <div className="shrink-0 border-t border-kumo-hairline p-4">
           {actions}
@@ -556,6 +968,7 @@ function LayerDialogIconClose({
   return <DrawerBase.Close render={close} />;
 }
 
+/** @deprecated Use `LayerDialogPrimaryAction` instead. */
 export type LayerDialogActionProps = Omit<
   ComponentPropsWithoutRef<"button">,
   "children" | "className"
@@ -574,11 +987,13 @@ export type LayerDialogActionProps = Omit<
   variant?: KumoLayerDialogPrimaryVariant;
 };
 
-/** @deprecated Use `LayerDialogActionProps` instead. */
+/** @deprecated Use `LayerDialogPrimaryAction` instead. */
 export type LayerDialogPrimaryProps = LayerDialogActionProps;
 
+/** @deprecated Use `LayerDialogPrimaryActionVariant` instead. */
 export type KumoLayerDialogPrimaryVariant = "primary" | "destructive";
 
+/** @deprecated Use the `primaryAction` and `secondaryAction` props of `LayerDialog.Content` instead. */
 export interface LayerDialogActionsProps {
   /**
    * Exactly one action. Pass `menu` to LayerDialog.Action for related actions
@@ -690,7 +1105,7 @@ const LayerDialogActions = Object.assign(
     );
   },
   {
-    /** @deprecated Use `LayerDialog.Action` instead. */
+    /** @deprecated Use the `primaryAction` prop of `LayerDialog.Content` instead. */
     Primary: LayerDialogAction,
     displayName: "LayerDialog.Actions",
   },
@@ -699,17 +1114,25 @@ const LayerDialogActions = Object.assign(
 function LayerDialogDismiss({
   disabled,
   label,
+  onClick,
+  primary = false,
 }: {
   disabled: boolean;
   label: string;
+  onClick?: MouseEventHandler<HTMLButtonElement>;
+  primary?: boolean;
 }) {
   const isDesktop = useContext(DesktopContext);
   const close = (closeProps: ComponentPropsWithoutRef<"button">) => (
     <Button
       {...closeProps}
-      className="hover:bg-kumo-fill/50"
+      onClick={(event) => {
+        onClick?.(event);
+        closeProps.onClick?.(event);
+      }}
+      className={primary ? undefined : "hover:bg-kumo-fill/50"}
       disabled={disabled}
-      variant={isDesktop ? "ghost" : "secondary"}
+      variant={primary ? "primary" : isDesktop ? "ghost" : "secondary"}
     >
       {label}
     </Button>
@@ -718,16 +1141,272 @@ function LayerDialogDismiss({
   return <DrawerBase.Close render={close} />;
 }
 
+/** Renders the action's data menu items as DropdownMenu items. */
+function renderMenuItems(menu: LayerDialogMenuItem[] | undefined) {
+  return menu?.map((item, index) => {
+    const key = `${index}-${item.label}`;
+    if (item.href !== undefined) {
+      return (
+        <DropdownMenu.LinkItem
+          key={key}
+          href={item.href}
+          target={item.target}
+          routerOptions={item.routerOptions}
+        >
+          {item.label}
+        </DropdownMenu.LinkItem>
+      );
+    }
+    return (
+      <DropdownMenu.Item
+        key={key}
+        onClick={item.onClick}
+        disabled={item.disabled}
+      >
+        {item.label}
+      </DropdownMenu.Item>
+    );
+  });
+}
+
+/** The footer's primary button, built from Content props. Internal on purpose. */
+function LayerDialogPrimaryActionButton({
+  action,
+}: {
+  action: LayerDialogPrimaryAction;
+}) {
+  const dismissDisabled = useContext(DismissDisabledContext);
+
+  if (action.type === "close") {
+    return (
+      <LayerDialogDismiss
+        disabled={dismissDisabled}
+        label={action.label}
+        onClick={action.onClick}
+        primary
+      />
+    );
+  }
+
+  const buttonVariant: KumoLayerDialogPrimaryVariant =
+    action.variant === "destructive" ? "destructive" : "primary";
+
+  if (action.type === "link") {
+    const {
+      label,
+      href,
+      target,
+      routerOptions,
+      onClick,
+      disabled,
+      "aria-describedby": ariaDescribedBy,
+    } = action;
+    return (
+      <Button
+        href={href}
+        target={target}
+        routerOptions={routerOptions}
+        onClick={onClick}
+        disabled={disabled}
+        aria-describedby={ariaDescribedBy}
+        variant={buttonVariant}
+      >
+        {label}
+      </Button>
+    );
+  }
+
+  const {
+    label,
+    onClick,
+    type,
+    form,
+    name,
+    "aria-describedby": ariaDescribedBy,
+    disabled,
+    loading,
+    menu,
+    menuLabel,
+  } = action;
+  return (
+    <LayerDialogAction
+      onClick={onClick}
+      type={type}
+      form={form}
+      name={name}
+      aria-describedby={ariaDescribedBy}
+      disabled={disabled}
+      loading={loading}
+      variant={buttonVariant}
+      menu={renderMenuItems(menu)}
+      menuLabel={menuLabel}
+    >
+      {label}
+    </LayerDialogAction>
+  );
+}
+
+function LayerDialogSecondaryActionButton({
+  action,
+}: {
+  action: LayerDialogSecondaryAction;
+}) {
+  const dismissDisabled = useContext(DismissDisabledContext);
+  const isDesktop = useContext(DesktopContext);
+  const variant = isDesktop ? "ghost" : "secondary";
+
+  if (action.type === "close") {
+    return (
+      <LayerDialogDismiss
+        disabled={dismissDisabled}
+        label={action.label}
+        onClick={action.onClick}
+      />
+    );
+  }
+
+  if (action.type === "link") {
+    const {
+      label,
+      href,
+      target,
+      routerOptions,
+      onClick,
+      disabled,
+      "aria-describedby": ariaDescribedBy,
+    } = action;
+    return (
+      <Button
+        href={href}
+        target={target}
+        routerOptions={routerOptions}
+        onClick={onClick}
+        disabled={disabled}
+        aria-describedby={ariaDescribedBy}
+        variant={variant}
+        className="hover:bg-kumo-fill/50"
+      >
+        {label}
+      </Button>
+    );
+  }
+
+  const {
+    label,
+    onClick,
+    "aria-describedby": ariaDescribedBy,
+    disabled,
+    loading,
+  } = action;
+  return (
+    <Button
+      type="button"
+      onClick={onClick}
+      aria-describedby={ariaDescribedBy}
+      disabled={disabled}
+      loading={loading}
+      variant={variant}
+      className="hover:bg-kumo-fill/50"
+    >
+      {label}
+    </Button>
+  );
+}
+
+function hasDisallowedAlertSecondaryProps(
+  action: LayerDialogSecondaryAction,
+): boolean {
+  return (
+    action.type !== undefined ||
+    action.href !== undefined ||
+    action.target !== undefined ||
+    action.routerOptions !== undefined ||
+    action.onClick !== undefined ||
+    action["aria-describedby"] !== undefined ||
+    action.disabled !== undefined ||
+    action.loading !== undefined
+  );
+}
+
+function LayerDialogFooter({
+  primaryAction,
+  secondaryAction,
+}: {
+  primaryAction?: LayerDialogPrimaryAction;
+  secondaryAction?: LayerDialogSecondaryAction;
+}) {
+  const isAlert = useContext(AlertContext);
+  const isDesktop = useContext(DesktopContext);
+  const { layerDialog } = useKumoLocale();
+
+  let shownPrimary: LayerDialogPrimaryAction | undefined = primaryAction;
+  let shownSecondary: LayerDialogSecondaryAction | undefined = secondaryAction;
+
+  if (isAlert) {
+    if (primaryAction?.type === "close") {
+      warnInDev(
+        'LayerDialog.AlertContent primaryAction cannot have type "close".',
+      );
+      shownPrimary = {
+        label: primaryAction.label,
+        onClick: primaryAction.onClick,
+        type: "button",
+      };
+    }
+    if (secondaryAction && hasDisallowedAlertSecondaryProps(secondaryAction)) {
+      warnInDev(
+        "LayerDialog.AlertContent secondaryAction only accepts a label and always closes the dialog.",
+      );
+    }
+    shownSecondary = {
+      label: secondaryAction?.label || layerDialog.cancel,
+      type: "close",
+    };
+  } else if (
+    primaryAction?.type === "close" &&
+    secondaryAction?.type === "close"
+  ) {
+    warnInDev(
+      "LayerDialog.Content can't have two close actions in the footer.",
+    );
+    shownSecondary = undefined;
+  }
+
+  return (
+    <div
+      className={cn(
+        "flex w-full flex-wrap items-center gap-2",
+        isDesktop && "shrink-0 pt-1.75",
+      )}
+    >
+      {shownSecondary && (
+        <LayerDialogSecondaryActionButton action={shownSecondary} />
+      )}
+      {shownPrimary && (
+        <div className="ml-auto">
+          <LayerDialogPrimaryActionButton action={shownPrimary} />
+        </div>
+      )}
+    </div>
+  );
+}
+
 const LayerDialog = Object.assign(LayerDialogRoot, {
   Root: LayerDialogRoot,
   Alert: LayerDialogAlert,
   Trigger: LayerDialogTrigger,
   Content: LayerDialogContent,
-  Title: LayerDialogTitle,
-  Description: LayerDialogDescription,
-  Body: LayerDialogBody,
+  AlertContent: LayerDialogAlertContent,
   Separator: LayerDialogSeparator,
+  /** @deprecated Use the `title` prop of `LayerDialog.Content` instead. */
+  Title: LayerDialogTitle,
+  /** @deprecated Use the `description` prop of `LayerDialog.Content` instead. */
+  Description: LayerDialogDescription,
+  /** @deprecated Pass the body as children of `LayerDialog.Content` instead. */
+  Body: LayerDialogBody,
+  /** @deprecated Use the `primaryAction` prop of `LayerDialog.Content` instead. */
   Action: LayerDialogAction,
+  /** @deprecated Use the `primaryAction` and `secondaryAction` props of `LayerDialog.Content` instead. */
   Actions: LayerDialogActions,
 });
 
@@ -737,6 +1416,7 @@ export {
   LayerDialogAlert,
   LayerDialogTrigger,
   LayerDialogContent,
+  LayerDialogAlertContent,
   LayerDialogTitle,
   LayerDialogDescription,
   LayerDialogBody,
