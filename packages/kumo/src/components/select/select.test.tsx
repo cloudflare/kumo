@@ -54,9 +54,55 @@ describe("Select", () => {
 
       const trigger = screen.getByRole("combobox");
       expect(trigger.className).toContain("data-[state=open]:bg-kumo-control");
-      expect(trigger.className).toContain("disabled:bg-kumo-control/50");
+      expect(trigger.className).toContain("disabled:bg-kumo-recessed");
       expect(trigger.className).not.toContain("data-[state=open]:bg-kumo-base");
       expect(trigger.className).not.toContain("disabled:bg-kumo-base/50");
+    });
+
+    it("keeps the disabled value legible instead of fading the control", () => {
+      render(
+        <Select aria-label="Pick one" disabled defaultValue="a">
+          <Select.Option value="a">Option A</Select.Option>
+        </Select>,
+      );
+
+      const classes = screen.getByRole("combobox").className.split(/\s+/);
+      expect(classes).toContain("disabled:!text-kumo-subtle");
+      // The Button secondary variant's faded text must not stack on top.
+      expect(classes).not.toContain("disabled:!text-kumo-default/70");
+      expect(classes).not.toContain("opacity-50");
+    });
+
+    it("marks a read-only trigger without disabling it", () => {
+      render(
+        <Select aria-label="Pick one" readOnly defaultValue="a">
+          <Select.Option value="a">Option A</Select.Option>
+        </Select>,
+      );
+
+      const trigger = screen.getByRole("combobox");
+      expect(trigger.hasAttribute("disabled")).toBe(false);
+      expect(trigger.hasAttribute("data-readonly")).toBe(true);
+      expect(trigger.getAttribute("aria-readonly")).toBe("true");
+      expect(trigger.className).toContain("data-readonly:bg-kumo-recessed");
+    });
+
+    it("does not open the popup when read-only", async () => {
+      render(
+        <Select aria-label="Pick one" readOnly defaultValue="a">
+          <Select.Option value="a">Option A</Select.Option>
+          <Select.Option value="b">Option B</Select.Option>
+        </Select>,
+      );
+
+      const trigger = screen.getByRole("combobox");
+      fireEvent.click(trigger);
+      fireEvent.keyDown(trigger, { key: "ArrowDown" });
+      fireEvent.keyDown(trigger, { key: "Enter" });
+
+      await new Promise((r) => setTimeout(r, 50));
+      expect(screen.queryByRole("listbox")).toBeNull();
+      expect(trigger.getAttribute("aria-expanded")).not.toBe("true");
     });
 
     it("allows className to override the default surface without important", () => {
