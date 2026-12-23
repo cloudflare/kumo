@@ -1,7 +1,13 @@
 import { useId, useState } from "react";
 import {
+  ChartLineIcon,
+  ChatCircleIcon,
+  FunnelIcon,
+  GearIcon,
+  KeyIcon,
+} from "@phosphor-icons/react";
+import {
   Button,
-  DropdownMenu,
   Input,
   LayerDialog,
   Text,
@@ -30,14 +36,11 @@ export function LayerDialogInformationalDemo() {
       <LayerDialog.Trigger
         render={(props) => <Button {...props}>Open keyboard shortcuts</Button>}
       />
-      <LayerDialog.Content>
-        <LayerDialog.Title>Keyboard shortcuts</LayerDialog.Title>
-        <LayerDialog.Description>
-          Browse available shortcuts without changing a setting.
-        </LayerDialog.Description>
-        <LayerDialog.Body>
-          <LongContent />
-        </LayerDialog.Body>
+      <LayerDialog.Content
+        title="Keyboard shortcuts"
+        description="Browse available shortcuts without changing a setting."
+      >
+        <LongContent />
       </LayerDialog.Content>
     </LayerDialog.Root>
   );
@@ -52,33 +55,144 @@ export function LayerDialogActionDemo() {
       <LayerDialog.Trigger
         render={(props) => <Button {...props}>Open settings</Button>}
       />
-      <LayerDialog.Content>
-        <LayerDialog.Title>Configure custom hostname</LayerDialog.Title>
-        <LayerDialog.Description>
-          Route requests for this hostname to your Worker.
-        </LayerDialog.Description>
-        <LayerDialog.Body>
-          <div className="flex flex-col gap-5">
-            <Input
-              label="Hostname"
-              onChange={(event) => setHostname(event.target.value)}
-              value={hostname}
+      <LayerDialog.Content
+        title="Configure custom hostname"
+        description="Route requests for this hostname to your Worker."
+        primaryAction={{
+          label: "Save hostname",
+          disabled: !hostname || !name,
+          onClick: () => undefined,
+        }}
+      >
+        <div className="flex flex-col gap-5">
+          <Input
+            label="Hostname"
+            onChange={(event) => setHostname(event.target.value)}
+            value={hostname}
+          />
+          <Input
+            label="Display name"
+            onChange={(event) => setName(event.target.value)}
+            value={name}
+          />
+        </div>
+      </LayerDialog.Content>
+    </LayerDialog.Root>
+  );
+}
+
+/** A docs link in the secondary slot. The header X stays. */
+export function LayerDialogLinkDemo() {
+  return (
+    <LayerDialog.Root>
+      <LayerDialog.Trigger
+        render={(props) => <Button {...props}>Configure DNSSEC</Button>}
+      />
+      <LayerDialog.Content
+        title="Configure DNSSEC"
+        description="Sign your zone records cryptographically to prevent spoofing."
+        secondaryAction={{
+          label: "Learn more",
+          type: "link",
+          href: "https://developers.cloudflare.com/dns/dnssec/",
+          target: "_blank",
+        }}
+        primaryAction={{ label: "Save", onClick: () => undefined }}
+      >
+        <Input defaultValue="example.com" label="Zone" />
+      </LayerDialog.Content>
+    </LayerDialog.Root>
+  );
+}
+
+/** Closing is the way forward, so the primary action closes the dialog. */
+export function LayerDialogOnboardingDemo() {
+  return (
+    <LayerDialog.Root>
+      <LayerDialog.Trigger
+        render={(props) => <Button {...props}>Welcome dialog</Button>}
+      />
+      <LayerDialog.Content
+        title="Welcome to Workers Analytics"
+        description="Monitor request volume, latency, and reliability in real time."
+        primaryAction={{ label: "Got it", type: "close" }}
+      >
+        <div className="flex flex-col gap-4">
+          <div className="flex gap-3">
+            <ChartLineIcon
+              size={18}
+              className="mt-0.5 shrink-0 text-kumo-subtle"
             />
-            <Input
-              label="Display name"
-              onChange={(event) => setName(event.target.value)}
-              value={name}
-            />
+            <div>
+              <Text bold>Live traffic</Text>
+              <Text variant="secondary">
+                Inspect request volume and p95 latency across every location.
+              </Text>
+            </div>
           </div>
-        </LayerDialog.Body>
-        <LayerDialog.Actions>
-          <LayerDialog.Action
-            disabled={!hostname || !name}
-            onClick={() => undefined}
-          >
-            Save hostname
-          </LayerDialog.Action>
-        </LayerDialog.Actions>
+          <div className="flex gap-3">
+            <FunnelIcon
+              size={18}
+              className="mt-0.5 shrink-0 text-kumo-subtle"
+            />
+            <div>
+              <Text bold>Slice by route</Text>
+              <Text variant="secondary">
+                Filter invocations by script, status code, or region.
+              </Text>
+            </div>
+          </div>
+        </div>
+      </LayerDialog.Content>
+    </LayerDialog.Root>
+  );
+}
+
+/** The real actions are in the body, so the footer only closes the dialog. */
+export function LayerDialogBodyActionsDemo() {
+  const methods = [
+    {
+      title: "Security key",
+      description: "Add a hardware security key.",
+      action: <Button icon={<KeyIcon />}>Add key</Button>,
+    },
+    {
+      title: "Mobile app",
+      description: "Use TOTP codes from an authenticator app.",
+      action: <Button icon={<GearIcon />}>Set up</Button>,
+    },
+    {
+      title: "Email",
+      description: "Receive codes by email.",
+      action: <Button icon={<ChatCircleIcon />}>Enable</Button>,
+    },
+  ];
+
+  return (
+    <LayerDialog.Root>
+      <LayerDialog.Trigger
+        render={(props) => <Button {...props}>Set up 2FA</Button>}
+      />
+      <LayerDialog.Content
+        size="lg"
+        title="Secure your account with 2FA"
+        description="Choose which method you prefer to protect your account."
+        secondaryAction={{ label: "Remind me later", type: "close" }}
+      >
+        <div className="divide-y divide-kumo-line rounded-lg border border-kumo-line">
+          {methods.map(({ title, description, action }) => (
+            <div
+              key={title}
+              className="flex items-center justify-between gap-4 px-4 py-3"
+            >
+              <div>
+                <Text bold>{title}</Text>
+                <Text variant="secondary">{description}</Text>
+              </div>
+              {action}
+            </div>
+          ))}
+        </div>
       </LayerDialog.Content>
     </LayerDialog.Root>
   );
@@ -92,36 +206,34 @@ export function LayerDialogFormDemo() {
       <LayerDialog.Trigger
         render={(props) => <Button {...props}>Create deployment</Button>}
       />
-      <LayerDialog.Content>
-        <LayerDialog.Title>Create deployment</LayerDialog.Title>
-        <LayerDialog.Description>
-          The browser owns the form’s native validation and submission state.
-        </LayerDialog.Description>
-        <LayerDialog.Body>
-          <form
-            id={formId}
-            className="flex flex-col gap-5"
-            onSubmit={(event) => event.preventDefault()}
-          >
-            <Input
-              label="Service name"
-              name="serviceName"
-              placeholder="production-api"
-              required
-            />
-            <Input
-              label="Compatibility date"
-              name="compatibilityDate"
-              required
-              type="date"
-            />
-          </form>
-        </LayerDialog.Body>
-        <LayerDialog.Actions dismissLabel="Cancel">
-          <LayerDialog.Action form={formId} type="submit">
-            Create deployment
-          </LayerDialog.Action>
-        </LayerDialog.Actions>
+      <LayerDialog.Content
+        title="Create deployment"
+        description="The browser owns the form’s native validation and submission state."
+        secondaryAction={{ label: "Cancel", type: "close" }}
+        primaryAction={{
+          label: "Create deployment",
+          type: "submit",
+          form: formId,
+        }}
+      >
+        <form
+          id={formId}
+          className="flex flex-col gap-5"
+          onSubmit={(event) => event.preventDefault()}
+        >
+          <Input
+            label="Service name"
+            name="serviceName"
+            placeholder="production-api"
+            required
+          />
+          <Input
+            label="Compatibility date"
+            name="compatibilityDate"
+            required
+            type="date"
+          />
+        </form>
       </LayerDialog.Content>
     </LayerDialog.Root>
   );
@@ -148,33 +260,30 @@ export function LayerDialogSearchDemo() {
       <LayerDialog.Trigger
         render={(props) => <Button {...props}>Choose a Worker</Button>}
       />
-      <LayerDialog.Content>
-        <LayerDialog.Title>Choose a Worker</LayerDialog.Title>
-        <LayerDialog.Description>
-          Select the Worker that handles requests for this route.
-        </LayerDialog.Description>
-        <LayerDialog.Body>
-          <div className="flex flex-col gap-3">
-            <Input
-              aria-label="Search Workers"
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search Workers"
-              type="search"
-              value={query}
-            />
-            {matches.length > 0 ? (
-              <ul className="flex flex-col divide-y divide-kumo-hairline rounded-lg border border-kumo-hairline">
-                {matches.map((worker) => (
-                  <li key={worker} className="px-3 py-2 text-kumo-default">
-                    {worker}
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <Text variant="secondary">No Workers match “{query}”.</Text>
-            )}
-          </div>
-        </LayerDialog.Body>
+      <LayerDialog.Content
+        title="Choose a Worker"
+        description="Select the Worker that handles requests for this route."
+      >
+        <div className="flex flex-col gap-3">
+          <Input
+            aria-label="Search Workers"
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Search Workers"
+            type="search"
+            value={query}
+          />
+          {matches.length > 0 ? (
+            <ul className="flex flex-col divide-y divide-kumo-hairline rounded-lg border border-kumo-hairline">
+              {matches.map((worker) => (
+                <li key={worker} className="px-3 py-2 text-kumo-default">
+                  {worker}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <Text variant="secondary">No Workers match “{query}”.</Text>
+          )}
+        </div>
       </LayerDialog.Content>
     </LayerDialog.Root>
   );
@@ -186,23 +295,18 @@ export function LayerDialogSeparatorDemo() {
       <LayerDialog.Trigger
         render={(props) => <Button {...props}>Review deployment</Button>}
       />
-      <LayerDialog.Content>
-        <LayerDialog.Title>Deployment summary</LayerDialog.Title>
-        <LayerDialog.Description>
-          Review the configuration before deploying.
-        </LayerDialog.Description>
-        <LayerDialog.Body>
-          <Text variant="secondary">
-            production-api will deploy to the global network.
-          </Text>
-          <LayerDialog.Separator />
-          <Text variant="secondary">
-            The deployment uses compatibility date 2026-10-26.
-          </Text>
-        </LayerDialog.Body>
-        <LayerDialog.Actions>
-          <LayerDialog.Action>Deploy</LayerDialog.Action>
-        </LayerDialog.Actions>
+      <LayerDialog.Content
+        title="Deployment summary"
+        description="Review the configuration before deploying."
+        primaryAction={{ label: "Deploy" }}
+      >
+        <Text variant="secondary">
+          production-api will deploy to the global network.
+        </Text>
+        <LayerDialog.Separator />
+        <Text variant="secondary">
+          The deployment uses compatibility date 2026-10-26.
+        </Text>
       </LayerDialog.Content>
     </LayerDialog.Root>
   );
@@ -215,30 +319,21 @@ export function LayerDialogSplitActionDemo() {
         <LayerDialog.Trigger
           render={(props) => <Button {...props}>Edit deployment</Button>}
         />
-        <LayerDialog.Content>
-          <LayerDialog.Title>Save deployment</LayerDialog.Title>
-          <LayerDialog.Description>
-            Deploy these changes now, or keep them as a draft.
-          </LayerDialog.Description>
-          <LayerDialog.Body>
-            <Text variant="secondary">
-              The alternate save outcome is related to the primary action, so it
-              lives in its split-button menu rather than as an unrelated footer
-              button.
-            </Text>
-          </LayerDialog.Body>
-          <LayerDialog.Actions>
-            <LayerDialog.Action
-              menu={[
-                <DropdownMenu.Item key="draft">
-                  Save as draft
-                </DropdownMenu.Item>,
-              ]}
-              menuLabel="Save options"
-            >
-              Save and deploy
-            </LayerDialog.Action>
-          </LayerDialog.Actions>
+        <LayerDialog.Content
+          title="Save deployment"
+          description="Deploy these changes now, or keep them as a draft."
+          secondaryAction={{ label: "Cancel", type: "close" }}
+          primaryAction={{
+            label: "Save and deploy",
+            menu: [{ label: "Save as draft", onClick: () => undefined }],
+            menuLabel: "Save options",
+          }}
+        >
+          <Text variant="secondary">
+            The alternate save outcome is related to the primary action, so it
+            lives in its split-button menu rather than as an unrelated footer
+            button.
+          </Text>
         </LayerDialog.Content>
       </LayerDialog.Root>
 
@@ -250,31 +345,23 @@ export function LayerDialogSplitActionDemo() {
             </Button>
           )}
         />
-        <LayerDialog.Content>
-          <LayerDialog.Title>Delete deployment</LayerDialog.Title>
-          <LayerDialog.Description>
-            This permanently removes the deployment and cannot be undone.
-          </LayerDialog.Description>
-          <LayerDialog.Body>
-            <Text variant="secondary">
-              The destructive split button keeps every part of the action,
-              including the menu trigger, visually consistent.
-            </Text>
-          </LayerDialog.Body>
-          <LayerDialog.Actions>
-            <LayerDialog.Action
-              menu={[
-                <DropdownMenu.Item key="delete-with-tokens">
-                  Delete and revoke tokens
-                </DropdownMenu.Item>,
-              ]}
-              menuLabel="Delete options"
-              variant="destructive"
-            >
-              Delete deployment
-            </LayerDialog.Action>
-          </LayerDialog.Actions>
-        </LayerDialog.Content>
+        <LayerDialog.AlertContent
+          title="Delete deployment"
+          description="This permanently removes the deployment and cannot be undone."
+          primaryAction={{
+            label: "Delete deployment",
+            variant: "destructive",
+            menu: [
+              { label: "Delete and revoke tokens", onClick: () => undefined },
+            ],
+            menuLabel: "Delete options",
+          }}
+        >
+          <Text variant="secondary">
+            The destructive split button keeps every part of the action,
+            including the menu trigger, visually consistent.
+          </Text>
+        </LayerDialog.AlertContent>
       </LayerDialog.Alert>
 
       <LayerDialog.Root>
@@ -285,33 +372,31 @@ export function LayerDialogSplitActionDemo() {
             </Button>
           )}
         />
-        <LayerDialog.Content>
-          <LayerDialog.Title>Publish deployment</LayerDialog.Title>
-          <LayerDialog.Description>
-            This deployment is locked while a review is in progress.
-          </LayerDialog.Description>
-          <LayerDialog.Body>
-            <Text variant="secondary">
-              When the action and every menu item are disabled, the menu trigger
-              is disabled too, so the whole split button reads as unavailable.
-            </Text>
-          </LayerDialog.Body>
-          <LayerDialog.Actions>
-            <LayerDialog.Action
-              disabled
-              menu={[
-                <DropdownMenu.Item key="draft" disabled>
-                  Save as draft
-                </DropdownMenu.Item>,
-                <DropdownMenu.Item key="schedule" disabled>
-                  Schedule publish
-                </DropdownMenu.Item>,
-              ]}
-              menuLabel="Publish options"
-            >
-              Publish now
-            </LayerDialog.Action>
-          </LayerDialog.Actions>
+        <LayerDialog.Content
+          title="Publish deployment"
+          description="This deployment is locked while a review is in progress."
+          primaryAction={{
+            label: "Publish now",
+            disabled: true,
+            menu: [
+              {
+                label: "Save as draft",
+                disabled: true,
+                onClick: () => undefined,
+              },
+              {
+                label: "Schedule publish",
+                disabled: true,
+                onClick: () => undefined,
+              },
+            ],
+            menuLabel: "Publish options",
+          }}
+        >
+          <Text variant="secondary">
+            When the action and every menu item are disabled, the menu trigger
+            is disabled too, so the whole split button reads as unavailable.
+          </Text>
         </LayerDialog.Content>
       </LayerDialog.Root>
     </div>
@@ -327,35 +412,29 @@ export function LayerDialogCancelDemo() {
       <LayerDialog.Trigger
         render={(props) => <Button {...props}>Edit profile</Button>}
       />
-      <LayerDialog.Content>
-        <LayerDialog.Title>Edit profile</LayerDialog.Title>
-        <LayerDialog.Description>
-          Update the profile information shown to your teammates. Changes are
-          not saved until you confirm.
-        </LayerDialog.Description>
-        <LayerDialog.Body>
-          <div className="flex flex-col gap-5">
-            <Input
-              label="Display name"
-              onChange={(event) => setName(event.target.value)}
-              value={name}
-            />
-            <Input
-              label="Email address"
-              onChange={(event) => setEmail(event.target.value)}
-              type="email"
-              value={email}
-            />
-          </div>
-        </LayerDialog.Body>
-        <LayerDialog.Actions dismissLabel="Cancel">
-          <LayerDialog.Action
-            disabled={!email || !name}
-            onClick={() => undefined}
-          >
-            Save changes
-          </LayerDialog.Action>
-        </LayerDialog.Actions>
+      <LayerDialog.Content
+        title="Edit profile"
+        description="Update the profile information shown to your teammates. Changes are not saved until you confirm."
+        secondaryAction={{ label: "Cancel", type: "close" }}
+        primaryAction={{
+          label: "Save changes",
+          disabled: !email || !name,
+          onClick: () => undefined,
+        }}
+      >
+        <div className="flex flex-col gap-5">
+          <Input
+            label="Display name"
+            onChange={(event) => setName(event.target.value)}
+            value={name}
+          />
+          <Input
+            label="Email address"
+            onChange={(event) => setEmail(event.target.value)}
+            type="email"
+            value={email}
+          />
+        </div>
       </LayerDialog.Content>
     </LayerDialog.Root>
   );
@@ -374,48 +453,79 @@ export function LayerDialogAlertDemo() {
           </Button>
         )}
       />
-      <LayerDialog.Content>
-        <LayerDialog.Title>Delete Worker</LayerDialog.Title>
-        <LayerDialog.Description>
-          Deleting{" "}
-          <strong className="font-medium text-kumo-default">
-            {workerName}
-          </strong>{" "}
-          is permanent.
-        </LayerDialog.Description>
-        <LayerDialog.Body>
-          <div className="flex flex-col gap-5">
-            <Text variant="secondary">
-              This deletes the Worker, deployments, and configuration. If this
-              Worker consumes Queues, those connections are removed first.
-              Queues, D1 databases, and messages stay in your account.
-            </Text>
-            <Input
-              label={
-                <>
-                  Type{" "}
-                  <strong className="font-medium text-kumo-default">
-                    {workerName}
-                  </strong>{" "}
-                  to confirm
-                </>
-              }
-              onChange={(event) => setConfirmation(event.target.value)}
-              placeholder={workerName}
-              value={confirmation}
-            />
-          </div>
-        </LayerDialog.Body>
-        <LayerDialog.Actions>
-          <LayerDialog.Action
-            disabled={confirmation !== workerName}
-            onClick={() => undefined}
-            variant="destructive"
-          >
-            Delete Worker
-          </LayerDialog.Action>
-        </LayerDialog.Actions>
-      </LayerDialog.Content>
+      <LayerDialog.AlertContent
+        title="Delete Worker"
+        description={`Deleting ${workerName} is permanent.`}
+        primaryAction={{
+          label: "Delete Worker",
+          variant: "destructive",
+          disabled: confirmation !== workerName,
+          onClick: () => undefined,
+        }}
+      >
+        <div className="flex flex-col gap-5">
+          <Text variant="secondary">
+            This deletes the Worker, deployments, and configuration. If this
+            Worker consumes Queues, those connections are removed first. Queues,
+            D1 databases, and messages stay in your account.
+          </Text>
+          <Input
+            label={
+              <>
+                Type{" "}
+                <strong className="font-medium text-kumo-default">
+                  {workerName}
+                </strong>{" "}
+                to confirm
+              </>
+            }
+            onChange={(event) => setConfirmation(event.target.value)}
+            placeholder={workerName}
+            value={confirmation}
+          />
+        </div>
+      </LayerDialog.AlertContent>
+    </LayerDialog.Alert>
+  );
+}
+
+/** The description says everything, so there is no body. */
+export function LayerDialogAlertDescriptionDemo() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <LayerDialog.Alert open={open} onOpenChange={setOpen}>
+      <LayerDialog.Trigger
+        render={(props) => <Button {...props}>Promote build</Button>}
+      />
+      <LayerDialog.AlertContent
+        size="sm"
+        title="Promote build to production?"
+        description="Traffic switches to this build immediately. You can roll back at any time."
+        secondaryAction={{ label: "Keep current build" }}
+        primaryAction={{ label: "Promote", onClick: () => setOpen(false) }}
+      />
+    </LayerDialog.Alert>
+  );
+}
+
+/** An alert whose primary action navigates. */
+export function LayerDialogAlertLinkDemo() {
+  return (
+    <LayerDialog.Alert>
+      <LayerDialog.Trigger
+        render={(props) => <Button {...props}>Finish domain setup</Button>}
+      />
+      <LayerDialog.AlertContent
+        size="sm"
+        title="Finish domain configuration"
+        description="Your domain needs nameserver verification before traffic can route through Cloudflare."
+        primaryAction={{
+          label: "Go to domains",
+          type: "link",
+          href: "#domains",
+        }}
+      />
     </LayerDialog.Alert>
   );
 }
@@ -427,29 +537,23 @@ export function LayerDialogPendingDemo() {
       <LayerDialog.Trigger
         render={(props) => <Button {...props}>Save a setting</Button>}
       />
-      <LayerDialog.Content>
-        <LayerDialog.Title>Save a setting</LayerDialog.Title>
-        <LayerDialog.Description>
-          While saving, Close, Escape, backdrop, and mobile swipe dismissals are
-          blocked together.
-        </LayerDialog.Description>
-        <LayerDialog.Body>
-          <Text variant="secondary">
-            Programmatic closes still work, so a successful save can dismiss the
-            dialog through `actionsRef` or a controlled `open` prop.
-          </Text>
-        </LayerDialog.Body>
-        <LayerDialog.Actions>
-          <LayerDialog.Action
-            loading={pending}
-            onClick={() => {
-              setPending(true);
-              window.setTimeout(() => setPending(false), 1500);
-            }}
-          >
-            Save changes
-          </LayerDialog.Action>
-        </LayerDialog.Actions>
+      <LayerDialog.Content
+        title="Save a setting"
+        description="While saving, Cancel, Escape, backdrop, and mobile swipe dismissals are blocked together."
+        secondaryAction={{ label: "Cancel", type: "close" }}
+        primaryAction={{
+          label: "Save changes",
+          loading: pending,
+          onClick: () => {
+            setPending(true);
+            window.setTimeout(() => setPending(false), 1500);
+          },
+        }}
+      >
+        <Text variant="secondary">
+          Programmatic closes still work, so a successful save can dismiss the
+          dialog through `actionsRef` or a controlled `open` prop.
+        </Text>
       </LayerDialog.Content>
     </LayerDialog.Root>
   );
@@ -469,13 +573,10 @@ export function LayerDialogCleanupDemo() {
       <LayerDialog.Trigger
         render={(props) => <Button {...props}>Open draft</Button>}
       />
-      <LayerDialog.Content>
-        <LayerDialog.Title>Draft settings</LayerDialog.Title>
-        <LayerDialog.Body>
-          <Text variant="secondary">
-            Cleanup has run {cleanupCount} time{cleanupCount === 1 ? "" : "s"}.
-          </Text>
-        </LayerDialog.Body>
+      <LayerDialog.Content title="Draft settings">
+        <Text variant="secondary">
+          Cleanup has run {cleanupCount} time{cleanupCount === 1 ? "" : "s"}.
+        </Text>
       </LayerDialog.Content>
     </LayerDialog.Root>
   );
@@ -487,48 +588,40 @@ export function LayerDialogNestedDemo() {
       <LayerDialog.Trigger
         render={(props) => <Button {...props}>Edit deployment</Button>}
       />
-      <LayerDialog.Content>
-        <LayerDialog.Title>Edit deployment</LayerDialog.Title>
-        <LayerDialog.Description>
-          Review the deployment settings before saving.
-        </LayerDialog.Description>
-        <LayerDialog.Body>
-          <div className="flex flex-col gap-4">
-            <Text variant="secondary">
-              Opening a second dialog from this body should keep the first
-              dialog beneath it and restore focus when it closes.
-            </Text>
-            <LayerDialog.Alert>
-              <LayerDialog.Trigger
-                render={(props) => (
-                  <Button variant="secondary-destructive" {...props}>
-                    Discard changes
-                  </Button>
-                )}
-              />
-              <LayerDialog.Content size="sm">
-                <LayerDialog.Title>Discard unsaved changes?</LayerDialog.Title>
-                <LayerDialog.Description>
-                  Your deployment edits will be permanently lost.
-                </LayerDialog.Description>
-                <LayerDialog.Body>
-                  <Text variant="secondary">
-                    This nested alert is independently portaled and should
-                    dismiss back to the edit dialog.
-                  </Text>
-                </LayerDialog.Body>
-                <LayerDialog.Actions>
-                  <LayerDialog.Action variant="destructive">
-                    Discard changes
-                  </LayerDialog.Action>
-                </LayerDialog.Actions>
-              </LayerDialog.Content>
-            </LayerDialog.Alert>
-          </div>
-        </LayerDialog.Body>
-        <LayerDialog.Actions>
-          <LayerDialog.Action>Save changes</LayerDialog.Action>
-        </LayerDialog.Actions>
+      <LayerDialog.Content
+        title="Edit deployment"
+        description="Review the deployment settings before saving."
+        primaryAction={{ label: "Save changes" }}
+      >
+        <div className="flex flex-col gap-4">
+          <Text variant="secondary">
+            Opening a second dialog from this body should keep the first dialog
+            beneath it and restore focus when it closes.
+          </Text>
+          <LayerDialog.Alert>
+            <LayerDialog.Trigger
+              render={(props) => (
+                <Button variant="secondary-destructive" {...props}>
+                  Discard changes
+                </Button>
+              )}
+            />
+            <LayerDialog.AlertContent
+              size="sm"
+              title="Discard unsaved changes?"
+              description="Your deployment edits will be permanently lost."
+              primaryAction={{
+                label: "Discard changes",
+                variant: "destructive",
+              }}
+            >
+              <Text variant="secondary">
+                This nested alert is independently portaled and should dismiss
+                back to the edit dialog.
+              </Text>
+            </LayerDialog.AlertContent>
+          </LayerDialog.Alert>
+        </div>
       </LayerDialog.Content>
     </LayerDialog.Root>
   );
@@ -540,11 +633,8 @@ export function LayerDialogTopAlignDemo() {
       <LayerDialog.Trigger
         render={(props) => <Button {...props}>Open top-aligned dialog</Button>}
       />
-      <LayerDialog.Content verticalAlign="top">
-        <LayerDialog.Title>Top-aligned dialog</LayerDialog.Title>
-        <LayerDialog.Body>
-          <Text variant="secondary">Mobile dialogs remain bottom sheets.</Text>
-        </LayerDialog.Body>
+      <LayerDialog.Content title="Top-aligned dialog" verticalAlign="top">
+        <Text variant="secondary">Mobile dialogs remain bottom sheets.</Text>
       </LayerDialog.Content>
     </LayerDialog.Root>
   );
@@ -567,27 +657,22 @@ export function LayerDialogMaxHeightDemo() {
         <Button onClick={() => openAt("top")}>Top-aligned, tall content</Button>
       </div>
       <LayerDialog.Root open={open} onOpenChange={setOpen}>
-        <LayerDialog.Content verticalAlign={verticalAlign}>
-          <LayerDialog.Title>Audit log</LayerDialog.Title>
-          <LayerDialog.Description>
-            The dialog grows with its content until it reaches the viewport cap,
-            then only the body scrolls.
-          </LayerDialog.Description>
-          <LayerDialog.Body>
-            <ol className="flex flex-col gap-2">
-              {Array.from({ length: 40 }, (_, index) => (
-                <li
-                  key={index}
-                  className="rounded-lg border border-kumo-line px-3 py-2 text-kumo-subtle"
-                >
-                  Entry {index + 1}
-                </li>
-              ))}
-            </ol>
-          </LayerDialog.Body>
-          <LayerDialog.Actions>
-            <LayerDialog.Action>Export log</LayerDialog.Action>
-          </LayerDialog.Actions>
+        <LayerDialog.Content
+          verticalAlign={verticalAlign}
+          title="Audit log"
+          description="The dialog grows with its content until it reaches the viewport cap, then only the body scrolls."
+          primaryAction={{ label: "Export log" }}
+        >
+          <ol className="flex flex-col gap-2">
+            {Array.from({ length: 40 }, (_, index) => (
+              <li
+                key={index}
+                className="rounded-lg border border-kumo-line px-3 py-2 text-kumo-subtle"
+              >
+                Entry {index + 1}
+              </li>
+            ))}
+          </ol>
         </LayerDialog.Content>
       </LayerDialog.Root>
     </>
@@ -612,23 +697,19 @@ export function LayerDialogSizeDemo() {
         <Button onClick={() => openAtSize("xl")}>Extra large</Button>
       </div>
       <LayerDialog.Root open={open} onOpenChange={setOpen}>
-        <LayerDialog.Content size={size}>
-          <LayerDialog.Title>Review deployment configuration</LayerDialog.Title>
-          <LayerDialog.Description>
-            Confirm the service details and routing configuration before this
-            deployment is created.
-          </LayerDialog.Description>
-          <LayerDialog.Body>
-            <div className="grid gap-5 sm:grid-cols-2">
-              <Input label="Service name" defaultValue="production-api" />
-              <Input label="Environment" defaultValue="Production" />
-              <Input label="Hostname" defaultValue="api.example.com" />
-              <Input label="Compatibility date" defaultValue="2026-09-09" />
-            </div>
-          </LayerDialog.Body>
-          <LayerDialog.Actions>
-            <LayerDialog.Action>Create deployment</LayerDialog.Action>
-          </LayerDialog.Actions>
+        <LayerDialog.Content
+          size={size}
+          title="Review deployment configuration"
+          description="Confirm the service details and routing configuration before this deployment is created."
+          secondaryAction={{ label: "Cancel", type: "close" }}
+          primaryAction={{ label: "Create deployment" }}
+        >
+          <div className="grid gap-5 sm:grid-cols-2">
+            <Input label="Service name" defaultValue="production-api" />
+            <Input label="Environment" defaultValue="Production" />
+            <Input label="Hostname" defaultValue="api.example.com" />
+            <Input label="Compatibility date" defaultValue="2026-09-09" />
+          </div>
         </LayerDialog.Content>
       </LayerDialog.Root>
     </>

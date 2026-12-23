@@ -584,10 +584,11 @@ export const designTips = [
         jsx: (
           <CodeExample
             code={`<LayerDialog.Root open={open} onOpenChange={setOpen}>
-  <LayerDialog.Content>
-    <LayerDialog.Title>Edit Worker</LayerDialog.Title>
-    <LayerDialog.Description>Update this Worker's settings.</LayerDialog.Description>
-    <LayerDialog.Body>{/* form fields */}</LayerDialog.Body>
+  <LayerDialog.Content
+    title="Edit Worker"
+    description="Update this Worker's settings."
+  >
+    {/* form fields */}
   </LayerDialog.Content>
 </LayerDialog.Root>`}
           />
@@ -599,9 +600,8 @@ export const designTips = [
           <CodeExample
             code={`{open && (
   <LayerDialog.Root open>
-    <LayerDialog.Content>
-      <LayerDialog.Title>Edit Worker</LayerDialog.Title>
-      <LayerDialog.Body>{/* form fields */}</LayerDialog.Body>
+    <LayerDialog.Content title="Edit Worker">
+      {/* form fields */}
     </LayerDialog.Content>
   </LayerDialog.Root>
 )}`}
