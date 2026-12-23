@@ -84,6 +84,12 @@ const coreDocs: LlmLink[] = [
     description: "Semantic color tokens and theme behavior.",
   },
   {
+    title: "Theming",
+    path: "/theming.md",
+    description:
+      "Project-wide customization and the full theme variable reference.",
+  },
+  {
     title: "Figma Resources",
     path: "/figma.md",
     description: "Design resources and Figma integration notes.",
