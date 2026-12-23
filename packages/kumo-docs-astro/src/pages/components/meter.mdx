@@ -1,7 +1,7 @@
 ---
 layout: ~/layouts/MdxDocLayout.astro
 title: "Meter"
-description: "A progress/percentage meter component for displaying numeric values within a known range."
+description: "A meter component for displaying scalar measurements within a known range."
 sourceFile: "components/meter"
 ---
 
@@ -57,6 +57,8 @@ export default function Example() {
   return <Meter label="Storage used" value={65} />;
 }
 ```
+
+Use `Meter` for a **scalar measurement** within a known range (storage quota, API usage, memory). For **task completion** over time (uploads, builds, deployments) or indeterminate loading bars, use [`Progress`](/components/progress) instead.
 
 </ComponentSection>
 
