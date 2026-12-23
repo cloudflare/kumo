@@ -117,18 +117,18 @@ export function transformImports(content: string): string {
 
   // Separate kumo imports from non-kumo imports
   const kumoImports: ParsedImport[] = [];
-  const nonKumoImports: ParsedImport[] = [];
+  const codeImports: ParsedImport[] = [];
 
   for (const imp of parsedImports) {
     if (shouldTransformToKumo(imp.path)) {
       kumoImports.push(imp);
-    } else {
-      nonKumoImports.push(imp);
+    } else if (imp.path === "../../code") {
+      codeImports.push(imp);
     }
   }
 
   // If no kumo imports, return unchanged
-  if (kumoImports.length === 0) {
+  if (!kumoImports.length && !codeImports.length) {
     return content;
   }
 
@@ -156,13 +156,19 @@ export function transformImports(content: string): string {
   let result = content;
 
   // Process in reverse order to preserve indices
-  const sortedKumoImports = [...kumoImports].sort(
+  const sortedKumoImports = [...kumoImports, ...codeImports].sort(
     (a, b) => b.startIndex - a.startIndex,
   );
 
   for (let i = 0; i < sortedKumoImports.length; i++) {
     const imp = sortedKumoImports[i];
-    if (i === sortedKumoImports.length - 1) {
+    if (imp.path === "../../code") {
+      // Highlighting lives in a separate entry point from the component barrel.
+      result =
+        result.slice(0, imp.startIndex) +
+        imp.fullMatch.replace(imp.path, "@cloudflare/kumo/code") +
+        result.slice(imp.endIndex);
+    } else if (imp === kumoImports[0]) {
       // This is the first import (processing in reverse), replace with consolidated
       result =
         result.slice(0, imp.startIndex) +

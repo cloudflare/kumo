@@ -69,21 +69,37 @@ describe("add command - integration tests", () => {
       expect(exitSpy).toHaveBeenCalledWith(1);
     });
 
-    it("should require kumo.json to exist", async () => {
+    it("installs into default src/components/kumo without kumo.json", async () => {
       const { add } = await import("./add.js");
-      const exitSpy = vi.spyOn(process, "exit").mockImplementation(() => {
-        throw new Error("process.exit called");
-      });
-
+      const logSpy = vi.spyOn(console, "log").mockImplementation(() => {});
       process.cwd = () => tempDir;
 
-      try {
-        await add("PageHeader");
-      } catch {
-        // Expected to throw when process.exit is called
-      }
+      await add("PageHeader");
 
-      expect(exitSpy).toHaveBeenCalledWith(1);
+      const installed = join(
+        tempDir,
+        "src",
+        "components",
+        "kumo",
+        "page-header",
+        "page-header.tsx",
+      );
+      expect(existsSync(installed)).toBe(true);
+      const content = readFileSync(installed, "utf-8");
+      expect(content).toContain("@cloudflare/kumo");
+      expect(content).not.toContain("../../components/");
+      logSpy.mockRestore();
+    });
+
+    it("rejects a malformed kumo.json instead of installing to the default directory", async () => {
+      const { add } = await import("./add.js");
+      process.cwd = () => tempDir;
+      writeFileSync(join(tempDir, "kumo.json"), "{");
+
+      await expect(add("PageHeader")).rejects.toThrow(
+        "Failed to parse kumo.json",
+      );
+      expect(existsSync(join(tempDir, "src"))).toBe(false);
     });
 
     it("should validate block exists in registry", async () => {

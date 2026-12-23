@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vite-plus/test";
 import { KumoLocaleProvider } from "../../utils/locale-provider";
-import { Field } from "./field";
+import { Field, fieldVariants } from "./field";
 
 describe("Field", () => {
   it("forwards translated label text", () => {
@@ -77,5 +77,16 @@ describe("Field", () => {
     );
 
     expect(container.querySelector("label")).toBeNull();
+  });
+
+  // happy-dom has no layout engine, so guard the classes that keep the
+  // controlFirst <label> from stretching across the row (#990).
+  it("keeps the controlFirst label sized to its content", () => {
+    const classes = fieldVariants({ controlFirst: true }).split(" ");
+
+    expect(classes).toContain("[&>label]:flex-1");
+    expect(classes).toContain("[&>label]:max-w-fit");
+    expect(classes).toContain("has-[[role=switch]]:justify-end");
+    expect(classes).toContain("has-[input[type=checkbox]]:justify-end");
   });
 });

@@ -1,0 +1,22 @@
+---
+// Review page: the Artifacts block at wide, regular, small and mobile widths.
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { ArtifactsViewportsReview } from "../../components/demos/ArtifactsDemo";
+---
+
+<BaseLayout title="Artifacts at four screen sizes">
+  <style is:global>
+    astro-dev-toolbar {
+      display: none !important;
+    }
+  </style>
+  <div class="mx-auto flex max-w-[1500px] flex-col gap-4 p-4 sm:p-8">
+    <div>
+      <h1 class="text-xl font-semibold text-kumo-strong">Artifacts at four screen sizes</h1>
+      <p class="mt-1 text-sm text-kumo-subtle">
+        Explore the same sample repositories at four widths. Each frame keeps its own navigation history.
+      </p>
+    </div>
+    <ArtifactsViewportsReview client:only="react" />
+  </div>
+</BaseLayout>

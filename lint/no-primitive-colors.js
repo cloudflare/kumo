@@ -1,4 +1,4 @@
-import { defineRule } from "@oxlint/plugins";
+import { defineRule } from "vite-plus/lint/plugins";
 
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";

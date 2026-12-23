@@ -8,6 +8,19 @@ import {
 } from "./radio";
 
 describe("Radio", () => {
+  it("blocks form submission until a required group has a value", () => {
+    const { container } = render(
+      <form>
+        <Radio.Group legend="Plan" name="plan" required>
+          <Radio.Item label="Free" value="free" />
+          <Radio.Item label="Pro" value="pro" />
+        </Radio.Group>
+      </form>,
+    );
+
+    expect(container.querySelector("form")?.checkValidity()).toBe(false);
+  });
+
   it("renders a radio group with legend and items", () => {
     const { container } = render(
       <Radio.Group legend="Choose option" defaultValue="a">
@@ -349,24 +362,27 @@ describe("Radio", () => {
     ).toBe("true");
   });
 
-  it("keeps a composable legend outside the segmented items", () => {
-    const { container } = render(
-      <Radio.Group appearance="segmented" defaultValue="1">
-        <Radio.Legend>Duration preset</Radio.Legend>
-        <Radio.Item label="1h" value="1" />
-        <Radio.Item label="12h" value="12" />
-      </Radio.Group>,
-    );
+  it.each(["segmented", "card", "default"] as const)(
+    "keeps a composable legend outside the %s items",
+    (appearance) => {
+      const { container } = render(
+        <Radio.Group appearance={appearance} defaultValue="1">
+          <Radio.Legend>Duration preset</Radio.Legend>
+          <Radio.Item label="1h" value="1" />
+          <Radio.Item label="12h" value="12" />
+        </Radio.Group>,
+      );
 
-    const legend = screen.getByText("Duration preset");
-    const items = container.querySelector('[data-kumo-part="items"]');
+      const legend = screen.getByText("Duration preset");
+      const items = container.querySelector('[data-kumo-part="items"]');
 
-    expect(
-      screen.getByRole("radiogroup", { name: "Duration preset" }),
-    ).toBeTruthy();
-    expect(items?.contains(legend)).toBe(false);
-    expect(items?.querySelectorAll('[data-kumo-part="item"]')).toHaveLength(2);
-  });
+      expect(
+        screen.getByRole("radiogroup", { name: "Duration preset" }),
+      ).toBeTruthy();
+      expect(items?.contains(legend)).toBe(false);
+      expect(items?.contains(screen.getByText("1h"))).toBe(true);
+    },
+  );
 
   it("preserves segmented error rendering and item styling", () => {
     const { container } = render(

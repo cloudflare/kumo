@@ -7,6 +7,7 @@
 
 import { writeFileSync, mkdirSync, readFileSync, existsSync } from "node:fs";
 import { createHash } from "node:crypto";
+import { join } from "node:path";
 import type {
   CacheFile,
   CacheEntry,
@@ -20,11 +21,11 @@ import type {
 // - COMPONENT_STYLING_METADATA (Figma styling data)
 // - Parser logic, filtering rules, or output format
 //
-// The cache only hashes individual component files (button.tsx, button.stories.tsx).
+// Inputs include block sources, component sources, stories and demo examples.
 // Changes to shared code in THIS file won't invalidate cache without a version bump.
 // Or use: pnpm codegen:registry --no-cache
 // =============================================================================
-export const CACHE_VERSION = 4;
+export const CACHE_VERSION = 6;
 
 /**
  * Compute SHA-256 hash of file content.
@@ -36,6 +37,22 @@ export function hashFileContent(filePath: string): string {
   } catch {
     return "";
   }
+}
+
+/** Hash the installed files in manifest order and the snippets provided by the docs build. */
+export function hashRegistryInputs(
+  directory: string,
+  files: readonly string[],
+  examples: readonly string[],
+) {
+  const sources = files.map((file) => [
+    file,
+    hashFileContent(join(directory, file)),
+  ]);
+  return createHash("sha256")
+    .update(JSON.stringify(sources))
+    .update(JSON.stringify(examples))
+    .digest("hex");
 }
 
 /**

@@ -6,7 +6,7 @@
  *
  * @example
  * ```tsx
- * import { OtpField } from '@cloudflare/kumo/primitives/otp-field';
+ * import { OTPField } from '@cloudflare/kumo/primitives/otp-field';
  * ```
  */
 

@@ -2,6 +2,10 @@
 
 > Cloudflare's React component library built on [Base UI](https://base-ui.com) + Tailwind CSS v4.
 
+## Installable blocks
+
+Run `kumo blocks` to discover blocks, then `kumo doc Artifacts` for the API, parts and complete examples. Run `kumo add Artifacts` to copy the files into `src/components/kumo`. Run `kumo init` first only to choose a custom directory. Each block’s registry entry lists its `installCommand` and `importPath` relative to `blocksDir`. From `src/App.tsx` with the default configuration use `import { Artifacts } from "./components/kumo/artifacts/artifacts"`. Ensure Tailwind scans these files.
+
 ## Quick Start
 
 ### CSS setup (required)
@@ -41,6 +45,7 @@ import { Button, Input, Dialog } from "@cloudflare/kumo";
 | `Checkbox`         | Input      | Toggle or multi-select control        | `checked`, `onCheckedChange`, `label`, `indeterminate`                                                                         |
 | `Checkbox.Group`   | Input      | Group of checkboxes with fieldset     | `legend`, `orientation`, `allValues`, `value`, `onValueChange`                                                                 |
 | `ClipboardText`    | Action     | Copy-to-clipboard text display        | `value`, `label`                                                                                                               |
+| `CodeHighlighted`  | Display    | Syntax-highlighted code snippets      | `code`, `lang`; import with `ShikiProvider` from `@cloudflare/kumo/code`                                                       |
 | `Collapsible`      | Display    | Expandable/collapsible section        | `title`, `defaultOpen`                                                                                                         |
 | `Combobox`         | Input      | Autocomplete input with dropdown      | `items`, `value`, `onValueChange`, `multiple`, `label`                                                                         |
 | `CommandPalette`   | Navigation | Spotlight-style search overlay        | `.Root`, `.Input`, `.List`, `.Item`, `.ResultItem`                                                                             |

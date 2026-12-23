@@ -2,6 +2,9 @@ import { defineConfig } from "vite-plus";
 
 export default defineConfig({
   test: {
+    // Vitest 5 compatibility: keep the v4 defaults until tests are reviewed.
+    clearMocks: false,
+    fakeTimers: { toNotFake: ["Temporal"] },
     include: ["src/**/*.test.ts"],
     exclude: ["node_modules"],
   },

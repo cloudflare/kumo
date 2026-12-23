@@ -36,6 +36,12 @@ export const SKIP_PROP_PREFIXES = [
   "on", // Event handlers: onClick, onMouseDown, onKeyUp, etc.
 ];
 
+// CloudflareLogo forwards SVG attributes, but only its logo options belong in the registry.
+const COMPONENT_DOCUMENTED_PROPS: ReadonlyMap<
+  string,
+  ReadonlySet<string>
+> = new Map([["CloudflareLogo", new Set(["variant", "color"])]]);
+
 /**
  * Props that should be kept even if they appear in inherited HTML types.
  * These are commonly used and meaningful for component APIs.
@@ -285,7 +291,18 @@ export function getInheritedHtmlProps(cliFlags: CLIFlags): Set<string> {
  * Determine if a prop should be skipped from the generated documentation.
  * Filters out inherited DOM props, event handlers, and internal React props.
  */
-export function shouldSkipProp(propName: string, cliFlags: CLIFlags): boolean {
+export function shouldSkipProp(
+  propName: string,
+  cliFlags: CLIFlags,
+  componentName?: string,
+): boolean {
+  const documentedProps = componentName
+    ? COMPONENT_DOCUMENTED_PROPS.get(componentName)
+    : undefined;
+  if (documentedProps) {
+    return !documentedProps.has(propName);
+  }
+
   // Never skip props in the keep list
   if (KEEP_PROPS.has(propName)) {
     return false;

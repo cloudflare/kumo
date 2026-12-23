@@ -1,6 +1,6 @@
 # Component Source (`src/components/`)
 
-39 UI components. Base UI primitives + Tailwind v4 styling. Compound component pattern throughout.
+Kumo UI components use Base UI primitives and Tailwind v4 styling. Compound component pattern throughout.
 
 **Parent:** See [packages/kumo/AGENTS.md](../../AGENTS.md) for library context.
 

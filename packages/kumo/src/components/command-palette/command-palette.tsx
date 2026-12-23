@@ -114,6 +114,13 @@ interface DialogProps {
    * @default document.body (or KumoPortalProvider container if set)
    */
   container?: PortalContainer;
+  /**
+   * Element to focus when the dialog closes. Defaults to the element that had
+   * focus before it opened.
+   */
+  finalFocus?: DialogBase.Popup.Props["finalFocus"];
+  /** Called after the open or close animation finishes. */
+  onOpenChangeComplete?: DialogBase.Root.Props["onOpenChangeComplete"];
 }
 
 /**
@@ -141,6 +148,8 @@ function Dialog({
   onBackdropClick,
   children,
   container: containerProp,
+  finalFocus,
+  onOpenChangeComplete,
 }: DialogProps) {
   const contextContainer = usePortalContainer();
   const container = containerProp ?? contextContainer ?? undefined;
@@ -158,14 +167,19 @@ function Dialog({
   }, [onOpenChange]);
 
   return (
-    <DialogBase.Root open={open} onOpenChange={onOpenChange} modal>
+    <DialogBase.Root
+      open={open}
+      onOpenChange={onOpenChange}
+      onOpenChangeComplete={onOpenChangeComplete}
+      modal
+    >
       <DialogBase.Portal container={container}>
         <DialogBase.Backdrop
           className="fixed inset-0 bg-kumo-overlay opacity-80 transition-all duration-150 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0"
           onClick={handleBackdropClick}
         />
         <LayerCard
-          render={<DialogBase.Popup />}
+          render={<DialogBase.Popup finalFocus={finalFocus} />}
           className={cn(
             "fixed top-[10vh] left-1/2 w-full max-w-2xl -translate-x-1/2",
             "overflow-hidden rounded-lg",
@@ -214,13 +228,17 @@ function Root<TGroup, TItem = TGroup>({
   onSelect,
   getSelectableItems,
   container,
+  finalFocus,
+  onOpenChangeComplete,
 }: CommandPaletteRootProps<TGroup, TItem>) {
   return (
     <Dialog
       open={open}
       onOpenChange={onOpenChange}
+      onOpenChangeComplete={onOpenChangeComplete}
       onBackdropClick={onBackdropClick}
       container={container}
+      finalFocus={finalFocus}
     >
       <Panel
         items={items}
@@ -353,7 +371,7 @@ function Item<T>({
       onClick={onClick}
       className={cn(
         "group flex w-full items-center gap-3 px-2 py-1.5 text-left text-base transition-colors",
-        "cursor-pointer data-[highlighted]:bg-kumo-overlay",
+        "cursor-pointer data-[highlighted]:bg-kumo-fill",
         "rounded-lg",
         disabled && "cursor-default opacity-50",
         className,
@@ -496,7 +514,7 @@ function ResultItem<T>({
         "group flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left transition-colors",
         nonInteractive
           ? "cursor-default"
-          : "cursor-pointer data-[highlighted]:bg-kumo-overlay",
+          : "cursor-pointer data-[highlighted]:bg-kumo-fill",
       )}
     >
       {icon && (
@@ -738,6 +756,11 @@ function PanelInput({
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLInputElement>) => {
+      // Leave keys to an IME that is still composing (keyCode 229 covers Safari).
+      // Checked before the consumer handler so custom Escape/Backspace logic
+      // doesn't fire when the user is only cancelling a conversion.
+      if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+
       // Let consumer handle first (e.g., for custom Escape/Backspace behavior)
       onKeyDownProp?.(e);
       if (e.defaultPrevented) return;

@@ -1,0 +1,21 @@
+---
+// One frame of /tests/artifacts-viewports: the Artifacts block alone.
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { ArtifactsViewportFrame } from "../../components/demos/ArtifactsDemo";
+---
+
+<BaseLayout title="Artifacts frame">
+  <style is:global>
+    astro-dev-toolbar {
+      display: none !important;
+    }
+  </style>
+  <script is:inline>
+    // The review page picks the theme per frame with ?theme=.
+    const theme = new URLSearchParams(window.location.search).get("theme");
+    if (theme === "light" || theme === "dark") {
+      document.documentElement.setAttribute("data-mode", theme);
+    }
+  </script>
+  <ArtifactsViewportFrame client:only="react" />
+</BaseLayout>

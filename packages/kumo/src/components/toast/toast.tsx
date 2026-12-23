@@ -9,6 +9,7 @@ import type React from "react";
 import { cn } from "../../utils/cn";
 import { resolveVariant } from "../../utils/resolve-variant";
 import { Button, ButtonProps } from "../../components/button";
+import { textVariants } from "../../components/text/text";
 import {
   usePortalContainer,
   type PortalContainer,
@@ -28,16 +29,18 @@ import {
 export const KUMO_TOAST_VARIANTS = {
   root: {
     classes:
-      "rounded-lg border border-kumo-fill bg-kumo-control p-4 shadow-lg text-kumo-default",
+      "rounded-lg border border-kumo-fill bg-kumo-control px-4 py-3 shadow-lg text-kumo-default",
     description: "Toast container with background, border, and shadow",
   },
   title: {
-    classes: "text-[0.975rem] leading-5 font-medium text-kumo-default",
-    description: "Toast title with primary text color",
+    classes: "text-kumo-default text-lg font-semibold",
+    description:
+      'Toast title matching `<Text variant="heading">`, tinted on status toasts',
   },
   description: {
-    classes: "text-[0.925rem] leading-5 text-kumo-subtle",
-    description: "Toast description with muted text color",
+    classes: "text-kumo-subtle text-base",
+    description:
+      'Toast description matching `<Text variant="secondary">`, tinted on status toasts',
   },
   close: {
     classes:
@@ -51,25 +54,25 @@ export const KUMO_TOAST_VARIANTS = {
     },
     success: {
       classes:
-        "ring-[0.3px] ring-kumo-success bg-kumo-base [&_[data-toast-icon]]:text-kumo-success [&_[data-toast-title]]:text-kumo-success",
+        "ring-[0.3px] ring-kumo-success bg-kumo-base [&_[data-toast-icon]]:text-kumo-success [&_[data-toast-title]]:text-kumo-success [&_[data-toast-description]]:text-kumo-success",
       description: "Success toast for confirmations and positive outcomes",
       icon: CheckCircleIcon,
     },
     error: {
       classes:
-        "ring-[0.3px] ring-kumo-danger bg-kumo-base [&_[data-toast-icon]]:text-kumo-danger [&_[data-toast-title]]:text-kumo-danger",
+        "ring-[0.3px] ring-kumo-danger bg-kumo-base [&_[data-toast-icon]]:text-kumo-danger [&_[data-toast-title]]:text-kumo-danger [&_[data-toast-description]]:text-kumo-danger",
       description: "Error toast for critical issues",
       icon: WarningOctagonIcon,
     },
     warning: {
       classes:
-        "ring-[0.3px] ring-kumo-warning bg-kumo-base [&_[data-toast-icon]]:text-kumo-warning [&_[data-toast-title]]:text-kumo-warning",
+        "ring-[0.3px] ring-kumo-warning bg-kumo-base [&_[data-toast-icon]]:text-kumo-warning [&_[data-toast-title]]:text-kumo-warning [&_[data-toast-description]]:text-kumo-warning",
       description: "Warning toast for cautionary messages",
       icon: WarningIcon,
     },
     info: {
       classes:
-        "ring-[0.3px] ring-kumo-info bg-kumo-control [&_[data-toast-icon]]:text-kumo-info [&_[data-toast-title]]:text-kumo-info",
+        "ring-[0.3px] ring-kumo-info bg-kumo-control [&_[data-toast-icon]]:text-kumo-info [&_[data-toast-title]]:text-kumo-info [&_[data-toast-description]]:text-kumo-info",
       description: "Info toast for neutral informational messages",
       icon: InfoIcon,
     },
@@ -87,7 +90,9 @@ export const KUMO_TOAST_DEFAULT_VARIANTS = {
 export const KUMO_TOAST_STYLING = {
   container: {
     width: 300,
+    /** Horizontal padding (px-4); vertical padding is `paddingY` (py-3). */
     padding: 16,
+    paddingY: 12,
     borderRadius: 8,
     background: "bg-kumo-base",
     border: "ring-[0.3px] ring-kumo-hairline",
@@ -96,11 +101,11 @@ export const KUMO_TOAST_STYLING = {
   },
   title: {
     fontSize: 16,
-    fontWeight: 500,
+    fontWeight: 600,
     color: "text-color-surface",
   },
   description: {
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: 400,
     color: "text-color-muted",
   },
@@ -127,7 +132,7 @@ export function toastVariants({
 }: KumoToastVariantsProps = {}) {
   return cn(
     // Base styles for the toast surface
-    "rounded-xl ring ring-kumo-line bg-clip-padding p-4 shadow-lg",
+    "rounded-xl ring ring-kumo-line bg-clip-padding px-4 py-3 shadow-lg",
     // Apply variant styles from KUMO_TOAST_VARIANTS
     resolveVariant(
       KUMO_TOAST_VARIANTS.variant,
@@ -437,14 +442,20 @@ function ToastList() {
                 <div className="flex flex-col gap-1 overflow-hidden">
                   <Toast.Title
                     data-toast-title
-                    className="text-[0.975rem] leading-5 font-medium text-kumo-default"
+                    className={TOAST_TITLE_CLASSES}
                   />
-                  <Toast.Description className="text-[0.925rem] leading-5 text-kumo-default/70" />
+                  <Toast.Description
+                    data-toast-description
+                    className={TOAST_DESCRIPTION_CLASSES}
+                  />
 
                   {!!toast.actions && (
-                    <div className="mt-2 flex min-w-0 flex-nowrap gap-2 overflow-x-auto p-px">
+                    <div className="mt-2 mb-1 flex min-w-0 flex-nowrap gap-2 overflow-x-auto p-px">
                       {toast.actions.map((actionProps, idx) => (
-                        <Button key={idx} {...actionProps} />
+                        <Button
+                          key={idx}
+                          {...toastActionProps(actionProps, toast.variant)}
+                        />
                       ))}
                     </div>
                   )}
@@ -475,12 +486,91 @@ function ToastList() {
   ));
 }
 
+// Match `<Text variant="heading">` and `<Text variant="secondary">`. Status
+// variants recolor both through the `data-toast-*` selectors on the surface.
+const TOAST_TITLE_CLASSES = cn(
+  "text-kumo-default",
+  textVariants({ variant: "heading" }),
+);
+const TOAST_DESCRIPTION_CLASSES = cn(
+  "text-kumo-default",
+  textVariants({ variant: "secondary" }),
+);
+
 const TOAST_CLOSE_CLASSES: Record<string, string> = {
   success: "text-kumo-success",
   error: "text-kumo-danger",
   warning: "text-kumo-warning",
   info: "text-kumo-info",
 };
+
+/**
+ * Per-toast-variant accent colors for `primary` and `secondary` actions,
+ * matching `Banner.Action` styling. Unlisted variants keep standard buttons.
+ */
+const TOAST_ACTION_ACCENTS: Partial<
+  Record<KumoToastVariant, { accent: string; secondary: string }>
+> = {
+  info: {
+    accent: "var(--color-kumo-info)",
+    secondary:
+      "text-kumo-info ring-kumo-info/50 fill-kumo-info hover:!text-kumo-info hover:!ring-kumo-info/50 hover:bg-kumo-info/10",
+  },
+  error: {
+    accent: "var(--color-kumo-danger)",
+    secondary:
+      "text-kumo-danger ring-kumo-danger/50 fill-kumo-danger hover:!text-kumo-danger hover:!ring-kumo-danger/50 hover:bg-kumo-danger/10",
+  },
+  warning: {
+    accent: "var(--color-kumo-warning)",
+    secondary:
+      "text-kumo-warning ring-kumo-warning/50 fill-kumo-warning hover:!text-kumo-warning hover:!ring-kumo-warning/50 hover:bg-kumo-warning/10",
+  },
+  success: {
+    accent: "var(--color-kumo-success)",
+    secondary:
+      "text-kumo-success ring-kumo-success/50 fill-kumo-success hover:!text-kumo-success hover:!ring-kumo-success/50 hover:bg-kumo-success/10",
+  },
+};
+
+function toastActionAccentVars(accent: string) {
+  return {
+    "--kumo-button-emphasis-ring": `color-mix(in oklch, ${accent}, black 10%)`,
+    "--kumo-button-emphasis-bg": `color-mix(in oklch, ${accent}, white 30%)`,
+    "--kumo-button-emphasis-gradient-start": `color-mix(in oklch, ${accent}, white 15%)`,
+    "--kumo-button-emphasis-gradient-end": accent,
+  } satisfies React.CSSProperties & Record<`--${string}`, string>;
+}
+
+// Actions default to `size="sm"`. Secondary actions render as `outline` (like
+// `Banner.Action`) so the accent ring and text are not overridden by the
+// secondary button's base styles.
+function toastActionProps(
+  props: ButtonProps,
+  toastVariant: KumoToastVariant = KUMO_TOAST_DEFAULT_VARIANTS.variant,
+): ButtonProps {
+  const actionProps: ButtonProps = { ...props, size: props.size ?? "sm" };
+  const accent = TOAST_ACTION_ACCENTS[toastVariant];
+  const actionVariant = actionProps.variant ?? "secondary";
+  if (!accent) return actionProps;
+
+  if (actionVariant === "primary") {
+    return {
+      ...actionProps,
+      style: { ...toastActionAccentVars(accent.accent), ...actionProps.style },
+    };
+  }
+
+  if (actionVariant === "secondary") {
+    return {
+      ...actionProps,
+      variant: "outline",
+      className: cn(accent.secondary, actionProps.className),
+    };
+  }
+
+  return actionProps;
+}
 
 const TOAST_BACKGROUND_CLASSES: Record<string, string> = {
   success: "bg-kumo-success-tint/20",
@@ -511,6 +601,6 @@ function ToastIcon({ variant }: { variant?: KumoToastVariant }) {
   if (!("icon" in variantConfig)) return null;
   const Icon = variantConfig.icon;
   return (
-    <Icon data-toast-icon className="mt-0.5 h-4 w-4 shrink-0" weight="fill" />
+    <Icon data-toast-icon className="-ms-0.5 mt-1 h-4 w-4 shrink-0" weight="fill" />
   );
 }
