@@ -736,20 +736,23 @@ export const TimeseriesChart = forwardRef<
       });
 
       return () => {
-        chart.dispatchAction({
-          type: "takeGlobalCursor",
-          key: "brush",
-          brushOption: {
-            brushType: false,
-          },
-        });
+        if (!chart.isDisposed?.()) {
+          chart.dispatchAction({
+            type: "takeGlobalCursor",
+            key: "brush",
+            brushOption: {
+              brushType: false,
+            },
+          });
+        }
       };
     }
     // `loading` controls whether <Chart> is mounted. When it flips to false,
     // chartRef.current becomes available and the brush cursor must be activated.
+    // `isDarkMode` recreates the underlying ECharts instance inside <Chart>.
     // `brushResetKey` changes whenever Chart replaces its ECharts options and
     // ensures the cursor is restored after a notMerge update.
-  }, [chartRef, hasTimeRangeCallback, loading, brushResetKey]);
+  }, [chartRef, hasTimeRangeCallback, isDarkMode, loading, brushResetKey]);
 
   const formatFn = tooltipValueFormat ?? yAxisTickLabelFormat;
 
