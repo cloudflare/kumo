@@ -110,13 +110,17 @@ export function ArtifactsRepoList() {
   const items = repos?.data?.items;
   const hasMore = repos?.data?.hasMore ?? false;
   const visible = items ?? [];
-  const total = repos?.data?.totalCount ?? (hasMore ? 0 : visible.length);
+  const partial = repos?.data?.partial;
+  const total = partial
+    ? 0
+    : (repos?.data?.totalCount ?? (hasMore ? 0 : visible.length));
   const canPage =
     hasMore &&
     visible.length > 0 &&
     (repos?.data?.totalCount === undefined ||
       visible.length < repos.data.totalCount);
-  const empty = !query && items?.length === 0 && !repos?.error && !filterOpen;
+  const empty =
+    !partial && !query && items?.length === 0 && !repos?.error && !filterOpen;
   const rows = useMemo(
     () =>
       items?.map((repo) => (
@@ -157,10 +161,33 @@ export function ArtifactsRepoList() {
       onRetry={repos.retry}
       retrying={repos.isFetching}
     />
-  ) : !items ? (
+  ) : !items || (held && partial && !items.length) ? (
     <ArtifactsSkeleton>
       <ArtifactsSkeletonRows count={6} row={RepoRowSkeleton} />
     </ArtifactsSkeleton>
+  ) : partial && !items.length && repos ? (
+    <div role="status">
+      <ArtifactsEmpty
+        icon={
+          <WarningIcon size={40} className="text-kumo-warning" aria-hidden />
+        }
+        title={shownQuery ? labels.partialSearchTitle : labels.partialListTitle}
+        description={
+          shownQuery ? labels.partialSearchHint : labels.partialListHint
+        }
+        contents={
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            loading={!!repos.isFetching}
+            onClick={repos.retry}
+          >
+            {labels.tryAgain}
+          </Button>
+        }
+      />
+    </div>
   ) : items.length === 0 && !shownQuery ? (
     <ArtifactsEmpty
       className="text-center"
@@ -315,6 +342,25 @@ export function ArtifactsRepoList() {
           onClose={() => setCreating(null)}
           restoreTo={trigger}
         />
+      )}
+      {!held && partial && visible.length > 0 && repos && !repos.error && (
+        <div className="p-4">
+          <Banner
+            variant="alert"
+            size="sm"
+            role="status"
+            title={labels.partialRepositories}
+            action={
+              <Banner.Action
+                variant="secondary"
+                loading={!!repos.isFetching}
+                onClick={repos.retry}
+              >
+                {labels.tryAgain}
+              </Banner.Action>
+            }
+          />
+        </div>
       )}
       {!held && staleListError(repos, labels.loadRepositoriesFailed)}
       {body}

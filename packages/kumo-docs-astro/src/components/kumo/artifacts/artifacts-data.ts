@@ -650,9 +650,13 @@ function usePage<T, Args extends object>(
       if (more)
         return {
           ...page,
+          ...(old.partial && { partial: true }),
           continuation: { head, offset: offset + page.items.length },
           items: mergeItems(old.items, page.items, getKey),
         };
+      // A partial cursor skips failed namespaces. Start a new snapshot
+      // when coverage changes so a stale tail cannot restore hidden rows.
+      if (page.partial || old?.partial) return page;
       if (mode === "refresh" && old?.continuation && page.hasMore) {
         // Only an incomplete first page needs the previously loaded tail.
         const items = mergeItems(page.items, old.items, getKey);
