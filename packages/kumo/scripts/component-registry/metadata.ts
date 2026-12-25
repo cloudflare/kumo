@@ -289,6 +289,41 @@ export const ADDITIONAL_COMPONENT_PROPS: Record<
       description: "Minimum value of the meter (default: 0)",
     },
   },
+  Accordion: {
+    value: {
+      type: "Value[]",
+      description:
+        "Controlled array of expanded item values. Always an array, even when multiple is false.",
+    },
+    defaultValue: {
+      type: "Value[]",
+      description: "Uncontrolled array of initially expanded item values.",
+    },
+    onValueChange: {
+      type: "(value: Value[], eventDetails: AccordionChangeEventDetails) => void",
+      description: "Callback fired when an accordion item expands or collapses",
+    },
+    multiple: {
+      type: "boolean",
+      description:
+        "Whether multiple items can be open at the same time (default: false)",
+    },
+    disabled: {
+      type: "boolean",
+      description:
+        "Whether all items in the accordion are disabled (default: false)",
+    },
+    keepMounted: {
+      type: "boolean",
+      description:
+        "Whether to keep closed panels mounted in the DOM (default: false)",
+    },
+    hiddenUntilFound: {
+      type: "boolean",
+      description:
+        "Uses hidden='until-found' on closed panels so browser find-in-page opens them (default: false)",
+    },
+  },
   Slider: {
     value: {
       type: "number | readonly number[]",
