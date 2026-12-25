@@ -27,6 +27,7 @@ const cssFiles: string[] = [
   "kumo-binding.css",
   "theme-kumo.css",
   "theme-fedramp.css",
+  "elevation-radius-experimental.css",
 ];
 
 cssFiles.forEach((file) => {
