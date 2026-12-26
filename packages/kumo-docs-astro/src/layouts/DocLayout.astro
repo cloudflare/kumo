@@ -63,7 +63,7 @@ const githubSourceUrl = sourceFile
           <div class="mb-3 lg:hidden">
             <CopyPageButton align="center" client:idle />
           </div>
-          <div class="mb-3 flex items-center gap-3">
+          <div class="mb-3 flex flex-wrap items-center gap-3">
             <h1 class="text-4xl font-semibold">{title}</h1>
             {
               githubSourceUrl && (
@@ -122,7 +122,7 @@ const githubSourceUrl = sourceFile
             </div>
             <!-- Sidebar TOC: only at xl+ -->
             <aside class="hidden xl:block min-w-0">
-              <div class="sticky top-24">
+              <div class="sticky top-24 max-h-[calc(100dvh-7rem)] overflow-y-auto">
                 <TableOfContents headings={headings.length > 0 ? headings : undefined} client:load />
               </div>
             </aside>
