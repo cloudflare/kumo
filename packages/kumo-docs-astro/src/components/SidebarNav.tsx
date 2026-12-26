@@ -385,7 +385,7 @@ export function SidebarNav({ currentPath }: SidebarNavProps) {
         >
           <KumoMenuIcon />
         </Button>
-        <h1 className="text-base font-medium">Kumo</h1>
+        <span className="text-base font-medium">Kumo</span>
         <ThemeToggle />
       </div>
 
@@ -398,7 +398,7 @@ export function SidebarNav({ currentPath }: SidebarNavProps) {
         )}
       >
         <div className="flex h-12 flex-none items-center justify-between border-b border-kumo-hairline px-3">
-          <h1 className="text-base font-medium">Kumo</h1>
+          <span className="text-base font-medium">Kumo</span>
           <Button
             variant="ghost"
             shape="square"
@@ -414,7 +414,7 @@ export function SidebarNav({ currentPath }: SidebarNavProps) {
           className="min-h-0 grow overflow-y-auto overscroll-contain px-3 py-4 text-sm text-kumo-subtle"
           style={{ scrollBehavior: "auto" }}
         >
-          {navContent}
+          <nav aria-label="Main">{navContent}</nav>
         </div>
       </aside>
 
@@ -442,7 +442,7 @@ export function SidebarNav({ currentPath }: SidebarNavProps) {
 
       {/* Desktop: Kumo brand label - always visible, panel slides behind it */}
       <div className="pointer-events-none fixed top-0 left-12 z-50 hidden h-12 items-center px-3 font-medium select-none lg:flex">
-        <h1 className="text-base">Kumo</h1>
+        <span className="text-base">Kumo</span>
       </div>
 
       {/* Desktop: Sliding panel that opens to the right of the rail */}
@@ -463,7 +463,7 @@ export function SidebarNav({ currentPath }: SidebarNavProps) {
           data-sidebar-scroll="desktop"
           className="min-h-0 grow overflow-y-auto overscroll-contain px-3 py-4 text-sm text-kumo-subtle"
         >
-          {navContent}
+          <nav aria-label="Main">{navContent}</nav>
         </div>
       </aside>
 

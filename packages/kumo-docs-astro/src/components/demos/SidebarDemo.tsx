@@ -44,9 +44,9 @@ function DemoContainer({ children }: { children: React.ReactNode }) {
 
 function DemoMain({ children }: { children?: React.ReactNode }) {
   return (
-    <main className="flex flex-1 flex-col items-center justify-center gap-2 p-8 text-base text-kumo-subtle">
+    <div className="flex flex-1 flex-col items-center justify-center gap-2 p-8 text-base text-kumo-subtle">
       {children ?? "Main content area"}
-    </main>
+    </div>
   );
 }
 

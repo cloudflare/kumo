@@ -583,7 +583,10 @@ export function ArtifactsComposedDemo() {
                 <ArtifactsPathBar />
                 <ArtifactsRepoContent />
               </div>
-              <aside className="flex flex-col gap-2 rounded-lg border border-kumo-hairline bg-kumo-elevated p-4">
+              <aside
+                lang="fr"
+                className="flex flex-col gap-2 rounded-lg border border-kumo-hairline bg-kumo-elevated p-4"
+              >
                 <Text bold>À propos</Text>
                 <Text variant="secondary" size="sm">
                   Une barre latérale à vous, dans le même contexte.
