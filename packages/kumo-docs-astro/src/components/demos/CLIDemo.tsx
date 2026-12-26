@@ -633,33 +633,35 @@ export const CLITerminal: FC = () => {
         className="relative block h-[500px] w-full max-w-[800px] cursor-text overflow-x-auto overflow-y-auto overscroll-contain rounded-lg bg-black p-4 font-mono text-sm text-white"
       >
         {/* Output lines */}
-        {lines.map((line, i) => {
-          // Add spacing before output that follows an input line
-          const prevLine = lines[i - 1];
-          const isFirstOutputAfterInput =
-            line.type !== "input" && prevLine?.type === "input";
-          return (
-            <span
-              key={i}
-              className={cn(
-                "block whitespace-pre-wrap",
-                isFirstOutputAfterInput && "mt-1",
-              )}
-            >
-              {line.type === "input" ? (
-                <span className="text-kumo-success">
-                  <span>$</span> {line.content}
-                </span>
-              ) : line.type === "error" ? (
-                <span className="text-kumo-danger">{line.content}</span>
-              ) : (
-                <span className="text-kumo-success opacity-90">
-                  {line.content}
-                </span>
-              )}
-            </span>
-          );
-        })}
+        <span role="log" aria-live="polite" className="block">
+          {lines.map((line, i) => {
+            // Add spacing before output that follows an input line
+            const prevLine = lines[i - 1];
+            const isFirstOutputAfterInput =
+              line.type !== "input" && prevLine?.type === "input";
+            return (
+              <span
+                key={i}
+                className={cn(
+                  "block whitespace-pre-wrap",
+                  isFirstOutputAfterInput && "mt-1",
+                )}
+              >
+                {line.type === "input" ? (
+                  <span className="text-kumo-success">
+                    <span>$</span> {line.content}
+                  </span>
+                ) : line.type === "error" ? (
+                  <span className="text-kumo-danger">{line.content}</span>
+                ) : (
+                  <span className="text-kumo-success opacity-90">
+                    {line.content}
+                  </span>
+                )}
+              </span>
+            );
+          })}
+        </span>
 
         {/* Current input line */}
         <span className="flex items-center">

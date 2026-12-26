@@ -130,7 +130,12 @@ export function CollapsibleFormDemo() {
             className="flex max-w-sm flex-col gap-4"
             onSubmit={(event) => event.preventDefault()}
           >
-            <Input label="Email" placeholder="user@example.com" type="email" />
+            <Input
+              label="Email"
+              placeholder="user@example.com"
+              type="email"
+              autoComplete="email"
+            />
             <Input label="Team name" placeholder="Design engineering" />
             <Button type="submit">Save settings</Button>
           </form>
