@@ -1,10 +1,8 @@
 import type { AstNode, OxlintRule } from "../types";
-import { loadDeprecations } from "../utils/deprecations";
+import { DEPRECATED_PROPS } from "../utils/deprecations";
 import { createKumoImportTracker } from "../utils/kumo-imports";
 
 const RULE_NAME = "no-deprecated-props";
-
-const { props: DEPRECATED_PROPS } = loadDeprecations();
 
 export const noDeprecatedPropsRule: OxlintRule = {
   meta: {

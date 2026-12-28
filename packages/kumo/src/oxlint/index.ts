@@ -1,4 +1,5 @@
 import { fileURLToPath } from "node:url";
+import { KUMO_OXLINT_RULES } from "./recommended-rules";
 import { noDeprecatedComponentsRule } from "./rules/no-deprecated-components";
 import { noDeprecatedPropsRule } from "./rules/no-deprecated-props";
 import { noListChildSpacingRule } from "./rules/no-list-child-spacing";
@@ -6,7 +7,7 @@ import { noOnclickNavigationRule } from "./rules/no-onclick-navigation";
 import { noPrimitiveColorsRule } from "./rules/no-primitive-colors";
 import { noTailwindDarkVariantRule } from "./rules/no-tailwind-dark-variant";
 import { tooltipNoInteractiveContentRule } from "./rules/tooltip-no-interactive-content";
-import type { OxlintPlugin, OxlintPreset, RuleSeverity } from "./types";
+import type { OxlintPlugin, OxlintPreset } from "./types";
 
 export type {
   AstNode,
@@ -19,6 +20,8 @@ export type {
   RuleVisitor,
 } from "./types";
 
+export { KUMO_OXLINT_RULES };
+
 export const rules = {
   "no-primitive-colors": noPrimitiveColorsRule,
   "no-tailwind-dark-variant": noTailwindDarkVariantRule,
@@ -27,16 +30,6 @@ export const rules = {
   "no-onclick-navigation": noOnclickNavigationRule,
   "tooltip-no-interactive-content": tooltipNoInteractiveContentRule,
   "no-list-child-spacing": noListChildSpacingRule,
-};
-
-export const KUMO_OXLINT_RULES: Record<string, RuleSeverity> = {
-  "kumo/no-primitive-colors": "error",
-  "kumo/no-tailwind-dark-variant": "error",
-  "kumo/no-deprecated-components": "error",
-  "kumo/no-deprecated-props": "error",
-  "kumo/no-onclick-navigation": "error",
-  "kumo/tooltip-no-interactive-content": "error",
-  "kumo/no-list-child-spacing": "error",
 };
 
 export const plugin: OxlintPlugin = {

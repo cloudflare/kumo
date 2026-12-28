@@ -7,6 +7,7 @@ const RULE_NAME = "no-list-child-spacing";
 /**
  * Kumo list row components that already space their direct children with `gap-*`.
  * Adding margin utilities on their direct children double-spaces or breaks alignment.
+ * `auto` margins are allowed: they push a shortcut or check mark to the row end.
  */
 const LIST_ROW_COMPONENTS = new Set([
   "DropdownMenu.Item",
@@ -21,7 +22,7 @@ const LIST_ROW_COMPONENTS = new Set([
 ]);
 
 const MARGIN_CLASS_RE =
-  /(?:^|\s)((?:[a-z0-9-]+:)*-?m(?:[trblxyse])?-(?!0(?:\.0+)?(?:\s|$))(?:\d+(?:\.\d+)?|px|auto|\[[^\]]+\]))(?=\s|$)/;
+  /(?:^|\s)((?:[a-z0-9-]+:)*-?m(?:[trblxyse])?-(?!0(?:\.0+)?(?:\s|$))(?:\d+(?:\.\d+)?|px|\[[^\]]+\]))(?=\s|$)/;
 
 function findMarginClass(str: string): string | null {
   const match = MARGIN_CLASS_RE.exec(str);

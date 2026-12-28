@@ -10,6 +10,7 @@ import { join, dirname } from "path";
 import { fileURLToPath } from "url";
 import { execSync } from "child_process";
 import { getBlockFiles } from "./component-registry/utils.js";
+import { KUMO_OXLINT_RULES } from "../src/oxlint/recommended-rules.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -106,15 +107,7 @@ writeFileSync(
   JSON.stringify(
     {
       jsPlugins: ["./oxlint.js"],
-      rules: {
-        "kumo/no-primitive-colors": "error",
-        "kumo/no-tailwind-dark-variant": "error",
-        "kumo/no-deprecated-components": "error",
-        "kumo/no-deprecated-props": "error",
-        "kumo/no-onclick-navigation": "error",
-        "kumo/tooltip-no-interactive-content": "error",
-        "kumo/no-list-child-spacing": "error",
-      },
+      rules: KUMO_OXLINT_RULES,
     },
     null,
     2,

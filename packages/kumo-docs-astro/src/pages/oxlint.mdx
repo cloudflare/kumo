@@ -48,13 +48,13 @@ All seven rules are enabled as `"error"` in the preset:
 
 | Rule | What it catches | Use instead |
 | --- | --- | --- |
-| `kumo/no-primitive-colors` | Raw Tailwind palette colors (`bg-blue-500`, `text-gray-900`) and undefined color tokens | Kumo semantic tokens (`bg-kumo-base`, `text-kumo-default`, `border-kumo-line`) |
+| `kumo/no-primitive-colors` | Raw Tailwind palette colors (`bg-blue-500`, `border-b-gray-200`) and `kumo-*` color tokens the theme does not define. Your own color tokens are ignored | Kumo semantic tokens (`bg-kumo-base`, `text-kumo-default`, `border-kumo-line`) |
 | `kumo/no-tailwind-dark-variant` | Tailwind `dark:*` utilities (`dark:bg-black`) | Kumo semantic tokens, which adapt automatically via `light-dark()` |
-| `kumo/no-deprecated-components` | Importing or rendering deprecated Kumo components (`Code`, `CodeBlock`, `Code.Block`, `DateRangePicker`, `Dialog`, `MenuBar`, `Surface`) from `@cloudflare/kumo` | Replacement component and import path named in the diagnostic (e.g. `CodeHighlighted` from `@cloudflare/kumo/code`, server `CodeBlock` from `@cloudflare/kumo/code/server`, or `LayerDialog`) |
+| `kumo/no-deprecated-components` | Importing or rendering deprecated Kumo components (`Code`, `CodeBlock`, `Code.Block`, `DateRangePicker`, `Dialog`, `InputGroup.Label`, `InputGroup.Description`, `LayerDialog.Actions.Primary`, `MenuBar`, `Surface`) from `@cloudflare/kumo` | Replacement component and import path named in the diagnostic (e.g. `CodeHighlighted` from `@cloudflare/kumo/code`, server `CodeBlock` from `@cloudflare/kumo/code/server`, or `LayerDialog`) |
 | `kumo/no-deprecated-props` | Deprecated props on Kumo components (e.g. `Banner.text`, `Select.hideLabel`, `DropdownMenu.Item.href`, `Tooltip.asChild`) | Replacement prop named in the diagnostic message |
 | `kumo/no-onclick-navigation` | A `<Button>` whose `onClick` handler only navigates (`navigate("/...")`, `router.push(...)`, `window.open(...)`, `location.href = ...`) | `<LinkButton href={...}>` or `<Link href={...}>` |
 | `kumo/tooltip-no-interactive-content` | Links, buttons, inputs, or clickable elements inside `<Tooltip content={...}>` or `<Tooltip.Popup>` | `<Popover>` for interactive content |
-| `kumo/no-list-child-spacing` | Non-zero Tailwind margin classes (`mr-2`, `ml-auto`, `ms-1.5`) on direct children of `DropdownMenu.*Item`, `Select.Option`, `Combobox.Item`, `Autocomplete.Item`, or `CommandPalette.Item` | Rely on the row's built-in `gap` spacing |
+| `kumo/no-list-child-spacing` | Non-zero Tailwind margin classes (`mr-2`, `ms-1.5`; `auto` margins are allowed) on direct children of `DropdownMenu.*Item`, `Select.Option`, `Combobox.Item`, `Autocomplete.Item`, or `CommandPalette.Item` | Rely on the row's built-in `gap` spacing |
 
 ## Customizing rules
 

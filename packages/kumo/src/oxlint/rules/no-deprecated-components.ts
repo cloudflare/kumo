@@ -1,10 +1,8 @@
 import type { AstNode, OxlintRule } from "../types";
-import { loadDeprecations } from "../utils/deprecations";
+import { DEPRECATED_COMPONENTS } from "../utils/deprecations";
 import { createKumoImportTracker } from "../utils/kumo-imports";
 
 const RULE_NAME = "no-deprecated-components";
-
-const { components: DEPRECATED_COMPONENTS } = loadDeprecations();
 
 function isKumoComponentImportSource(source: string): boolean {
   return (

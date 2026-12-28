@@ -38,14 +38,46 @@ describe("kumo/no-primitive-colors", () => {
     expect(reports[0].messageId).toBe("no-primitive-colors");
   });
 
-  it("flags unknown kumo-* and undefined color tokens", () => {
+  it("flags unknown kumo-* color tokens", () => {
     const invalidKumo = `export const A = () => <div className="bg-kumo-nonexistent" />;`;
     expect(runOxlintRule(rule, invalidKumo)).toHaveLength(1);
+  });
 
-    const invalidToken = `export const A = () => <div className="bg-not-a-token" />;`;
-    const reports = runOxlintRule(rule, invalidToken);
-    expect(reports).toHaveLength(1);
+  it("names the kumo-* token it does not know", () => {
+    const reports = runOxlintRule(
+      rule,
+      `export const A = () => <div className="focus:ring-kumo-ring" />;`,
+    );
     expect(reports[0].messageId).toBe("invalid-color-token");
+    expect(reports[0].data?.tokenName).toBe("kumo-ring");
+  });
+
+  it.each([
+    "bg-not-a-token",
+    "bg-cl1-gray-9 text-muted border-border",
+    "text-start text-end",
+    "bg-cover bg-no-repeat bg-gradient-to-r",
+    "border-s-2 border-b-kumo-line border-t-kumo-hairline",
+  ])("ignores app tokens and non-color utilities: %s", (className) => {
+    const code = `export const A = () => <div className="${className}" />;`;
+    expect(runOxlintRule(rule, code)).toHaveLength(0);
+  });
+
+  it.each([
+    "border-b-red-500",
+    "border-t-blue-200",
+    "border-x-gray-100",
+    "border-s-neutral-900/50",
+    "border-red-500",
+    "border-sky-500",
+  ])("flags palette colors with side prefixes: %s", (className) => {
+    const code = `export const A = () => <div className="${className}" />;`;
+    expect(runOxlintRule(rule, code)).toHaveLength(1);
+  });
+
+  it("flags unknown kumo-* tokens with side prefixes", () => {
+    const code = `export const A = () => <div className="border-b-kumo-nope" />;`;
+    expect(runOxlintRule(rule, code)).toHaveLength(1);
   });
 });
 
@@ -72,6 +104,20 @@ describe("kumo/no-tailwind-dark-variant", () => {
 
 describe("kumo/no-deprecated-components", () => {
   const rule = rules["no-deprecated-components"];
+
+  it("flags deprecated subcomponents", () => {
+    const invalid = `
+      import { InputGroup, LayerDialog } from "@cloudflare/kumo";
+      export const A = () => (
+        <>
+          <InputGroup.Label>https://</InputGroup.Label>
+          <InputGroup.Description>.com</InputGroup.Description>
+          <LayerDialog.Actions.Primary>Save</LayerDialog.Actions.Primary>
+        </>
+      );
+    `;
+    expect(runOxlintRule(rule, invalid)).toHaveLength(3);
+  });
 
   it("allows CodeHighlighted, server CodeBlock, type-only imports, and non-Kumo components", () => {
     const valid = `
@@ -273,6 +319,19 @@ describe("kumo/tooltip-no-interactive-content", () => {
 describe("kumo/no-list-child-spacing", () => {
   const rule = rules["no-list-child-spacing"];
 
+  it("allows auto margins that push content to the row end", () => {
+    const valid = `
+      import { DropdownMenu } from "@cloudflare/kumo";
+      export const A = () => (
+        <DropdownMenu.Item>
+          <span className="ml-auto">⌘K</span>
+          <span className="sm:ms-auto">on</span>
+        </DropdownMenu.Item>
+      );
+    `;
+    expect(runOxlintRule(rule, valid)).toHaveLength(0);
+  });
+
   it("allows unmargined direct children, nested margins, and non-Kumo items", () => {
     const valid = `
       import { DropdownMenu, Select } from "@cloudflare/kumo";
@@ -307,7 +366,7 @@ describe("kumo/no-list-child-spacing", () => {
             {show && <span className="ms-1.5">Tag</span>}
           </Select.Option>
           <Combobox.Item value="b">
-            <span className="ml-auto">Shortcut</span>
+            <span className="ml-4">Shortcut</span>
           </Combobox.Item>
           <CommandPalette.Item value="c">
             <span className="sm:me-2">Action</span>
@@ -319,7 +378,7 @@ describe("kumo/no-list-child-spacing", () => {
     expect(reports.map((r) => `${r.data?.parent}:${r.data?.margin}`)).toEqual([
       "DropdownMenu.Item:mr-2",
       "Select.Option:ms-1.5",
-      "Combobox.Item:ml-auto",
+      "Combobox.Item:ml-4",
       "CommandPalette.Item:sm:me-2",
     ]);
   });
