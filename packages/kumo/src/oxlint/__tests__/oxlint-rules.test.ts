@@ -92,6 +92,20 @@ describe("kumo/no-tailwind-dark-variant", () => {
     expect(runOxlintRule(rule, valid)).toHaveLength(0);
   });
 
+  it("flags dark:* variants in other JSX attributes", () => {
+    const prefix = "dark";
+    const code = `
+      export const A = () => (
+        <Foo
+          containerClassName="${prefix}:bg-black"
+          classNames={{ root: "${prefix}:text-white" }}
+          surfaceClassName={\`p-2 ${prefix}:bg-black\`}
+        />
+      );
+    `;
+    expect(runOxlintRule(rule, code)).toHaveLength(3);
+  });
+
   it("flags dark:* variants in className and standalone strings", () => {
     const prefix = "dark";
     const inClass = `export const A = () => <div className="bg-white ${prefix}:bg-black" />;`;

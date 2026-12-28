@@ -111,11 +111,28 @@ function findPrimitiveColor(str: string) {
   return null;
 }
 
+const HAS_KUMO_THEME_TOKENS = [
+  ...VALID_COLOR_TOKENS,
+  ...VALID_TEXT_COLOR_TOKENS,
+].some((token) => token.startsWith("kumo-"));
+
+let warnedAboutMissingTheme = false;
+
+function warnMissingThemeOnce() {
+  if (warnedAboutMissingTheme) return;
+  warnedAboutMissingTheme = true;
+  console.warn(
+    "[kumo/no-primitive-colors] No `kumo-*` color tokens found in theme-kumo.css or theme-fedramp.css next to the plugin, so unknown `kumo-*` classes are not checked. Palette colors are still reported.",
+  );
+}
+
 /**
  * Only `kumo-*` names are checked against the theme. Any other name may be an
  * app's own color token or a non-color utility (`text-start`, `bg-cover`).
  */
 function findUnknownKumoToken(str: string) {
+  if (!HAS_KUMO_THEME_TOKENS) return null;
+
   TOKEN_RE.lastIndex = 0;
   let match: RegExpExecArray | null;
   while ((match = TOKEN_RE.exec(str))) {
@@ -146,6 +163,8 @@ export const noPrimitiveColorsRule: OxlintRule = {
     schema: [],
   },
   create(context) {
+    if (!HAS_KUMO_THEME_TOKENS) warnMissingThemeOnce();
+
     function reportColorIssues(node: AstNode, collected: string[]) {
       for (const s of collected) {
         const primitive = findPrimitiveColor(s);

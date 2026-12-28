@@ -9,10 +9,17 @@ function hasDarkVariant(str: string): boolean {
   return /\bdark:[a-z]+[-\w]*/.test(str);
 }
 
-function isInsideJsxAttribute(node: AstNode): boolean {
+function isClassNameAttribute(node: AstNode): boolean {
+  const attrName = node.name as AstNode | undefined;
+  if (attrName?.type !== "JSXIdentifier") return false;
+  return attrName.name === "className" || attrName.name === "class";
+}
+
+/** Strings under `className`/`class` are reported by the attribute visitor. */
+function isInsideClassNameAttribute(node: AstNode): boolean {
   let current = node.parent;
   while (current) {
-    if (current.type === "JSXAttribute") return true;
+    if (current.type === "JSXAttribute") return isClassNameAttribute(current);
     current = current.parent;
   }
   return false;
@@ -42,10 +49,7 @@ export const noTailwindDarkVariantRule: OxlintRule = {
 
     return {
       JSXAttribute(node) {
-        const attrName = node.name as AstNode | undefined;
-        const name =
-          attrName?.type === "JSXIdentifier" ? attrName.name : undefined;
-        if (name !== "className" && name !== "class") return;
+        if (!isClassNameAttribute(node)) return;
 
         if (node.value) {
           const strings = extractStrings(node.value as AstNode);
@@ -56,7 +60,7 @@ export const noTailwindDarkVariantRule: OxlintRule = {
         if (
           typeof node.value !== "string" ||
           !hasDarkVariant(node.value) ||
-          isInsideJsxAttribute(node)
+          isInsideClassNameAttribute(node)
         ) {
           return;
         }
@@ -64,7 +68,7 @@ export const noTailwindDarkVariantRule: OxlintRule = {
         context.report({ node, messageId: RULE_NAME });
       },
       TemplateLiteral(node) {
-        if (isInsideJsxAttribute(node)) {
+        if (isInsideClassNameAttribute(node)) {
           return;
         }
 
