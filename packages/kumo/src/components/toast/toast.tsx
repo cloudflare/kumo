@@ -361,7 +361,7 @@ export function Toasty({
     <Toast.Provider toastManager={toastManager}>
       {children}
       <Toast.Portal container={container}>
-        <Toast.Viewport className="fixed top-auto end-4 bottom-4 z-(--kumo-z-sticky) mx-auto flex w-[calc(100%-2rem)] sm:end-8 sm:bottom-8 sm:w-[340px]">
+        <Toast.Viewport className="fixed top-auto end-4 bottom-4 z-1 mx-auto flex w-[calc(100%-2rem)] sm:end-8 sm:bottom-8 sm:w-[340px]">
           <ToastList />
         </Toast.Viewport>
       </Toast.Portal>

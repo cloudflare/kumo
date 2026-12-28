@@ -121,7 +121,7 @@ describe("Toolbar.Link interactions", () => {
     const link = getByRole("link", { name: "Settings" });
     const className = (link.element() as HTMLAnchorElement).className;
 
-    expect(className).toContain("size-9");
+    expect(className).toContain("size-(--spacing-kumo-control-base)");
     expect(className).toContain("p-0");
   });
 });

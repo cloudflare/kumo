@@ -973,8 +973,10 @@ describe("LayerDialog mobile sheet", () => {
       </LayerDialog.Root>,
     );
     const mobileClose = mobile.getByRole("button", { name: "Close" });
-    expect(mobileClose.className).toContain("size-10");
-    expect(mobileClose.className).not.toContain("size-6.5");
+    expect(mobileClose.className).toContain("size-(--spacing-kumo-control-lg)");
+    expect(mobileClose.className).not.toContain(
+      "size-(--spacing-kumo-control-sm)",
+    );
     mobile.unmount();
     restoreMobile();
 
@@ -988,8 +990,12 @@ describe("LayerDialog mobile sheet", () => {
       </LayerDialog.Root>,
     );
     const desktopClose = desktop.getByRole("button", { name: "Close" });
-    expect(desktopClose.className).toContain("size-6.5");
-    expect(desktopClose.className).not.toContain("size-10");
+    expect(desktopClose.className).toContain(
+      "size-(--spacing-kumo-control-sm)",
+    );
+    expect(desktopClose.className).not.toContain(
+      "size-(--spacing-kumo-control-lg)",
+    );
     desktop.unmount();
     restoreDesktop();
   });

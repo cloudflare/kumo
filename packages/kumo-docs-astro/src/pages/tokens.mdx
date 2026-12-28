@@ -8,7 +8,7 @@ description: "Formalized design tokens for control sizes, border radius, focus r
 
 All tokens are defined in `packages/kumo/scripts/theme-generator/config.ts` and generated into `theme-kumo.css` as Tailwind v4 `@theme` CSS custom properties — the same pipeline that generates [Colors](/colors).
 
-When composing classes with `cn()` (which uses `tailwind-merge`), prefer Tailwind v4's `(--var)` syntax (for example `h-(--spacing-kumo-control-base)`, `rounded-(--radius-kumo-control)`, `shadow-(--shadow-kumo-control)`) so overrides like `h-auto`, `rounded-full`, or `shadow-none` merge cleanly. Direct Tailwind theme utilities (`h-kumo-control-base`, `rounded-kumo-control`, `shadow-kumo-control`, `font-kumo-emphasis`, `ease-kumo-drawer`) and raw CSS `var(--...)` references also work everywhere.
+Use Tailwind v4's `(--var)` form, for example `h-(--spacing-kumo-control-base)`, `rounded-(--radius-kumo-control)` or `font-(weight:--font-weight-kumo-emphasis)`. Kumo's `cn()` merges these with overrides like `h-auto`, `rounded-full` or `shadow-none`. Tailwind also generates short utilities such as `h-kumo-control-base`, but `cn()` doesn't recognise them: `cn("h-kumo-control-base", "h-auto")` keeps both classes, and `font-kumo-emphasis` is treated as a font family. Keep short utilities out of `className`; in plain CSS use `var(--...)`.
 
 ```tsx
 <button className="h-(--spacing-kumo-control-base) rounded-(--radius-kumo-control) font-(weight:--font-weight-kumo-emphasis) shadow-(--shadow-kumo-control) focus-visible:ring-(length:--kumo-ring-width-focus) focus-visible:ring-kumo-brand">
@@ -33,25 +33,25 @@ Shared height scale for interactive controls (`Button`, `Input`, `Select`, `Comb
     <tbody>
       <tr>
         <td><code>--spacing-kumo-control-xs</code></td>
-        <td><code>h-kumo-control-xs</code> / <code>h-(--spacing-kumo-control-xs)</code></td>
+        <td><code>h-(--spacing-kumo-control-xs)</code></td>
         <td><code>1.25rem</code> (20px)</td>
         <td>Extra-small controls (<code>size="xs"</code>)</td>
       </tr>
       <tr>
         <td><code>--spacing-kumo-control-sm</code></td>
-        <td><code>h-kumo-control-sm</code> / <code>h-(--spacing-kumo-control-sm)</code></td>
+        <td><code>h-(--spacing-kumo-control-sm)</code></td>
         <td><code>1.625rem</code> (26px)</td>
         <td>Small controls (<code>size="sm"</code>), compact <code>Tabs</code></td>
       </tr>
       <tr>
         <td><code>--spacing-kumo-control-base</code></td>
-        <td><code>h-kumo-control-base</code> / <code>h-(--spacing-kumo-control-base)</code></td>
+        <td><code>h-(--spacing-kumo-control-base)</code></td>
         <td><code>2.25rem</code> (36px)</td>
         <td>Default controls (<code>size="base"</code>)</td>
       </tr>
       <tr>
         <td><code>--spacing-kumo-control-lg</code></td>
-        <td><code>h-kumo-control-lg</code> / <code>h-(--spacing-kumo-control-lg)</code></td>
+        <td><code>h-(--spacing-kumo-control-lg)</code></td>
         <td><code>2.5rem</code> (40px)</td>
         <td>Large controls (<code>size="lg"</code>)</td>
       </tr>
@@ -76,31 +76,31 @@ Corner radii paired with the control scale, cards, and modal surfaces.
     <tbody>
       <tr>
         <td><code>--radius-kumo-control-xs</code></td>
-        <td><code>rounded-kumo-control-xs</code> / <code>rounded-(--radius-kumo-control-xs)</code></td>
+        <td><code>rounded-(--radius-kumo-control-xs)</code></td>
         <td><code>0.25rem</code> (4px)</td>
         <td>Extra-small controls (<code>size="xs"</code>)</td>
       </tr>
       <tr>
         <td><code>--radius-kumo-control-sm</code></td>
-        <td><code>rounded-kumo-control-sm</code> / <code>rounded-(--radius-kumo-control-sm)</code></td>
+        <td><code>rounded-(--radius-kumo-control-sm)</code></td>
         <td><code>0.375rem</code> (6px)</td>
         <td>Small controls (<code>size="sm"</code>)</td>
       </tr>
       <tr>
         <td><code>--radius-kumo-control</code></td>
-        <td><code>rounded-kumo-control</code> / <code>rounded-(--radius-kumo-control)</code></td>
+        <td><code>rounded-(--radius-kumo-control)</code></td>
         <td><code>0.5rem</code> (8px)</td>
         <td>Default and large controls, toolbars, segmented controls</td>
       </tr>
       <tr>
         <td><code>--radius-kumo-card</code></td>
-        <td><code>rounded-kumo-card</code> / <code>rounded-(--radius-kumo-card)</code></td>
+        <td><code>rounded-(--radius-kumo-card)</code></td>
         <td><code>0.5rem</code> (8px)</td>
         <td><code>LayerCard</code>, popovers, dropdowns, floating sidebars</td>
       </tr>
       <tr>
         <td><code>--radius-kumo-dialog</code></td>
-        <td><code>rounded-kumo-dialog</code> / <code>rounded-(--radius-kumo-dialog)</code></td>
+        <td><code>rounded-(--radius-kumo-dialog)</code></td>
         <td><code>0.75rem</code> (12px)</td>
         <td><code>Dialog</code>, <code>LayerDialog</code>, <code>Toasty</code></td>
       </tr>
@@ -180,7 +180,7 @@ Transition durations and easing curves used across overlays, drawers, and intera
       </tr>
       <tr>
         <td><code>--ease-kumo-drawer</code></td>
-        <td><code>ease-kumo-drawer</code> / <code>ease-(--ease-kumo-drawer)</code></td>
+        <td><code>ease-(--ease-kumo-drawer)</code></td>
         <td><code>cubic-bezier(0.32, 0.72, 0, 1)</code></td>
         <td>Mobile sheet / drawer deceleration curve</td>
       </tr>
@@ -205,25 +205,25 @@ Elevation steps for controls, active indicators, popovers, and overlays. Pair sh
     <tbody>
       <tr>
         <td><code>--shadow-kumo-control</code></td>
-        <td><code>shadow-kumo-control</code> / <code>shadow-(--shadow-kumo-control)</code></td>
+        <td><code>shadow-(--shadow-kumo-control)</code></td>
         <td><code>0 1px 2px 0 rgb(0 0 0 / 0.05)</code></td>
         <td><code>Button</code>, <code>LayerCard</code>, <code>Toolbar</code>, <code>MenuBar</code>, segmented <code>Radio</code></td>
       </tr>
       <tr>
         <td><code>--shadow-kumo-elevated</code></td>
-        <td><code>shadow-kumo-elevated</code> / <code>shadow-(--shadow-kumo-elevated)</code></td>
+        <td><code>shadow-(--shadow-kumo-elevated)</code></td>
         <td><code>0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)</code></td>
         <td>Active segmented <code>Tabs</code> indicator, <code>Slider</code>, <code>Flow</code> nodes</td>
       </tr>
       <tr>
         <td><code>--shadow-kumo-popover</code></td>
-        <td><code>shadow-kumo-popover</code> / <code>shadow-(--shadow-kumo-popover)</code></td>
+        <td><code>shadow-(--shadow-kumo-popover)</code></td>
         <td><code>0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)</code></td>
         <td><code>Popover</code>, <code>Tooltip</code>, chart tooltips</td>
       </tr>
       <tr>
         <td><code>--shadow-kumo-overlay</code></td>
-        <td><code>shadow-kumo-overlay</code> / <code>shadow-(--shadow-kumo-overlay)</code></td>
+        <td><code>shadow-(--shadow-kumo-overlay)</code></td>
         <td><code>0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)</code></td>
         <td><code>DropdownMenu</code>, <code>Select</code>, <code>Combobox</code>, <code>Autocomplete</code>, <code>Toasty</code>, floating <code>Sidebar</code></td>
       </tr>
