@@ -1846,7 +1846,9 @@ test("the compact filter and token sheet keep rows stable and confirm the exact 
   expect(second.element().getBoundingClientRect().top).toBe(before);
   await second.click();
   await dialog.getByRole("button", { name: "Revoke token" }).click();
-  const confirm = dialog.getByRole("button", { name: "Revoke token second" });
+  const confirm = dialog.getByRole("button", { name: "Revoke token" });
+  // The action row has the same name; only the confirm button names the token.
+  await expect.element(confirm).toHaveAccessibleDescription("second");
   await expect
     .element(dialog.getByText("second", { exact: true }))
     .toBeVisible();

@@ -249,12 +249,10 @@ export function ArtifactsRepoMenu({ className }: { className?: string }) {
       <LayerDialog open={dialog === "actions"} onOpenChange={onOpenChange}>
         {/* During a handoff the next dialog owns focus, including through the exit animation. */}
         <LayerDialog.Content
+          title={labels.repositoryActions}
           finalFocus={dialog && dialog !== "actions" ? false : trigger}
         >
-          <LayerDialog.Title>{labels.repositoryActions}</LayerDialog.Title>
-          <LayerDialog.Body>
-            <RepoActionRows choose={setDialog} />
-          </LayerDialog.Body>
+          <RepoActionRows choose={setDialog} />
         </LayerDialog.Content>
       </LayerDialog>
       {hasClone && (
@@ -461,20 +459,16 @@ function CloneSheet({ open, onOpenChange, finalFocus }: ActionDialogProps) {
   const { location, labels, props } = useArtifactsView();
   return (
     <LayerDialog open={open} onOpenChange={onOpenChange}>
-      <LayerDialog.Content finalFocus={finalFocus}>
-        <LayerDialog.Title>
-          {labels.cloneTitle(location?.repo ?? "")}
-        </LayerDialog.Title>
-        <LayerDialog.Description>
-          <span className="block text-pretty">
-            {labels.cloneDescription(cloneScope(props.allowWriteTokens))}
-          </span>
-        </LayerDialog.Description>
-        <LayerDialog.Body>
-          <div className="grid gap-3.5 text-pretty">
-            {open && <CloneBody size="lg" />}
-          </div>
-        </LayerDialog.Body>
+      <LayerDialog.Content
+        title={labels.cloneTitle(location?.repo ?? "")}
+        description={labels.cloneDescription(
+          cloneScope(props.allowWriteTokens),
+        )}
+        finalFocus={finalFocus}
+      >
+        <div className="grid gap-3.5 text-pretty">
+          {open && <CloneBody size="lg" />}
+        </div>
       </LayerDialog.Content>
     </LayerDialog>
   );
@@ -530,47 +524,38 @@ function ForkDialog({ open, onOpenChange, finalFocus }: ActionDialogProps) {
       dismissDisabled={pending}
       onOpenChange={(next) => !next && close()}
     >
-      <LayerDialog.Content size="sm" finalFocus={finalFocus}>
-        <LayerDialog.Title>
-          <span className="line-clamp-2 wrap-anywhere">
-            {labels.forkTitle(source)}
-          </span>
-        </LayerDialog.Title>
-        <LayerDialog.Body>
-          <form
-            id={formId}
-            className="grid gap-4 text-pretty"
-            onSubmit={submit}
-          >
-            <Input
-              label={labels.forkName}
-              maxLength={NAME_MAX_LENGTH}
-              required
-              spellCheck={false}
-              disabled={pending}
-              value={name}
-              {...(nameError && { error: nameError })}
-              onChange={(event) => setName(event.target.value)}
+      <LayerDialog.Content
+        title={labels.forkTitle(source)}
+        size="sm"
+        finalFocus={finalFocus}
+        secondaryAction={{ label: labels.cancel, type: "close" }}
+        primaryAction={{
+          label: labels.forkRepository,
+          type: "submit",
+          form: formId,
+          loading: pending,
+          disabled: !valid || pending,
+        }}
+      >
+        <form id={formId} className="grid gap-4 text-pretty" onSubmit={submit}>
+          <Input
+            label={labels.forkName}
+            maxLength={NAME_MAX_LENGTH}
+            required
+            spellCheck={false}
+            disabled={pending}
+            value={name}
+            {...(nameError && { error: nameError })}
+            onChange={(event) => setName(event.target.value)}
+          />
+          {error && (
+            <Banner
+              variant="error"
+              title={labels.forkFailed}
+              description={error}
             />
-            {error && (
-              <Banner
-                variant="error"
-                title={labels.forkFailed}
-                description={error}
-              />
-            )}
-          </form>
-        </LayerDialog.Body>
-        <LayerDialog.Actions dismissLabel={labels.cancel}>
-          <LayerDialog.Action
-            type="submit"
-            form={formId}
-            loading={pending}
-            disabled={!valid || pending}
-          >
-            {labels.forkRepository}
-          </LayerDialog.Action>
-        </LayerDialog.Actions>
+          )}
+        </form>
       </LayerDialog.Content>
     </LayerDialog>
   );
@@ -622,72 +607,65 @@ function DeleteDialog({ open, onOpenChange, finalFocus }: ActionDialogProps) {
         onOpenChange(next);
       }}
     >
-      <LayerDialog.Content size="sm" finalFocus={finalFocus}>
-        <LayerDialog.Title>{labels.deleteRepository}</LayerDialog.Title>
-        <LayerDialog.Description>
-          <span className="block text-pretty">{labels.deleteDescription}</span>
-        </LayerDialog.Description>
-        <LayerDialog.Body>
-          {fallback}
-          <form
-            id={formId}
-            onSubmit={remove}
-            className="grid min-w-0 gap-3 text-pretty"
+      <LayerDialog.AlertContent
+        title={labels.deleteRepository}
+        description={labels.deleteDescription}
+        size="sm"
+        finalFocus={finalFocus}
+        secondaryAction={{ label: labels.cancel }}
+        primaryAction={{
+          label: labels.deleteRepository,
+          type: "submit",
+          form: formId,
+          variant: "destructive",
+          disabled: !isConfirmed || pending,
+          loading: pending,
+        }}
+      >
+        {fallback}
+        <form
+          id={formId}
+          onSubmit={remove}
+          className="grid min-w-0 gap-3 text-pretty"
+        >
+          {error && (
+            <Banner
+              icon={<WarningCircleIcon />}
+              variant="error"
+              title={labels.deleteFailed}
+              description={error}
+            />
+          )}
+          <button
+            type="button"
+            className="flex w-full min-w-0 cursor-pointer items-start gap-2 rounded-md bg-kumo-tint p-2 text-left font-mono text-sm hover:bg-kumo-fill"
+            onClick={copy}
+            disabled={pending}
+            aria-label={labels.copyToClipboard(name)}
           >
-            {error && (
-              <Banner
-                icon={<WarningCircleIcon />}
-                variant="error"
-                title={labels.deleteFailed}
-                description={error}
+            <span className="min-w-0 flex-1 break-all">{name}</span>
+            {copied ? (
+              <CheckIcon size={16} weight="bold" className="mt-0.5 shrink-0" />
+            ) : (
+              <CopyIcon
+                size={16}
+                className="mt-0.5 shrink-0 text-kumo-subtle group-hover:text-kumo-default"
               />
             )}
-            <button
-              type="button"
-              className="flex w-full min-w-0 cursor-pointer items-start gap-2 rounded-md bg-kumo-tint p-2 text-left font-mono text-sm hover:bg-kumo-fill"
-              onClick={copy}
-              disabled={pending}
-              aria-label={labels.copyToClipboard(name)}
-            >
-              <span className="min-w-0 flex-1 break-all">{name}</span>
-              {copied ? (
-                <CheckIcon
-                  size={16}
-                  weight="bold"
-                  className="mt-0.5 shrink-0"
-                />
-              ) : (
-                <CopyIcon
-                  size={16}
-                  className="mt-0.5 shrink-0 text-kumo-subtle group-hover:text-kumo-default"
-                />
-              )}
-            </button>
-            <Input
-              label={labels.deleteConfirmLabel}
-              value={confirmationInput}
-              onChange={(event) => setConfirmationInput(event.target.value)}
-              disabled={pending}
-              autoComplete="off"
-              autoCorrect="off"
-              autoCapitalize="off"
-              spellCheck={false}
-              className="w-full"
-            />
-          </form>
-        </LayerDialog.Body>
-        <LayerDialog.Actions dismissLabel={labels.cancel}>
-          <LayerDialog.Action
-            type="submit"
-            form={formId}
-            variant="destructive"
-            disabled={!isConfirmed || pending}
-            loading={pending}
-          >
-            {labels.deleteRepository}
-          </LayerDialog.Action>
-        </LayerDialog.Actions>
-      </LayerDialog.Content>
+          </button>
+          <Input
+            label={labels.deleteConfirmLabel}
+            value={confirmationInput}
+            onChange={(event) => setConfirmationInput(event.target.value)}
+            disabled={pending}
+            autoComplete="off"
+            autoCorrect="off"
+            autoCapitalize="off"
+            spellCheck={false}
+            className="w-full"
+          />
+        </form>
+      </LayerDialog.AlertContent>
     </LayerDialog.Alert>
   );
 }

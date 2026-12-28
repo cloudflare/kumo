@@ -522,82 +522,78 @@ function ArtifactsCreateRepo({
       }}
     >
       <LayerDialog.Content
+        title={title}
         size="sm"
         finalFocus={restoreTo.current ? restoreTo : true}
+        secondaryAction={{ label: labels.cancel, type: "close" }}
+        primaryAction={{
+          label: title,
+          type: "submit",
+          form: formId,
+          loading: pending,
+          disabled: !canSubmit,
+        }}
       >
-        <LayerDialog.Title>{title}</LayerDialog.Title>
-        <LayerDialog.Body>
-          <form
-            id={formId}
-            data-artifacts-part="create-repo"
-            className="grid gap-4 text-pretty"
-            onSubmit={submit}
-            noValidate
-          >
-            {mode === "import" && (
-              <>
-                <Input
-                  disabled={pending}
-                  label={labels.sourceUrl}
-                  type="url"
-                  required
-                  placeholder="https://github.com/owner/repo"
-                  value={url}
-                  {...(urlError && { error: urlError })}
-                  onChange={(event) => setUrl(event.target.value)}
-                />
-                <Input
-                  disabled={pending}
-                  label={labels.branch}
-                  required={false}
-                  placeholder={labels.branchPlaceholder}
-                  value={branch}
-                  onChange={(event) => setBranch(event.target.value)}
-                />
-              </>
-            )}
-            <Input
-              disabled={pending}
-              label={labels.name}
-              data-artifacts-focus=""
-              required
-              autoComplete="off"
-              spellCheck={false}
-              placeholder="my-repo"
-              maxLength={NAME_MAX_LENGTH}
-              value={name}
-              {...(nameError && { error: nameError })}
-              onChange={(event) => setName(event.target.value)}
-            />
-            <Input
-              disabled={pending}
-              label={labels.description}
-              required={false}
-              maxLength={DESCRIPTION_MAX_LENGTH}
-              value={description}
-              onChange={(event) => setDescription(event.target.value)}
-            />
-            {error && (
-              <Banner
-                variant="error"
-                title={
-                  mode === "import" ? labels.importFailed : labels.createFailed
-                }
-                description={error}
+        <form
+          id={formId}
+          data-artifacts-part="create-repo"
+          className="grid gap-4 text-pretty"
+          onSubmit={submit}
+          noValidate
+        >
+          {mode === "import" && (
+            <>
+              <Input
+                disabled={pending}
+                label={labels.sourceUrl}
+                type="url"
+                required
+                placeholder="https://github.com/owner/repo"
+                value={url}
+                {...(urlError && { error: urlError })}
+                onChange={(event) => setUrl(event.target.value)}
               />
-            )}
-          </form>
-        </LayerDialog.Body>
-        <LayerDialog.Actions dismissLabel={labels.cancel}>
-          <LayerDialog.Action
-            type="submit"
-            form={formId}
-            loading={pending}
-            disabled={!canSubmit}
-          >
-            {title}
-          </LayerDialog.Action>
-        </LayerDialog.Actions>
+              <Input
+                disabled={pending}
+                label={labels.branch}
+                required={false}
+                placeholder={labels.branchPlaceholder}
+                value={branch}
+                onChange={(event) => setBranch(event.target.value)}
+              />
+            </>
+          )}
+          <Input
+            disabled={pending}
+            label={labels.name}
+            data-artifacts-focus=""
+            required
+            autoComplete="off"
+            spellCheck={false}
+            placeholder="my-repo"
+            maxLength={NAME_MAX_LENGTH}
+            value={name}
+            {...(nameError && { error: nameError })}
+            onChange={(event) => setName(event.target.value)}
+          />
+          <Input
+            disabled={pending}
+            label={labels.description}
+            required={false}
+            maxLength={DESCRIPTION_MAX_LENGTH}
+            value={description}
+            onChange={(event) => setDescription(event.target.value)}
+          />
+          {error && (
+            <Banner
+              variant="error"
+              title={
+                mode === "import" ? labels.importFailed : labels.createFailed
+              }
+              description={error}
+            />
+          )}
+        </form>
       </LayerDialog.Content>
     </LayerDialog>
   );

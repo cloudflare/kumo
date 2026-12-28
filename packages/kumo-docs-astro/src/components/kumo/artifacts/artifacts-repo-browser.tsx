@@ -1065,11 +1065,8 @@ export function ArtifactsBranchSheet({ className }: { className?: string }) {
         onOpenSheet={() => setOpen(true)}
       />
       <LayerDialog open={open} onOpenChange={setOpen}>
-        <LayerDialog.Content>
-          <LayerDialog.Title>{labels.switchBranch}</LayerDialog.Title>
-          <LayerDialog.Body>
-            <BranchSheetBody close={() => setOpen(false)} />
-          </LayerDialog.Body>
+        <LayerDialog.Content title={labels.switchBranch}>
+          <BranchSheetBody close={() => setOpen(false)} />
         </LayerDialog.Content>
       </LayerDialog>
     </>

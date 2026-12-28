@@ -257,21 +257,19 @@ export function useCopyText(text: string) {
         onOpenChange={(open) => !open && setResult(undefined)}
       >
         <LayerDialog.Content
+          title={labels.copyFailed}
           size="sm"
           initialFocus={input}
           closeLabel={labels.close}
         >
-          <LayerDialog.Title>{labels.copyFailed}</LayerDialog.Title>
-          <LayerDialog.Body>
-            <Input
-              ref={input}
-              aria-label={labels.copyFailed}
-              readOnly
-              value={text}
-              onFocus={(event) => event.currentTarget.select()}
-              className="w-full font-mono"
-            />
-          </LayerDialog.Body>
+          <Input
+            ref={input}
+            aria-label={labels.copyFailed}
+            readOnly
+            value={text}
+            onFocus={(event) => event.currentTarget.select()}
+            className="w-full font-mono"
+          />
         </LayerDialog.Content>
       </LayerDialog>
     ),
@@ -883,8 +881,8 @@ export const INTERACTIVE_ROW_CLASSES =
 
 /**
  * A row in a phone sheet: 48px at least, so a thumb hits it. Put it on
- * full-width links and buttons inside `LayerDialog.Body` (`-mx-4` undoes its
- * padding).
+ * full-width links and buttons in the body of a `LayerDialog.Content` (`-mx-4`
+ * undoes its padding).
  */
 export const SHEET_ROW_CLASSES =
   "-mx-4 flex min-h-12 w-[calc(100%+2rem)] min-w-0 cursor-pointer items-center gap-3 px-4 py-1.5 text-left text-base text-kumo-default no-underline hover:bg-kumo-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-kumo-brand data-current:bg-kumo-tint data-current:font-medium data-shown:bg-kumo-tint data-shown:font-medium";
