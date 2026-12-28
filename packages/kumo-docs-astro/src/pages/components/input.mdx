@@ -33,10 +33,7 @@ import {
   InputControlledOnValueChangeDemo,
 } from "~/components/demos/InputDemo";
 
-export const inputVariantControls = getRegistryVariantControls("Input", [
-  "size",
-  "variant",
-]);
+export const inputVariantControls = getRegistryVariantControls("Input", ["size"]);
 
 {/* Playground */}
 
@@ -310,6 +307,27 @@ export default function Example() {
 
 </ComponentSection>
 
+{/* Accessibility and keyboard */}
+
+<ComponentSection>
+
+## Accessibility and keyboard
+
+<ComponentAccessibility
+  notes={[
+    "Every Input requires an accessible name via label (recommended), aria-label, or aria-labelledby. Missing accessible names trigger a development warning.",
+    "Do not rely on placeholder alone as a label — placeholders disappear as soon as the user types.",
+    "Passing error automatically sets aria-invalid and links the error message via ARIA attributes so screen readers announce validation feedback.",
+    "Set required={false} to display \"(optional)\" alongside the label without marking the field required.",
+  ]}
+  keyboard={[
+    { keys: ["Tab", "Shift + Tab"], action: "Move focus into and out of the input." },
+    { keys: ["Enter"], action: "Submit the enclosing form (when inside a <form>)." },
+  ]}
+/>
+
+</ComponentSection>
+
 {/* API Reference */}
 
 <ComponentSection>
@@ -368,25 +386,4 @@ export default function Example() {
       </tbody>
     </table>
   </div>
-</ComponentSection>
-
-{/* Accessibility and keyboard */}
-
-<ComponentSection>
-
-## Accessibility and keyboard
-
-<ComponentAccessibility
-  notes={[
-    "Every Input requires an accessible name via label (recommended), aria-label, or aria-labelledby. Missing accessible names trigger a development warning.",
-    "Do not rely on placeholder alone as a label — placeholders disappear as soon as the user types.",
-    "Passing error automatically sets aria-invalid and links the error message via ARIA attributes so screen readers announce validation feedback.",
-    "Set required={false} to display \"(optional)\" alongside the label without marking the field required.",
-  ]}
-  keyboard={[
-    { keys: ["Tab", "Shift + Tab"], action: "Move focus into and out of the input." },
-    { keys: ["Enter"], action: "Submit the enclosing form (when inside a <form>)." },
-  ]}
-/>
-
 </ComponentSection>

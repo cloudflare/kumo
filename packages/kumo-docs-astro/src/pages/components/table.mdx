@@ -271,6 +271,26 @@ export default function Example() {
 
 </ComponentSection>
 
+{/* Accessibility and keyboard */}
+
+<ComponentSection>
+
+## Accessibility and keyboard
+
+<ComponentAccessibility
+  notes={[
+    "Uses semantic <table>, <thead>, <tbody>, <th>, and <td> elements so screen readers can announce row and column headers.",
+    "Always provide an aria-label on Table.CheckHead (e.g. \"Select all rows\") and Table.CheckCell (identifying the row).",
+    "Wrap horizontally scrolling tables in a focusable or overflow-x-auto container so keyboard users can reach off-screen columns.",
+  ]}
+  keyboard={[
+    { keys: ["Tab", "Shift + Tab"], action: "Move focus across interactive controls inside cells (checkboxes, links, buttons)." },
+    { keys: ["Space"], action: "Toggle a focused Table.CheckHead or Table.CheckCell checkbox." },
+  ]}
+/>
+
+</ComponentSection>
+
 {/* API Reference */}
 
 <ComponentSection>
@@ -388,25 +408,5 @@ function DataTable({ data, columns }) {
   );
 }
 ```
-
-</ComponentSection>
-
-{/* Accessibility and keyboard */}
-
-<ComponentSection>
-
-## Accessibility and keyboard
-
-<ComponentAccessibility
-  notes={[
-    "Uses semantic <table>, <thead>, <tbody>, <th>, and <td> elements so screen readers can announce row and column headers.",
-    "Always provide an aria-label on Table.CheckHead (e.g. \"Select all rows\") and Table.CheckCell (identifying the row).",
-    "Wrap horizontally scrolling tables in a focusable or overflow-x-auto container so keyboard users can reach off-screen columns.",
-  ]}
-  keyboard={[
-    { keys: ["Tab", "Shift + Tab"], action: "Move focus across interactive controls inside cells (checkboxes, links, buttons)." },
-    { keys: ["Space"], action: "Toggle a focused Table.CheckHead or Table.CheckCell checkbox." },
-  ]}
-/>
 
 </ComponentSection>

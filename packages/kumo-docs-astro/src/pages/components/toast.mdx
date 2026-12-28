@@ -57,7 +57,7 @@ export const toastVariantControls = getRegistryVariantControls("Toasty", [
     },
     {
       text: "Confirmations or critical errors that require an explicit user decision",
-      alternative: { label: "Dialog", href: "/components/dialog" },
+      alternative: { label: "LayerDialog", href: "/components/layer-dialog" },
     },
     {
       text: "Inline field validation errors",
@@ -316,7 +316,7 @@ export function Layout({ children }) {
   notes={[
     "Built on Base UI Toast, which announces notifications to screen readers via a live region without stealing keyboard focus.",
     "Hovering or focusing a toast pauses its auto-dismiss timer so users have time to read or click action buttons.",
-    "Avoid putting essential multi-step workflows inside a toast; if an action must not be missed, use Banner or Dialog.",
+    "Avoid putting essential multi-step workflows inside a toast; if an action must not be missed, use Banner or LayerDialog.",
   ]}
   keyboard={[
     { keys: ["F6"], action: "Jump focus to the active toast viewport." },

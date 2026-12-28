@@ -3,7 +3,6 @@ import {
   Button,
   Checkbox,
   Combobox,
-  Dialog,
   Input,
   LayerCard,
   Select,
@@ -13,7 +12,6 @@ import {
   Toasty,
   useKumoToastManager,
   type ButtonProps,
-  type DialogProps,
   type InputProps,
   type TabsProps,
 } from "@cloudflare/kumo";
@@ -130,6 +128,7 @@ export function InputPlayground({ variantControls }: RegistryDrivenProps) {
       ...variantControls,
       { name: "disabled", type: "boolean", defaultValue: false },
       { name: "description", type: "boolean", defaultValue: true },
+      { name: "error", type: "boolean", defaultValue: false },
     ],
     [variantControls],
   );
@@ -139,9 +138,9 @@ export function InputPlayground({ variantControls }: RegistryDrivenProps) {
       controls={controls}
       renderPreview={(values) => {
         const size = values.size as InputProps["size"];
-        const variant = values.variant as InputProps["variant"];
         const disabled = Boolean(values.disabled);
         const showDescription = Boolean(values.description);
+        const hasError = Boolean(values.error);
 
         return (
           <div className="w-full max-w-xs">
@@ -149,23 +148,20 @@ export function InputPlayground({ variantControls }: RegistryDrivenProps) {
               label="Email"
               placeholder="you@example.com"
               size={size}
-              variant={variant}
               disabled={disabled}
               description={
                 showDescription ? "Used for account alerts." : undefined
               }
-              error={
-                variant === "error" ? "Enter a valid email address." : undefined
-              }
+              error={hasError ? "Enter a valid email address." : undefined}
             />
           </div>
         );
       }}
       renderCode={(values, defaults) => {
-        const variant = String(values.variant ?? "default");
         const showDescription = Boolean(values.description);
+        const hasError = Boolean(values.error);
         const extraAttrs = formatJsxProps(values, defaults, {
-          exclude: ["description"],
+          exclude: ["description", "error"],
         });
         const lines = [
           `import { Input } from "@cloudflare/kumo";`,
@@ -182,7 +178,7 @@ export function InputPlayground({ variantControls }: RegistryDrivenProps) {
         if (showDescription) {
           lines.push(`  description="Used for account alerts."`);
         }
-        if (variant === "error") {
+        if (hasError) {
           lines.push(`  error="Enter a valid email address."`);
         }
         lines.push(`/>`);
@@ -363,84 +359,6 @@ export function ComboboxPlayground({ variantControls }: RegistryDrivenProps) {
           `</Combobox>`,
         );
         return lines.join("\n");
-      }}
-    />
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Dialog
-// ---------------------------------------------------------------------------
-
-export function DialogPlayground({ variantControls }: RegistryDrivenProps) {
-  return (
-    <ComponentPlayground
-      controls={variantControls}
-      renderPreview={(values) => {
-        const size = values.size as DialogProps["size"];
-        const role = values.role as "dialog" | "alertdialog";
-        const isAlert = role === "alertdialog";
-
-        return (
-          <Dialog.Root role={role}>
-            <Dialog.Trigger
-              render={(p) => (
-                <Button variant={isAlert ? "destructive" : "secondary"} {...p}>
-                  {isAlert ? "Delete zone" : "Open dialog"}
-                </Button>
-              )}
-            />
-            <Dialog size={size} className="p-6">
-              <Dialog.Title className="mb-2 text-lg font-semibold text-kumo-strong">
-                {isAlert ? "Delete zone?" : "Edit settings"}
-              </Dialog.Title>
-              <Dialog.Description className="text-sm text-kumo-subtle">
-                {isAlert
-                  ? "This removes DNS records and routing rules immediately. This action cannot be undone."
-                  : "Update your project configuration. Changes take effect on the next deploy."}
-              </Dialog.Description>
-              <div className="mt-6 flex justify-end gap-2">
-                <Dialog.Close
-                  render={(p) => (
-                    <Button variant="secondary" {...p}>
-                      Cancel
-                    </Button>
-                  )}
-                />
-                <Dialog.Close
-                  render={(p) => (
-                    <Button
-                      variant={isAlert ? "destructive" : "primary"}
-                      {...p}
-                    >
-                      {isAlert ? "Delete" : "Save"}
-                    </Button>
-                  )}
-                />
-              </div>
-            </Dialog>
-          </Dialog.Root>
-        );
-      }}
-      renderCode={(values, defaults) => {
-        const role = String(values.role ?? "dialog");
-        const size = String(values.size ?? "base");
-        const rootProp = role !== defaults.role ? ` role="${role}"` : "";
-        const dialogProp = size !== defaults.size ? ` size="${size}"` : "";
-        const isAlert = role === "alertdialog";
-
-        return [
-          `import { Dialog, Button } from "@cloudflare/kumo";`,
-          "",
-          `<Dialog.Root${rootProp}>`,
-          `  <Dialog.Trigger render={(p) => <Button${isAlert ? ' variant="destructive"' : ""} {...p}>${isAlert ? "Delete zone" : "Open dialog"}</Button>} />`,
-          `  <Dialog${dialogProp} className="p-6">`,
-          `    <Dialog.Title>${isAlert ? "Delete zone?" : "Edit settings"}</Dialog.Title>`,
-          `    <Dialog.Description>...</Dialog.Description>`,
-          `    <Dialog.Close render={(p) => <Button variant="secondary" {...p}>Cancel</Button>} />`,
-          `  </Dialog>`,
-          `</Dialog.Root>`,
-        ].join("\n");
       }}
     />
   );
@@ -753,31 +671,33 @@ export function TablePlayground() {
 // Toast
 // ---------------------------------------------------------------------------
 
+type ToastVariant = "default" | "success" | "error" | "warning" | "info";
+
+const TOAST_TITLES: Record<ToastVariant, string> = {
+  default: "Changes saved",
+  success: "Deployment succeeded",
+  error: "Deployment failed",
+  warning: "Approaching rate limit",
+  info: "New CLI version available",
+};
+
 function ToastTriggerPreview({
   variant,
   withDescription,
   withAction,
 }: {
-  variant: "default" | "success" | "error" | "warning" | "info";
+  variant: ToastVariant;
   withDescription: boolean;
   withAction: boolean;
 }) {
   const toastManager = useKumoToastManager();
-
-  const titles: Record<typeof variant, string> = {
-    default: "Changes saved",
-    success: "Deployment succeeded",
-    error: "Deployment failed",
-    warning: "Approaching rate limit",
-    info: "New CLI version available",
-  };
 
   return (
     <Button
       variant="secondary"
       onClick={() =>
         toastManager.add({
-          title: titles[variant],
+          title: TOAST_TITLES[variant],
           description: withDescription
             ? "Your Worker is live on all edge locations."
             : undefined,
@@ -809,14 +729,7 @@ export function ToastPlayground({ variantControls }: RegistryDrivenProps) {
         controls={controls}
         renderPreview={(values) => (
           <ToastTriggerPreview
-            variant={
-              values.variant as
-                | "default"
-                | "success"
-                | "error"
-                | "warning"
-                | "info"
-            }
+            variant={values.variant as ToastVariant}
             withDescription={Boolean(values.description)}
             withAction={Boolean(values.action)}
           />
@@ -830,7 +743,7 @@ export function ToastPlayground({ variantControls }: RegistryDrivenProps) {
             "",
             `const toastManager = useKumoToastManager();`,
             `toastManager.add({`,
-            `  title: "Deployment succeeded",`,
+            `  title: "${TOAST_TITLES[variant as ToastVariant]}",`,
           ];
           if (withDescription) {
             lines.push(

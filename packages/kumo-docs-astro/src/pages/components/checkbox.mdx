@@ -255,6 +255,26 @@ export default function Example() {
 
 </ComponentSection>
 
+{/* Accessibility and keyboard */}
+
+<ComponentSection>
+
+## Accessibility and keyboard
+
+<ComponentAccessibility
+  notes={[
+    "Single checkboxes require a label prop or aria-label; missing accessible names log a warning in development.",
+    "Checkbox.Group renders a semantic <fieldset> and <legend> so screen readers announce the group name alongside each option.",
+    "Use Checkbox.Legend with className=\"sr-only\" when a surrounding heading already labels the group visually.",
+  ]}
+  keyboard={[
+    { keys: ["Tab", "Shift + Tab"], action: "Move focus between checkboxes." },
+    { keys: ["Space"], action: "Toggle the focused checkbox between checked and unchecked." },
+  ]}
+/>
+
+</ComponentSection>
+
 {/* API Reference */}
 
 <ComponentSection>
@@ -286,24 +306,4 @@ export default function Example() {
 
   <p>Individual checkbox within Checkbox.Group.</p>
   <PropsTable component="Checkbox.Item" />
-</ComponentSection>
-
-{/* Accessibility and keyboard */}
-
-<ComponentSection>
-
-## Accessibility and keyboard
-
-<ComponentAccessibility
-  notes={[
-    "Single checkboxes require a label prop or aria-label; missing accessible names log a warning in development.",
-    "Checkbox.Group renders a semantic <fieldset> and <legend> so screen readers announce the group name alongside each option.",
-    "Use Checkbox.Legend with className=\"sr-only\" when a surrounding heading already labels the group visually.",
-  ]}
-  keyboard={[
-    { keys: ["Tab", "Shift + Tab"], action: "Move focus between checkboxes." },
-    { keys: ["Space"], action: "Toggle the focused checkbox between checked and unchecked." },
-  ]}
-/>
-
 </ComponentSection>
