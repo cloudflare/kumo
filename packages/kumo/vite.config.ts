@@ -184,6 +184,10 @@ export default defineConfig({
       "jsx-a11y/no-noninteractive-element-interactions": "error",
       "jsx-a11y/no-noninteractive-element-to-interactive-role": "error",
       "jsx-a11y/control-has-associated-label": "warn",
+      // Its suggestions don't fit a component library: `<svg role="img">` is
+      // the correct SVG pattern, `role="status"` live regions should not become
+      // `<output>`, and swapping tags changes the DOM consumers style against.
+      "jsx-a11y/prefer-tag-over-role": "off",
       "vite-plus/prefer-vite-plus-imports": "error",
     },
     options: {

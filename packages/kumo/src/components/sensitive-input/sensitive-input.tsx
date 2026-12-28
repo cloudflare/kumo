@@ -462,7 +462,6 @@ export const SensitiveInput = forwardRef<HTMLInputElement, SensitiveInputProps>(
             ref={containerRef}
             // Cannot use <button> here because containerContent contains interactive button elements (Copy, Reveal).
             // Using role="button" with proper keyboard handling instead.
-            // oxlint-disable-next-line prefer-tag-over-role
             role="button"
             data-kumo-component="SensitiveInput"
             data-kumo-part="masked-container"

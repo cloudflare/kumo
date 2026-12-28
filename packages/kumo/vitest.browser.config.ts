@@ -6,6 +6,9 @@ import tailwindcss from "@tailwindcss/vite";
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   test: {
+    // Vitest 5 compatibility: keep the v4 defaults until tests are reviewed.
+    clearMocks: false,
+    fakeTimers: { toNotFake: ["Temporal"] },
     include: ["**/*.browser.test.tsx"],
     setupFiles: ["./tests/setup-browser.css"],
     browser: {
@@ -13,6 +16,8 @@ export default defineConfig({
       provider: playwright(),
       // https://vitest.dev/config/browser/playwright
       instances: [{ browser: "chromium" }],
+      // Vitest 5 compatibility: v4 matched locator text loosely by default.
+      locators: { exact: false },
     },
     /**
      * Intentionally tiny timeout because components should render quick

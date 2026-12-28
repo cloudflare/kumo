@@ -1,4 +1,5 @@
 import type { ReactNode, InputHTMLAttributes } from "react";
+import type { Dialog as DialogBase } from "@base-ui/react/dialog";
 import type { PortalContainer } from "../../utils/portal-provider";
 
 /** A single highlight range within a string [startIndex, endIndex] (inclusive) */
@@ -68,6 +69,17 @@ export interface CommandPaletteRootProps<TGroup, TItem = TGroup> {
    * @default document.body (or KumoPortalProvider container if set)
    */
   container?: PortalContainer;
+  /**
+   * Element to focus when the palette closes. Defaults to the element that had
+   * focus before it opened. Pass a ref when the selected command moves the
+   * user somewhere else on the page.
+   */
+  finalFocus?: DialogBase.Popup.Props["finalFocus"];
+  /**
+   * Called after the open or close animation finishes. Use it to reset the
+   * search once the palette is out of view.
+   */
+  onOpenChangeComplete?: DialogBase.Root.Props["onOpenChangeComplete"];
 }
 
 /**

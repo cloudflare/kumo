@@ -14,23 +14,32 @@ import {
   type PropSchema,
 } from "~/lib/component-registry";
 
-interface Props {
-  /** Component name, e.g., "Button" or "Dialog.Root" for sub-components */
-  component: string;
+type Props = (
+  | { component: string; documentedProps?: never }
+  // Use local rows when the registry doesn't capture this part of the API.
+  | { component?: never; documentedProps: Record<string, PropSchema> }
+) & {
   /** Whether to hide the description column (default: false) */
   hideDescription?: boolean;
   /** Additional prop names to hide from this table. */
   hiddenProps?: string[];
-}
+};
 
-const { component, hideDescription = false, hiddenProps = [] } = Astro.props;
-const data = getComponentData(component);
+const {
+  component,
+  documentedProps,
+  hideDescription = false,
+  hiddenProps = [],
+} = Astro.props;
+const propSchema = component
+  ? getComponentData(component)?.props
+  : documentedProps;
 
 // Filter out props that are typically inherited and not useful to document
 const HIDDEN_PROPS = new Set(["ref", "key", ...hiddenProps]);
 
-const props = data
-  ? Object.entries(data.props).filter(([name]) => !HIDDEN_PROPS.has(name))
+const props = propSchema
+  ? Object.entries(propSchema).filter(([name]) => !HIDDEN_PROPS.has(name))
   : [];
 
 // Check if any props have descriptions to show the column
@@ -42,7 +51,7 @@ const hasDescriptions =
 ---
 
 {
-  data ? (
+  propSchema ? (
     <div class="not-prose overflow-x-auto">
       <table class="w-full text-sm">
         <thead>

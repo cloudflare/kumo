@@ -1,3 +1,13 @@
+# Agent discovery headers on the home page
+/
+  Link: </llms.txt>; rel="llms-txt", </llms-full.txt>; rel="llms-full-txt", </.well-known/agent-skills/index.json>; rel="agent-skills"
+
 # Ensure .md files are served with UTF-8 charset
 /*.md
   Content-Type: text/markdown; charset=utf-8
+
+/llms-full.txt
+  Content-Type: text/plain; charset=utf-8
+
+/.well-known/agent-skills/index.json
+  Content-Type: application/json; charset=utf-8

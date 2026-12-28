@@ -31,6 +31,7 @@ export * from "@base-ui/react/field";
 export * from "@base-ui/react/fieldset";
 export * from "@base-ui/react/form";
 export * from "@base-ui/react/input";
+export * from "@base-ui/react/listbox";
 export * from "@base-ui/react/menu";
 export * from "@base-ui/react/menubar";
 export * from "@base-ui/react/meter";
@@ -41,6 +42,7 @@ export {
   OTPField,
   OTPField as OTPFieldPreview,
 } from "@base-ui/react/otp-field";
+export * from "@base-ui/react/password-field";
 export * from "@base-ui/react/popover";
 export * from "@base-ui/react/preview-card";
 export * from "@base-ui/react/progress";

@@ -81,7 +81,6 @@ function LargeItem({
 
   return (
     <div
-      // oxlint-disable-next-line prefer-tag-over-role
       role="button"
       tabIndex={onClick ? 0 : -1}
       className={cn(
@@ -157,7 +156,6 @@ function SmallItem({
 
   return (
     <div
-      // oxlint-disable-next-line prefer-tag-over-role
       role="button"
       tabIndex={onClick ? 0 : -1}
       className={cn(

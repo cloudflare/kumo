@@ -258,28 +258,47 @@ export default function Example() {
 
 ### CommandPalette.Root Props
 
-```tsx
-interface CommandPaletteRootProps<TGroup, TItem> {
-  // Dialog state
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  onBackdropClick?: (e: React.MouseEvent) => void;
-
-  // Autocomplete
-  items: TGroup[];
-  value?: string;
-  onValueChange?: (value: string) => void;
-  itemToStringValue?: (item: TGroup) => string;
-  filter?: (item: TGroup, query: string) => boolean;
-  onItemHighlighted?: (item: TGroup | undefined, details: {...}) => void;
-
-  // Selection
-  onSelect?: (item: TItem, options: { newTab: boolean }) => void;
-  getSelectableItems?: (items: TGroup[]) => TItem[];
-
-  children: React.ReactNode;
-}
-```
+<PropsTable
+  documentedProps={{
+    open: { type: "boolean", description: "Whether the dialog is open.", required: true },
+    onOpenChange: {
+      type: "(open: boolean) => void",
+      description: "Called when the dialog requests a change to its open state.",
+      required: true,
+    },
+    onBackdropClick: {
+      type: "(e: React.MouseEvent) => void",
+      description: "Called when the backdrop is clicked.",
+    },
+    items: { type: "TGroup[]", description: "Items or groups to search.", required: true },
+    value: { type: "string", description: "Controlled search query." },
+    onValueChange: {
+      type: "(value: string) => void",
+      description: "Called when the search query changes.",
+    },
+    itemToStringValue: {
+      type: "(item: TGroup) => string",
+      description: "Returns the string representation of an item.",
+    },
+    filter: {
+      type: "(item: TGroup, query: string) => boolean",
+      description: "Returns whether an item matches the query.",
+    },
+    onItemHighlighted: {
+      type: "CommandPaletteRootProps<TGroup, TItem>[\"onItemHighlighted\"]",
+      description: "Called when the highlighted item changes.",
+    },
+    onSelect: {
+      type: "(item: TItem, options: { newTab: boolean }) => void",
+      description: "Called when an item is selected.",
+    },
+    getSelectableItems: {
+      type: "(items: TGroup[]) => TItem[]",
+      description: "Returns selectable items from the search results.",
+    },
+    children: { type: "ReactNode", description: "Command palette content.", required: true },
+  }}
+/>
 
 ### CommandPalette.ResultItem Props
 

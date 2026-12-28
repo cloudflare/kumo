@@ -1,6 +1,6 @@
 {
   "name": "@cloudflare/kumo",
-  "version": "2.19.0",
+  "version": "2.22.0",
   "private": false,
   "description": "Kumo - Cloudflare's component library for building modern web applications",
   "keywords": [
@@ -312,6 +312,10 @@
       "types": "./dist/primitives/input.d.ts",
       "import": "./dist/primitives/input.js"
     },
+    "./primitives/listbox": {
+      "types": "./dist/primitives/listbox.d.ts",
+      "import": "./dist/primitives/listbox.js"
+    },
     "./primitives/menu": {
       "types": "./dist/primitives/menu.d.ts",
       "import": "./dist/primitives/menu.js"
@@ -335,6 +339,10 @@
     "./primitives/otp-field": {
       "types": "./dist/primitives/otp-field.d.ts",
       "import": "./dist/primitives/otp-field.js"
+    },
+    "./primitives/password-field": {
+      "types": "./dist/primitives/password-field.d.ts",
+      "import": "./dist/primitives/password-field.js"
     },
     "./primitives/popover": {
       "types": "./dist/primitives/popover.d.ts",
@@ -458,7 +466,7 @@
     "test:visual-contracts": "vp test run --config=vitest.visual-contracts.config.ts"
   },
   "dependencies": {
-    "@base-ui/react": "^1.9.0",
+    "@base-ui/react": "^1.10.0",
     "@shikijs/langs": "^4.0.0",
     "@shikijs/themes": "^4.0.0",
     "cn": "0.4.0",
@@ -470,7 +478,6 @@
   },
   "devDependencies": {
     "@arethetypeswrong/core": "^0.18.5",
-    "@oxlint/plugins": "catalog:",
     "@tailwindcss/cli": "catalog:",
     "@tailwindcss/vite": "catalog:",
     "@testing-library/react": "16.3.1",
@@ -484,8 +491,8 @@
     "@vitejs/plugin-react": "~6.0.3",
     "@vitest/browser-playwright": "catalog:",
     "@vitest/ui": "catalog:",
-    "esbuild": "0.27.2",
-    "glob": "13.0.0",
+    "esbuild": "0.28.1",
+    "glob": "14.0.2",
     "happy-dom": "catalog:",
     "playwright": "catalog:",
     "plop": "4.0.4",
@@ -498,9 +505,9 @@
     "vite": "catalog:",
     "vite-plus": "catalog:",
     "vitest": "catalog:",
-    "vitest-browser-react": "^2.0.5",
+    "vitest-browser-react": "^2.3.0",
     "wrangler": "catalog:",
-    "zod": "^4.0.0"
+    "zod": "^4.6.6"
   },
   "peerDependencies": {
     "@phosphor-icons/react": "^2.1.10",

@@ -250,6 +250,7 @@ function toRgb(color: string) {
   }
   context.fillStyle = color;
   context.fillRect(0, 0, 1, 1);
+  // oxlint-disable-next-line unicorn/no-useless-spread -- converts Uint8ClampedArray to number[]
   return [...context.getImageData(0, 0, 1, 1).data.slice(0, 3)];
 }
 

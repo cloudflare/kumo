@@ -91,7 +91,7 @@ export function ThemeToggle() {
           </Button>
         }
       />
-      <DropdownMenu.Content align="end">
+      <DropdownMenu.Content>
         <DropdownMenu.RadioGroup value={theme} onValueChange={selectTheme}>
           <DropdownMenu.Label>Theme</DropdownMenu.Label>
           {themeOptions.map((option) => (

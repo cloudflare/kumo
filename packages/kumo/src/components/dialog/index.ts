@@ -1,3 +1,6 @@
+/**
+ * @deprecated Use {@link LayerDialog} instead. `Dialog` will be removed in a future major release.
+ */
 export {
   Dialog,
   DialogRoot,

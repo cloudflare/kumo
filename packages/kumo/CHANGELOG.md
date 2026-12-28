@@ -1,5 +1,107 @@
 # @cloudflare/kumo
 
+## 2.22.0
+
+### Minor Changes
+
+- 855030e: Add the installable `Artifacts` repository browser block (`kumo add Artifacts`) for Cloudflare Artifacts (`@cloudflare/artifacts`).
+
+  - Browse repositories, branches, tags, folders, files, commits, and tokens in a responsive layout with a collapsible block-local `FileTree` sidebar, fuzzy path finder, mobile file picker, and offline or custom file icons.
+  - Built-in previews for Markdown, CSV/TSV tables, JSON, images, PDFs (up to 50 MiB), `.diff`/`.patch`, and syntax-highlighted code in light and dark mode, plus optional create, fork, delete, import, and clone actions.
+  - Zero-dependency diff viewer (`ArtifactsDiff`, `ArtifactsDiffList`, `DiffView`, `renderDiff`) with unified and split layouts, word-level highlights, deferred syntax highlighting, context expansion, jump-to-file sidebar, virtualized rendering for large commits, and a `Compare` tab powered by the optional `commitDiff` and `compare` loaders.
+
+- 90786cd: - Support zero-config, multi-file `kumo add <block>`: installs into `src/components/kumo` when `kumo.json` is absent (existing `kumo.json` still applies), copies all files in multi-file blocks, matches block names case-insensitively, and prints imports relative to `src/App.tsx`.
+  - Improve `LayerDialog` mobile sheets with a touch-sized close button, safe-area padding, and an `85dvh` maximum height cap.
+  - Fix `Tabs` hook ordering when `tabs` changes between empty and non-empty, and scroll clicked tabs horizontally inside the tab list instead of calling `scrollIntoView` on the page.
+
+## 2.21.0
+
+### Minor Changes
+
+- 98d6f33: `Toast`: `primary` and `secondary` actions now use the toast variant's accent color, matching `Banner.Action`. Info toasts use info colors, error toasts use danger colors, warning toasts use warning colors, and success toasts use success colors. Default toasts keep standard button colors. Toast actions now default to `size="sm"`; pass `size` on an action to override it. The `actions` API is unchanged.
+
+  Toast titles now use `<Text variant="heading">` styling (16px semibold), and descriptions use `<Text variant="secondary">` styling (14px muted). On success, error, warning, and info toasts, the title and description use the variant's text color.
+
+  Toasts now use 12px top and bottom padding (`px-4 py-3`, was `p-4`). Toasts with actions keep 16px of space below the action buttons.
+
+### Patch Changes
+
+- ec00545: Forward props that Autocomplete dropped:
+
+  - `Autocomplete.InputGroup` now passes every Base UI input prop (`aria-label`, `id`, `name`, `disabled`, `autoFocus` and so on) to the input. Before, it kept only `className`, `size` and `placeholder`, so an autocomplete without a visible label had no accessible name.
+  - `Autocomplete.Content` accepts the same positioning props as `Combobox.Content`: `anchor`, `positionMethod`, `collisionAvoidance`, `collisionBoundary`, `collisionPadding`, `sticky` and `disableAnchorTracking`.
+
+- 35a940d: ButtonGroup now draws a single, thin seam between disabled buttons. Previously the overlapping rings of translucent disabled buttons stacked into a thick, dark divider that looked active. The seam stays in the same position as the enabled seam, including in RTL.
+- 79245fb: Deprecate `Dialog` in favor of `LayerDialog`
+
+  - Mark `Dialog` and its parts (`Dialog.Root`, `Dialog.Trigger`, `Dialog.Title`, `Dialog.Description`, `Dialog.Close`, and the named `Dialog*` exports) as `@deprecated`. `Dialog` will be removed in a future major release.
+  - New dialogs should use `LayerDialog`. Use `LayerDialog.Alert` in place of `Dialog.Root role="alertdialog"`.
+  - `Dialog` behaves the same as before for existing code.
+  - The Dialog docs page now shows a deprecation notice and a guide for moving to `LayerDialog`.
+
+- 5d6cedf: Fix form props that Checkbox, Switch and Radio dropped or sent to the wrong element:
+
+  - `Checkbox`: `required` now reaches the form input, so a required checkbox blocks submission. Also accepts `defaultChecked`, `readOnly`, `value`, `uncheckedValue`, `form`, `id`, `inputRef` and `aria-describedby`.
+  - `Switch`: `name`, `value` and `form` now go to the hidden form input instead of the visible button, so the switch submits with its form. `required` now blocks submission, and `defaultChecked`, `readOnly`, `uncheckedValue` and `inputRef` are accepted. `Switch.Item` accepts `name` and `value`.
+  - `Radio.Group`: accepts `required`, `readOnly`, `form` and `inputRef`.
+
+  `Radio.Group` now moves a `<Radio.Legend>` child out of the items container for every appearance, not only `segmented`. In a `card` group, the legend used to render inside the cards' border. In a `default` group, the space between the legend and the first item grows from the items gap (`gap-2`) to the fieldset gap (`gap-4`), the same space a `legend` prop already gets.
+
+- 48e136e: Place `Checkbox.Legend` and `Switch.Legend` above the items container in `Checkbox.Group` and `Switch.Group`, matching `Radio.Group`:
+
+  - `Checkbox.Group` now lifts `<Checkbox.Legend>` out of the items container, so it sits above a `card` group's border and gets the same fieldset spacing as the `legend` prop.
+  - `Switch.Group` now lifts `<Switch.Legend>` out of the items container, giving it the same fieldset spacing (`gap-4`) as the `legend` prop.
+  - `Switch.Item` now accepts `defaultChecked` and `required` and forwards them to Base UI's `Switch.Root`.
+
+- 35a940d: LayerDialog.Action now disables its "More actions" menu trigger when the action itself is disabled and every item in `menu` is disabled.
+- 828ef2f: Add `initialFocus` and `finalFocus` to `LayerDialog.Content`. They pass through to Base UI's `Drawer.Popup`, so a dialog can focus its field when it opens or send focus somewhere other than the trigger when it closes. The default is unchanged: the popup takes focus.
+- b46a8b3: Forward focus props that Base UI supports but Kumo dropped. They pass straight through to the Base UI popup, and the default focus behaviour is unchanged:
+
+  - `Dialog`: `initialFocus` and `finalFocus`, to choose which element gets focus when the dialog opens and closes.
+  - `Combobox.Content`: `initialFocus` and `finalFocus`.
+  - `CommandPalette.Root` and `CommandPalette.Dialog`: `finalFocus`, to move focus somewhere other than the previous element after a command runs, and `onOpenChangeComplete`, to reset state once the close animation ends.
+
+- 9743e26: Document Field. Point readers to CodeHighlighted and mark Code and CodeBlock as deprecated in the LLM index, registry, and API comments.
+- 7a0fa14: Test that Meter can replace or hide the displayed percentage without losing `aria-valuenow`. No runtime changes.
+- 044f5e6: `Tabs`: remove the inner padding gap on the `segmented` variant so the wrapper matches the active tab indicator's height (`h-8` for `base`, `h-5.5` for `sm`) and border radius (`rounded-md` / `rounded`) while keeping the original indicator border and shadow.
+- e4122bb: `Tabs`: each item in `tabs` accepts `disabled`, and `Tabs` accepts `aria-label` and `aria-labelledby` for the tab list. Before, a tab could not be disabled and the tab list could not be named.
+- 046fab7: Document `kumo migrate` and `kumo ai`, link the Components vs Blocks and Streaming UI guides in the docs sidebar, and remove hard-coded component counts from contributor guides.
+- 769ebc4: Group uncategorized components under their existing registry categories. Clarify that DeleteResource remains available from the package root as well as through the CLI.
+- a3bf272: List only `variant` and `color` for `CloudflareLogo` in the component registry. The component still accepts standard SVG attributes.
+
+## 2.20.0
+
+### Minor Changes
+
+- 1ba25ad: `Button`: a disabled or loading button with a `title` can now be reached by keyboard and screen readers. It stays in the tab order with `aria-disabled="true"` instead of native `disabled`, ignores clicks and key presses, opens its tooltip on focus, and uses the title as its description, unless the title repeats the button's name. Buttons without a `title` are unchanged.
+
+  If your tests check these buttons with `toBeDisabled()` or `:disabled`, check `aria-disabled="true"` instead. The title is also rendered as hidden text inside the button, so the button's `textContent` includes it, and `getByText(title)` finds two matches when the same text is shown elsewhere on the page.
+
+- 449382b: `DropdownMenu.Content` now aligns the menu with the trigger's end edge by default (`align="end"`) instead of centering it. Pass `align="start"` or `align="center"` to override. `DropdownMenu.SubContent` keeps its start alignment.
+
+### Patch Changes
+
+- e16510a: Combobox multiselect (`Combobox.TriggerMultipleWithInput`): move focus ring styling to the outer container (`focus-within`), remove the inner input outline, and anchor the popover to the full-width container via `Combobox.InputGroup` so it stays aligned below the container as chips are added or wrap.
+- 96b2cb6: CommandPalette: highlighted `Item` and `ResultItem` rows use `bg-kumo-fill` so the keyboard highlight is visible on the white list in light mode, and stays the same strength in dark mode.
+- 8ab1202: `CommandPalette.Input` no longer closes the dialog when Escape is pressed while an IME is composing (Japanese, Chinese, Korean), so cancelling a conversion keeps the palette and the typed text. A consumer `onKeyDown` passed to `CommandPalette.Input` is also no longer called for keys pressed while an IME is composing.
+- 993d394: Add `text-pretty` (`text-wrap: pretty`) to `Dialog.Title` and `LayerDialog.Title` so multi-line dialog titles avoid orphaned words.
+- ee01199: Field (`controlFirst`), including labelled `Switch`: the `<label>` no longer stretches across the row, so clicking the empty space after the label text no longer toggles the control. Field `description` and `error` now wrap onto their own line in the control-first layout instead of sitting beside the control.
+- fe87bcb: Register Base UI's `--scroll-area-overflow-{x,y}-{start,end}` CSS custom properties with `inherits: false` in Kumo's global CSS so Safari and iOS browsers do not restyle the entire `ScrollArea.Viewport` subtree on every scroll event.
+- bb47c74: Build with Vite+ 1.3 (Rolldown 1.2, tsdown 0.23, Vitest 5). No API changes; bundled output is regenerated by the newer toolchain.
+
+## 2.19.1
+
+### Patch Changes
+
+- da3095f: fix(badge): lighten the secondary badge background with a dedicated `kumo-badge-secondary` token instead of the shared `kumo-fill`
+- 0d67ba1: fix(layer-dialog): remove the top/bottom fade mask from the scrollable body
+- eb12be5: Fix `Sidebar.SlidingViews` showing the wrong view, shifted sideways, after the sidebar collapses and expands. `Sidebar.Collapsible` with `autoScrollOnOpen` now scrolls only the sidebar's own scroll area, vertically, and only when the section itself opens. Sections that are already open when they mount, or when the sidebar expands, no longer scroll.
+- 5fb25c7: Document on `Dialog.Root` that `role="alertdialog"` should not include a header close button.
+- 6bbcb03: Fix Tabs overflow controls in right-to-left layouts. The scroll buttons and edge fades now sit on the side where tabs are clipped, the buttons scroll toward the hidden tabs, and the default button labels name the side each button is on.
+- 46917b4: Document and test that copy `Text` variants can render heading elements, for example `<Text as="h2" variant="secondary" size="base" bold>`.
+- 36a96e5: `Text` sizes now use the line height from their `--text-*` token instead of inheriting it from the parent. `--text-sm` (13px) now uses Tailwind v4's default line-height ratio (`calc(1.25 / 0.875)`).
+- 3de47f8: Fix Toasty positioning, close button placement, and swipe direction in RTL layouts.
+
 ## 2.19.0
 
 ### Minor Changes

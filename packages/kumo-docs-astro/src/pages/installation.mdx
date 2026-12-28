@@ -222,24 +222,15 @@ Use components when you need consistent, pre-styled UI primitives that integrate
 Blocks are higher-level compositions (like `PageHeader` and `ResourceListPage`) that are installed via the Kumo CLI. Blocks give you full ownership of the code, allowing you to customize them to your specific needs.
 
 ```bash
-
-# Initialize Kumo configuration
-
-npx @cloudflare/kumo init
-
-# List available blocks
-
-npx @cloudflare/kumo blocks
-
-# Install a block
-
 npx @cloudflare/kumo add PageHeader
 ```
 
-After installation, blocks live in your project (e.g., `src/components/kumo/`) and can be customized as needed. The CLI automatically transforms imports from relative paths to `@cloudflare/kumo` for seamless integration.
+The default directory is `src/components/kumo`. To choose another directory, run `npx @cloudflare/kumo init` before adding a block. The CLI saves your choice in `kumo.json`. Use `npx @cloudflare/kumo blocks` to list available blocks.
+
+Import your copy from `src/App.tsx`.
 
 ```tsx
-import { PageHeader } from "src/components/kumo/page-header/page-header";
+import { PageHeader } from "./components/kumo/page-header/page-header";
 ```
 
 <Callout type="info">

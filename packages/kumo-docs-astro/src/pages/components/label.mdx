@@ -7,6 +7,7 @@ sourceFile: "components/label"
 
 import ComponentExample from "~/components/docs/ComponentExample.astro";
 import ComponentSection from "~/components/docs/ComponentSection.astro";
+import PropsTable from "~/components/docs/PropsTable.astro";
 import {
   LabelBasicDemo,
   LabelOptionalFieldDemo,
@@ -140,47 +141,8 @@ export default function Example() {
 
 ### Label Props
 
-<p>Props for the standalone Label component:</p>
-<div class="overflow-x-auto">
-  <table class="w-full text-sm">
-    <thead>
-      <tr class="border-b border-kumo-hairline">
-        <th class="px-4 py-3 text-left font-semibold">Prop</th>
-        <th class="px-4 py-3 text-left font-semibold">Type</th>
-        <th class="px-4 py-3 text-left font-semibold">Default</th>
-        <th class="px-4 py-3 text-left font-semibold">Description</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr class="border-b border-kumo-hairline">
-        <td class="px-4 py-3 font-mono text-xs">children</td>
-        <td class="px-4 py-3 font-mono text-xs">ReactNode</td>
-        <td class="px-4 py-3 font-mono text-xs">-</td>
-        <td class="px-4 py-3 text-xs">Label content (required)</td>
-      </tr>
-      <tr class="border-b border-kumo-hairline">
-        <td class="px-4 py-3 font-mono text-xs">showOptional</td>
-        <td class="px-4 py-3 font-mono text-xs">boolean</td>
-        <td class="px-4 py-3 font-mono text-xs">false</td>
-        <td class="px-4 py-3 text-xs">
-          Shows gray "(optional)" text (only when required is false)
-        </td>
-      </tr>
-      <tr class="border-b border-kumo-hairline">
-        <td class="px-4 py-3 font-mono text-xs">tooltip</td>
-        <td class="px-4 py-3 font-mono text-xs">ReactNode</td>
-        <td class="px-4 py-3 font-mono text-xs">-</td>
-        <td class="px-4 py-3 text-xs">Tooltip content shown via info icon</td>
-      </tr>
-      <tr class="border-b border-kumo-hairline">
-        <td class="px-4 py-3 font-mono text-xs">className</td>
-        <td class="px-4 py-3 font-mono text-xs">string</td>
-        <td class="px-4 py-3 font-mono text-xs">-</td>
-        <td class="px-4 py-3 text-xs">Additional CSS classes</td>
-      </tr>
-    </tbody>
-  </table>
-</div>
+Pass the label content as `children`. `showOptional` defaults to `false`.
+<PropsTable component="Label" />
 
 ### Form Component Label Props
 

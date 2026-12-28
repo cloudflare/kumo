@@ -9,12 +9,12 @@ React component library: Base UI + Tailwind v4 + Vite library mode. ESM-only, tr
 ```
 kumo/
 ├── src/
-│   ├── components/          # 39 UI components → see src/components/AGENTS.md
-│   ├── blocks/              # Installable blocks (NOT library exports; via CLI `kumo add`)
+│   ├── components/          # UI components → see src/components/AGENTS.md
+│   ├── blocks/              # Installable blocks (via CLI `kumo add`; DeleteResource also has a root export)
 │   ├── primitives/          # AUTO-GENERATED Base UI re-exports (40 files)
 │   ├── catalog/             # JSON-UI rendering runtime (DynamicValue, visibility conditions)
 │   ├── code/                # Shiki-based code highlighting (lazy-loaded, 16 bundled languages)
-│   ├── command-line/        # CLI: ls, doc, add, blocks, init, migrate
+│   ├── command-line/        # CLI entry point and command implementations
 │   ├── styles/              # CSS: kumo-binding.css + theme files (AUTO-GENERATED)
 │   ├── utils/               # cn(), safeRandomId, LinkProvider
 │   ├── registry/            # Type-only exports for registry metadata
@@ -38,10 +38,10 @@ kumo/
 | Component implementation | `src/components/{name}/{name}.tsx`              | Always check registry first                                                |
 | Component API reference  | `ai/component-registry.json`                    | Source of truth for props/variants                                         |
 | Variant definitions      | `KUMO_{NAME}_VARIANTS` export in component file | Machine-readable + lint-enforced                                           |
-| CLI commands             | `src/command-line/commands/`                    | `ls`, `doc`, `add`, `blocks`, `init`, `migrate`                            |
+| CLI commands             | `src/command-line/commands/`                    | Run `kumo help` for available commands                                     |
 | Catalog runtime          | `src/catalog/`                                  | JSON pointer resolution, visibility conditions                             |
 | Code highlighting        | `src/code/`                                     | ShikiProvider, lazy-loaded highlighter, 16 bundled languages               |
-| Blocks source            | `src/blocks/{name}/`                            | Installed to consumers via CLI, not exported                               |
+| Blocks source            | `src/blocks/{name}/`                            | Installed via CLI; DeleteResource also has a root export                   |
 | Scaffold new component   | `plopfile.js`                                   | Injects into index.ts, vite.config.ts, package.json                        |
 | Token definitions        | `scripts/theme-generator/config.ts`             | Source of truth; generates theme CSS                                       |
 | Registry codegen         | `scripts/component-registry/index.ts`           | 13 sub-modules; pipeline: discovery → cache → type extraction → enrichment |
@@ -83,7 +83,7 @@ Output: ai/component-registry.{json,md} + ai/schemas.ts
 - **Vitest** with `happy-dom`, globals enabled
 - **Path aliases**: `@/` → `src/`, `@cloudflare/kumo` → `src/index.ts`
 - **Structural tests** in `tests/imports/`: validate all export paths resolve, package.json matches vite entries
-- **Component tests**: ~14 components have unit tests (`*.test.tsx`), plus 2 browser tests (`*.browser.test.tsx`). Coverage is growing but not comprehensive across all 39 components
+- **Component tests**: Unit tests (`*.test.tsx`) and browser tests (`*.browser.test.tsx`) live alongside their components in `src/components/`.
 - **`describe.skipIf(!isBuilt)`**: Export validation tests skip gracefully when `dist/` missing
 
 ## ANTI-PATTERNS

@@ -315,7 +315,9 @@
 /* Scroll-fade: gradient masks that appear on the edges of a horizontally
    scrollable container based on scroll position. Uses scroll-driven
    animations (Chrome 115+, Edge 115+). Degrades gracefully to no fade.
-   Activated by the `data-overflowing` attribute (set via JS ResizeObserver). */
+   Activated by the `data-overflowing` attribute (set via JS ResizeObserver).
+   Scroll timelines start at the inline start, so Tabs sets
+   `--scroll-fade-direction: to left` when its list is right-to-left. */
 @property --fade-left-n {
   syntax: "<number>";
   inherits: false;
@@ -326,6 +328,35 @@
   syntax: "<number>";
   inherits: false;
   initial-value: 0;
+}
+
+/* Base UI ScrollArea writes these four custom properties on its viewport on
+   every scroll event, and skips CSS.registerProperty() in WebKit because of
+   WebKit bug 325900. Without inherits: false, every scroll event restyles the
+   entire viewport subtree in Safari and iOS browsers.
+   Remove these four rules once Base UI drops its WebKit skip. */
+@property --scroll-area-overflow-x-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --scroll-area-overflow-x-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --scroll-area-overflow-y-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --scroll-area-overflow-y-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
 }
 
 @keyframes scroll-fade-x-left {
@@ -349,7 +380,7 @@
 [data-overflowing] {
   @supports (animation-timeline: scroll()) {
     mask-image: linear-gradient(
-      to right,
+      var(--scroll-fade-direction, to right),
       transparent,
       white calc(var(--fade-left-n) * var(--scroll-fade-width, 3rem)),
       white calc(100% - var(--fade-right-n) * var(--scroll-fade-width, 3rem)),

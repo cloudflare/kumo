@@ -33,34 +33,45 @@ export const CATEGORY_MAP: Record<string, string> = {
   "button-group": "Action",
   "clipboard-text": "Action",
   "inline-copy-text": "Action",
+  toolbar: "Action",
   // Display
   badge: "Display",
   breadcrumbs: "Display",
   chart: "Data Visualization",
+  "cloudflare-logo": "Display",
   collapsible: "Display",
   empty: "Display",
   "layer-card": "Display",
   meter: "Display",
+  table: "Display",
   text: "Display",
   // Feedback
   banner: "Feedback",
   loader: "Feedback",
   toast: "Feedback",
   // Input
+  autocomplete: "Input",
   checkbox: "Input",
   combobox: "Input",
+  "date-picker": "Input",
   field: "Input",
   input: "Input",
   "input-group": "Input",
+  label: "Input",
   radio: "Input",
   select: "Input",
+  "sensitive-input": "Input",
   slider: "Input",
   switch: "Input",
+  "tag-input": "Input",
   // Layout
   grid: "Layout",
   // Navigation
   "command-palette": "Navigation",
+  link: "Navigation",
   pagination: "Navigation",
+  sidebar: "Navigation",
+  "table-of-contents": "Navigation",
   tabs: "Navigation",
   // Overlay
   dialog: "Overlay",
@@ -69,6 +80,7 @@ export const CATEGORY_MAP: Record<string, string> = {
   popover: "Overlay",
   tooltip: "Overlay",
   // Blocks
+  artifacts: "Display",
   "page-header": "Layout",
   "resource-list": "Layout",
 };
