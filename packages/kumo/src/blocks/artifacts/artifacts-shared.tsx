@@ -258,13 +258,14 @@ export function useCopyText(text: string) {
       >
         <LayerDialog.Content
           title={labels.copyFailed}
+          description={labels.copyFailedDescription}
           size="sm"
           initialFocus={input}
           closeLabel={labels.close}
         >
           <Input
             ref={input}
-            aria-label={labels.copyFailed}
+            aria-label={labels.textToCopy}
             readOnly
             value={text}
             onFocus={(event) => event.currentTarget.select()}

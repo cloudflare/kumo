@@ -1901,7 +1901,10 @@ for (const action of ["Fork", "Clone", "Delete repository"]) {
       await userEvent.keyboard("{Enter}");
       const next = page.getByRole(
         action === "Delete repository" ? "alertdialog" : "dialog",
-        { name: action === "Delete repository" ? action : /site/ },
+        {
+          name:
+            action === "Delete repository" ? action : `${action} repository`,
+        },
       );
       await expect.element(next).toBeVisible();
       if (action === "Clone") {
@@ -2060,7 +2063,7 @@ test("the fork dialog submits with Enter, blocks dismissal while pending and res
     await page.getByRole("menuitem", { name: "Fork" }).click();
   };
   await open();
-  const dialog = page.getByRole("dialog", { name: "Fork shop" });
+  const dialog = page.getByRole("dialog", { name: "Fork repository" });
   const field = dialog.getByRole("textbox", { name: /Name for the fork/ });
   const submit = dialog.getByRole("button", { name: "Fork repository" });
   const cancel = dialog.getByRole("button", { name: "Cancel" });

@@ -460,9 +460,10 @@ function CloneSheet({ open, onOpenChange, finalFocus }: ActionDialogProps) {
   return (
     <LayerDialog open={open} onOpenChange={onOpenChange}>
       <LayerDialog.Content
-        title={labels.cloneTitle(location?.repo ?? "")}
+        title={labels.cloneRepository}
         description={labels.cloneDescription(
           cloneScope(props.allowWriteTokens),
+          location?.repo ?? "",
         )}
         finalFocus={finalFocus}
       >
@@ -525,7 +526,8 @@ function ForkDialog({ open, onOpenChange, finalFocus }: ActionDialogProps) {
       onOpenChange={(next) => !next && close()}
     >
       <LayerDialog.Content
-        title={labels.forkTitle(source)}
+        title={labels.forkRepository}
+        description={labels.forkDescription(source)}
         size="sm"
         finalFocus={finalFocus}
         secondaryAction={{ label: labels.cancel, type: "close" }}
@@ -948,10 +950,13 @@ export function ArtifactsCloneButton({
             <Popover.Popup className="grid w-[min(22rem,calc(100vw-2rem))] gap-3 p-4 text-pretty">
               <div className="grid gap-0.5">
                 <Popover.Title className="m-0 text-sm leading-5 font-semibold text-kumo-default">
-                  {labels.cloneTitle(location.repo)}
+                  {labels.cloneRepository}
                 </Popover.Title>
-                <Popover.Description className="m-0 text-xs leading-4 text-kumo-subtle">
-                  {labels.cloneDescription(cloneScope(props.allowWriteTokens))}
+                <Popover.Description className="m-0 text-xs leading-4 wrap-anywhere text-kumo-subtle">
+                  {labels.cloneDescription(
+                    cloneScope(props.allowWriteTokens),
+                    location.repo,
+                  )}
                 </Popover.Description>
               </div>
               {popover && <CloneBody />}

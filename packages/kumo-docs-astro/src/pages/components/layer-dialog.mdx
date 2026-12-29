@@ -127,6 +127,23 @@ The types catch invalid combinations. At runtime they warn in development and re
 </ComponentSection>
 
 <ComponentSection>
+## Writing titles
+
+Use a short phrase that names the dialog's topic or task, such as "Delete repository". Put everything else in `description`, including the name or ID of the item and what happens next.
+
+```tsx
+// Do
+<LayerDialog.Content
+  title="Fork repository"
+  description={`Create a copy of ${repo.name}.`}
+>
+
+// Don't: a long name makes the title hard to scan
+<LayerDialog.Content title={`Fork ${repo.name}`}>
+```
+</ComponentSection>
+
+<ComponentSection>
 ## Informational dialog
 Leave out both actions for read-only content. The header X closes the dialog.
 
@@ -415,7 +432,7 @@ Height is derived from content and capped by the viewport. Following Base UI's i
 <p>The dialog. Portals the backdrop and popup.</p>
 <PropsTable
   documentedProps={{
-    title: { type: "string", required: true, description: "Heading that labels the dialog." },
+    title: { type: "string", required: true, description: "Heading that labels the dialog. A short phrase; put details in description." },
     description: {
       type: "string",
       description: "Supporting copy beneath the title, and the accessible description. Required without children.",

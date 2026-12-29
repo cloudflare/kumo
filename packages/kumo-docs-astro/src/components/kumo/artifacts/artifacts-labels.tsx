@@ -72,7 +72,7 @@ export const ARTIFACTS_DEFAULT_LABELS = {
   backToRepositories: "Back to repositories",
   openFailed: (repo: string) => `Couldn’t open ${repo}`,
   fork: "Fork",
-  forkTitle: (repo: string) => `Fork ${repo}`,
+  forkDescription: (repo: string) => `Create a copy of ${repo}.`,
   forkName: "Name for the fork",
   forkRepository: "Fork repository",
   forkFailed: "Couldn’t fork",
@@ -92,12 +92,12 @@ export const ARTIFACTS_DEFAULT_LABELS = {
 
   // Clone menu
   clone: "Clone",
-  cloneTitle: (repo: string) => `Clone ${repo}`,
+  cloneRepository: "Clone repository",
   // Keep each permission together when the clone description wraps.
-  cloneDescription: (scope: "read" | "write") =>
+  cloneDescription: (scope: "read" | "write", repo: string) =>
     scope === "write"
-      ? "Copying creates a temporary read\u2011write token for this repository."
-      : "Copying creates a temporary read\u2011only token for this repository.",
+      ? `Copying creates a temporary read\u2011write token for ${repo}.`
+      : `Copying creates a temporary read\u2011only token for ${repo}.`,
   copyCloneCommand: "Copy clone command",
   noRemote: "No remote",
   noRemoteDescription:
@@ -151,7 +151,9 @@ export const ARTIFACTS_DEFAULT_LABELS = {
   view: "View",
   preview: "Preview",
   code: "Code",
-  copyFailed: "Couldn’t access the clipboard. Copy the text manually.",
+  copyFailed: "Couldn’t copy",
+  copyFailedDescription: "Clipboard access was blocked. Copy the text below.",
+  textToCopy: "Text to copy",
   cloneCopyFailed:
     "Couldn’t copy the command. Allow clipboard access and try again.",
   copyPath: "Copy path",

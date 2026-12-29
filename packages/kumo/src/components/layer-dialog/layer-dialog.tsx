@@ -455,7 +455,10 @@ type BodyShape =
 
 /** Title, description, and footer as props; children are the body. */
 type PropsShape = {
-  /** The dialog title. Plain text only. */
+  /**
+   * A short phrase that names the topic or task, such as "Delete repository".
+   * Put names, IDs, and other details in `description`. Plain text only.
+   */
   title: string;
 } & BodyShape &
   FooterShape;
@@ -481,7 +484,10 @@ export type LayerDialogAlertContentProps = Omit<
   LayerDialogContentBaseProps,
   "closeLabel"
 > & {
-  /** The dialog title. Plain text only. */
+  /**
+   * A short phrase that names the topic or task, such as "Delete repository".
+   * Put names, IDs, and other details in `description`. Plain text only.
+   */
   title: string;
 } & BodyShape & {
     /** The action that confirms the decision. Required. */
