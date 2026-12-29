@@ -283,7 +283,7 @@ Collapsible content must maintain its content size while closing to avoid its co
 
 ### `dialog-rendering` Never conditionally render dialogs
 
-Conditionally rendering dialogs disables their open/close animation. Use the `open` prop to determine if a dialog should be visible or not.
+Conditionally rendering `LayerDialog.Root` disables its open/close animation. Keep it mounted and use the `open` prop to show or hide it. Switching `LayerDialog.Content` between steps inside an open dialog is fine.
 
 **Good**
 
@@ -339,4 +339,54 @@ For destructive or critical confirmations, use `LayerDialog.Alert` with `LayerDi
     description="This can't be undone."
   />
 </LayerDialog.Alert>
+```
+
+### `dialog-steps` Keep one dialog open between steps
+
+Keep the same `LayerDialog.Root` for every step. If neither footer action closes the dialog, such as Back and Next, use one `LayerDialog.Content` and change its props. If they take turns closing it, such as Cancel and Create becoming Done, render one `LayerDialog.Content` per step. Store field values outside `LayerDialog.Content` if people can go back.
+
+**Good**
+
+```tsx
+<LayerDialog.Content
+  title="Set up Worker"
+  secondaryAction={step > 0 ? { label: "Back", onClick: goBack } : undefined}
+  primaryAction={{ label: isLast ? "Create" : "Next", onClick: goNext }}
+>
+  {fields[step]}
+</LayerDialog.Content>
+```
+
+```tsx
+<LayerDialog.Root open={open} onOpenChange={setOpen}>
+  {created ? (
+    <LayerDialog.Content
+      title="Worker created"
+      description="Your Worker is live."
+      primaryAction={{ label: "Done", type: "close" }}
+    />
+  ) : (
+    <LayerDialog.Content
+      title="Create Worker"
+      secondaryAction={{ label: "Cancel", type: "close" }}
+      primaryAction={{ label: "Create", onClick: create }}
+    >
+      <Input label="Name" />
+    </LayerDialog.Content>
+  )}
+</LayerDialog.Root>
+```
+
+**Avoid**
+
+```tsx
+<LayerDialog.Content
+  title={created ? "Worker created" : "Create Worker"}
+  secondaryAction={created ? undefined : { label: "Cancel", type: "close" }}
+  primaryAction={
+    created
+      ? { label: "Done", type: "close" }
+      : { label: "Create", onClick: create }
+  }
+>
 ```

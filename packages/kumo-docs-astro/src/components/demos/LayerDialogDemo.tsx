@@ -148,6 +148,90 @@ export function LayerDialogOnboardingDemo() {
   );
 }
 
+/** Back and Next don't close the dialog, so one Content covers every step. */
+export function LayerDialogBackNextDemo() {
+  const [open, setOpen] = useState(false);
+  const [step, setStep] = useState(0);
+  const [name, setName] = useState("production-api");
+  const [route, setRoute] = useState("");
+  const isLast = step === 1;
+
+  return (
+    <LayerDialog.Root
+      open={open}
+      onOpenChange={(nextOpen) => {
+        setOpen(nextOpen);
+        if (nextOpen) setStep(0);
+      }}
+    >
+      <LayerDialog.Trigger
+        render={(props) => <Button {...props}>Set up Worker</Button>}
+      />
+      <LayerDialog.Content
+        title="Set up Worker"
+        description={`Step ${step + 1} of 2`}
+        secondaryAction={
+          step > 0 ? { label: "Back", onClick: () => setStep(0) } : undefined
+        }
+        primaryAction={{
+          label: isLast ? "Create" : "Next",
+          onClick: () => (isLast ? setOpen(false) : setStep(1)),
+        }}
+      >
+        {isLast ? (
+          <Input
+            key="route"
+            label="Route"
+            onChange={(event) => setRoute(event.target.value)}
+            placeholder="api.example.com/*"
+            value={route}
+          />
+        ) : (
+          <Input
+            key="name"
+            label="Name"
+            onChange={(event) => setName(event.target.value)}
+            value={name}
+          />
+        )}
+      </LayerDialog.Content>
+    </LayerDialog.Root>
+  );
+}
+
+/** Cancel closes the first step and Done closes the second, so each step has its own Content. */
+export function LayerDialogStepsDemo() {
+  const [created, setCreated] = useState(false);
+
+  return (
+    <LayerDialog.Root
+      onOpenChange={(open) => {
+        if (open) setCreated(false);
+      }}
+    >
+      <LayerDialog.Trigger
+        render={(props) => <Button {...props}>Create Worker</Button>}
+      />
+      {created ? (
+        <LayerDialog.Content
+          title="Worker created"
+          description="Your Worker is live on the global network."
+          primaryAction={{ label: "Done", type: "close" }}
+        />
+      ) : (
+        <LayerDialog.Content
+          title="Create Worker"
+          description="You can change the name later."
+          secondaryAction={{ label: "Cancel", type: "close" }}
+          primaryAction={{ label: "Create", onClick: () => setCreated(true) }}
+        >
+          <Input defaultValue="production-api" label="Name" />
+        </LayerDialog.Content>
+      )}
+    </LayerDialog.Root>
+  );
+}
+
 /** The real actions are in the body, so the footer only closes the dialog. */
 export function LayerDialogBodyActionsDemo() {
   const methods = [

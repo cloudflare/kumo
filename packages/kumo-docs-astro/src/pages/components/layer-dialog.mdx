@@ -14,6 +14,7 @@ import {
   LayerDialogAlertDemo,
   LayerDialogAlertDescriptionDemo,
   LayerDialogAlertLinkDemo,
+  LayerDialogBackNextDemo,
   LayerDialogBodyActionsDemo,
   LayerDialogCancelDemo,
   LayerDialogCleanupDemo,
@@ -28,6 +29,7 @@ import {
   LayerDialogSeparatorDemo,
   LayerDialogSizeDemo,
   LayerDialogSplitActionDemo,
+  LayerDialogStepsDemo,
   LayerDialogTopAlignDemo,
 } from "~/components/demos/LayerDialogDemo";
 
@@ -156,6 +158,24 @@ Use a `secondaryAction` with `type: "link"` to point to more information. A link
 ## Onboarding
 When closing is the way forward, give `primaryAction` `type: "close"`.
 <ComponentExample demo="LayerDialogOnboardingDemo"><LayerDialogOnboardingDemo client:load /></ComponentExample>
+</ComponentSection>
+
+<ComponentSection>
+## Changing steps
+A dialog can move between steps without closing. Keep the same `LayerDialog.Root`, and choose how to change what's inside by whether the button that closes the dialog changes.
+
+### Back and Next
+When neither action closes the dialog, use one `LayerDialog.Content` and change its props. The header X stays throughout.
+<ComponentExample demo="LayerDialogBackNextDemo"><LayerDialogBackNextDemo client:load /></ComponentExample>
+
+### Ending with Done
+When the actions take turns closing the dialog, write one `LayerDialog.Content` per step. Here, **Cancel** closes the first step and **Done** closes the second. The same dialog stays open, so it doesn't animate again.
+<ComponentExample demo="LayerDialogStepsDemo"><LayerDialogStepsDemo client:load /></ComponentExample>
+
+Giving each action its own condition doesn't work here. TypeScript checks the two props separately, so it reports an error because both could close the dialog at once. If `secondaryAction` never closes the dialog, a condition on `primaryAction` alone is fine.
+
+### Keeping field values
+With either approach, a field that leaves the screen loses what the user typed. If people can go back, store the values in state outside `LayerDialog.Content`, as the first example does.
 </ComponentSection>
 
 <ComponentSection>

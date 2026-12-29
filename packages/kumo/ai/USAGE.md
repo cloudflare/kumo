@@ -34,6 +34,7 @@ import { Button, Input, LayerDialog } from "@cloudflare/kumo";
 3. **Merge classes with `cn()`** — import from `@cloudflare/kumo` and use it to combine class names.
 4. **Compound components** — many components use a dot-notation API: `<LayerDialog.Root>`, `<LayerDialog.Trigger>`, etc.
 5. **Confirmation dialogs** — use `LayerDialog.Alert` with `LayerDialog.AlertContent`. `LayerDialog.Content` is only for `LayerDialog.Root`. Mixing them up throws an error.
+6. **Dialog steps** — keep one `LayerDialog.Root` open. If neither footer action closes the dialog (Back and Next), use one `LayerDialog.Content` and change its props. If they take turns closing it (Cancel and Save, then Done), render one `LayerDialog.Content` per step: `{done ? <LayerDialog.Content … /> : <LayerDialog.Content … />}`. Store field values outside `LayerDialog.Content` if people can go back.
 
 ## Component Quick Reference
 

@@ -1349,6 +1349,65 @@ describe("LayerDialog.Content props", () => {
     linkDialog.restore();
   });
 
+  it("takes a primaryAction that only sometimes closes the dialog", () => {
+    const footer = (done: boolean) => (
+      <LayerDialog.Root open>
+        <LayerDialog.Content
+          title="Create Worker"
+          description="Name your Worker."
+          primaryAction={
+            done
+              ? { label: "Done", type: "close" }
+              : { label: "Create", onClick: vi.fn() }
+          }
+        />
+      </LayerDialog.Root>
+    );
+    const { getByRole, queryByRole, rerender, restore } = renderOpen(
+      footer(false),
+    );
+    expect(getByRole("button", { name: "Close" })).toBeTruthy();
+    rerender(footer(true));
+    expect(getByRole("button", { name: "Done" })).toBeTruthy();
+    expect(queryByRole("button", { name: "Close" })).toBeNull();
+    restore();
+  });
+
+  it("stays open as the same dialog when each step has its own Content", () => {
+    const onOpenChange = vi.fn();
+    const steps = (done: boolean) => (
+      <LayerDialog.Root open onOpenChange={onOpenChange}>
+        {done ? (
+          <LayerDialog.Content
+            title="Worker created"
+            description="Your Worker is live."
+            primaryAction={{ label: "Done", type: "close" }}
+          />
+        ) : (
+          <LayerDialog.Content
+            title="Create Worker"
+            secondaryAction={{ label: "Cancel", type: "close" }}
+            primaryAction={{ label: "Create", onClick: vi.fn() }}
+          >
+            <Input label="Name" />
+          </LayerDialog.Content>
+        )}
+      </LayerDialog.Root>
+    );
+    const { getByRole, queryByRole, rerender, restore } = renderOpen(
+      steps(false),
+    );
+    const popup = getByRole("dialog", { name: "Create Worker" });
+
+    rerender(steps(true));
+    expect(getByRole("dialog", { name: "Worker created" })).toBe(popup);
+    expect(queryByRole("button", { name: "Cancel" })).toBeNull();
+    expect(onOpenChange).not.toHaveBeenCalled();
+    fireEvent.click(getByRole("button", { name: "Done" }));
+    expect(onOpenChange).toHaveBeenCalledWith(false, expect.anything());
+    restore();
+  });
+
   describe("invalid shapes don't compile, and warn in development", () => {
     function renderWarning(node: ReactNode) {
       const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
@@ -1425,6 +1484,25 @@ describe("LayerDialog.Content props", () => {
       expect(queryByRole("button", { name: "Dismiss" })).toBeNull();
       expect(queryByRole("button", { name: "Close" })).toBeNull();
       expect(messages.join("\n")).toContain("two close actions");
+      restore();
+    });
+
+    it("rules out a closing secondaryAction when primaryAction might close", () => {
+      const done = false as boolean;
+      const { messages, restore } = renderWarning(
+        <LayerDialog.Root open>
+          {/* @ts-expect-error: both slots could have type "close" */}
+          <LayerDialog.Content
+            title="Create Worker"
+            description="Name your Worker."
+            secondaryAction={{ label: "Cancel", type: "close" }}
+            primaryAction={
+              done ? { label: "Done", type: "close" } : { label: "Create" }
+            }
+          />
+        </LayerDialog.Root>,
+      );
+      expect(messages).toEqual([]);
       restore();
     });
 

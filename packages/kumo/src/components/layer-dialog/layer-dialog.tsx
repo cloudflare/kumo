@@ -438,9 +438,17 @@ type FooterShape =
       secondaryAction?: LayerDialogSecondaryAction;
     }
   | {
-      /** Primary action that closes the dialog directly. */
-      primaryAction: LayerDialogPrimaryCloseAction;
-      /** Optional non-closing secondary ghost action on the left. */
+      /**
+       * The primary action on the right. If it might close the dialog,
+       * `secondaryAction` can't. If they take turns closing it, such as Cancel
+       * and Save becoming Done, render one `LayerDialog.Content` per step.
+       */
+      primaryAction?: LayerDialogPrimaryAction;
+      /**
+       * Optional secondary ghost action on the left. If it might close the
+       * dialog, `primaryAction` can't. If they take turns closing it, render
+       * one `LayerDialog.Content` per step.
+       */
       secondaryAction?:
         | LayerDialogSecondaryButtonAction
         | LayerDialogSecondaryLinkAction;
@@ -1375,7 +1383,7 @@ function LayerDialogFooter({
     secondaryAction?.type === "close"
   ) {
     warnInDev(
-      "LayerDialog.Content can't have two close actions in the footer.",
+      "LayerDialog.Content can't have two close actions in the footer. If they take turns closing the dialog, render one LayerDialog.Content per step inside the same LayerDialog.Root.",
     );
     shownSecondary = undefined;
   }
