@@ -252,9 +252,10 @@ describe("LayerDialog", () => {
     { primaryDisabled: false, itemsDisabled: true, expected: false },
     { primaryDisabled: true, itemsDisabled: false, expected: false },
     { primaryDisabled: false, itemsDisabled: false, expected: false },
+    { loading: true, itemsDisabled: false, expected: true },
   ])(
-    "disables the menu trigger only when the primary and every alternate action are disabled (primary: $primaryDisabled, items: $itemsDisabled)",
-    ({ primaryDisabled, itemsDisabled, expected }) => {
+    "disables the menu trigger while the primary is loading, or when the primary and every alternate action are disabled (primary: $primaryDisabled, items: $itemsDisabled, loading: $loading)",
+    ({ primaryDisabled, itemsDisabled, loading, expected }) => {
       const { getByRole } = render(
         <LayerDialog.Root open>
           <LayerDialog.Content>
@@ -265,6 +266,7 @@ describe("LayerDialog", () => {
             <LayerDialog.Actions>
               <LayerDialog.Action
                 disabled={primaryDisabled}
+                loading={loading}
                 menu={[
                   <DropdownMenu.Item key="draft" disabled>
                     Save as draft
