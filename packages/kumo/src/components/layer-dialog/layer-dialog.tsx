@@ -180,7 +180,10 @@ function LayerDialogRoot(props: LayerDialogRootProps) {
 
 LayerDialogRoot.displayName = "LayerDialog.Root";
 
-/** A confirmation dialog that requires the user to choose an explicit action. */
+/**
+ * A confirmation dialog that requires the user to choose an explicit action.
+ * Takes `LayerDialog.AlertContent`.
+ */
 function LayerDialogAlert(props: LayerDialogRootProps) {
   return <LayerDialogRootImpl {...props} alert />;
 }
@@ -563,7 +566,7 @@ function resolvePropSlots(props: PropsShape, isAlert: boolean): ResolvedSlots {
 
   if (isAlert && !primaryAction) {
     warnInDev(
-      "LayerDialog.Alert requires a primaryAction. Use LayerDialog.AlertContent, whose types require one.",
+      "LayerDialog.Alert requires a primaryAction on LayerDialog.AlertContent.",
     );
   }
 
@@ -644,12 +647,17 @@ function LayerDialogContentImpl(
   const isAlert = useContext(AlertContext);
   const isPropsApi = props.title !== undefined;
   if (isPropsApi && isAlert && !props.fromAlertContent) {
-    warnInDev(
-      "Inside LayerDialog.Alert, use LayerDialog.AlertContent: its types require primaryAction and restrict secondaryAction to a close label.",
+    // The types can't see which root is around the content, and each root
+    // handles the footer differently, so a mismatch leaves buttons that don't
+    // do what they say.
+    throw new Error(
+      "LayerDialog.Alert takes LayerDialog.AlertContent. Replace LayerDialog.Content with LayerDialog.AlertContent.",
     );
   }
   if (props.fromAlertContent && !isAlert) {
-    warnInDev("LayerDialog.AlertContent belongs inside LayerDialog.Alert.");
+    throw new Error(
+      "LayerDialog.Root takes LayerDialog.Content. Replace LayerDialog.AlertContent with LayerDialog.Content, or LayerDialog.Root with LayerDialog.Alert.",
+    );
   }
   const slots = isPropsApi
     ? resolvePropSlots(props, isAlert)
@@ -1393,9 +1401,31 @@ function LayerDialogFooter({
 
 const LayerDialog = Object.assign(LayerDialogRoot, {
   Root: LayerDialogRoot,
+  /**
+   * A dialog for destructive or critical confirmations. Takes
+   * `LayerDialog.AlertContent`, never `LayerDialog.Content`.
+   *
+   * @example
+   * <LayerDialog.Alert open={open} onOpenChange={setOpen}>
+   *   <LayerDialog.AlertContent
+   *     title="Delete Worker"
+   *     description={`This permanently deletes ${name}.`}
+   *     primaryAction={{ label: "Delete Worker", variant: "destructive", onClick: remove }}
+   *   />
+   * </LayerDialog.Alert>
+   */
   Alert: LayerDialogAlert,
   Trigger: LayerDialogTrigger,
+  /**
+   * The content of a `LayerDialog.Root`. Inside a `LayerDialog.Alert`, use
+   * `LayerDialog.AlertContent` instead: `Content` throws there.
+   */
   Content: LayerDialogContent,
+  /**
+   * The content of a `LayerDialog.Alert`. Requires a `primaryAction` and adds
+   * a button that closes the alert, labeled "Cancel" by default. Throws inside
+   * a `LayerDialog.Root`.
+   */
   AlertContent: LayerDialogAlertContent,
   Separator: LayerDialogSeparator,
   /** @deprecated Use the `title` prop of `LayerDialog.Content` instead. */

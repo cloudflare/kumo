@@ -267,7 +267,7 @@ Apply these rules when designing, implementing, or reviewing Cloudflare product 
 
 For code snippets, use \`CodeHighlighted\` from \`@cloudflare/kumo/code\` inside a \`ShikiProvider\`. Avoid the deprecated \`Code\` and \`CodeBlock\` exports.
 
-For dialogs, use \`LayerDialog\`. Avoid the deprecated \`Dialog\` export.
+For dialogs, use \`LayerDialog.Root\` with \`LayerDialog.Content\`. For confirmations, use \`LayerDialog.Alert\` with \`LayerDialog.AlertContent\`. Avoid the deprecated \`Dialog\` export.
 
 ## Rules
 

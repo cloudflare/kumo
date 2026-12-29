@@ -106,7 +106,7 @@ The dialog's structure is `LayerDialog.Content`'s props. Whatever you put inside
 - `title` is required. A dialog also needs a `description`, a body, or both.
 - `secondaryAction` is always on the left and `primaryAction` is always on the right. Both are optional, and leaving out both removes the footer.
 - A dialog has one close control. The header X shows unless a footer action has `type: "close"`, and only one action can have it.
-- Inside `LayerDialog.Alert`, use `LayerDialog.AlertContent` instead of `LayerDialog.Content`.
+- `LayerDialog.Root` takes `LayerDialog.Content`, and `LayerDialog.Alert` takes `LayerDialog.AlertContent`. Mixing them up throws an error.
 
 Each action's `type` sets what it does:
 
@@ -123,7 +123,7 @@ To keep every dialog consistent, some things aren't supported:
 - More than two footer actions, or custom footer content.
 - `className`, `style`, or other HTML attributes.
 
-The types catch invalid combinations. At runtime they warn in development and render a safe fallback.
+The types catch most invalid combinations. At runtime they warn in development and render a safe fallback.
 </ComponentSection>
 
 <ComponentSection>
@@ -251,6 +251,30 @@ Use `LayerDialog.Alert` with `LayerDialog.AlertContent` for destructive or criti
 `primaryAction` is required and can't have `type: "close"`. Set `variant: "destructive"` when the confirmation is irreversible, and keep the default for a critical step that isn't destructive.
 
 <ComponentExample demo="LayerDialogAlertDemo"><LayerDialogAlertDemo client:load /></ComponentExample>
+
+### Always use AlertContent
+
+```tsx
+// Do
+<LayerDialog.Alert>
+  <LayerDialog.AlertContent
+    title="Delete Worker"
+    description="This can't be undone."
+    primaryAction={{
+      label: "Delete Worker",
+      variant: "destructive",
+      onClick: remove,
+    }}
+  />
+</LayerDialog.Alert>
+
+// Don't: this throws an error
+<LayerDialog.Alert>
+  <LayerDialog.Content title="Delete Worker" description="This can't be undone." />
+</LayerDialog.Alert>
+```
+
+TypeScript can't check which component you put inside an alert, so this fails when it renders. `LayerDialog.Content` allows footers that don't work in an alert, such as a left button that doesn't close it.
 
 ### Without a body
 

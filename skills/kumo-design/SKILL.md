@@ -9,7 +9,7 @@ Apply these rules when designing, implementing, or reviewing Cloudflare product 
 
 For code snippets, use `CodeHighlighted` from `@cloudflare/kumo/code` inside a `ShikiProvider`. Avoid the deprecated `Code` and `CodeBlock` exports.
 
-For dialogs, use `LayerDialog`. Avoid the deprecated `Dialog` export.
+For dialogs, use `LayerDialog.Root` with `LayerDialog.Content`. For confirmations, use `LayerDialog.Alert` with `LayerDialog.AlertContent`. Avoid the deprecated `Dialog` export.
 
 ## Rules
 
@@ -308,4 +308,35 @@ Conditionally rendering dialogs disables their open/close animation. Use the `op
     </LayerDialog.Content>
   </LayerDialog.Root>
 )}
+```
+
+### `dialog-alert-content` Use AlertContent for confirmation dialogs
+
+For destructive or critical confirmations, use `LayerDialog.Alert` with `LayerDialog.AlertContent`. `LayerDialog.Content` is only for `LayerDialog.Root`. Mixing them up throws an error.
+
+**Good**
+
+```tsx
+<LayerDialog.Alert open={open} onOpenChange={setOpen}>
+  <LayerDialog.AlertContent
+    title="Delete Worker"
+    description="This can't be undone."
+    primaryAction={{
+      label: "Delete Worker",
+      variant: "destructive",
+      onClick: remove,
+    }}
+  />
+</LayerDialog.Alert>
+```
+
+**Avoid**
+
+```tsx
+<LayerDialog.Alert open={open} onOpenChange={setOpen}>
+  <LayerDialog.Content
+    title="Delete Worker"
+    description="This can't be undone."
+  />
+</LayerDialog.Alert>
 ```

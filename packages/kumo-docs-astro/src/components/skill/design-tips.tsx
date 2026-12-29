@@ -610,4 +610,43 @@ export const designTips = [
       },
     ],
   },
+  {
+    id: "dialog-alert-content",
+    title: "Use AlertContent for confirmation dialogs",
+    description:
+      "For destructive or critical confirmations, use `LayerDialog.Alert` with `LayerDialog.AlertContent`. `LayerDialog.Content` is only for `LayerDialog.Root`. Mixing them up throws an error.",
+    examples: [
+      {
+        variant: "good",
+        jsx: (
+          <CodeExample
+            code={`<LayerDialog.Alert open={open} onOpenChange={setOpen}>
+  <LayerDialog.AlertContent
+    title="Delete Worker"
+    description="This can't be undone."
+    primaryAction={{
+      label: "Delete Worker",
+      variant: "destructive",
+      onClick: remove,
+    }}
+  />
+</LayerDialog.Alert>`}
+          />
+        ),
+      },
+      {
+        variant: "bad",
+        jsx: (
+          <CodeExample
+            code={`<LayerDialog.Alert open={open} onOpenChange={setOpen}>
+  <LayerDialog.Content
+    title="Delete Worker"
+    description="This can't be undone."
+  />
+</LayerDialog.Alert>`}
+          />
+        ),
+      },
+    ],
+  },
 ] satisfies DesignTip[];

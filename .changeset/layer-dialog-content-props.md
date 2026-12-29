@@ -16,7 +16,7 @@
 
 - Each action is a `button`, `submit`, `link`, or `close` action, set by `type`. `secondaryAction` is on the left and `primaryAction` is on the right.
 - The header X shows unless a footer action has `type: "close"`.
-- `LayerDialog.Alert` takes the new `LayerDialog.AlertContent`. It has no X, requires a `primaryAction` that doesn't close the dialog, and always has a closing `secondaryAction`, labeled "Cancel" by default.
+- `LayerDialog.Alert` takes the new `LayerDialog.AlertContent`. It has no X, requires a `primaryAction` that doesn't close the dialog, and always has a closing `secondaryAction`, labeled "Cancel" by default. Using `LayerDialog.Content` with these props inside an alert, or `LayerDialog.AlertContent` outside one, throws an error.
 - Long titles and descriptions wrap instead of overflowing.
 
 Deprecate `LayerDialog.Title`, `Description`, `Body`, `Actions`, and `Action`. They keep working for now:

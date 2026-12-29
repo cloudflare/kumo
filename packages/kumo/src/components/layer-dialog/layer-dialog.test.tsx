@@ -1509,17 +1509,56 @@ describe("LayerDialog.Content props", () => {
       restore();
     });
 
-    it("points props-based Content inside an Alert to AlertContent", () => {
-      const { messages, restore } = renderWarning(
+    it("throws for props-based Content inside an Alert, even while it's closed", () => {
+      const error = vi.spyOn(console, "error").mockImplementation(() => {});
+      expect(() =>
+        render(
+          <LayerDialog.Alert>
+            <LayerDialog.Content
+              title="Delete Worker"
+              description="This cannot be undone."
+              secondaryAction={{ label: "Archive instead", onClick: vi.fn() }}
+              primaryAction={{ label: "Delete" }}
+            />
+          </LayerDialog.Alert>,
+        ),
+      ).toThrow("Replace LayerDialog.Content with LayerDialog.AlertContent");
+      error.mockRestore();
+    });
+
+    it("throws for AlertContent inside a Root", () => {
+      const error = vi.spyOn(console, "error").mockImplementation(() => {});
+      expect(() =>
+        render(
+          <LayerDialog.Root>
+            <LayerDialog.AlertContent
+              title="Delete Worker"
+              description="This cannot be undone."
+              primaryAction={{ label: "Delete" }}
+            />
+          </LayerDialog.Root>,
+        ),
+      ).toThrow("LayerDialog.Root takes LayerDialog.Content");
+      error.mockRestore();
+    });
+
+    it("allows props-based Content in a Root nested in an Alert", () => {
+      const { getByRole, messages, restore } = renderWarning(
         <LayerDialog.Alert open>
-          <LayerDialog.Content
-            title="Promote build?"
-            description="Traffic switches immediately."
-            primaryAction={{ label: "Promote" }}
-          />
+          <LayerDialog.AlertContent
+            title="Delete Worker"
+            primaryAction={{ label: "Delete" }}
+          >
+            <LayerDialog.Root open>
+              <LayerDialog.Content title="What gets deleted">
+                Everything.
+              </LayerDialog.Content>
+            </LayerDialog.Root>
+          </LayerDialog.AlertContent>
         </LayerDialog.Alert>,
       );
-      expect(messages.join("\n")).toContain("use LayerDialog.AlertContent");
+      expect(getByRole("dialog", { name: "What gets deleted" })).toBeTruthy();
+      expect(messages).toEqual([]);
       restore();
     });
 

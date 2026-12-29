@@ -24,7 +24,7 @@ In your main CSS file (e.g. `global.css`), add **all three lines in this order**
 ### Component usage
 
 ```tsx
-import { Button, Input, Dialog } from "@cloudflare/kumo";
+import { Button, Input, LayerDialog } from "@cloudflare/kumo";
 ```
 
 ## Critical Rules
@@ -32,7 +32,8 @@ import { Button, Input, Dialog } from "@cloudflare/kumo";
 1. **Semantic tokens only** — use `bg-kumo-base`, `text-kumo-default`, etc. Never use raw Tailwind colors (`bg-blue-500`).
 2. **No `dark:` variant** — light/dark mode is handled automatically via CSS `light-dark()`. Never add `dark:` prefixes.
 3. **Merge classes with `cn()`** — import from `@cloudflare/kumo` and use it to combine class names.
-4. **Compound components** — many components use a dot-notation API: `<Dialog.Root>`, `<Dialog.Trigger>`, etc.
+4. **Compound components** — many components use a dot-notation API: `<LayerDialog.Root>`, `<LayerDialog.Trigger>`, etc.
+5. **Confirmation dialogs** — use `LayerDialog.Alert` with `LayerDialog.AlertContent`. `LayerDialog.Content` is only for `LayerDialog.Root`. Mixing them up throws an error.
 
 ## Component Quick Reference
 
@@ -49,7 +50,6 @@ import { Button, Input, Dialog } from "@cloudflare/kumo";
 | `Collapsible`      | Display    | Expandable/collapsible section        | `title`, `defaultOpen`                                                                                                         |
 | `Combobox`         | Input      | Autocomplete input with dropdown      | `items`, `value`, `onValueChange`, `multiple`, `label`                                                                         |
 | `CommandPalette`   | Navigation | Spotlight-style search overlay        | `.Root`, `.Input`, `.List`, `.Item`, `.ResultItem`                                                                             |
-| `Dialog`           | Overlay    | Modal dialog with backdrop            | `size`: sm, base, lg, xl; uses `.Root`, `.Trigger`, `.Title`, `.Close`                                                         |
 | `DropdownMenu`     | Overlay    | Context/action menu                   | `.Trigger`, `.Content`, `.Item`, `.LinkItem`; item `variant`: default, danger                                                  |
 | `Empty`            | Display    | Empty state placeholder               | `icon`, `title`, `description`, `commandLine`, `contents`                                                                      |
 | `Field`            | Input      | Form field wrapper with label/error   | `label`, `description`, `error`, `required`, `labelTooltip`                                                                    |
@@ -57,6 +57,7 @@ import { Button, Input, Dialog } from "@cloudflare/kumo";
 | `Input`            | Input      | Text input field                      | `size`: xs, sm, base, lg; `variant`: default, error; `label`, `error`                                                          |
 | `Label`            | Other      | Form label with optional tooltip      | `children`, `tooltip`, `required`                                                                                              |
 | `LayerCard`        | Display    | Card with header and collapsible body | `title`, `tag`, `actions`, `icon`                                                                                              |
+| `LayerDialog`      | Overlay    | Modal dialog, bottom sheet on phones  | `.Root` + `.Content`, or `.Alert` + `.AlertContent`; `title`, `description`, `primaryAction`, `secondaryAction`                |
 | `Link`             | Other      | Styled anchor/router link             | `variant`: inline, current, plain; `href`, `target`, `newTabIcon`                                                              |
 | `Loader`           | Feedback   | Animated loading spinner              | `size`: number (default 16)                                                                                                    |
 | `Meter`            | Display    | Progress/usage meter bar              | `value`, `max`, `label`, `size`                                                                                                |
@@ -178,14 +179,26 @@ Most input components accept `label`, `description`, and `error` props that auto
 Many components use a compound/dot-notation API via `Object.assign`:
 
 ```tsx
-<Dialog.Root>
-  <Dialog.Trigger render={(p) => <Button {...p}>Open</Button>} />
-  <Dialog size="lg" className="p-8">
-    <Dialog.Title>Confirm</Dialog.Title>
-    <Dialog.Description>Are you sure?</Dialog.Description>
-    <Dialog.Close render={(p) => <Button {...p}>Cancel</Button>} />
-  </Dialog>
-</Dialog.Root>
+<LayerDialog.Root>
+  <LayerDialog.Trigger render={(p) => <Button {...p}>Rename</Button>} />
+  <LayerDialog.Content
+    title="Rename Worker"
+    secondaryAction={{ label: "Cancel", type: "close" }}
+    primaryAction={{ label: "Save", onClick: save }}
+  >
+    <Input label="Name" />
+  </LayerDialog.Content>
+</LayerDialog.Root>
+
+// Confirmation: Alert takes AlertContent, which adds the Cancel button
+<LayerDialog.Alert>
+  <LayerDialog.Trigger render={(p) => <Button {...p}>Delete</Button>} />
+  <LayerDialog.AlertContent
+    title="Delete Worker"
+    description="This can't be undone."
+    primaryAction={{ label: "Delete Worker", variant: "destructive", onClick: remove }}
+  />
+</LayerDialog.Alert>
 ```
 
 ### Loading States
@@ -203,7 +216,7 @@ Some components accept an `as` prop or Base UI's `render` prop:
 ```tsx
 <LayerCard render={<section />}>Content</LayerCard>
 <Text variant="heading1" as="h2">Custom heading level</Text>
-<Dialog.Trigger render={(p) => <Button {...p}>Open</Button>} />
+<LayerDialog.Trigger render={(p) => <Button {...p}>Open</Button>} />
 ```
 
 ## Full Registry
