@@ -1846,7 +1846,9 @@ test("the compact filter and token sheet keep rows stable and confirm the exact 
   expect(second.element().getBoundingClientRect().top).toBe(before);
   await second.click();
   await dialog.getByRole("button", { name: "Revoke token" }).click();
-  const confirm = dialog.getByRole("button", { name: "Revoke token second" });
+  const confirm = dialog.getByRole("button", { name: "Revoke token" });
+  // The action row has the same name; only the confirm button names the token.
+  await expect.element(confirm).toHaveAccessibleDescription("second");
   await expect
     .element(dialog.getByText("second", { exact: true }))
     .toBeVisible();
@@ -1899,7 +1901,10 @@ for (const action of ["Fork", "Clone", "Delete repository"]) {
       await userEvent.keyboard("{Enter}");
       const next = page.getByRole(
         action === "Delete repository" ? "alertdialog" : "dialog",
-        { name: action === "Delete repository" ? action : /site/ },
+        {
+          name:
+            action === "Delete repository" ? action : `${action} repository`,
+        },
       );
       await expect.element(next).toBeVisible();
       if (action === "Clone") {
@@ -2058,7 +2063,7 @@ test("the fork dialog submits with Enter, blocks dismissal while pending and res
     await page.getByRole("menuitem", { name: "Fork" }).click();
   };
   await open();
-  const dialog = page.getByRole("dialog", { name: "Fork shop" });
+  const dialog = page.getByRole("dialog", { name: "Fork repository" });
   const field = dialog.getByRole("textbox", { name: /Name for the fork/ });
   const submit = dialog.getByRole("button", { name: "Fork repository" });
   const cancel = dialog.getByRole("button", { name: "Cancel" });

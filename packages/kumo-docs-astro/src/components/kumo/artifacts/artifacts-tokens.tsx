@@ -3,7 +3,7 @@ import {
   LockSimpleIcon,
   ProhibitIcon,
 } from "@phosphor-icons/react";
-import { useMemo, useRef, useState } from "react";
+import { useId, useMemo, useRef, useState } from "react";
 import { Badge, Button, LayerDialog, cn } from "@cloudflare/kumo";
 import { SheetAction } from "./artifacts-actions";
 import { useArrivalFocus, useArtifactsView } from "./artifacts-context";
@@ -139,6 +139,7 @@ export function ArtifactsTokens({ className }: ArtifactsTokensProps) {
   const [sheetId, setSheetId] = useState<string | null>(null);
   const trigger = useRef<HTMLButtonElement | null>(null);
   const container = useRef<HTMLDivElement>(null);
+  const selectedTokenId = useId();
   const selected =
     onRevokeToken &&
     tokens?.data?.find(
@@ -287,74 +288,65 @@ export function ArtifactsTokens({ className }: ArtifactsTokensProps) {
         }}
       >
         <LayerDialog.Content
+          title={confirmation ? labels.revokeTokenTitle : labels.tokenActions}
+          description={location?.repo ?? ""}
           finalFocus={() =>
             trigger.current?.getClientRects().length
               ? trigger.current
               : container.current
           }
+          {...(selected &&
+            confirmation && {
+              secondaryAction: { label: labels.keep, type: "close" as const },
+              primaryAction: {
+                label: labels.revokeToken,
+                "aria-describedby": selectedTokenId,
+                variant: "destructive" as const,
+                loading: pending,
+                onClick: () => void revoke(selected.id),
+              },
+            })}
         >
-          <LayerDialog.Title>
-            {confirmation ? labels.revokeTokenTitle : labels.tokenActions}
-          </LayerDialog.Title>
-          <LayerDialog.Description>
-            <span className="block text-pretty wrap-anywhere">
-              {location?.repo}
-            </span>
-          </LayerDialog.Description>
-          <LayerDialog.Body>
-            {selected && (
-              <>
-                <div className="grid gap-1 text-sm text-pretty text-kumo-subtle">
-                  <span className="font-mono wrap-anywhere text-kumo-default">
-                    {selected.id}
-                  </span>
-                  <span>
-                    {labels.tokenScope(selected.scope)} ·{" "}
-                    {labels.tokenState[selected.state]}
-                  </span>
-                  <span>{labels.created(tokenTime(selected.created_at))}</span>
-                  <span>{labels.expires(tokenTime(selected.expires_at))}</span>
-                </div>
-                {confirmation ? (
-                  <p
-                    aria-live="polite"
-                    className="mt-3 mb-0 text-sm text-pretty"
-                  >
-                    {labels.revokeTokenHint}
-                  </p>
-                ) : (
-                  <>
-                    <LayerDialog.Separator />
-                    <ul className="m-0 list-none p-0">
-                      <SheetAction
-                        icon={ProhibitIcon}
-                        label={labels.revokeToken}
-                        danger
-                        onClick={() => setConfirming(selected.id)}
-                      />
-                    </ul>
-                  </>
-                )}
-                {failure && (
-                  <ArtifactsErrorBanner
-                    title={labels.revokeFailed}
-                    error={failure}
-                  />
-                )}
-              </>
-            )}
-          </LayerDialog.Body>
-          {selected && confirmation && (
-            <LayerDialog.Actions dismissLabel={labels.keep}>
-              <LayerDialog.Action
-                variant="destructive"
-                loading={pending}
-                aria-label={labels.revokeTokenFor(selected.id)}
-                onClick={() => void revoke(selected.id)}
-              >
-                {labels.revokeToken}
-              </LayerDialog.Action>
-            </LayerDialog.Actions>
+          {selected && (
+            <>
+              <div className="grid gap-1 text-sm text-pretty text-kumo-subtle">
+                <span
+                  id={selectedTokenId}
+                  className="font-mono wrap-anywhere text-kumo-default"
+                >
+                  {selected.id}
+                </span>
+                <span>
+                  {labels.tokenScope(selected.scope)} ·{" "}
+                  {labels.tokenState[selected.state]}
+                </span>
+                <span>{labels.created(tokenTime(selected.created_at))}</span>
+                <span>{labels.expires(tokenTime(selected.expires_at))}</span>
+              </div>
+              {confirmation ? (
+                <p aria-live="polite" className="mt-3 mb-0 text-sm text-pretty">
+                  {labels.revokeTokenHint}
+                </p>
+              ) : (
+                <>
+                  <LayerDialog.Separator />
+                  <ul className="m-0 list-none p-0">
+                    <SheetAction
+                      icon={ProhibitIcon}
+                      label={labels.revokeToken}
+                      danger
+                      onClick={() => setConfirming(selected.id)}
+                    />
+                  </ul>
+                </>
+              )}
+              {failure && (
+                <ArtifactsErrorBanner
+                  title={labels.revokeFailed}
+                  error={failure}
+                />
+              )}
+            </>
           )}
         </LayerDialog.Content>
       </LayerDialog>

@@ -584,9 +584,14 @@ describe("Artifacts", () => {
       await openFile("src/hello.txt", "Hello");
       const menu = await openFileActions();
       fireEvent.click(menu.getByRole("menuitem", { name: "Copy path" }));
-      const dialog = await screen.findByRole("dialog");
+      const dialog = await screen.findByRole("dialog", {
+        name: "Couldn’t copy",
+        description: "Clipboard access was blocked. Copy the text below.",
+      });
       expect(
-        (within(dialog).getByRole("textbox") as HTMLInputElement).value,
+        within(dialog).getByRole<HTMLInputElement>("textbox", {
+          name: "Text to copy",
+        }).value,
       ).toBe("src/hello.txt");
       fireEvent.click(within(dialog).getByRole("button", { name: "Close" }));
       await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
@@ -1139,8 +1144,13 @@ describe("Artifacts", () => {
     );
     const { rerender } = await mount(view("alpha"));
     fireEvent.click(screen.getByText("Fork"));
+    // The title names the task; the repository goes in the description.
+    const dialog = await screen.findByRole("dialog", {
+      name: "Fork repository",
+      description: "Create a copy of docs.",
+    });
     fireEvent.click(
-      await screen.findByRole("button", { name: "Fork repository" }),
+      within(dialog).getByRole("button", { name: "Fork repository" }),
     );
     expect(fork).toHaveBeenCalledWith("docs-fork", {
       namespace: "alpha",
@@ -2313,7 +2323,7 @@ describe("Artifacts", () => {
       ).toBeNull(),
     );
     expect(
-      await screen.findByRole("dialog", { name: "Clone site" }),
+      await screen.findByRole("dialog", { name: "Clone repository" }),
     ).toBeTruthy();
   });
 
@@ -3280,7 +3290,7 @@ describe("Artifacts", () => {
     expect(screen.queryByRole("checkbox")).toBeNull();
     expect(
       screen.getByText(
-        "Copying creates a temporary read\u2011write token for this repository.",
+        "Copying creates a temporary read\u2011write token for site.",
       ),
     ).toBeTruthy();
     expect(screen.getByText("Git URL")).toBeTruthy();

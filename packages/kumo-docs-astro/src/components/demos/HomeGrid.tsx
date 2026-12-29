@@ -412,29 +412,27 @@ export function HomeGrid() {
           <LayerDialog.Trigger
             render={(props) => <Button {...props}>Open dialog</Button>}
           />
-          <LayerDialog.Content size="sm">
-            <LayerDialog.Title>Keyboard shortcuts</LayerDialog.Title>
-            <LayerDialog.Description>
-              Search components and jump to a page.
-            </LayerDialog.Description>
-            <LayerDialog.Body>
-              <div className="flex items-center justify-between gap-4 rounded-lg bg-kumo-elevated px-3 py-2.5">
-                <Text size="sm" variant="secondary">
-                  Open command palette
-                </Text>
-                <span
-                  aria-label="Command K"
-                  className="flex shrink-0 items-center gap-1"
-                >
-                  <kbd className="min-w-6 rounded-md bg-kumo-base px-1.5 py-1 text-center text-xs font-medium text-kumo-default ring ring-kumo-line">
-                    ⌘
-                  </kbd>
-                  <kbd className="min-w-6 rounded-md bg-kumo-base px-1.5 py-1 text-center text-xs font-medium text-kumo-default ring ring-kumo-line">
-                    K
-                  </kbd>
-                </span>
-              </div>
-            </LayerDialog.Body>
+          <LayerDialog.Content
+            size="sm"
+            title="Keyboard shortcuts"
+            description="Search components and jump to a page."
+          >
+            <div className="flex items-center justify-between gap-4 rounded-lg bg-kumo-elevated px-3 py-2.5">
+              <Text size="sm" variant="secondary">
+                Open command palette
+              </Text>
+              <span
+                aria-label="Command K"
+                className="flex shrink-0 items-center gap-1"
+              >
+                <kbd className="min-w-6 rounded-md bg-kumo-base px-1.5 py-1 text-center text-xs font-medium text-kumo-default ring ring-kumo-line">
+                  ⌘
+                </kbd>
+                <kbd className="min-w-6 rounded-md bg-kumo-base px-1.5 py-1 text-center text-xs font-medium text-kumo-default ring ring-kumo-line">
+                  K
+                </kbd>
+              </span>
+            </div>
           </LayerDialog.Content>
         </LayerDialog.Root>
       ),

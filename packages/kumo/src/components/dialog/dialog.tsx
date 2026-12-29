@@ -397,7 +397,7 @@ type BaseDialogTitleProps = ComponentPropsWithoutRef<typeof DialogBase.Title>;
 export type DialogTitleProps = BaseDialogTitleProps;
 
 /**
- * @deprecated Use `LayerDialog.Title` instead. `Dialog` will be removed in a future major release.
+ * @deprecated Use the `title` prop of `LayerDialog.Content` instead. `Dialog` will be removed in a future major release.
  */
 function DialogTitle({ className, ...props }: DialogTitleProps) {
   const role = useDialogRole();
@@ -428,7 +428,7 @@ type BaseDialogDescriptionProps = ComponentPropsWithoutRef<
 export type DialogDescriptionProps = BaseDialogDescriptionProps;
 
 /**
- * @deprecated Use `LayerDialog.Description` instead. `Dialog` will be removed in a future major release.
+ * @deprecated Use the `description` prop of `LayerDialog.Content` instead. `Dialog` will be removed in a future major release.
  */
 function DialogDescription({ className, ...props }: DialogDescriptionProps) {
   const role = useDialogRole();
@@ -450,7 +450,7 @@ type BaseDialogCloseProps = ComponentPropsWithoutRef<typeof DialogBase.Close>;
 export type DialogCloseProps = BaseDialogCloseProps;
 
 /**
- * @deprecated Use `LayerDialog.Actions` instead; it renders the Close or Cancel button automatically. `Dialog` will be removed in a future major release.
+ * @deprecated Use `LayerDialog.Content` instead; it renders an X automatically, or pass an action with `type: "close"` for a footer button. `Dialog` will be removed in a future major release.
  */
 function DialogClose({ children, ...props }: DialogCloseProps) {
   const role = useDialogRole();

@@ -419,27 +419,25 @@ export function ArtifactsFileSheet({ className }: { className?: string }) {
           if (!next) setRowsReady(false);
         }}
       >
-        <LayerDialog.Content finalFocus={() => !picked.current}>
-          <LayerDialog.Title>{labels.files}</LayerDialog.Title>
-          <LayerDialog.Description>
-            <span className="block text-pretty">
-              {count === undefined
-                ? refLabel(ref)
-                : labels.fileSheetDescription(refLabel(ref), count)}
-            </span>
-          </LayerDialog.Description>
-          <LayerDialog.Body>
-            <FileSheetBody
-              start={location.file ? parentPath(location.file) : location.path}
-              current={file}
-              ready={rowsReady}
-              onPick={() => {
-                picked.current = true;
-                setOpen(false);
-                setRowsReady(false);
-              }}
-            />
-          </LayerDialog.Body>
+        <LayerDialog.Content
+          title={labels.files}
+          description={
+            count === undefined
+              ? refLabel(ref)
+              : labels.fileSheetDescription(refLabel(ref), count)
+          }
+          finalFocus={() => !picked.current}
+        >
+          <FileSheetBody
+            start={location.file ? parentPath(location.file) : location.path}
+            current={file}
+            ready={rowsReady}
+            onPick={() => {
+              picked.current = true;
+              setOpen(false);
+              setRowsReady(false);
+            }}
+          />
         </LayerDialog.Content>
       </LayerDialog>
     </>
