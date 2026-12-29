@@ -612,15 +612,17 @@ function LayerDialogAction({
   if (!menu?.length) return button;
 
   // Disable the trigger only when the whole split button is unavailable:
-  // the primary action is disabled and nothing in the menu can be chosen.
-  // A lone disabled caret next to an enabled primary looks broken.
+  // the primary action is loading, or it is disabled and nothing in the menu
+  // can be chosen. A lone disabled caret next to an enabled primary looks
+  // broken.
   const menuDisabled =
-    props.disabled === true &&
-    menu.every(
-      (item) =>
-        isValidElement<{ disabled?: boolean }>(item) &&
-        item.props.disabled === true,
-    );
+    loading ||
+    (props.disabled === true &&
+      menu.every(
+        (item) =>
+          isValidElement<{ disabled?: boolean }>(item) &&
+          item.props.disabled === true,
+      ));
 
   return (
     <ButtonGroup aria-label={menuLabel}>
