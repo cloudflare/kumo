@@ -96,6 +96,7 @@ describe("Package.json Validation", () => {
 
     it("should have styles exports", () => {
       expect(packageJson.exports).toHaveProperty("./styles");
+      expect(packageJson.exports).toHaveProperty("./styles/prose");
       expect(packageJson.exports).toHaveProperty("./styles/*");
     });
   });

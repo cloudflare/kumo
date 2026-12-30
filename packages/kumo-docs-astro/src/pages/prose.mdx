@@ -1,0 +1,58 @@
+---
+layout: ~/layouts/MdxDocLayout.astro
+title: "Prose"
+description: "Opt-in CSS stylesheet for styling rendered Markdown and long-form HTML with Kumo semantic tokens."
+---
+
+import ComponentExample from "~/components/docs/ComponentExample.astro";
+import {
+  ProseDefaultDemo,
+  ProseCompactDemo,
+  ProseEscapeHatchDemo,
+} from "~/components/demos/ProseDemo";
+
+## Installation
+
+`@cloudflare/kumo/styles/prose` is an opt-in CSS entry point with zero JavaScript and no `@tailwindcss/typography` dependency. Import it after `@cloudflare/kumo/styles`:
+
+```css
+@import "@cloudflare/kumo/styles";
+@import "@cloudflare/kumo/styles/prose";
+```
+
+Because it uses Kumo semantic tokens (`light-dark()`), light and dark mode adapt automatically — no `dark:prose-invert` class is needed.
+
+## Default prose
+
+Add `.kumo-prose` to a container around rendered Markdown (`react-markdown`, `streamdown`, `marked`, or sanitized HTML).
+
+<ComponentExample demo="ProseDefaultDemo">
+  <ProseDefaultDemo client:visible />
+</ComponentExample>
+
+## Compact density
+
+Add `.kumo-prose-sm` alongside `.kumo-prose` for tighter spacing in chat bubbles, message threads, sidebars, and help drawers.
+
+<ComponentExample demo="ProseCompactDemo">
+  <ProseCompactDemo client:visible />
+</ComponentExample>
+
+## Embedded components and `.not-prose`
+
+All rules live in `@layer components` with `:where()` (zero specificity), so Tailwind utility classes always win. Descendants inside `[data-kumo-component]` or `.not-prose` are excluded automatically — while `.kumo-prose` placed inside a Kumo `Dialog` or `Drawer` continues to work.
+
+<ComponentExample demo="ProseEscapeHatchDemo">
+  <ProseEscapeHatchDemo client:visible />
+</ComponentExample>
+
+## Classes and custom properties
+
+| Class / Variable | Purpose |
+| --- | --- |
+| `.kumo-prose` | Styles headings, paragraphs, links, lists, blockquotes, inline code, `<pre>`, tables, `<hr>`, and `<img>` |
+| `.kumo-prose-sm` | Compact density (`14px` body, `1.5` line-height, tighter vertical rhythm) |
+| `.not-prose` | Opts a subtree out of prose styling |
+| `--kumo-prose-size` | Base font size (default `0.9375rem`, `0.875rem` in `.kumo-prose-sm`) |
+| `--kumo-prose-leading` | Base line height (default `1.6`, `1.5` in `.kumo-prose-sm`) |
+| `--kumo-prose-gap` | Base vertical spacing unit (default `0.75rem`, `0.5rem` in `.kumo-prose-sm`) |
