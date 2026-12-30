@@ -1,0 +1,109 @@
+---
+layout: ~/layouts/MdxDocLayout.astro
+title: "Kbd"
+description: "Displays a keyboard shortcut key or chord with drawn key symbols and platform-aware modifiers."
+sourceFile: "components/kbd"
+---
+
+import ComponentExample from "~/components/docs/ComponentExample.astro";
+import PropsTable from "~/components/docs/PropsTable.astro";
+import {
+  KbdBasicDemo,
+  KbdVariantsDemo,
+  KbdTextSizeDemo,
+  KbdKeysDemo,
+  KbdInContextDemo,
+} from "~/components/demos/KbdDemo";
+
+<ComponentExample demo="KbdBasicDemo">
+  <KbdBasicDemo client:visible />
+</ComponentExample>
+
+## Installation
+
+### Barrel
+
+```tsx
+import { Kbd } from "@cloudflare/kumo";
+```
+
+### Granular
+
+```tsx
+import { Kbd } from "@cloudflare/kumo/components/kbd";
+```
+
+## Usage
+
+```tsx
+import { Kbd } from "@cloudflare/kumo";
+
+export default function Example() {
+  return (
+    <p>
+      Press <Kbd meta>K</Kbd> to search.
+    </p>
+  );
+}
+```
+
+## Examples
+
+### Variants
+
+Use `default` for keycaps on elevated or tinted surfaces, `subtle` for recessed hints, and `ghost` for unbordered shortcuts inside inputs or menus.
+
+<ComponentExample demo="KbdVariantsDemo">
+  <KbdVariantsDemo client:visible />
+</ComponentExample>
+
+### Scales with text
+
+`Kbd` has one size, set relative to the surrounding text. To make it larger or smaller, change the text size of its parent. The label never goes below `0.8125rem` (13px at the default root size), so the keycap stops shrinking in smaller text.
+
+<ComponentExample demo="KbdTextSizeDemo">
+  <KbdTextSizeDemo client:visible />
+</ComponentExample>
+
+### Modifiers and named keys
+
+`meta`, `ctrl`, `alt`, and `shift` render symbols on Mac and words joined with `+` on Windows and Linux. Named keys (`enter`, `esc`, `tab`, `backspace`, `space`, `up`, `down`, `left`, `right`) replace `children`. Symbols typed in a string, such as `"⌘K"`, render the same way.
+
+Symbols are drawn as SVG over the real character, so they sit the same in every font and copy as text.
+
+<ComponentExample demo="KbdKeysDemo">
+  <KbdKeysDemo client:visible />
+</ComponentExample>
+
+### Platform detection
+
+`Kbd` detects the platform when it mounts, so there is nothing to set up. In a server-rendered app, Windows and Linux users see the Mac symbols until then. To avoid that, render `KbdPlatformScript` once at the top of `<body>`. Pass `nonce` if your Content Security Policy needs one.
+
+The script adds a `win` class to `<html>` before React hydrates. If React renders `<html>`, as in the Next.js App Router, add `suppressHydrationWarning` to it to avoid a hydration mismatch warning.
+
+```tsx
+import { KbdPlatformScript } from "@cloudflare/kumo";
+
+<html lang="en" suppressHydrationWarning>
+  <body>
+    <KbdPlatformScript />
+    {children}
+  </body>
+</html>;
+```
+
+### In context
+
+<ComponentExample demo="KbdInContextDemo">
+  <KbdInContextDemo client:visible />
+</ComponentExample>
+
+## Accessibility
+
+- Renders a semantic `<kbd>` element with `dir="ltr"` so modifier order stays consistent in RTL layouts.
+- Symbols carry `role="img"` with spoken names (`Command`, `Return`, `Up Arrow`, and so on).
+- `Kbd` is a visual hint and does not bind keyboard listeners. Add `aria-keyshortcuts` to the interactive control that handles the shortcut (for example `aria-keyshortcuts="Meta+K Control+K"`).
+
+## API Reference
+
+<PropsTable component="Kbd" />

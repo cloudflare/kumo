@@ -153,6 +153,16 @@ const buildDate =
     </script>
   </head>
   <body>
+    <script is:inline>
+      // Same check as Kumo's KbdPlatformScript, re-run after view transitions replace <html>.
+      (() => {
+        const mark = () =>
+          /Mac|iPhone|iPad|iPod/.test(navigator.userAgent) ||
+          document.documentElement.classList.add("win");
+        mark();
+        document.addEventListener("astro:after-swap", mark);
+      })();
+    </script>
     <slot />
     <script>
       // Wraps code blocks and injects a copy button. Safe to run on every page

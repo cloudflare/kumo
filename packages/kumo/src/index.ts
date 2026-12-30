@@ -379,6 +379,18 @@ export {
   type KumoSliderSize,
   type KumoSliderVariantsProps,
 } from "./components/slider";
+export {
+  Kbd,
+  kbdVariants,
+  KUMO_KBD_BASE_STYLES,
+  KUMO_KBD_VARIANTS,
+  KUMO_KBD_DEFAULT_VARIANTS,
+  type KbdProps,
+  KbdPlatformScript,
+  type KbdPlatformScriptProps,
+  type KumoKbdVariant,
+  type KumoKbdVariantsProps,
+} from "./components/kbd";
 // PLOP_INJECT_EXPORT
 
 // Utils
