@@ -4,7 +4,7 @@ title: "Oxlint Preset"
 description: "Catch Kumo color token, dark-mode, deprecated prop, and accessibility issues at lint time with @cloudflare/kumo/oxlint."
 ---
 
-`@cloudflare/kumo/oxlint` ships an [Oxlint](https://oxc.rs/docs/guide/usage/linter.html) plugin and preset with zero runtime dependencies. It checks one file at a time, and component rules only fire on components imported from `@cloudflare/kumo` (or `@cloudflare/kumo/components/*` / `@cloudflare/kumo/primitives/*`).
+`@cloudflare/kumo/oxlint` ships an [Oxlint](https://oxc.rs/docs/guide/usage/linter.html) plugin and preset with zero runtime dependencies. It checks one file at a time, and component rules only fire on components imported from `@cloudflare/kumo` or `@cloudflare/kumo/components/*`. `kumo/tooltip-no-interactive-content` also checks `Tooltip.Popup` imported from `@cloudflare/kumo/primitives/*`.
 
 ## Installation
 
