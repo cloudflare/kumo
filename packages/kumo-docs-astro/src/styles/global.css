@@ -331,3 +331,20 @@ pre.astro-code {
   opacity: 0;
   transform: translateY(-100%);
 }
+
+/* Keep a focused control clear of the sticky header */
+html {
+  scroll-padding-top: 6rem;
+}
+
+/* Narrow screens: wide tables scroll on their own and long headings wrap */
+@media (max-width: 30rem) {
+  .kumo-prose table {
+    display: block;
+    overflow-x: auto;
+  }
+
+  .kumo-prose :is(h2, h3, h4) {
+    overflow-wrap: anywhere;
+  }
+}
