@@ -1,0 +1,236 @@
+---
+layout: ~/layouts/MdxDocLayout.astro
+title: "Context Menu"
+description: "Displays a menu at the pointer—such as actions for a selected item or region—triggered by right-clicking or long-pressing."
+sourceFile: "components/context-menu"
+baseUIComponent: "context-menu"
+---
+
+import ComponentExample from "~/components/docs/ComponentExample.astro";
+import ComponentSection from "~/components/docs/ComponentSection.astro";
+import PropsTable from "~/components/docs/PropsTable.astro";
+import {
+  ContextMenuBasicDemo,
+  ContextMenuCheckboxDemo,
+  ContextMenuNestedDemo,
+  ContextMenuLinkItemDemo,
+} from "~/components/demos/ContextMenuDemo";
+
+{/* Hero Demo */}
+
+<ComponentSection>
+  <ComponentExample demo="ContextMenuBasicDemo">
+    <ContextMenuBasicDemo client:load />
+  </ComponentExample>
+</ComponentSection>
+
+{/* Installation */}
+
+<ComponentSection>
+
+## Installation
+
+### Barrel
+
+```tsx
+import { ContextMenu } from "@cloudflare/kumo";
+```
+
+### Granular
+
+```tsx
+import { ContextMenu } from "@cloudflare/kumo/components/context-menu";
+```
+
+</ComponentSection>
+
+{/* Usage */}
+
+<ComponentSection>
+
+## Usage
+
+`ContextMenu` shares its item, separator, group, submenu, and shortcut styling with `DropdownMenu` so both menus look identical. Always provide a visible alternative to the same actions (such as a `DropdownMenu` button or row controls) for keyboard and touch users.
+
+```tsx
+import { ContextMenu } from "@cloudflare/kumo";
+import { CopyIcon, PencilSimpleIcon, TrashIcon } from "@phosphor-icons/react";
+
+export default function Example() {
+  return (
+    <ContextMenu>
+      <ContextMenu.Trigger className="rounded-lg border border-dashed border-kumo-line p-8">
+        Right-click here
+      </ContextMenu.Trigger>
+      <ContextMenu.Content>
+        <ContextMenu.Item icon={PencilSimpleIcon}>
+          Rename
+          <ContextMenu.Shortcut>⌘R</ContextMenu.Shortcut>
+        </ContextMenu.Item>
+        <ContextMenu.Item icon={CopyIcon}>
+          Duplicate
+          <ContextMenu.Shortcut>⌘D</ContextMenu.Shortcut>
+        </ContextMenu.Item>
+        <ContextMenu.Separator />
+        <ContextMenu.Item icon={TrashIcon} variant="danger">
+          Delete
+        </ContextMenu.Item>
+      </ContextMenu.Content>
+    </ContextMenu>
+  );
+}
+```
+
+</ComponentSection>
+
+{/* Examples */}
+
+<ComponentSection>
+
+## Examples
+
+### Basic Context Menu
+
+<ComponentExample demo="ContextMenuBasicDemo">
+  <ContextMenuBasicDemo client:load />
+</ComponentExample>
+
+### Checkbox Items
+
+<p>
+  Use `ContextMenu.CheckboxItem` for toggleable options that can be
+  independently checked or unchecked.
+</p>
+<ComponentExample demo="ContextMenuCheckboxDemo">
+  <ContextMenuCheckboxDemo client:load />
+</ComponentExample>
+
+### Nested Submenus and Radio Items
+
+<p>
+  Use `ContextMenu.Sub`, `ContextMenu.SubTrigger`, and `ContextMenu.SubContent`
+  for nested submenus, and `ContextMenu.RadioGroup` with `ContextMenu.RadioItem`
+  for single-selection lists.
+</p>
+<ComponentExample demo="ContextMenuNestedDemo">
+  <ContextMenuNestedDemo client:load />
+</ComponentExample>
+
+### Navigation Links
+
+<p>
+  Use `ContextMenu.LinkItem` for menu items that navigate to a URL.
+</p>
+<ComponentExample demo="ContextMenuLinkItemDemo">
+  <ContextMenuLinkItemDemo client:load />
+</ComponentExample>
+
+</ComponentSection>
+
+{/* API Reference */}
+
+<ComponentSection>
+
+## API Reference
+
+### ContextMenu
+
+<p>Root component that manages the context menu open state.</p>
+<PropsTable component="ContextMenu" />
+
+### ContextMenu.Trigger
+
+<p>
+  Region that opens the menu on right-click or long-press. Renders a `<div>` by
+  default; pass `render` to attach to an existing element.
+</p>
+<PropsTable component="ContextMenu.Trigger" />
+
+### ContextMenu.Content
+
+<p>
+  The menu popup. Combines `Portal`, `Positioner`, and `Popup`: positioning
+  props go to the Positioner (anchored to the pointer by default), and
+  `className` goes to the Popup.
+</p>
+<PropsTable component="ContextMenu.Content" />
+
+### ContextMenu.Portal, Positioner and Popup
+
+<p>
+  The parts `Content` is built from. Compose them directly when you need to
+  style or configure the Positioner and Popup separately. `Portal` respects
+  `KumoPortalProvider`, and `Popup` carries the menu surface styles and
+  open/close animation.
+</p>
+
+```tsx
+<ContextMenu.Portal>
+  <ContextMenu.Positioner>
+    <ContextMenu.Popup className="min-w-56">
+      <ContextMenu.Item>Edit</ContextMenu.Item>
+    </ContextMenu.Popup>
+  </ContextMenu.Positioner>
+</ContextMenu.Portal>
+```
+
+### ContextMenu.Item
+
+<p>Individual menu item for actions.</p>
+<PropsTable component="ContextMenu.Item" />
+
+### ContextMenu.LinkItem
+
+<p>A menu item that navigates to a URL. Renders a semantic `<a>` element.</p>
+<PropsTable component="ContextMenu.LinkItem" />
+
+### ContextMenu.CheckboxItem
+
+<p>A menu item that can be toggled on or off.</p>
+<PropsTable component="ContextMenu.CheckboxItem" />
+
+### ContextMenu.Sub
+
+<p>Root component for a nested submenu.</p>
+<PropsTable component="ContextMenu.Sub" />
+
+### ContextMenu.SubTrigger
+
+<p>Menu item that opens a nested submenu when hovered or focused.</p>
+<PropsTable component="ContextMenu.SubTrigger" />
+
+### ContextMenu.SubContent
+
+<p>Container for submenu items, positioned beside its `SubTrigger`.</p>
+<PropsTable component="ContextMenu.SubContent" />
+
+### ContextMenu.Group and Label
+
+<p>Group related items under a `ContextMenu.Label` heading.</p>
+<PropsTable component="ContextMenu.Label" />
+
+### ContextMenu.Separator
+
+<p>A visual divider between menu items.</p>
+<PropsTable component="ContextMenu.Separator" />
+
+### ContextMenu.Shortcut
+
+<p>Right-aligned keyboard shortcut hint inside a menu item.</p>
+
+### ContextMenu.RadioGroup
+
+<p>Groups radio items for single-selection behavior.</p>
+<PropsTable component="ContextMenu.RadioGroup" />
+
+### ContextMenu.RadioItem
+
+<p>A menu item that works like a radio button inside a `RadioGroup`.</p>
+<PropsTable component="ContextMenu.RadioItem" />
+
+### ContextMenu.RadioItemIndicator
+
+<p>Shows the selected state for a `RadioItem`.</p>
+<PropsTable component="ContextMenu.RadioItemIndicator" />
+
+</ComponentSection>
