@@ -1281,6 +1281,70 @@ describe("LayerDialog.Content props", () => {
     restore();
   });
 
+  it("puts data-testid on every type of action", () => {
+    const { getByRole, getByTestId, rerender, restore } = renderOpen(
+      <LayerDialog.Root open>
+        <LayerDialog.Content
+          title="Edit Worker"
+          description="Update its settings."
+          secondaryAction={{
+            label: "Docs",
+            type: "link",
+            href: "/docs",
+            "data-testid": "secondary",
+          }}
+          primaryAction={{ label: "Save", "data-testid": "primary" }}
+        />
+      </LayerDialog.Root>,
+    );
+    expect(getByTestId("primary")).toBe(getByRole("button", { name: "Save" }));
+    expect(getByTestId("secondary")).toBe(getByRole("link", { name: /^Docs/ }));
+
+    rerender(
+      <LayerDialog.Root open>
+        <LayerDialog.Content
+          title="Edit Worker"
+          description="Update its settings."
+          secondaryAction={{
+            label: "Cancel",
+            type: "close",
+            "data-testid": "secondary",
+          }}
+          primaryAction={{
+            label: "Upgrade",
+            type: "link",
+            href: "/billing",
+            "data-testid": "primary",
+          }}
+        />
+      </LayerDialog.Root>,
+    );
+    expect(getByTestId("primary")).toBe(getByRole("link", { name: "Upgrade" }));
+    expect(getByTestId("secondary")).toBe(
+      getByRole("button", { name: "Cancel" }),
+    );
+
+    rerender(
+      <LayerDialog.Root open>
+        <LayerDialog.Content
+          title="Edit Worker"
+          description="Update its settings."
+          secondaryAction={{ label: "Reset", "data-testid": "secondary" }}
+          primaryAction={{
+            label: "Done",
+            type: "close",
+            "data-testid": "primary",
+          }}
+        />
+      </LayerDialog.Root>,
+    );
+    expect(getByTestId("primary")).toBe(getByRole("button", { name: "Done" }));
+    expect(getByTestId("secondary")).toBe(
+      getByRole("button", { name: "Reset" }),
+    );
+    restore();
+  });
+
   it("forwards name and aria-describedby on button and link actions", () => {
     const buttonDialog = renderOpen(
       <LayerDialog.Root open>

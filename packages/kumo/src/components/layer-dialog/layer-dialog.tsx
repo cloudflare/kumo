@@ -286,6 +286,8 @@ export interface LayerDialogPrimaryButtonAction {
    * @default "More actions"
    */
   menuLabel?: string;
+  /** For existing tests. Prefer finding the action by its role and label. */
+  "data-testid"?: string;
   href?: never;
   target?: never;
   routerOptions?: never;
@@ -311,6 +313,8 @@ export interface LayerDialogPrimaryLinkAction {
   "aria-describedby"?: string;
   /** @default "default" */
   variant?: LayerDialogPrimaryActionVariant;
+  /** For existing tests. Prefer finding the action by its role and label. */
+  "data-testid"?: string;
   form?: never;
   name?: never;
   loading?: never;
@@ -327,6 +331,8 @@ export interface LayerDialogPrimaryCloseAction {
   type: "close";
   /** Runs before the dialog closes. */
   onClick?: MouseEventHandler<HTMLButtonElement>;
+  /** For existing tests. Prefer finding the action by its role and label. */
+  "data-testid"?: string;
   href?: never;
   target?: never;
   routerOptions?: never;
@@ -356,6 +362,8 @@ export interface LayerDialogSecondaryButtonAction {
   "aria-describedby"?: string;
   disabled?: boolean;
   loading?: boolean;
+  /** For existing tests. Prefer finding the action by its role and label. */
+  "data-testid"?: string;
   href?: never;
   target?: never;
   routerOptions?: never;
@@ -379,6 +387,8 @@ export interface LayerDialogSecondaryLinkAction {
   disabled?: boolean;
   /** Id(s) of elements describing the action (e.g. permission or quota notices). */
   "aria-describedby"?: string;
+  /** For existing tests. Prefer finding the action by its role and label. */
+  "data-testid"?: string;
   loading?: never;
 }
 
@@ -388,6 +398,8 @@ export interface LayerDialogSecondaryCloseAction {
   type: "close";
   /** Runs before the dialog closes, e.g. to record "Remind me later". */
   onClick?: MouseEventHandler<HTMLButtonElement>;
+  /** For existing tests. Prefer finding the action by its role and label. */
+  "data-testid"?: string;
   href?: never;
   target?: never;
   routerOptions?: never;
@@ -1061,11 +1073,13 @@ function LayerDialogDismiss({
   label,
   onClick,
   primary = false,
+  testId,
 }: {
   disabled: boolean;
   label: string;
   onClick?: MouseEventHandler<HTMLButtonElement>;
   primary?: boolean;
+  testId?: string;
 }) {
   const isDesktop = useContext(DesktopContext);
   const close = (closeProps: ComponentPropsWithoutRef<"button">) => (
@@ -1077,6 +1091,7 @@ function LayerDialogDismiss({
       }}
       className={primary ? undefined : "hover:bg-kumo-fill/50"}
       disabled={disabled}
+      data-testid={testId}
       variant={primary ? "primary" : isDesktop ? "ghost" : "secondary"}
     >
       {label}
@@ -1128,6 +1143,7 @@ function LayerDialogPrimaryActionButton({
         disabled={dismissDisabled}
         label={action.label}
         onClick={action.onClick}
+        testId={action["data-testid"]}
         primary
       />
     );
@@ -1145,6 +1161,7 @@ function LayerDialogPrimaryActionButton({
       onClick,
       disabled,
       "aria-describedby": ariaDescribedBy,
+      "data-testid": testId,
     } = action;
     return (
       <Button
@@ -1154,6 +1171,7 @@ function LayerDialogPrimaryActionButton({
         onClick={onClick}
         disabled={disabled}
         aria-describedby={ariaDescribedBy}
+        data-testid={testId}
         variant={buttonVariant}
       >
         {label}
@@ -1168,6 +1186,7 @@ function LayerDialogPrimaryActionButton({
     form,
     name,
     "aria-describedby": ariaDescribedBy,
+    "data-testid": testId,
     disabled,
     loading,
     menu,
@@ -1180,6 +1199,7 @@ function LayerDialogPrimaryActionButton({
       form={form}
       name={name}
       aria-describedby={ariaDescribedBy}
+      data-testid={testId}
       disabled={disabled}
       loading={loading}
       variant={buttonVariant}
@@ -1206,6 +1226,7 @@ function LayerDialogSecondaryActionButton({
         disabled={dismissDisabled}
         label={action.label}
         onClick={action.onClick}
+        testId={action["data-testid"]}
       />
     );
   }
@@ -1219,6 +1240,7 @@ function LayerDialogSecondaryActionButton({
       onClick,
       disabled,
       "aria-describedby": ariaDescribedBy,
+      "data-testid": testId,
     } = action;
     return (
       <Button
@@ -1228,6 +1250,7 @@ function LayerDialogSecondaryActionButton({
         onClick={onClick}
         disabled={disabled}
         aria-describedby={ariaDescribedBy}
+        data-testid={testId}
         variant={variant}
         className="hover:bg-kumo-fill/50"
       >
@@ -1240,6 +1263,7 @@ function LayerDialogSecondaryActionButton({
     label,
     onClick,
     "aria-describedby": ariaDescribedBy,
+    "data-testid": testId,
     disabled,
     loading,
   } = action;
@@ -1248,6 +1272,7 @@ function LayerDialogSecondaryActionButton({
       type="button"
       onClick={onClick}
       aria-describedby={ariaDescribedBy}
+      data-testid={testId}
       disabled={disabled}
       loading={loading}
       variant={variant}

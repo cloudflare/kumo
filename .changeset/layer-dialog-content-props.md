@@ -14,7 +14,7 @@
 </LayerDialog.Content>
 ```
 
-- Each action is a `button`, `submit`, `link`, or `close` action, set by `type`. `secondaryAction` is on the left and `primaryAction` is on the right.
+- Each action is a `button`, `submit`, `link`, or `close` action, set by `type`. `secondaryAction` is on the left and `primaryAction` is on the right. Both take a `data-testid` for existing tests.
 - The header X shows unless a footer action has `type: "close"`.
 - `LayerDialog.Root` takes `role="alertdialog"` for destructive or critical confirmations. It announces the dialog as an alert, keeps it modal, and blocks backdrop and swipe dismissal.
 - Long titles and descriptions wrap instead of overflowing.

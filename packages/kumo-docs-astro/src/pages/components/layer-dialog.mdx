@@ -470,6 +470,7 @@ The new props don't use `layerDialog.cancel` from `KumoLocaleProvider`. Pass a t
     disabled: { type: "boolean", description: 'Disables the action. Not for type "close".' },
     loading: { type: "boolean", description: 'Shows a loading state. For types "button" and "submit".' },
     "aria-describedby": { type: "string", description: 'IDs of elements that describe the action. Not for type "close".' },
+    "data-testid": { type: "string", description: "Test ID on the button or link. Prefer finding actions by role and label." },
     href: { type: "string", description: 'Where to go. Required with type "link".' },
     target: { type: "string", description: 'Link target, such as "_blank". For type "link".' },
     routerOptions: { type: "RouterOptions", description: 'Options for your router. For type "link".' },
