@@ -105,6 +105,14 @@ async function mount(ui: ReactElement) {
   };
 }
 
+/** A loading `Button` stays focusable: `aria-disabled`, not `disabled`. */
+function isUnavailable(button: HTMLElement) {
+  return (
+    button.hasAttribute("disabled") ||
+    button.getAttribute("aria-disabled") === "true"
+  );
+}
+
 const repos = {
   items: [
     { name: "site", description: "The website", last_push_at: null },
@@ -558,14 +566,16 @@ describe("Artifacts", () => {
     }) as HTMLButtonElement;
     fireEvent.click(confirm);
     expect(first!.textContent).toBe("Keep");
-    expect(first!.disabled && second!.disabled && confirm.disabled).toBe(true);
+    expect([first!, second!, confirm].every(isUnavailable)).toBe(true);
+    fireEvent.click(confirm);
     fireEvent.click(second!);
+    expect(revoke).toHaveBeenCalledOnce();
     expect(revoke).toHaveBeenCalledWith("one", { namespace: "", repo: "site" });
     await act(async () => finish());
     expect(tokens).toHaveBeenCalledTimes(2);
-    expect(first!.disabled && second!.disabled && confirm.disabled).toBe(true);
+    expect([first!, second!, confirm].every(isUnavailable)).toBe(true);
     await act(async () => refresh(rows.slice(1)));
-    expect(second!.disabled).toBe(false);
+    expect(isUnavailable(second!)).toBe(false);
     expect(screen.queryByText("Keep")).toBeNull();
   });
 
@@ -3934,14 +3944,15 @@ describe("Artifacts", () => {
       await rerender(view("alpha", "files"));
       await rerender(view("alpha", "tokens"));
       expect(screen.queryByText("Revoke")).toBeNull();
-      expect(screen.getByText("Revoke token").closest("button")!.disabled).toBe(
-        true,
-      );
+      expect(
+        isUnavailable(screen.getByText("Revoke token").closest("button")!),
+      ).toBe(true);
+      fireEvent.click(screen.getByText("Revoke token"));
       await act(async () => finish());
       expect(screen.getByText("Revoked")).toBeTruthy();
       expect(screen.queryByText("Revoke")).toBeNull();
       await rerender(view("beta", "tokens"));
-      expect(screen.getByText("Revoke").closest("button")!.disabled).toBe(
+      expect(isUnavailable(screen.getByText("Revoke").closest("button")!)).toBe(
         false,
       );
       expect(revoke).toHaveBeenCalledOnce();
@@ -3969,7 +3980,7 @@ describe("Artifacts", () => {
       await rerender(view("agent"));
       await act(async () => finish());
       expect(load).toHaveBeenCalledTimes(2);
-      expect(screen.getByText("Revoke").closest("button")!.disabled).toBe(
+      expect(isUnavailable(screen.getByText("Revoke").closest("button")!)).toBe(
         false,
       );
     });
@@ -4132,7 +4143,9 @@ describe("Artifacts", () => {
       expect(isAbove(list, retry)).toBe(true);
       fireEvent.click(retry);
       expect(retry.getAttribute("aria-busy")).toBe("true");
-      expect(retry.hasAttribute("disabled")).toBe(true);
+      expect(isUnavailable(retry)).toBe(true);
+      fireEvent.click(retry);
+      expect(loadCommits).toHaveBeenCalledTimes(3);
       expect(retry.textContent).toBe("Loading…");
       expect(screen.queryByRole("alert")).toBeNull();
       // The next page, with `ref` pinned to the newest commit.
