@@ -154,7 +154,7 @@ export const Separator = forwardRef<HTMLDivElement, SeparatorProps>(
         KUMO_SEPARATOR_DEFAULT_VARIANTS.variant,
       ).classes;
       const lineClasses = cn(
-        "flex-1 border-0 border-t border-kumo-line",
+        "min-w-4 flex-1 border-0 border-t border-kumo-line",
         variantClasses,
       );
 
@@ -171,7 +171,7 @@ export const Separator = forwardRef<HTMLDivElement, SeparatorProps>(
           {...props}
         >
           <span aria-hidden="true" className={lineClasses} />
-          <span id={labelId} className="shrink-0">
+          <span id={labelId} className="text-center">
             {children}
           </span>
           <span aria-hidden="true" className={lineClasses} />
