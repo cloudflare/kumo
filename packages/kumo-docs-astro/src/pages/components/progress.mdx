@@ -1,0 +1,134 @@
+---
+layout: ~/layouts/MdxDocLayout.astro
+title: "Progress"
+description: "A progress bar for displaying task completion, supporting determinate and indeterminate states."
+sourceFile: "components/progress"
+---
+
+import ComponentExample from "~/components/docs/ComponentExample.astro";
+import ComponentSection from "~/components/docs/ComponentSection.astro";
+import PropsTable from "~/components/docs/PropsTable.astro";
+import {
+  ProgressBasicDemo,
+  ProgressIndeterminateDemo,
+  ProgressSizesDemo,
+  ProgressCustomValueDemo,
+  ProgressHiddenValueDemo,
+  ProgressCompleteDemo,
+} from "~/components/demos/ProgressDemo";
+
+{/* Hero Demo */}
+
+<ComponentSection>
+  <ComponentExample demo="ProgressBasicDemo">
+    <ProgressBasicDemo client:visible />
+  </ComponentExample>
+</ComponentSection>
+
+{/* Installation */}
+
+<ComponentSection>
+
+## Installation
+
+### Barrel
+
+```tsx
+import { Progress } from "@cloudflare/kumo";
+```
+
+### Granular
+
+```tsx
+import { Progress } from "@cloudflare/kumo/components/progress";
+```
+
+</ComponentSection>
+
+{/* Usage */}
+
+<ComponentSection>
+
+## Usage
+
+```tsx
+import { Progress } from "@cloudflare/kumo";
+
+export default function Example() {
+  return <Progress label="Uploading files" value={65} />;
+}
+```
+
+</ComponentSection>
+
+{/* Progress vs Meter */}
+
+<ComponentSection>
+
+## Progress vs Meter
+
+`Progress` and [`Meter`](/components/meter) share the same visual language, but communicate different things to users and assistive technologies:
+
+- **Use `Progress`** for **task completion** over time (file uploads, builds, deployments, imports). It renders `role="progressbar"` and supports an indeterminate state (`value={null}` or omitted) when the total work is not yet known.
+- **Use `Meter`** for a **scalar measurement** within a known range (storage quota, API request usage, memory consumption). It renders `role="meter"` and is always determinate.
+
+</ComponentSection>
+
+{/* Examples */}
+
+<ComponentSection>
+
+## Examples
+
+### Determinate Progress
+
+<p>Pass a numeric `value` between `min` (0) and `max` (100) to show known completion.</p>
+<ComponentExample demo="ProgressBasicDemo">
+  <ProgressBasicDemo client:visible />
+</ComponentExample>
+
+### Indeterminate Progress
+
+<p>Pass `value={null}` (or omit `value`) when completion cannot be measured yet. When `prefers-reduced-motion: reduce` is enabled, the sliding animation stops and shows a static translucent fill instead.</p>
+<ComponentExample demo="ProgressIndeterminateDemo">
+  <ProgressIndeterminateDemo client:visible />
+</ComponentExample>
+
+### Sizes
+
+<p>Choose from `sm`, `base` (default, matching `Meter`), and `lg` track heights.</p>
+<ComponentExample demo="ProgressSizesDemo">
+  <ProgressSizesDemo client:visible />
+</ComponentExample>
+
+### Custom Value Display
+
+<p>Use `customValue` to show custom progress text instead of the formatted percentage.</p>
+<ComponentExample demo="ProgressCustomValueDemo">
+  <ProgressCustomValueDemo client:visible />
+</ComponentExample>
+
+### Hidden Value & Label-less Bar
+
+<p>Set `showValue={false}` to hide the value text. Omit `label` for compact inline bars, and provide `aria-label` so screen readers still announce the task.</p>
+<ComponentExample demo="ProgressHiddenValueDemo">
+  <ProgressHiddenValueDemo client:visible />
+</ComponentExample>
+
+### Complete State
+
+<p>Use `indicatorClassName` to tint the indicator when a task finishes.</p>
+<ComponentExample demo="ProgressCompleteDemo">
+  <ProgressCompleteDemo client:visible />
+</ComponentExample>
+
+</ComponentSection>
+
+{/* API Reference */}
+
+<ComponentSection>
+
+## API Reference
+
+  <PropsTable component="Progress" />
+</ComponentSection>

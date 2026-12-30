@@ -44,6 +44,7 @@ export const CATEGORY_MAP: Record<string, string> = {
   empty: "Display",
   "layer-card": "Display",
   meter: "Display",
+  progress: "Display",
   table: "Display",
   text: "Display",
   // Feedback
