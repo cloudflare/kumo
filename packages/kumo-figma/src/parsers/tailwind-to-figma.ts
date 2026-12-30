@@ -69,6 +69,14 @@ const BORDER_RADIUS_SCALE: Record<string, number> = {
 const FONT_WEIGHT_SCALE: Record<string, number> = themeData.tailwind.fontWeight;
 
 /**
+ * Kumo scale tokens (in pixels, font weight as a number)
+ * Generated from: theme-kumo.css @theme --spacing-kumo-*, --radius-kumo-*, --font-weight-kumo-*
+ */
+const KUMO_SPACING: Record<string, number> = themeData.kumo.spacing;
+const KUMO_RADIUS: Record<string, number> = themeData.kumo.radius;
+const KUMO_FONT_WEIGHT: Record<string, number> = themeData.kumo.fontWeight;
+
+/**
  * Map Kumo semantic color classes to Figma variable names
  * These must match the kumo-colors collection in Figma (generated from theme-kumo.css)
  *
@@ -212,6 +220,33 @@ export function parseTailwindClasses(classes: string): ParsedStyles {
 
     // Skip other colon-prefixed classes (except ! important)
     if (cls.includes(":") && !cls.startsWith("!")) {
+      continue;
+    }
+
+    // Kumo token utilities: h-(--spacing-kumo-control-base), rounded-(--radius-kumo-control),
+    // font-(weight:--font-weight-kumo-emphasis)
+    const tokenMatch = cls.match(
+      /^(h|min-h|size|rounded|font)-\((?:weight:)?--(spacing|radius|font-weight)-(kumo-[\w-]+)\)$/,
+    );
+    if (tokenMatch) {
+      const [, property, namespace, name] = tokenMatch;
+      if (namespace === "spacing" && KUMO_SPACING[name] !== undefined) {
+        const value = KUMO_SPACING[name];
+        if (property === "h") result.height = value;
+        if (property === "min-h") result.minHeight = value;
+        if (property === "size") {
+          result.width = value;
+          result.height = value;
+        }
+      } else if (namespace === "radius" && property === "rounded") {
+        if (KUMO_RADIUS[name] !== undefined) {
+          result.borderRadius = KUMO_RADIUS[name];
+        }
+      } else if (namespace === "font-weight" && property === "font") {
+        if (KUMO_FONT_WEIGHT[name] !== undefined) {
+          result.fontWeight = KUMO_FONT_WEIGHT[name];
+        }
+      }
       continue;
     }
 

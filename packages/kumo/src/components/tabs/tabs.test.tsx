@@ -155,7 +155,13 @@ describe("Tabs", () => {
       "pointer-events-auto",
     );
     expect(fitting).toEqual(
-      expect.arrayContaining(["-top-1", "-mx-0.5", "px-0.5", "py-1", "h-11"]),
+      expect.arrayContaining([
+        "-top-1",
+        "-mx-0.5",
+        "px-0.5",
+        "py-1",
+        "h-[calc(var(--spacing-kumo-control-base)+0.5rem)]",
+      ]),
     );
 
     setTabListSize(list, { clientWidth: 200, scrollWidth: 600 });
@@ -189,12 +195,14 @@ describe("Tabs", () => {
     const indicator = container.querySelector('[data-kumo-part="indicator"]')!;
 
     for (const el of [root, track]) {
-      expect(el.className).toContain("h-9");
-      expect(el.className).toContain("rounded-lg");
+      expect(el.className).toContain("h-(--spacing-kumo-control-base)");
+      expect(el.className).toContain("rounded-(--radius-kumo-control)");
     }
-    expect(indicator.className).toContain("rounded-lg");
-    expect(list.className).toContain("h-11");
-    expect(list.className).toContain("rounded-lg");
+    expect(indicator.className).toContain("rounded-(--radius-kumo-control)");
+    expect(list.className).toContain(
+      "h-[calc(var(--spacing-kumo-control-base)+0.5rem)]",
+    );
+    expect(list.className).toContain("rounded-(--radius-kumo-control)");
     expect(list.className).toContain("-top-1");
     expect(list.className).toContain("-mx-0.5");
     expect(list.className).toContain("px-0.5");
@@ -209,12 +217,14 @@ describe("Tabs", () => {
       />,
     );
     for (const el of [root, track]) {
-      expect(el.className).toContain("h-6.5");
-      expect(el.className).toContain("rounded-md");
+      expect(el.className).toContain("h-(--spacing-kumo-control-sm)");
+      expect(el.className).toContain("rounded-(--radius-kumo-control-sm)");
     }
-    expect(indicator.className).toContain("rounded-md");
-    expect(list.className).toContain("h-8.5");
-    expect(list.className).toContain("rounded-md");
+    expect(indicator.className).toContain("rounded-(--radius-kumo-control-sm)");
+    expect(list.className).toContain(
+      "h-[calc(var(--spacing-kumo-control-sm)+0.5rem)]",
+    );
+    expect(list.className).toContain("rounded-(--radius-kumo-control-sm)");
   });
 
   it("transitions cleanly between empty and non-empty tabs without violating rules of hooks", () => {

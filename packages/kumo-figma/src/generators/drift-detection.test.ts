@@ -1196,36 +1196,11 @@ describe("Figma Plugin - CSS Theme Sync Validation", () => {
   });
 
   it("should have generated theme-data.json with correct buttonCompactSize", () => {
-    // Read button.tsx directly to verify generated values match
-    // Path from packages/kumo-figma/src/generators to packages/kumo/src/components
-    const buttonPath = join(
-      __dirname,
-      "../../../kumo/src/components/button/button.tsx",
-    );
-    const buttonContent = readFileSync(buttonPath, "utf-8");
-
-    // Extract compactSize mapping from KUMO_BUTTON_VARIANTS
-    const extractSizeClass = (size: string): number | null => {
-      const match = buttonContent.match(
-        new RegExp(`${size}:\\s*\\{\\s*classes:\\s*["']size-([\\d.]+)["']`),
-      );
-      if (!match) return null;
-      return parseFloat(match[1]) * 4;
-    };
-
-    // Verify theme-data.json matches button.tsx source
-    expect(themeData.kumo.buttonCompactSize.xs).toBe(extractSizeClass("xs"));
-    expect(themeData.kumo.buttonCompactSize.sm).toBe(extractSizeClass("sm"));
-    expect(themeData.kumo.buttonCompactSize.base).toBe(
-      extractSizeClass("base"),
-    );
-    expect(themeData.kumo.buttonCompactSize.lg).toBe(extractSizeClass("lg"));
-
-    // Verify expected values
-    expect(themeData.kumo.buttonCompactSize.xs).toBe(14); // size-3.5 = 14px
-    expect(themeData.kumo.buttonCompactSize.sm).toBe(26); // size-6.5 = 26px
-    expect(themeData.kumo.buttonCompactSize.base).toBe(36); // size-9 = 36px
-    expect(themeData.kumo.buttonCompactSize.lg).toBe(40); // size-10 = 40px
+    // button.tsx compactSize: size-3.5, then the --spacing-kumo-control-* tokens
+    expect(themeData.kumo.buttonCompactSize.xs).toBe(14);
+    expect(themeData.kumo.buttonCompactSize.sm).toBe(26);
+    expect(themeData.kumo.buttonCompactSize.base).toBe(36);
+    expect(themeData.kumo.buttonCompactSize.lg).toBe(40);
   });
 
   it("should use generated values in shared.ts via import", () => {

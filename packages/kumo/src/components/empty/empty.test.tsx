@@ -16,7 +16,9 @@ describe("Empty", () => {
 
     expect(title.tagName).toBe("H2");
     expect(title.className).toContain("text-xl");
-    expect(title.className).toContain("font-semibold");
+    expect(title.className).toContain(
+      "font-(weight:--font-weight-kumo-heading)",
+    );
     expect(description.classList.contains("text-base")).toBe(true);
     expect(description.className).toContain("text-kumo-subtle");
     expect(description.className).toContain("text-balance");
@@ -33,7 +35,9 @@ describe("Empty", () => {
     expect(title.tagName).toBe("H2");
     expect(title.classList.contains("text-base")).toBe(true);
     expect(title.className).toContain("text-kumo-subtle");
-    expect(title.className).not.toContain("font-semibold");
+    expect(title.className).not.toContain(
+      "font-(weight:--font-weight-kumo-heading)",
+    );
   });
 
   it("renders the command line with inset styling and without brand-colored text", () => {
@@ -51,7 +55,9 @@ describe("Empty", () => {
     expect(commandContainer?.className).toContain("ring-kumo-line");
     expect(commandContainer?.className).toContain("items-center");
     expect(commandTextGroup?.className).toContain("items-baseline");
-    expect(commandContainer?.className).toContain("shadow-xs");
+    expect(commandContainer?.className).toContain(
+      "shadow-(--shadow-kumo-control)",
+    );
     expect(commandContainer?.className).not.toContain("shadow-inner");
     expect(commandContainer?.className).not.toContain("hover:");
 

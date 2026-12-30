@@ -9,7 +9,9 @@ describe("Text", () => {
 
     expect(heading).toBeTruthy();
     expect(heading?.classList.contains("text-lg")).toBe(true);
-    expect(heading?.classList.contains("font-semibold")).toBe(true);
+    expect(
+      heading?.classList.contains("font-(weight:--font-weight-kumo-heading)"),
+    ).toBe(true);
     expect(container.querySelector("h1, h2, h3, h4, h5, h6")).toBeNull();
   });
 
@@ -23,7 +25,9 @@ describe("Text", () => {
 
     expect(heading).toBeTruthy();
     expect(heading?.classList.contains("text-xl")).toBe(true);
-    expect(heading?.classList.contains("font-semibold")).toBe(true);
+    expect(
+      heading?.classList.contains("font-(weight:--font-weight-kumo-heading)"),
+    ).toBe(true);
   });
 
   it("renders a compact, muted heading element with a copy variant", () => {
@@ -37,7 +41,9 @@ describe("Text", () => {
     expect(heading.classList.contains("text-kumo-subtle")).toBe(true);
     expect(heading.classList.contains("text-kumo-default")).toBe(false);
     expect(heading.classList.contains("text-base")).toBe(true);
-    expect(heading.classList.contains("font-medium")).toBe(true);
+    expect(
+      heading.classList.contains("font-(weight:--font-weight-kumo-emphasis)"),
+    ).toBe(true);
   });
 
   it("renders body variant as <p> by default", () => {

@@ -6,7 +6,7 @@
  * This eliminates hardcoded numeric values in the Figma plugin.
  *
  * Sources:
- *   - packages/kumo/src/styles/theme-kumo.css (Kumo overrides)
+ *   - packages/kumo/src/styles/theme-kumo.css (Kumo overrides and scale tokens)
  *   - node_modules/tailwindcss/theme.css (Tailwind v4 defaults)
  *   - packages/kumo/src/components/button/button.tsx (compactSize)
  *
@@ -129,6 +129,28 @@ function parseKumoFontSizes(css: string): Record<string, number> {
   }
 
   return sizes;
+}
+
+/**
+ * Parse Kumo's scale tokens from theme-kumo.css, e.g.
+ * `--spacing-kumo-control-base: 2.25rem` -> { "kumo-control-base": 36 }.
+ * Components reference them as `h-(--spacing-kumo-control-base)`, so the
+ * class parser resolves them through this map.
+ */
+function parseKumoScaleTokens(
+  css: string,
+  namespace: "spacing" | "radius" | "font-weight",
+): Record<string, number> {
+  const tokens: Record<string, number> = {};
+  const pattern = new RegExp(
+    `--${namespace}-(kumo-[\\w-]+):\\s*([\\d.]+)(rem|px)?;`,
+    "g",
+  );
+  for (const match of css.matchAll(pattern)) {
+    const [, name, value, unit] = match;
+    tokens[name] = unit === "rem" ? remToPx(value + "rem") : parseFloat(value);
+  }
+  return tokens;
 }
 
 /**
@@ -365,19 +387,24 @@ function generateSpacingScale(baseUnitPx: number): Record<string, number> {
 /**
  * Parse button.tsx for compactSize values
  */
-function parseButtonCompactSizes(tsx: string): Record<string, number> {
+function parseButtonCompactSizes(
+  tsx: string,
+  kumoSpacing: Record<string, number>,
+): Record<string, number> {
   const sizes: Record<string, number> = {};
   const sizeNames = ["xs", "sm", "base", "lg"];
 
   for (const name of sizeNames) {
-    // Match: xs: { classes: "size-3.5" }
+    // Match: xs: { classes: "size-3.5" } or sm: { classes: "size-(--spacing-kumo-control-sm)" }
     const pattern = new RegExp(
-      `${name}:\\s*\\{\\s*classes:\\s*["']size-([\\d.]+)["']`,
+      `${name}:\\s*\\{\\s*classes:\\s*["']size-(?:([\\d.]+)|\\(--spacing-(kumo-[\\w-]+)\\))["']`,
     );
     const match = tsx.match(pattern);
-    if (match) {
+    if (match?.[1]) {
       // Convert Tailwind size to pixels: size-X = X * 4
       sizes[name] = Math.round(parseFloat(match[1]) * 4);
+    } else if (match?.[2] && kumoSpacing[match[2]] !== undefined) {
+      sizes[name] = kumoSpacing[match[2]];
     }
   }
 
@@ -416,10 +443,16 @@ const kumoFontSizes = parseKumoFontSizes(kumoThemeCss);
 console.log(
   `   - Font size overrides: xs=${kumoFontSizes.xs}px, sm=${kumoFontSizes.sm}px, base=${kumoFontSizes.base}px, lg=${kumoFontSizes.lg}px`,
 );
+const kumoSpacing = parseKumoScaleTokens(kumoThemeCss, "spacing");
+const kumoRadius = parseKumoScaleTokens(kumoThemeCss, "radius");
+const kumoFontWeight = parseKumoScaleTokens(kumoThemeCss, "font-weight");
+console.log(
+  `   - Scale tokens: ${Object.keys(kumoSpacing).length} spacing, ${Object.keys(kumoRadius).length} radius, ${Object.keys(kumoFontWeight).length} font weight`,
+);
 
 // Parse button compact sizes
 console.log("\n🔘 Parsing button.tsx compact sizes...");
-const buttonCompactSizes = parseButtonCompactSizes(buttonTsx);
+const buttonCompactSizes = parseButtonCompactSizes(buttonTsx, kumoSpacing);
 console.log(
   `   - Compact sizes: xs=${buttonCompactSizes.xs}px, sm=${buttonCompactSizes.sm}px, base=${buttonCompactSizes.base}px, lg=${buttonCompactSizes.lg}px`,
 );
@@ -455,6 +488,9 @@ const themeData = {
   // Kumo-specific overrides
   kumo: {
     fontSize: kumoFontSizes,
+    spacing: kumoSpacing,
+    radius: kumoRadius,
+    fontWeight: kumoFontWeight,
     buttonCompactSize: buttonCompactSizes,
   },
 

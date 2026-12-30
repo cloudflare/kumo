@@ -27,4 +27,15 @@ describe("theme css generator", () => {
     );
     expect(css).not.toMatch(/\n\[data-theme="fedramp"\] \{/);
   });
+
+  it("emits scale tokens in @theme blocks with their CSS prefix", () => {
+    const css = generateKumoThemeCSS(THEME_CONFIG);
+
+    // Tailwind namespaces (--spacing-*, --radius-*) and bare --kumo-* names
+    expect(css).toMatch(
+      /@theme \{\n {2}\/\* Control size scale \*\/\n {2}--spacing-kumo-control-xs: 1\.25rem;/,
+    );
+    expect(css).toContain("--radius-kumo-dialog: 0.75rem;");
+    expect(css).toContain("--kumo-ring-width-focus: 2px;");
+  });
 });

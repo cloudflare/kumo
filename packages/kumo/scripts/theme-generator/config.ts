@@ -659,6 +659,252 @@ export const THEME_CONFIG: ThemeConfig = {
       },
     },
   },
+
+  /**
+   * Control size scale tokens
+   * Used with: h-{token}, min-h-{token}, size-{token} or h-(--spacing-{token})
+   * CSS variables: --spacing-{token}
+   */
+  spacing: {
+    "kumo-control-xs": {
+      newName: "",
+      description: "Extra-small control height (20px, matches h-5)",
+      theme: {
+        kumo: "1.25rem",
+      },
+    },
+    "kumo-control-sm": {
+      newName: "",
+      description: "Small control height (26px, matches h-6.5)",
+      theme: {
+        kumo: "1.625rem",
+      },
+    },
+    "kumo-control-base": {
+      newName: "",
+      description: "Default control height (36px, matches h-9)",
+      theme: {
+        kumo: "2.25rem",
+      },
+    },
+    "kumo-control-lg": {
+      newName: "",
+      description: "Large control height (40px, matches h-10)",
+      theme: {
+        kumo: "2.5rem",
+      },
+    },
+  },
+
+  /**
+   * Border radius tokens
+   * Used with: rounded-{token} or rounded-(--radius-{token})
+   * CSS variables: --radius-{token}
+   */
+  radius: {
+    "kumo-control-xs": {
+      newName: "",
+      description:
+        "Border radius for extra-small controls (4px, matches rounded-sm)",
+      theme: {
+        kumo: "0.25rem",
+      },
+    },
+    "kumo-control-sm": {
+      newName: "",
+      description: "Border radius for small controls (6px, matches rounded-md)",
+      theme: {
+        kumo: "0.375rem",
+      },
+    },
+    "kumo-control": {
+      newName: "",
+      description:
+        "Border radius for default and large controls (8px, matches rounded-lg)",
+      theme: {
+        kumo: "0.5rem",
+      },
+    },
+    "kumo-card": {
+      newName: "",
+      description:
+        "Border radius for cards, surfaces, and popovers (8px, matches rounded-lg)",
+      theme: {
+        kumo: "0.5rem",
+      },
+    },
+    "kumo-dialog": {
+      newName: "",
+      description:
+        "Border radius for dialogs, drawers, and toasts (12px, matches rounded-xl)",
+      theme: {
+        kumo: "0.75rem",
+      },
+    },
+  },
+
+  /**
+   * Elevation / shadow tokens
+   * Used with: shadow-{token} or shadow-(--shadow-{token})
+   * CSS variables: --shadow-{token}
+   */
+  shadow: {
+    "kumo-control": {
+      newName: "",
+      description:
+        "Subtle elevation for buttons, cards, toolbars, and menubars (matches shadow-xs)",
+      theme: {
+        kumo: "0 1px 2px 0 rgb(0 0 0 / 0.05)",
+      },
+    },
+    "kumo-elevated": {
+      newName: "",
+      description:
+        "Raised surface elevation for active tab indicators, sliders, and flow nodes (matches shadow / shadow-sm)",
+      theme: {
+        kumo: "0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)",
+      },
+    },
+    "kumo-popover": {
+      newName: "",
+      description:
+        "Floating elevation for popovers and tooltips (matches shadow-md)",
+      theme: {
+        kumo: "0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)",
+      },
+    },
+    "kumo-overlay": {
+      newName: "",
+      description:
+        "Overlay elevation for dropdowns, selects, comboboxes, toasts, and floating sidebars (matches shadow-lg)",
+      theme: {
+        kumo: "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)",
+      },
+    },
+  },
+
+  /**
+   * Font weight tokens
+   * Used with: font-{token} or font-(weight:--font-weight-{token})
+   * CSS variables: --font-weight-{token}
+   */
+  fontWeight: {
+    "kumo-emphasis": {
+      newName: "",
+      description:
+        "Medium weight for buttons, labels, active tabs, and inline emphasis (500, matches font-medium)",
+      theme: {
+        kumo: "500",
+      },
+    },
+    "kumo-heading": {
+      newName: "",
+      description:
+        "Semibold weight for headings and table headers (600, matches font-semibold)",
+      theme: {
+        kumo: "600",
+      },
+    },
+  },
+
+  /**
+   * Easing curve tokens
+   * Used with: ease-{token} or ease-(--ease-{token})
+   * CSS variables: --ease-{token}
+   */
+  ease: {
+    "kumo-drawer": {
+      newName: "",
+      description: "Deceleration curve for mobile sheet / drawer transitions",
+      theme: {
+        kumo: "cubic-bezier(0.32, 0.72, 0, 1)",
+      },
+    },
+  },
+
+  /**
+   * Transition duration tokens
+   * Used with: duration-(--{token})
+   * CSS variables: --{token}
+   */
+  duration: {
+    "kumo-duration-fast": {
+      newName: "",
+      description:
+        "Fast UI transitions for popovers, tooltips, dialogs, dropdowns, and switches (150ms)",
+      theme: {
+        kumo: "150ms",
+      },
+    },
+    "kumo-duration-base": {
+      newName: "",
+      description:
+        "Standard UI transitions for tab indicators, clipboard feedback, and desktop dialogs (200ms)",
+      theme: {
+        kumo: "200ms",
+      },
+    },
+    "kumo-duration-drawer": {
+      newName: "",
+      description: "Sheet and drawer slide transition duration (450ms)",
+      theme: {
+        kumo: "450ms",
+      },
+    },
+  },
+
+  /**
+   * Ring width tokens
+   * Used with: ring-(length:--{token})
+   * CSS variables: --{token}
+   */
+  ringWidth: {
+    "kumo-ring-width-focus": {
+      newName: "",
+      description: "Keyboard focus-visible ring width (2px)",
+      theme: {
+        kumo: "2px",
+      },
+    },
+    "kumo-ring-width-input": {
+      newName: "",
+      description: "Form input focus ring width (1.5px)",
+      theme: {
+        kumo: "1.5px",
+      },
+    },
+    "kumo-ring-width-hairline": {
+      newName: "",
+      description: "Hairline ring width used on toast borders (0.3px)",
+      theme: {
+        kumo: "0.3px",
+      },
+    },
+  },
+
+  /**
+   * Local stacking / z-index tokens (for use inside an `isolate` stacking context)
+   * Used with: z-(--{token})
+   * CSS variables: --{token}
+   */
+  zIndex: {
+    "kumo-z-sticky": {
+      newName: "",
+      description:
+        "Sticky or hover-lifted layer inside an isolated component (1)",
+      theme: {
+        kumo: "1",
+      },
+    },
+    "kumo-z-raised": {
+      newName: "",
+      description:
+        "Raised layer above sticky/hovered siblings, e.g. sticky table headers or focused controls (2)",
+      theme: {
+        kumo: "2",
+      },
+    },
+  },
 };
 
 /** List of all available themes */

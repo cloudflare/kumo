@@ -501,7 +501,7 @@ export function Select<T, Multiple extends boolean | undefined = false>({
         selectVariants({ size }),
         props.disabled && "cursor-not-allowed opacity-50",
         error &&
-          "!ring-kumo-danger focus:ring-[1.5px] focus:ring-kumo-danger/50",
+          "!ring-kumo-danger focus:ring-(length:--kumo-ring-width-input) focus:ring-kumo-danger/50",
         className,
       )}
       aria-label={triggerAriaLabel}
@@ -568,7 +568,7 @@ export function Select<T, Multiple extends boolean | undefined = false>({
             className={cn(
               "flex flex-col",
               "max-h-[var(--available-height)] bg-kumo-base text-kumo-default",
-              "rounded-lg shadow-lg ring ring-kumo-line",
+              "rounded-(--radius-kumo-card) shadow-(--shadow-kumo-overlay) ring ring-kumo-line",
               "max-w-(--available-width) min-w-(--anchor-width) py-1.5",
             )}
           >
@@ -656,7 +656,7 @@ function Option<T>({ children, value, disabled, className }: OptionProps<T>) {
       disabled={disabled}
       className={cn(
         "group mx-1.5 flex cursor-pointer items-center justify-between gap-2 rounded px-2 py-1.5 text-base outline-none focus-visible:outline-hidden",
-        "focus-visible:z-50 focus-visible:ring-2 focus-visible:ring-kumo-brand focus-visible:ring-inset",
+        "focus-visible:z-50 focus-visible:ring-(length:--kumo-ring-width-focus) focus-visible:ring-kumo-brand focus-visible:ring-inset",
         "data-highlighted:bg-kumo-tint",
         "data-[disabled]:pointer-events-none data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50",
         className,

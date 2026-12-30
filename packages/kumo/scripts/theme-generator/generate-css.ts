@@ -9,7 +9,75 @@
  */
 
 import { THEME_CONFIG, AVAILABLE_THEMES } from "./config.js";
-import type { ThemeConfig, GeneratorOptions, TokenRenameMap } from "./types.js";
+import type {
+  ThemeConfig,
+  GeneratorOptions,
+  TokenRenameMap,
+  ScaleTokens,
+} from "./types.js";
+
+type ScaleGroupConfig = {
+  key:
+    | "typography"
+    | "spacing"
+    | "radius"
+    | "shadow"
+    | "fontWeight"
+    | "ease"
+    | "duration"
+    | "ringWidth"
+    | "zIndex";
+  cssPrefix: string;
+  comment: string;
+};
+
+const SCALE_GROUPS: readonly ScaleGroupConfig[] = [
+  {
+    key: "typography",
+    cssPrefix: "--text-",
+    comment: "Typography - text sizes and line heights",
+  },
+  {
+    key: "spacing",
+    cssPrefix: "--spacing-",
+    comment: "Control size scale",
+  },
+  {
+    key: "radius",
+    cssPrefix: "--radius-",
+    comment: "Border radius",
+  },
+  {
+    key: "shadow",
+    cssPrefix: "--shadow-",
+    comment: "Elevation / shadows",
+  },
+  {
+    key: "fontWeight",
+    cssPrefix: "--font-weight-",
+    comment: "Font weights",
+  },
+  {
+    key: "ease",
+    cssPrefix: "--ease-",
+    comment: "Easing curves",
+  },
+  {
+    key: "duration",
+    cssPrefix: "--",
+    comment: "Transition durations",
+  },
+  {
+    key: "ringWidth",
+    cssPrefix: "--",
+    comment: "Focus and border ring widths",
+  },
+  {
+    key: "zIndex",
+    cssPrefix: "--",
+    comment: "Local stacking layers (inside isolate contexts)",
+  },
+];
 
 /**
  * Header comment for generated CSS files
@@ -159,17 +227,20 @@ export function generateKumoThemeCSS(
 
   lines.push("}");
 
-  // Typography tokens (font sizes and line heights)
-  if (config.typography && Object.keys(config.typography).length > 0) {
+  // Non-color scale tokens (typography, control sizes, radius, shadows, weights, motion, rings, stacking)
+  for (const group of SCALE_GROUPS) {
+    const tokens = config[group.key] as ScaleTokens | undefined;
+    if (!tokens || Object.keys(tokens).length === 0) continue;
+
     lines.push("");
     lines.push("@theme {");
-    lines.push("  /* Typography - text sizes and line heights */");
+    lines.push(`  /* ${group.comment} */`);
 
-    for (const [tokenName, def] of Object.entries(config.typography)) {
+    for (const [tokenName, def] of Object.entries(tokens)) {
       const name = useNewNames && def.newName ? def.newName : tokenName;
       const value = def.theme.kumo;
 
-      lines.push(`  --text-${name}: ${value};`);
+      lines.push(`  ${group.cssPrefix}${name}: ${value};`);
     }
 
     lines.push("}");
@@ -221,13 +292,16 @@ export function generateThemeOverrideCSS(
     }
   }
 
-  // Collect typography token overrides
-  if (config.typography) {
-    for (const [tokenName, def] of Object.entries(config.typography)) {
+  // Collect non-color scale token overrides
+  for (const group of SCALE_GROUPS) {
+    const tokens = config[group.key] as ScaleTokens | undefined;
+    if (!tokens) continue;
+
+    for (const [tokenName, def] of Object.entries(tokens)) {
       const themeValue = def.theme[themeName];
       if (themeValue) {
         const name = useNewNames && def.newName ? def.newName : tokenName;
-        overrides.push(`    --text-${name}: ${themeValue};`);
+        overrides.push(`    ${group.cssPrefix}${name}: ${themeValue};`);
       }
     }
   }
@@ -306,13 +380,35 @@ export function generateAllThemes(
  * Useful for documentation and migration planning
  */
 export function listAllTokens(config: ThemeConfig): Array<{
-  type: "text" | "color" | "typography";
+  type:
+    | "text"
+    | "color"
+    | "typography"
+    | "spacing"
+    | "radius"
+    | "shadow"
+    | "fontWeight"
+    | "ease"
+    | "duration"
+    | "ringWidth"
+    | "zIndex";
   currentName: string;
   newName: string;
   themes: string[];
 }> {
   const tokens: Array<{
-    type: "text" | "color" | "typography";
+    type:
+      | "text"
+      | "color"
+      | "typography"
+      | "spacing"
+      | "radius"
+      | "shadow"
+      | "fontWeight"
+      | "ease"
+      | "duration"
+      | "ringWidth"
+      | "zIndex";
     currentName: string;
     newName: string;
     themes: string[];
@@ -336,10 +432,12 @@ export function listAllTokens(config: ThemeConfig): Array<{
     });
   }
 
-  if (config.typography) {
-    for (const [tokenName, def] of Object.entries(config.typography)) {
+  for (const group of SCALE_GROUPS) {
+    const groupTokens = config[group.key] as ScaleTokens | undefined;
+    if (!groupTokens) continue;
+    for (const [tokenName, def] of Object.entries(groupTokens)) {
       tokens.push({
-        type: "typography",
+        type: group.key,
         currentName: tokenName,
         newName: def.newName,
         themes: Object.keys(def.theme),

@@ -59,22 +59,30 @@ describe("Input", () => {
   // Size variants
   it("renders with default size 'base'", () => {
     render(<Input aria-label="Test" />);
-    expect(screen.getByRole("textbox").className).toContain("h-9");
+    expect(screen.getByRole("textbox").className).toContain(
+      "h-(--spacing-kumo-control-base)",
+    );
   });
 
   it("renders with size 'xs'", () => {
     render(<Input aria-label="Test" size="xs" />);
-    expect(screen.getByRole("textbox").className).toContain("h-5");
+    expect(screen.getByRole("textbox").className).toContain(
+      "h-(--spacing-kumo-control-xs)",
+    );
   });
 
   it("renders with size 'sm'", () => {
     render(<Input aria-label="Test" size="sm" />);
-    expect(screen.getByRole("textbox").className).toContain("h-6.5");
+    expect(screen.getByRole("textbox").className).toContain(
+      "h-(--spacing-kumo-control-sm)",
+    );
   });
 
   it("renders with size 'lg'", () => {
     render(<Input aria-label="Test" size="lg" />);
-    expect(screen.getByRole("textbox").className).toContain("h-10");
+    expect(screen.getByRole("textbox").className).toContain(
+      "h-(--spacing-kumo-control-lg)",
+    );
   });
 
   // Variant styles
@@ -193,7 +201,7 @@ describe("Input", () => {
 
   it("applies size classes from KUMO_INPUT_VARIANTS", () => {
     const classes = inputVariants({ size: "lg" });
-    expect(classes).toContain("h-10");
+    expect(classes).toContain("h-(--spacing-kumo-control-lg)");
     expect(classes).toContain("px-4");
   });
 

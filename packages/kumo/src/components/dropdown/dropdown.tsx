@@ -98,7 +98,7 @@ const autoInsetClasses =
  */
 const menuRowClasses = cn(
   "relative flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-base outline-hidden select-none", // base styles
-  "focus:text-kumo-default focus-visible:ring-2 focus-visible:ring-kumo-brand", // focus state
+  "focus:text-kumo-default focus-visible:ring-(length:--kumo-ring-width-focus) focus-visible:ring-kumo-brand", // focus state
   "data-highlighted:bg-kumo-tint", // highlight state
   "data-disabled:pointer-events-none data-disabled:opacity-50", // disabled state
   autoInsetClasses,
@@ -230,9 +230,9 @@ const DropdownMenuPopup = React.forwardRef<
     className={cn(
       "group/menu overflow-hidden bg-kumo-control text-kumo-default outline-hidden", // background; Base UI focuses the popup when the pointer leaves the items
       "max-h-[var(--available-height)] overflow-y-auto", // limit height when list is too long and might go off screen
-      "rounded-lg shadow-lg ring ring-kumo-line", // border part
+      "rounded-(--radius-kumo-card) shadow-(--shadow-kumo-overlay) ring ring-kumo-line", // border part
       "min-w-36 p-1.5", // spacing
-      "origin-(--transform-origin) transition-[transform,scale,opacity] duration-150 motion-reduce:transition-none", // animation
+      "origin-(--transform-origin) transition-[transform,scale,opacity] duration-(--kumo-duration-fast) motion-reduce:transition-none", // animation
       "data-starting-style:scale-95 data-starting-style:opacity-0", // enter
       "data-ending-style:scale-95 data-ending-style:opacity-0", // exit
       "data-instant:duration-0", // Base UI skips the animation for keyboard and dismiss transitions

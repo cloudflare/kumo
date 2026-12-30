@@ -75,12 +75,12 @@ export const Input = forwardRef<HTMLInputElement, InputGroupInputProps>(
                 "first:rounded-l-[inherit] last:rounded-r-[inherit]",
                 // Negative margin (not border-l-0) so the border is still paintable on focus
                 "not-first:-ml-px",
-                "hover:z-1 hover:border-kumo-line",
-                // z-[2] lifts above hovered siblings so focus border isn't clipped
-                "focus:z-2 focus:border-kumo-focus/50",
+                "hover:z-(--kumo-z-sticky) hover:border-kumo-line",
+                // z-raised (2) lifts above hovered siblings so focus border isn't clipped
+                "focus:z-(--kumo-z-raised) focus:border-kumo-focus/50",
               ].join(" ")
-            : // Container mode: kill all focus indicators — the container handles them z-1 lifts the input above the invisible label overlay so cursor/selection work
-              "relative z-1 shadow-none ring-0! outline-none focus:ring-0! focus:outline-none",
+            : // Container mode: kill all focus indicators — the container handles them; z-sticky (1) lifts the input above the invisible label overlay so cursor/selection work
+              "relative z-(--kumo-z-sticky) shadow-none ring-0! outline-none focus:ring-0! focus:outline-none",
           props.className,
         )}
       />
