@@ -59,7 +59,7 @@ Use `default` for keycaps on elevated or tinted surfaces, `subtle` for recessed 
 
 ### Scales with text
 
-`Kbd` has one size, set relative to the surrounding text. To make it larger or smaller, change the text size of its parent.
+`Kbd` has one size, set relative to the surrounding text. To make it larger or smaller, change the text size of its parent. The label never goes below `0.8125rem` (13px at the default root size), so the keycap stops shrinking in smaller text.
 
 <ComponentExample demo="KbdTextSizeDemo">
   <KbdTextSizeDemo client:visible />
