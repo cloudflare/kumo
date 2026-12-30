@@ -52,7 +52,7 @@ function countDeprecations(): Record<string, number> {
 }
 
 describe("Oxlint preset deprecation list", () => {
-  it("has reviewed every @deprecated annotation in components", () => {
+  it("has a reviewed @deprecated annotation count for every component file", () => {
     // On failure: add the new deprecation to `utils/deprecations.ts` (unless the
     // lint rules cannot detect it), then update REVIEWED_DEPRECATIONS.
     expect(countDeprecations()).toEqual(REVIEWED_DEPRECATIONS);

@@ -7,7 +7,8 @@ const CODE_DEPRECATION_HINT =
 /**
  * Known deprecated components in `@cloudflare/kumo`, verified from `@deprecated`
  * JSDoc annotations in `packages/kumo/src/components/`. Kept by hand:
- * `deprecation-coverage.test.ts` fails when those annotations change.
+ * `deprecation-coverage.test.ts` fails when the number of annotations in a
+ * component file changes. It does not check the names listed here.
  */
 export const DEPRECATED_COMPONENTS: DeprecatedComponentsMap = {
   Code: CODE_DEPRECATION_HINT,
