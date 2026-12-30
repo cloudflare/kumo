@@ -1,5 +1,7 @@
 import {
+  Children,
   createContext,
+  isValidElement,
   useContext,
   useEffect,
   useMemo,
@@ -224,6 +226,48 @@ function PaginationPageSize({
 
 PaginationPageSize.displayName = "Pagination.PageSize";
 
+/**
+ * Collects the page sizes offered by every `Pagination.PageSize` element in
+ * `children`, looking through fragments and wrapper elements.
+ *
+ * The root reads them from the element tree while it renders, instead of having
+ * `Pagination.PageSize` register itself in an effect, so that `hideOnSinglePage`
+ * gives the same answer on the server and on the first client render (no
+ * hydration mismatch, no flash of controls). A `Pagination.PageSize` rendered
+ * inside another component's body can't be seen this way.
+ */
+function collectPageSizeOptions(
+  children: ReactNode,
+  sizes: number[] = [],
+): number[] {
+  Children.forEach(children, (child) => {
+    if (!isValidElement<{ children?: unknown; options?: number[] }>(child)) {
+      return;
+    }
+    if (child.type === PaginationPageSize) {
+      sizes.push(...(child.props.options ?? DEFAULT_PAGE_SIZE_OPTIONS));
+      return;
+    }
+    const nested = child.props.children;
+    // Render props (such as Pagination.Info children) are not elements to walk.
+    if (nested != null && typeof nested !== "function") {
+      collectPageSizeOptions(nested as ReactNode, sizes);
+    }
+  });
+  return sizes;
+}
+
+/**
+ * The smallest page size the user can end up with: `perPage`, or the smallest
+ * `Pagination.PageSize` option when that is lower.
+ */
+function getSmallestPageSize(perPage: number | undefined, children: ReactNode) {
+  const sizes = collectPageSizeOptions(children).filter(
+    (size) => Number.isFinite(size) && size > 0,
+  );
+  return Math.min(perPage ?? 1, ...sizes);
+}
+
 // ============================================================================
 // Pagination.Controls
 // ============================================================================
@@ -423,6 +467,21 @@ interface PaginationBaseProps {
    * `totalCount` is provided. Unknown totals use sequential controls only.
    */
   hasNextPage?: boolean;
+  /**
+   * Render nothing when there is nothing to paginate: `totalCount` is known and
+   * every item fits on one page at the smallest page size the user can select.
+   *
+   * That size is `perPage`, or the smallest `Pagination.PageSize` option when
+   * one is rendered, so raising the page size on a short list never removes the
+   * selector needed to lower it again. `Pagination.PageSize` must be passed in
+   * `children` (wrapper elements and fragments are fine) rather than rendered
+   * inside another component for its options to count.
+   *
+   * Pagination stays visible when `totalCount` is unknown (`hasNextPage` mode)
+   * and while `page` is past the first page, so users can always get back.
+   * @default false
+   */
+  hideOnSinglePage?: boolean;
   /** Additional CSS classes for the container */
   className?: string;
   /**
@@ -544,6 +603,7 @@ function PaginationRoot(props: PaginationProps) {
     perPage,
     totalCount,
     hasNextPage,
+    hideOnSinglePage = false,
     setPage,
     children,
     className,
@@ -595,6 +655,18 @@ function PaginationRoot(props: PaginationProps) {
     setEditingPage,
     labels,
   };
+
+  // Opt-in: nothing to paginate, so render nothing. The children are only
+  // inspected once the cheaper conditions already say "hide".
+  if (
+    hideOnSinglePage &&
+    totalCount != null &&
+    page <= 1 &&
+    totalCount <= (perPage ?? 1) &&
+    totalCount <= getSmallestPageSize(perPage, children)
+  ) {
+    return null;
+  }
 
   // Compound component mode: render children within context
   if (children) {

@@ -15,6 +15,7 @@ import {
   PaginationFullDemo,
   PaginationMidPageDemo,
   PaginationEmptyDemo,
+  PaginationHideOnSinglePageDemo,
   PaginationLargeDatasetDemo,
   PaginationCustomTextDemo,
   PaginationPageSizeSelectorDemo,
@@ -153,6 +154,30 @@ return (
 </p>
 <ComponentExample demo="PaginationEmptyDemo">
   <PaginationEmptyDemo client:visible />
+</ComponentExample>
+
+### Hide on a Single Page
+
+<p>
+  By default Pagination always renders, with its buttons disabled when there is
+  only one page. Set `hideOnSinglePage` to render nothing instead when
+  `totalCount` is known and every item fits on one page. This also covers empty
+  results.
+</p>
+<p>
+  With a `Pagination.PageSize` selector, Pagination only hides when everything
+  fits at the smallest page size on offer (the lower of `perPage` and its
+  `options`). Someone who raises the page size from 25 to 100 on a 30-item list
+  keeps the selector and can lower it again. Pass `Pagination.PageSize` in
+  Pagination's children, directly or inside wrapper elements, so its options are
+  found.
+</p>
+<p>
+  Pagination stays visible when the total is unknown (`hasNextPage`) and while
+  `page` is past the first page.
+</p>
+<ComponentExample demo="PaginationHideOnSinglePageDemo">
+  <PaginationHideOnSinglePageDemo client:visible />
 </ComponentExample>
 
 ### Page Input
