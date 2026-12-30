@@ -10,7 +10,7 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
-import { createRef } from "react";
+import { createRef, type ReactNode } from "react";
 import { describe, expect, it, vi } from "vite-plus/test";
 import { KumoPortalProvider } from "../../utils/portal-provider";
 import { KumoLocaleProvider } from "../../utils/locale-provider";
@@ -20,6 +20,7 @@ import {
   KUMO_LAYER_DIALOG_DEFAULT_VARIANTS,
   KUMO_LAYER_DIALOG_VARIANTS,
   LayerDialog,
+  type LayerDialogSecondaryAction,
 } from "./layer-dialog";
 
 function mockMatchMedia(desktop: boolean) {
@@ -693,6 +694,40 @@ describe("LayerDialog dismissal", () => {
     await waitFor(() => expect(queryByRole("alertdialog")).toBeNull());
   });
 
+  it.each(["dialog", "alertdialog"] as const)(
+    "handles backdrop, swipe, and Escape dismissal for role %s",
+    (role) => {
+      const restore = mockMatchMedia(false);
+      const onOpenChange = vi.fn();
+      const { getByRole, unmount } = render(
+        <LayerDialog.Root role={role} open onOpenChange={onOpenChange}>
+          <LayerDialog.Content title="Delete Worker" description="Sure?" />
+        </LayerDialog.Root>,
+      );
+      const isAlert = role === "alertdialog";
+      const popup = getByRole(role);
+
+      expect(
+        popup.parentElement?.hasAttribute("data-base-ui-swipe-ignore"),
+      ).toBe(isAlert);
+
+      const backdrop = document.querySelector("[data-layer-dialog-backdrop]")!;
+      fireEvent.pointerDown(backdrop);
+      fireEvent.mouseDown(backdrop);
+      fireEvent.click(backdrop);
+      expect(onOpenChange).toHaveBeenCalledTimes(isAlert ? 0 : 1);
+
+      onOpenChange.mockClear();
+      fireEvent.keyDown(popup, { key: "Escape" });
+      expect(onOpenChange).toHaveBeenCalledWith(
+        false,
+        expect.objectContaining({ reason: "escape-key" }),
+      );
+      unmount();
+      restore();
+    },
+  );
+
   it("blocks user dismissal but not programmatic closes while dismissDisabled", () => {
     const actionsRef = { current: null as null | { close: () => void } };
     const onOpenChange = vi.fn();
@@ -1023,5 +1058,534 @@ describe("LayerDialog mobile sheet", () => {
 
     unmount();
     restore();
+  });
+});
+
+describe("LayerDialog.Content props", () => {
+  function renderOpen(node: ReactNode, desktop = true) {
+    const restore = mockMatchMedia(desktop);
+    const result = render(node);
+    return { ...result, restore };
+  }
+
+  it("shows an X and no footer without footer props", () => {
+    const { getByRole, restore } = renderOpen(
+      <LayerDialog.Root open>
+        <LayerDialog.Content title="Shortcuts" description="Navigate faster.">
+          Body
+        </LayerDialog.Content>
+      </LayerDialog.Root>,
+    );
+
+    expect(getByRole("dialog")).toBeTruthy();
+    expect(getByRole("heading", { name: "Shortcuts" })).toBeTruthy();
+    // The X has the accessible name "Close" and no visible text.
+    expect(getByRole("button", { name: "Close" }).textContent).toBe("");
+    restore();
+  });
+
+  it("keeps the header X visible when primaryAction is rendered, without a default footer Close", () => {
+    const onClick = vi.fn();
+    const { getByRole, restore } = renderOpen(
+      <LayerDialog.Root open>
+        <LayerDialog.Content
+          title="Rename"
+          primaryAction={{ label: "Save", onClick }}
+        >
+          <Input label="Name" />
+        </LayerDialog.Content>
+      </LayerDialog.Root>,
+    );
+
+    // getByRole throws on multiple matches, proving only the header X is named "Close".
+    expect(getByRole("button", { name: "Close" }).textContent).toBe("");
+    fireEvent.click(getByRole("button", { name: "Save" }));
+    expect(onClick).toHaveBeenCalledOnce();
+    restore();
+  });
+
+  it("renders secondaryAction on the left before primaryAction, and supports button handlers", () => {
+    const onBack = vi.fn();
+    const onNext = vi.fn();
+    const onOpenChange = vi.fn();
+    const { getByRole, restore } = renderOpen(
+      <LayerDialog.Root open onOpenChange={onOpenChange}>
+        <LayerDialog.Content
+          title="Step 2"
+          secondaryAction={{ label: "Back", onClick: onBack }}
+          primaryAction={{ label: "Next", onClick: onNext }}
+        >
+          Body
+        </LayerDialog.Content>
+      </LayerDialog.Root>,
+    );
+
+    const back = getByRole("button", { name: "Back" });
+    const next = getByRole("button", { name: "Next" });
+    expect(getByRole("button", { name: "Close" }).textContent).toBe("");
+    expect(back.className).not.toContain("--kumo-button-emphasis-bg");
+    expect(next.className).toContain("--kumo-button-emphasis-bg");
+    expect(
+      back.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+
+    fireEvent.click(back);
+    expect(onBack).toHaveBeenCalledOnce();
+    expect(onOpenChange).not.toHaveBeenCalled();
+
+    fireEvent.click(next);
+    expect(onNext).toHaveBeenCalledOnce();
+    restore();
+  });
+
+  it("supports primaryAction with type close, hides the header X, and runs onClick before closing", () => {
+    const onClick = vi.fn();
+    const onOpenChange = vi.fn();
+    const { getByRole, queryByRole, restore } = renderOpen(
+      <LayerDialog.Root open onOpenChange={onOpenChange}>
+        <LayerDialog.Content
+          title="Welcome"
+          primaryAction={{ label: "Got it", type: "close", onClick }}
+        >
+          Body
+        </LayerDialog.Content>
+      </LayerDialog.Root>,
+    );
+
+    expect(queryByRole("button", { name: "Close" })).toBeNull();
+    const gotIt = getByRole("button", { name: "Got it" });
+    expect(gotIt.className).toContain("--kumo-button-emphasis-bg");
+    fireEvent.click(gotIt);
+    expect(onClick).toHaveBeenCalledOnce();
+    expect(onOpenChange).toHaveBeenCalledWith(false, expect.anything());
+    restore();
+  });
+
+  it("supports secondaryAction with type close alone, hides the header X, and runs onClick before closing", () => {
+    const onClick = vi.fn();
+    const onOpenChange = vi.fn();
+    const { getByRole, queryByRole, restore } = renderOpen(
+      <LayerDialog.Root open onOpenChange={onOpenChange}>
+        <LayerDialog.Content
+          title="Secure your account"
+          secondaryAction={{
+            label: "Remind me later",
+            type: "close",
+            onClick,
+          }}
+        >
+          Body
+        </LayerDialog.Content>
+      </LayerDialog.Root>,
+    );
+
+    expect(queryByRole("button", { name: "Close" })).toBeNull();
+    const remind = getByRole("button", { name: "Remind me later" });
+    expect(remind.className).not.toContain("--kumo-button-emphasis-bg");
+    fireEvent.click(remind);
+    expect(onClick).toHaveBeenCalledOnce();
+    expect(onOpenChange).toHaveBeenCalledWith(false, expect.anything());
+    restore();
+  });
+
+  it("renders secondaryAction type link with new-tab cue and primaryAction type close, hiding the header X", () => {
+    const { getByRole, queryByRole, restore } = renderOpen(
+      <LayerDialog.Root open>
+        <LayerDialog.Content
+          title="Configure DNSSEC"
+          secondaryAction={{
+            label: "Learn more",
+            type: "link",
+            href: "https://example.com",
+            target: "_blank",
+          }}
+          primaryAction={{ label: "Got it", type: "close" }}
+        >
+          Body
+        </LayerDialog.Content>
+      </LayerDialog.Root>,
+    );
+
+    expect(queryByRole("button", { name: "Close" })).toBeNull();
+    const link = getByRole("link", { name: /Learn more/ });
+    const gotIt = getByRole("button", { name: "Got it" });
+    expect(link.getAttribute("href")).toBe("https://example.com");
+    expect(link.getAttribute("target")).toBe("_blank");
+    expect(link.getAttribute("rel")).toBe("noopener");
+    expect(link.hasAttribute("data-kumo-new-tab-icon")).toBe(true);
+    expect(link.textContent).toContain("opens in a new tab");
+    expect(
+      link.compareDocumentPosition(gotIt) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    restore();
+  });
+
+  it("renders data menu items on primaryAction, including links, and hides the header X with a closing secondaryAction", () => {
+    const onDraft = vi.fn();
+    const { getByRole, queryByRole, restore } = renderOpen(
+      <LayerDialog.Root open>
+        <LayerDialog.Content
+          title="Edit release notes"
+          secondaryAction={{ label: "Cancel", type: "close" }}
+          primaryAction={{
+            label: "Publish",
+            menuLabel: "Publish options",
+            menu: [
+              { label: "Save as draft", onClick: onDraft },
+              { label: "Preview", href: "/preview" },
+            ],
+          }}
+        >
+          Body
+        </LayerDialog.Content>
+      </LayerDialog.Root>,
+    );
+
+    expect(queryByRole("button", { name: "Close" })).toBeNull();
+    fireEvent.click(getByRole("button", { name: "Publish options" }));
+    expect(
+      getByRole("menuitem", { name: "Preview" }).getAttribute("href"),
+    ).toBe("/preview");
+    fireEvent.click(getByRole("menuitem", { name: "Save as draft" }));
+    expect(onDraft).toHaveBeenCalledOnce();
+    restore();
+  });
+
+  it("takes the same Content in an alertdialog Root, with its actions as written", () => {
+    const onOpenChange = vi.fn();
+    const archive = vi.fn();
+    const alert = (secondaryAction: LayerDialogSecondaryAction) => (
+      <LayerDialog.Root role="alertdialog" open onOpenChange={onOpenChange}>
+        <LayerDialog.Content
+          title="Delete Worker"
+          description="This can't be undone."
+          secondaryAction={secondaryAction}
+          primaryAction={{ label: "Delete", variant: "destructive" }}
+        />
+      </LayerDialog.Root>
+    );
+    const { getByRole, queryByRole, rerender, restore } = renderOpen(
+      alert({ label: "Archive instead", onClick: archive }),
+    );
+
+    expect(getByRole("alertdialog", { name: "Delete Worker" })).toBeTruthy();
+    expect(getByRole("button", { name: "Close" })).toBeTruthy();
+    fireEvent.click(getByRole("button", { name: "Archive instead" }));
+    expect(archive).toHaveBeenCalledOnce();
+    expect(onOpenChange).not.toHaveBeenCalled();
+
+    rerender(alert({ label: "Cancel", type: "close" }));
+    expect(queryByRole("button", { name: "Close" })).toBeNull();
+    fireEvent.click(getByRole("button", { name: "Cancel" }));
+    expect(onOpenChange).toHaveBeenCalledWith(false, expect.anything());
+    restore();
+  });
+
+  it("puts data-testid on every type of action", () => {
+    const { getByRole, getByTestId, rerender, restore } = renderOpen(
+      <LayerDialog.Root open>
+        <LayerDialog.Content
+          title="Edit Worker"
+          description="Update its settings."
+          secondaryAction={{
+            label: "Docs",
+            type: "link",
+            href: "/docs",
+            "data-testid": "secondary",
+          }}
+          primaryAction={{ label: "Save", "data-testid": "primary" }}
+        />
+      </LayerDialog.Root>,
+    );
+    expect(getByTestId("primary")).toBe(getByRole("button", { name: "Save" }));
+    expect(getByTestId("secondary")).toBe(getByRole("link", { name: /^Docs/ }));
+
+    rerender(
+      <LayerDialog.Root open>
+        <LayerDialog.Content
+          title="Edit Worker"
+          description="Update its settings."
+          secondaryAction={{
+            label: "Cancel",
+            type: "close",
+            "data-testid": "secondary",
+          }}
+          primaryAction={{
+            label: "Upgrade",
+            type: "link",
+            href: "/billing",
+            "data-testid": "primary",
+          }}
+        />
+      </LayerDialog.Root>,
+    );
+    expect(getByTestId("primary")).toBe(getByRole("link", { name: "Upgrade" }));
+    expect(getByTestId("secondary")).toBe(
+      getByRole("button", { name: "Cancel" }),
+    );
+
+    rerender(
+      <LayerDialog.Root open>
+        <LayerDialog.Content
+          title="Edit Worker"
+          description="Update its settings."
+          secondaryAction={{ label: "Reset", "data-testid": "secondary" }}
+          primaryAction={{
+            label: "Done",
+            type: "close",
+            "data-testid": "primary",
+          }}
+        />
+      </LayerDialog.Root>,
+    );
+    expect(getByTestId("primary")).toBe(getByRole("button", { name: "Done" }));
+    expect(getByTestId("secondary")).toBe(
+      getByRole("button", { name: "Reset" }),
+    );
+    restore();
+  });
+
+  it("forwards name and aria-describedby on button and link actions", () => {
+    const buttonDialog = renderOpen(
+      <LayerDialog.Root open>
+        <LayerDialog.Content
+          title="Delete record"
+          secondaryAction={{
+            label: "Reset",
+            "aria-describedby": "reset-notice",
+          }}
+          primaryAction={{
+            label: "Delete",
+            type: "submit",
+            form: "delete-form",
+            name: "confirm-delete",
+            "aria-describedby": "permission-notice",
+          }}
+        >
+          <p id="permission-notice">You need edit permission.</p>
+          <p id="reset-notice">Resets the draft values.</p>
+        </LayerDialog.Content>
+      </LayerDialog.Root>,
+    );
+
+    const submit = buttonDialog.getByRole("button", { name: "Delete" });
+    expect(submit.getAttribute("type")).toBe("submit");
+    expect(submit.getAttribute("form")).toBe("delete-form");
+    expect(submit.getAttribute("name")).toBe("confirm-delete");
+    expect(submit.getAttribute("aria-describedby")).toBe("permission-notice");
+    expect(
+      buttonDialog
+        .getByRole("button", { name: "Reset" })
+        .getAttribute("aria-describedby"),
+    ).toBe("reset-notice");
+    buttonDialog.unmount();
+    buttonDialog.restore();
+
+    const linkDialog = renderOpen(
+      <LayerDialog.Root open>
+        <LayerDialog.Content
+          title="Quota limit reached"
+          secondaryAction={{
+            label: "View quota docs",
+            type: "link",
+            href: "/docs/quotas",
+            "aria-describedby": "quota-docs-hint",
+          }}
+          primaryAction={{
+            label: "Upgrade plan",
+            type: "link",
+            href: "/billing",
+            disabled: true,
+            "aria-describedby": "quota-notice",
+          }}
+        >
+          <p id="quota-notice">Ask an account admin to upgrade.</p>
+          <p id="quota-docs-hint">Opens quota documentation.</p>
+        </LayerDialog.Content>
+      </LayerDialog.Root>,
+    );
+
+    expect(
+      linkDialog
+        .getByRole("link", { name: "View quota docs" })
+        .getAttribute("aria-describedby"),
+    ).toBe("quota-docs-hint");
+    expect(
+      linkDialog
+        .getByRole("button", { name: "Upgrade plan" })
+        .getAttribute("aria-describedby"),
+    ).toBe("quota-notice");
+    linkDialog.unmount();
+    linkDialog.restore();
+  });
+
+  it("takes a primaryAction that only sometimes closes the dialog", () => {
+    const footer = (done: boolean) => (
+      <LayerDialog.Root open>
+        <LayerDialog.Content
+          title="Create Worker"
+          description="Name your Worker."
+          primaryAction={
+            done
+              ? { label: "Done", type: "close" }
+              : { label: "Create", onClick: vi.fn() }
+          }
+        />
+      </LayerDialog.Root>
+    );
+    const { getByRole, queryByRole, rerender, restore } = renderOpen(
+      footer(false),
+    );
+    expect(getByRole("button", { name: "Close" })).toBeTruthy();
+    rerender(footer(true));
+    expect(getByRole("button", { name: "Done" })).toBeTruthy();
+    expect(queryByRole("button", { name: "Close" })).toBeNull();
+    restore();
+  });
+
+  it("stays open as the same dialog when each step has its own Content", () => {
+    const onOpenChange = vi.fn();
+    const steps = (done: boolean) => (
+      <LayerDialog.Root open onOpenChange={onOpenChange}>
+        {done ? (
+          <LayerDialog.Content
+            title="Worker created"
+            description="Your Worker is live."
+            primaryAction={{ label: "Done", type: "close" }}
+          />
+        ) : (
+          <LayerDialog.Content
+            title="Create Worker"
+            secondaryAction={{ label: "Cancel", type: "close" }}
+            primaryAction={{ label: "Create", onClick: vi.fn() }}
+          >
+            <Input label="Name" />
+          </LayerDialog.Content>
+        )}
+      </LayerDialog.Root>
+    );
+    const { getByRole, queryByRole, rerender, restore } = renderOpen(
+      steps(false),
+    );
+    const popup = getByRole("dialog", { name: "Create Worker" });
+
+    rerender(steps(true));
+    expect(getByRole("dialog", { name: "Worker created" })).toBe(popup);
+    expect(queryByRole("button", { name: "Cancel" })).toBeNull();
+    expect(onOpenChange).not.toHaveBeenCalled();
+    fireEvent.click(getByRole("button", { name: "Done" }));
+    expect(onOpenChange).toHaveBeenCalledWith(false, expect.anything());
+    restore();
+  });
+
+  describe("invalid shapes don't compile, and warn in development", () => {
+    function renderWarning(node: ReactNode) {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+      const { getByRole, queryByRole, restore } = renderOpen(node);
+      const messages = warn.mock.calls.map((call) => String(call[0]));
+      warn.mockRestore();
+      return { getByRole, queryByRole, messages, restore };
+    }
+
+    it("only takes the action props it lists", () => {
+      const { restore } = renderWarning(
+        <LayerDialog.Root open>
+          <LayerDialog.Content
+            title="Save"
+            primaryAction={{
+              label: "Save",
+              // @ts-expect-error: no style, className or other button props
+              style: { color: "red" },
+            }}
+          >
+            Body
+          </LayerDialog.Content>
+        </LayerDialog.Root>,
+      );
+      restore();
+    });
+
+    it("takes menu items as data, not elements", () => {
+      const { restore } = renderWarning(
+        <LayerDialog.Root open>
+          <LayerDialog.Content
+            title="Save"
+            primaryAction={{
+              label: "Save",
+              // @ts-expect-error: menu items are { label, onClick } or { label, href }
+              menu: [<DropdownMenu.Item key="draft">Draft</DropdownMenu.Item>],
+            }}
+          >
+            Body
+          </LayerDialog.Content>
+        </LayerDialog.Root>,
+      );
+      restore();
+    });
+
+    it("renders a title-only dialog when there's neither description nor body", () => {
+      const { getByRole, messages, restore } = renderWarning(
+        <LayerDialog.Root open>
+          {/* @ts-expect-error: a description or body is required */}
+          <LayerDialog.Content title="Empty" />
+        </LayerDialog.Root>,
+      );
+      expect(getByRole("heading", { name: "Empty" })).toBeTruthy();
+      expect(messages.join("\n")).toContain(
+        "needs a description, body content, or both",
+      );
+      restore();
+    });
+
+    it("warns when both slots have type close, and still renders both", () => {
+      const { getByRole, queryByRole, messages, restore } = renderWarning(
+        <LayerDialog.Root open>
+          {/* @ts-expect-error: both slots cannot have type "close" */}
+          <LayerDialog.Content
+            title="Welcome"
+            secondaryAction={{ label: "Dismiss", type: "close" }}
+            primaryAction={{ label: "Got it", type: "close" }}
+          >
+            Body
+          </LayerDialog.Content>
+        </LayerDialog.Root>,
+      );
+      expect(getByRole("button", { name: "Got it" })).toBeTruthy();
+      expect(getByRole("button", { name: "Dismiss" })).toBeTruthy();
+      expect(queryByRole("button", { name: "Close" })).toBeNull();
+      expect(messages.join("\n")).toContain("two close actions");
+      restore();
+    });
+
+    it("rules out a closing secondaryAction when primaryAction might close", () => {
+      const done = false as boolean;
+      const { messages, restore } = renderWarning(
+        <LayerDialog.Root open>
+          {/* @ts-expect-error: both slots could have type "close" */}
+          <LayerDialog.Content
+            title="Create Worker"
+            description="Name your Worker."
+            secondaryAction={{ label: "Cancel", type: "close" }}
+            primaryAction={
+              done ? { label: "Done", type: "close" } : { label: "Create" }
+            }
+          />
+        </LayerDialog.Root>,
+      );
+      expect(messages).toEqual([]);
+      restore();
+    });
+
+    it("warns when props are mixed with slot children", () => {
+      const { messages, restore } = renderWarning(
+        <LayerDialog.Root open>
+          <LayerDialog.Content title="Mixed">
+            <LayerDialog.Body>Body</LayerDialog.Body>
+          </LayerDialog.Content>
+        </LayerDialog.Root>,
+      );
+      expect(messages.join("\n")).toContain("not both");
+      restore();
+    });
   });
 });

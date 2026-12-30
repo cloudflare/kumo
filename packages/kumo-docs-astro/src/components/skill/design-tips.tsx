@@ -577,17 +577,18 @@ export const designTips = [
     id: "dialog-rendering",
     title: "Never conditionally render dialogs",
     description:
-      "Conditionally rendering dialogs disables their open/close animation. Use the `open` prop to determine if a dialog should be visible or not.",
+      "Conditionally rendering `LayerDialog.Root` disables its open/close animation. Keep it mounted and use the `open` prop to show or hide it. Switching `LayerDialog.Content` between steps inside an open dialog is fine.",
     examples: [
       {
         variant: "good",
         jsx: (
           <CodeExample
             code={`<LayerDialog.Root open={open} onOpenChange={setOpen}>
-  <LayerDialog.Content>
-    <LayerDialog.Title>Edit Worker</LayerDialog.Title>
-    <LayerDialog.Description>Update this Worker's settings.</LayerDialog.Description>
-    <LayerDialog.Body>{/* form fields */}</LayerDialog.Body>
+  <LayerDialog.Content
+    title="Edit Worker"
+    description="Update this Worker's settings."
+  >
+    {/* form fields */}
   </LayerDialog.Content>
 </LayerDialog.Root>`}
           />
@@ -599,12 +600,118 @@ export const designTips = [
           <CodeExample
             code={`{open && (
   <LayerDialog.Root open>
-    <LayerDialog.Content>
-      <LayerDialog.Title>Edit Worker</LayerDialog.Title>
-      <LayerDialog.Body>{/* form fields */}</LayerDialog.Body>
+    <LayerDialog.Content title="Edit Worker">
+      {/* form fields */}
     </LayerDialog.Content>
   </LayerDialog.Root>
 )}`}
+          />
+        ),
+      },
+    ],
+  },
+  {
+    id: "dialog-alert-role",
+    title: "Use the alertdialog role for confirmation dialogs",
+    description:
+      'For destructive or critical confirmations, set `role="alertdialog"` on `LayerDialog.Root` and give `LayerDialog.Content` a Cancel button. The role announces the dialog as an alert, and blocks backdrop and swipe dismissal.',
+    examples: [
+      {
+        variant: "good",
+        jsx: (
+          <CodeExample
+            code={`<LayerDialog.Root role="alertdialog" open={open} onOpenChange={setOpen}>
+  <LayerDialog.Content
+    title="Delete Worker"
+    description="This can't be undone."
+    secondaryAction={{ label: "Cancel", type: "close" }}
+    primaryAction={{
+      label: "Delete Worker",
+      variant: "destructive",
+      onClick: remove,
+    }}
+  />
+</LayerDialog.Root>`}
+          />
+        ),
+      },
+      {
+        variant: "bad",
+        jsx: (
+          <CodeExample
+            code={`<LayerDialog.Root open={open} onOpenChange={setOpen}>
+  <LayerDialog.Content
+    title="Delete Worker"
+    description="This can't be undone."
+    primaryAction={{
+      label: "Delete Worker",
+      variant: "destructive",
+      onClick: remove,
+    }}
+  />
+</LayerDialog.Root>`}
+          />
+        ),
+      },
+    ],
+  },
+  {
+    id: "dialog-steps",
+    title: "Keep one dialog open between steps",
+    description:
+      "Keep the same `LayerDialog.Root` for every step. If neither footer action closes the dialog, such as Back and Next, use one `LayerDialog.Content` and change its props. If they take turns closing it, such as Cancel and Create becoming Done, render one `LayerDialog.Content` per step. Store field values outside `LayerDialog.Content` if people can go back.",
+    examples: [
+      {
+        variant: "good",
+        jsx: (
+          <CodeExample
+            code={`<LayerDialog.Content
+  title="Set up Worker"
+  secondaryAction={step > 0 ? { label: "Back", onClick: goBack } : undefined}
+  primaryAction={{ label: isLast ? "Create" : "Next", onClick: goNext }}
+>
+  {fields[step]}
+</LayerDialog.Content>`}
+          />
+        ),
+      },
+      {
+        variant: "good",
+        jsx: (
+          <CodeExample
+            code={`<LayerDialog.Root open={open} onOpenChange={setOpen}>
+  {created ? (
+    <LayerDialog.Content
+      title="Worker created"
+      description="Your Worker is live."
+      primaryAction={{ label: "Done", type: "close" }}
+    />
+  ) : (
+    <LayerDialog.Content
+      title="Create Worker"
+      secondaryAction={{ label: "Cancel", type: "close" }}
+      primaryAction={{ label: "Create", onClick: create }}
+    >
+      <Input label="Name" />
+    </LayerDialog.Content>
+  )}
+</LayerDialog.Root>`}
+          />
+        ),
+      },
+      {
+        variant: "bad",
+        jsx: (
+          <CodeExample
+            code={`<LayerDialog.Content
+  title={created ? "Worker created" : "Create Worker"}
+  secondaryAction={created ? undefined : { label: "Cancel", type: "close" }}
+  primaryAction={
+    created
+      ? { label: "Done", type: "close" }
+      : { label: "Create", onClick: create }
+  }
+>`}
           />
         ),
       },
