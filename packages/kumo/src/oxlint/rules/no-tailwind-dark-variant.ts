@@ -72,8 +72,9 @@ export const noTailwindDarkVariantRule: OxlintRule = {
           return;
         }
 
-        const strings = extractStrings(node);
-        if (strings.some(hasDarkVariant)) {
+        // Only the static parts: strings inside `${...}` get their own visit.
+        const quasis = node.quasis as Array<{ value: { raw: string } }>;
+        if (quasis.some((quasi) => hasDarkVariant(quasi.value.raw))) {
           context.report({ node, messageId: RULE_NAME });
         }
       },

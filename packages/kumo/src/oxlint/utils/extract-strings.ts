@@ -23,6 +23,10 @@ export function extractStrings(node: AstNode | null | undefined): string[] {
           if (typeof q.value?.cooked === "string") out.push(q.value.cooked);
         }
       }
+      const expressions = node.expressions as AstNode[] | undefined;
+      for (const expression of expressions ?? []) {
+        out.push(...extractStrings(expression));
+      }
       break;
     }
     case "BinaryExpression": {

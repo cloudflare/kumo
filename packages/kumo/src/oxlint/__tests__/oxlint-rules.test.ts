@@ -106,6 +106,19 @@ describe("kumo/no-tailwind-dark-variant", () => {
     expect(runOxlintRule(rule, code)).toHaveLength(3);
   });
 
+  it("reports classes inside template interpolations once", () => {
+    const prefix = "dark";
+    const interpolated = `\`p-2 \${on ? "${prefix}:bg-black bg-blue-500" : ""}\``;
+    const inClass = `export const A = () => <div className={${interpolated}} />;`;
+    expect(runOxlintRule(rule, inClass)).toHaveLength(1);
+    expect(runOxlintRule(rules["no-primitive-colors"], inClass)).toHaveLength(
+      1,
+    );
+    expect(
+      runOxlintRule(rule, `export const cls = ${interpolated};`),
+    ).toHaveLength(1);
+  });
+
   it("flags dark:* variants in className and standalone strings", () => {
     const prefix = "dark";
     const inClass = `export const A = () => <div className="bg-white ${prefix}:bg-black" />;`;
