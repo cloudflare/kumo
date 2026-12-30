@@ -183,6 +183,12 @@ export default function Example() {
 
 ### Loading State
 
+<p>
+  A loading button stays in the tab order with `aria-disabled` and `aria-busy`
+  instead of native `disabled` (even when `disabled` is also passed), and
+  ignores clicks, key presses, and form submission so keyboard focus isn't lost
+  when an action starts.
+</p>
 <ComponentExample
   demo="ButtonLoadingDemo"
   vrSection="loading"

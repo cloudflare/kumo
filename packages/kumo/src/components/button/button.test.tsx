@@ -55,10 +55,79 @@ describe("Button", () => {
     expect(button.getAttribute("type")).toBe("button");
   });
 
-  it("loading={true} sets disabled on the <button>", () => {
-    render(<Button loading>Save</Button>);
-    const button = screen.getByRole("button");
-    expect(button.hasAttribute("disabled")).toBe(true);
+  it.each([
+    ["loading", { loading: true }],
+    ["loading and disabled", { loading: true, disabled: true }],
+  ] as const)(
+    "%s keeps the button focusable with aria-disabled and aria-busy",
+    async (_label, stateProps) => {
+      render(
+        <>
+          <button type="button">Before</button>
+          <Button {...stateProps}>Save</Button>
+        </>,
+      );
+      const button = screen.getByRole("button", { name: /Save/ });
+      expect(button.hasAttribute("disabled")).toBe(false);
+      expect(button.getAttribute("aria-disabled")).toBe("true");
+      expect(button.getAttribute("aria-busy")).toBe("true");
+
+      const user = userEvent.setup();
+      await user.click(screen.getByRole("button", { name: "Before" }));
+      await user.tab();
+      expect(document.activeElement).toBe(button);
+    },
+  );
+
+  it("keeps focus when loading starts and ends without a title", () => {
+    const { rerender } = render(<Button>Save</Button>);
+    const button = screen.getByRole("button", { name: "Save" });
+    button.focus();
+
+    rerender(
+      <Button loading disabled>
+        Save
+      </Button>,
+    );
+    expect(document.activeElement).toBe(button);
+    expect(button.getAttribute("aria-disabled")).toBe("true");
+    expect(button.getAttribute("aria-busy")).toBe("true");
+
+    rerender(<Button>Save</Button>);
+    expect(document.activeElement).toBe(button);
+    expect(button.hasAttribute("aria-disabled")).toBe(false);
+    expect(button.hasAttribute("aria-busy")).toBe(false);
+  });
+
+  it("blocks clicks, key presses, and form submission while loading", async () => {
+    const handlers = {
+      onClick: vi.fn<() => void>(),
+      onMouseDown: vi.fn<() => void>(),
+      onPointerDown: vi.fn<() => void>(),
+      onKeyDown: vi.fn<() => void>(),
+      onKeyUp: vi.fn<() => void>(),
+    };
+    const onSubmit = vi.fn<(event: React.FormEvent) => void>((event) =>
+      event.preventDefault(),
+    );
+    render(
+      <form onSubmit={onSubmit}>
+        <input aria-label="Name" />
+        <Button type="submit" loading {...handlers}>
+          Save
+        </Button>
+      </form>,
+    );
+    const user = userEvent.setup();
+
+    await user.click(screen.getByRole("button"));
+    await user.keyboard("{Enter} ");
+    await user.type(screen.getByRole("textbox"), "x{Enter}");
+
+    for (const handler of Object.values(handlers)) {
+      expect(handler).not.toHaveBeenCalled();
+    }
+    expect(onSubmit).not.toHaveBeenCalled();
   });
 
   it("disabled prop sets disabled attribute", () => {

@@ -276,9 +276,10 @@ const renderButtonContent = (
 const hasTitle = (title: React.ReactNode) =>
   title != null && title !== false && title !== "";
 
-// Props for a titled button that is disabled or loading. It stays focusable so
-// its title can be reached, and withholds the same handlers as Base UI's
-// `focusableWhenDisabled`. `preventDefault` also stops form submission.
+// Props for a loading button or a titled disabled button. It stays focusable
+// so focus isn't lost on submit and a title can be reached, and withholds the
+// same handlers as Base UI's `focusableWhenDisabled`. `preventDefault` also
+// stops form submission.
 const UNAVAILABLE_BUTTON_PROPS = {
   "aria-disabled": true,
   onClick: (event: React.MouseEvent) => event.preventDefault(),
@@ -288,7 +289,7 @@ const UNAVAILABLE_BUTTON_PROPS = {
   onKeyUp: undefined,
 } satisfies React.ButtonHTMLAttributes<HTMLButtonElement>;
 
-// The variants' `disabled:` styles, for a titled button that isn't `:disabled`.
+// The variants' `disabled:` styles, for a soft-disabled button that isn't `:disabled`.
 // Each `not-disabled:hover:` class replaces the variant's hover style in `cn()`.
 const UNAVAILABLE_VARIANT_CLASSES: Record<KumoButtonVariant, string> = {
   primary: "opacity-50",
@@ -328,7 +329,11 @@ type ButtonBaseProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
   className?: string;
   /** Icon from `@phosphor-icons/react` or a React element. Rendered before children. */
   icon?: Icon | React.ReactNode;
-  /** Shows a loading spinner and disables interaction. */
+  /**
+   * Shows a loading spinner, sets `aria-busy`, and blocks interaction while
+   * keeping the button focusable with `aria-disabled` so focus isn't lost on
+   * submit.
+   */
   loading?: boolean;
   /**
    * Shows this content in a tooltip on hover and keyboard focus, and exposes it
@@ -446,14 +451,15 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       titleIsName ||
       (titleLabel !== undefined &&
         (titleLabel === restProps["aria-label"] || titleLabel === children));
-    const isUnavailable = hasTitle(title) && Boolean(disabled || loading);
+    const isSoftDisabled = Boolean(loading || (hasTitle(title) && disabled));
     // Screen readers don't announce the tooltip, so the title that explains why
     // the button is unavailable becomes its description.
-    const describesTitle = isUnavailable && !titleRepeatsName;
+    const describesTitle =
+      hasTitle(title) && isSoftDisabled && !titleRepeatsName;
     const buttonProps = {
       ...restProps,
       ...(titleIsName && { "aria-label": titleLabel }),
-      ...(isUnavailable && UNAVAILABLE_BUTTON_PROPS),
+      ...(isSoftDisabled && UNAVAILABLE_BUTTON_PROPS),
       "aria-busy": loading ? true : restProps["aria-busy"],
       "aria-describedby":
         [restProps["aria-describedby"], describesTitle && titleDescriptionId]
@@ -474,13 +480,13 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
           buttonVariants({ variant, size, shape }),
           getIconPaddingClasses(shape, size, iconNode, children),
           disabled && "cursor-not-allowed opacity-50",
-          isUnavailable && [
+          isSoftDisabled && [
             "cursor-not-allowed text-kumo-subtle",
             UNAVAILABLE_VARIANT_CLASSES[variant],
           ],
           className,
         )}
-        disabled={(loading || disabled) && !isUnavailable}
+        disabled={Boolean(disabled) && !isSoftDisabled}
         style={emphasisStyle ? { ...emphasisStyle, ...style } : style}
         type={type ?? "button"}
         {...buttonProps}
