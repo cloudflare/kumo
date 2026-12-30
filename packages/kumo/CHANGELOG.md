@@ -1,5 +1,21 @@
 # @cloudflare/kumo
 
+## 2.23.0
+
+### Minor Changes
+
+- 582d2df: Update Base UI to 1.10.0 and expose its new preview primitives, Listbox and Password Field, as unstyled re-exports: `@cloudflare/kumo/primitives/listbox` (`ListboxPreview`) and `@cloudflare/kumo/primitives/password-field` (`PasswordFieldPreview`), also available from `@cloudflare/kumo/primitives`.
+
+### Patch Changes
+
+- 99fc26d: `Button`: keep loading buttons focusable with `aria-disabled="true"` and `aria-busy="true"` instead of setting the native `disabled` attribute, even without a `title` or when `disabled` is also passed. Clicks, key presses, and form submission are still blocked, so keyboard focus stays on the button during async actions instead of dropping to `document.body`. Plain `disabled` buttons without a `title` are unchanged.
+- e300bc4: Fix `Chart` ResizeObserver resizing the disposed ECharts instance instead of the newly initialized instance after `isDarkMode` changes.
+- 8051dae: Disable the `LayerDialog.Action` menu button while the primary action is loading, so a second action can't be started from the menu.
+- 17a056a: When some Artifacts namespaces fail to load, keep available repositories visible and hide the incomplete total. If there are no rows, explain why and offer a retry that keeps the search query.
+- 7026ae8: `Tabs`: match segmented tab track and flush active indicator heights and radii to `Button` (`h-9` / `rounded-lg` for `base`, `h-6.5` / `rounded-md` for `sm`), and expand the overflowing list viewport to `h-11` (`base`) / `h-8.5` (`sm`) so the active pill's outer ring and shadow never clip.
+- cc10d37: `Tabs`: keep the segmented active indicator on the active tab when the tab list starts or stops overflowing after mount. The list now keeps the same inner padding in both states, so the tabs no longer shift 2px / 4px inside it while the indicator keeps its old offsets.
+- e300bc4: Fix `TimeseriesChart` brush-to-zoom cursor not reactivating on the recreated ECharts instance when `isDarkMode` toggles.
+
 ## 2.22.0
 
 ### Minor Changes
