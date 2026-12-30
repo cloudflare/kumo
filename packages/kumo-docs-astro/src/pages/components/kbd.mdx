@@ -79,13 +79,17 @@ Symbols are drawn as SVG over the real character, so they sit the same in every 
 
 `Kbd` detects the platform when it mounts, so there is nothing to set up. In a server-rendered app, Windows and Linux users see the Mac symbols until then. To avoid that, render `KbdPlatformScript` once at the top of `<body>`. Pass `nonce` if your Content Security Policy needs one.
 
+The script adds a `win` class to `<html>` before React hydrates. If React renders `<html>`, as in the Next.js App Router, add `suppressHydrationWarning` to it to avoid a hydration mismatch warning.
+
 ```tsx
 import { KbdPlatformScript } from "@cloudflare/kumo";
 
-<body>
-  <KbdPlatformScript />
-  {children}
-</body>;
+<html lang="en" suppressHydrationWarning>
+  <body>
+    <KbdPlatformScript />
+    {children}
+  </body>
+</html>;
 ```
 
 ### In context

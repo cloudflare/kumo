@@ -336,7 +336,7 @@ function renderKbdSymbol(glyph: string, className?: string) {
   );
 }
 
-function renderKbdKey(key: ReactNode) {
+function renderKbdKey(key: ReactNode, symbolClassName?: string) {
   const text = typeof key === "string" ? key.trim() : undefined;
   if (text === "I") return <span className="font-mono">{text}</span>;
   if (text === "⎋") {
@@ -347,7 +347,7 @@ function renderKbdKey(key: ReactNode) {
     );
   }
   if (text !== undefined && Object.hasOwn(KBD_SYMBOLS, text)) {
-    return renderKbdSymbol(text);
+    return renderKbdSymbol(text, symbolClassName);
   }
   return <span>{text ?? key}</span>;
 }
@@ -548,7 +548,15 @@ export const Kbd = forwardRef<HTMLElement, KbdProps>((props, ref) => {
       )}
       {words.map((word, index) => (
         <Fragment key={word}>
-          <span className="hidden [:where(.win)_&]:inline">{word}</span>
+          <span
+            className={cn(
+              "hidden [:where(.win)_&]:inline",
+              // The hidden Mac symbols are still siblings, so drop their gap.
+              index === 0 && "ms-0!",
+            )}
+          >
+            {word}
+          </span>
           {index < words.length - 1 || hasKey ? (
             <span aria-hidden="true" className="hidden [:where(.win)_&]:inline">
               +
@@ -556,7 +564,13 @@ export const Kbd = forwardRef<HTMLElement, KbdProps>((props, ref) => {
           ) : null}
         </Fragment>
       ))}
-      {hasKey ? renderKbdKey(parsed.key) : null}
+      {hasKey
+        ? renderKbdKey(
+            parsed.key,
+            // On Windows it follows "+", not a symbol, so space it like a word.
+            words.length > 0 ? "[:where(.win)_&]:ms-[0.2308em]!" : undefined,
+          )
+        : null}
     </kbd>
   );
 });
