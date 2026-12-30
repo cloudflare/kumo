@@ -17,6 +17,16 @@ export const DEPRECATED_COMPONENTS: DeprecatedComponentsMap = {
     'Use `DatePicker` from `@cloudflare/kumo` with `mode="range"` (e.g. `import { DatePicker } from "@cloudflare/kumo"; <DatePicker mode="range" ... />`). Docs: https://kumo-ui.com/components/date-picker',
   Dialog:
     'Use `LayerDialog` from `@cloudflare/kumo` (e.g. `import { LayerDialog } from "@cloudflare/kumo"; <LayerDialog.Root>...</LayerDialog.Root>`). Docs: https://kumo-ui.com/components/layer-dialog',
+  DialogRoot:
+    "Use `LayerDialog.Root`, or `LayerDialog.Alert` for an alert dialog. Docs: https://kumo-ui.com/components/layer-dialog",
+  DialogTrigger:
+    "Use `LayerDialog.Trigger`. Docs: https://kumo-ui.com/components/layer-dialog",
+  DialogTitle:
+    "Use `LayerDialog.Title`. Docs: https://kumo-ui.com/components/layer-dialog",
+  DialogDescription:
+    "Use `LayerDialog.Description`. Docs: https://kumo-ui.com/components/layer-dialog",
+  DialogClose:
+    "Use `LayerDialog.Actions`, which renders the Close or Cancel button. Docs: https://kumo-ui.com/components/layer-dialog",
   "InputGroup.Label":
     "Use `InputGroup.Addon` (e.g. `<InputGroup.Addon>https://</InputGroup.Addon>`). Docs: https://kumo-ui.com/components/input-group",
   "InputGroup.Description":
@@ -55,13 +65,13 @@ export const DEPRECATED_PROPS: DeprecatedPropsMap = {
     asChild: "Use the `render` prop instead.",
   },
   Surface: {
-    asChild: "Use the `render` prop instead.",
+    as: "Use the `render` prop instead.",
   },
   "Table.CheckCell": {
-    onChange: "Use `onCheckedChange` instead.",
+    onValueChange: "Use `onCheckedChange` instead.",
   },
   "Table.CheckHead": {
-    onChange: "Use `onCheckedChange` instead.",
+    onValueChange: "Use `onCheckedChange` instead.",
   },
   Toolbar: {
     size: "Omit `size` to use the default base size.",

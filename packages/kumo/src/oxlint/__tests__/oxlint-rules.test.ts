@@ -133,6 +133,13 @@ describe("kumo/no-deprecated-components", () => {
     expect(runOxlintRule(rule, invalid)).toHaveLength(3);
   });
 
+  it("flags the Dialog parts exported under their own names", () => {
+    const invalid = `
+      import { DialogRoot, DialogTrigger, DialogTitle, DialogDescription, DialogClose } from "@cloudflare/kumo";
+    `;
+    expect(runOxlintRule(rule, invalid)).toHaveLength(5);
+  });
+
   it("allows CodeHighlighted, server CodeBlock, type-only imports, and non-Kumo components", () => {
     const valid = `
       import { CodeHighlighted, ShikiProvider } from "@cloudflare/kumo/code";
@@ -209,13 +216,14 @@ describe("kumo/no-deprecated-props", () => {
 
   it("allows current props on Kumo components and ignores non-Kumo components", () => {
     const valid = `
-      import { Banner, Checkbox } from "@cloudflare/kumo";
+      import { Banner, Checkbox, Table } from "@cloudflare/kumo";
       import { Select } from "./local-select";
       export const A = () => (
         <>
           <Banner title="Heads up" description="Saved." />
           <Checkbox onCheckedChange={() => {}} />
           <Select hideLabel />
+          <Table.CheckCell onChange={() => {}} />
         </>
       );
     `;
@@ -224,7 +232,7 @@ describe("kumo/no-deprecated-props", () => {
 
   it("flags deprecated props on Kumo components including aliased and subpath imports", () => {
     const invalid = `
-      import { Banner as KumoBanner, DropdownMenu, Tooltip } from "@cloudflare/kumo";
+      import { Banner as KumoBanner, DropdownMenu, Surface, Table, Tooltip } from "@cloudflare/kumo";
       import { Select } from "@cloudflare/kumo/components/select";
       export const A = () => (
         <>
@@ -232,6 +240,9 @@ describe("kumo/no-deprecated-props", () => {
           <DropdownMenu.Item href="/settings">Settings</DropdownMenu.Item>
           <Tooltip asChild content="Tip"><button>Hi</button></Tooltip>
           <Select hideLabel />
+          <Surface as="section" />
+          <Table.CheckCell onValueChange={() => {}} />
+          <Table.CheckHead onValueChange={() => {}} />
         </>
       );
     `;
@@ -241,6 +252,9 @@ describe("kumo/no-deprecated-props", () => {
       "DropdownMenu.Item.href",
       "Tooltip.asChild",
       "Select.hideLabel",
+      "Surface.as",
+      "Table.CheckCell.onValueChange",
+      "Table.CheckHead.onValueChange",
     ]);
   });
 });
