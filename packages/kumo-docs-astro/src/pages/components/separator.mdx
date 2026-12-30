@@ -92,7 +92,7 @@ Set `orientation="vertical"` inside a flex or grid container. The line stretches
 
 ### With Label
 
-Pass `children` to a horizontal separator to render a centered text label between two lines. Children are ignored when `orientation="vertical"`.
+Pass `children` to a horizontal separator to render a centered text label between two lines. The label also names the separator for screen readers; pass `aria-label` to use a different name. Keep labels to plain text, since screen readers may not expose links or headings inside a separator. Children are ignored when `orientation="vertical"`.
 
 <ComponentExample demo="SeparatorLabelDemo">
   <SeparatorLabelDemo client:visible />

@@ -29,7 +29,7 @@ describe("Separator", () => {
   it("renders a centered label between two lines when horizontal", () => {
     render(<Separator variant="dashed">or</Separator>);
 
-    const separator = screen.getByRole("separator");
+    const separator = screen.getByRole("separator", { name: "or" });
     expect(separator.getAttribute("aria-orientation")).toBe("horizontal");
     expect(separator.textContent).toBe("or");
 
@@ -40,6 +40,14 @@ describe("Separator", () => {
       expect(line.className).toContain("border-dashed");
       expect(line.className).toContain("border-kumo-line");
     }
+  });
+
+  it("lets aria-label replace the visible label as the name", () => {
+    render(<Separator aria-label="Alternative sign in">or</Separator>);
+
+    expect(
+      screen.getByRole("separator", { name: "Alternative sign in" }),
+    ).toBeTruthy();
   });
 
   it("omits children when orientation is vertical", () => {

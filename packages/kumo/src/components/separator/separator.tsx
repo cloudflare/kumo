@@ -1,6 +1,7 @@
 import { Separator as BaseSeparator } from "@base-ui/react/separator";
 import {
   forwardRef,
+  useId,
   type ComponentPropsWithoutRef,
   type ReactNode,
 } from "react";
@@ -138,6 +139,7 @@ export const Separator = forwardRef<HTMLDivElement, SeparatorProps>(
     },
     ref,
   ) => {
+    const labelId = useId();
     const hasLabel =
       orientation === "horizontal" &&
       children !== undefined &&
@@ -164,10 +166,14 @@ export const Separator = forwardRef<HTMLDivElement, SeparatorProps>(
             "flex w-full shrink-0 items-center gap-3 text-xs text-kumo-subtle",
             className,
           )}
+          // A separator is not named from its content, so point it at the label.
+          aria-labelledby={props["aria-label"] ? undefined : labelId}
           {...props}
         >
           <span aria-hidden="true" className={lineClasses} />
-          <span className="shrink-0">{children}</span>
+          <span id={labelId} className="shrink-0">
+            {children}
+          </span>
           <span aria-hidden="true" className={lineClasses} />
         </BaseSeparator>
       );
