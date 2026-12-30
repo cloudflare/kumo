@@ -1,0 +1,98 @@
+---
+layout: ~/layouts/MdxDocLayout.astro
+title: "Middle Truncation"
+description: "Shortens a single line of text in the middle so both the start and end stay visible."
+sourceFile: "components/middle-truncation"
+---
+
+import ComponentExample from "~/components/docs/ComponentExample.astro";
+import ComponentSection from "~/components/docs/ComponentSection.astro";
+import PropsTable from "~/components/docs/PropsTable.astro";
+import {
+  MiddleTruncationBasicDemo,
+  MiddleTruncationWidthsDemo,
+  MiddleTruncationCustomTooltipDemo,
+} from "~/components/demos/MiddleTruncationDemo";
+
+<ComponentSection>
+  <ComponentExample demo="MiddleTruncationBasicDemo">
+    <MiddleTruncationBasicDemo client:visible />
+  </ComponentExample>
+</ComponentSection>
+
+<ComponentSection>
+
+## Installation
+
+### Barrel
+
+```tsx
+import { MiddleTruncation } from "@cloudflare/kumo";
+```
+
+### Granular
+
+```tsx
+import { MiddleTruncation } from "@cloudflare/kumo/components/middle-truncation";
+```
+
+</ComponentSection>
+
+<ComponentSection>
+
+## Usage
+
+Use `MiddleTruncation` for long single-line values where both the start and end matter — such as IDs, hashes, file paths, and hostnames. For prose or labels where an end ellipsis is enough, use [`Text`](/components/text) with `truncate`.
+
+```tsx
+import { MiddleTruncation } from "@cloudflare/kumo";
+
+export default function Example() {
+  return (
+    <MiddleTruncation className="font-mono text-sm">
+      f86b3f10-32e9-4db7-ae95-84a1b2c3d4e5
+    </MiddleTruncation>
+  );
+}
+```
+
+</ComponentSection>
+
+<ComponentSection>
+
+## Examples
+
+### Adapting to container widths
+
+`MiddleTruncation` uses a CSS flexbox split so it truncates on first paint without a pre-paint script and adapts as its container resizes. When the full text fits, the ellipsis disappears and the tooltip disables itself.
+
+<ComponentExample demo="MiddleTruncationWidthsDemo">
+  <MiddleTruncationWidthsDemo client:visible />
+</ComponentExample>
+
+### Inside links and buttons
+
+By default, `MiddleTruncation` renders a Kumo `Tooltip` and takes a keyboard tab stop while truncated. When placing it inside an interactive element like a `Link` or `Button`, pass `tooltip={false}` and wire `onTruncatedChange` to an outer `Tooltip` so the interactive element owns focus.
+
+<ComponentExample demo="MiddleTruncationCustomTooltipDemo">
+  <MiddleTruncationCustomTooltipDemo client:visible />
+</ComponentExample>
+
+</ComponentSection>
+
+<ComponentSection>
+
+## Accessibility
+
+- Screen readers receive the full unsplit string via an `sr-only` element; the split visual spans are `aria-hidden="true"` so the ellipsis is never announced.
+- Selecting and copying the text copies the full original string without duplication or synthetic line breaks.
+- While truncated with the default `tooltip={true}`, the element takes a tab stop (`tabIndex={0}`) so keyboard users can reveal the full value in the tooltip. When the text fits, it is removed from the tab order.
+
+</ComponentSection>
+
+<ComponentSection>
+
+## API Reference
+
+  <PropsTable component="MiddleTruncation" />
+</ComponentSection>
