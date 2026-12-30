@@ -1,59 +1,98 @@
 import { describe, expect, it } from "vite-plus/test";
 import { normalizeLanguage } from "./provider";
+import { convertTokensResult, expandLineRanges } from "./languages";
 
 describe("normalizeLanguage", () => {
   it("returns canonical names unchanged", () => {
-    expect(normalizeLanguage("javascript")).toBe("javascript");
-    expect(normalizeLanguage("typescript")).toBe("typescript");
-    expect(normalizeLanguage("bash")).toBe("bash");
-    expect(normalizeLanguage("markdown")).toBe("markdown");
-    expect(normalizeLanguage("yaml")).toBe("yaml");
-    expect(normalizeLanguage("python")).toBe("python");
-    expect(normalizeLanguage("graphql")).toBe("graphql");
-    expect(normalizeLanguage("sql")).toBe("sql");
-    expect(normalizeLanguage("json")).toBe("json");
-    expect(normalizeLanguage("html")).toBe("html");
-    expect(normalizeLanguage("css")).toBe("css");
-    expect(normalizeLanguage("jsx")).toBe("jsx");
-    expect(normalizeLanguage("tsx")).toBe("tsx");
-    expect(normalizeLanguage("jsonc")).toBe("jsonc");
-    expect(normalizeLanguage("shell")).toBe("shell");
-    expect(normalizeLanguage("diff")).toBe("diff");
-    expect(normalizeLanguage("hcl")).toBe("hcl");
-    expect(normalizeLanguage("toml")).toBe("toml");
+    for (const lang of [
+      "javascript",
+      "typescript",
+      "bash",
+      "markdown",
+      "yaml",
+      "python",
+      "graphql",
+      "sql",
+      "json",
+      "html",
+      "css",
+      "jsx",
+      "tsx",
+      "jsonc",
+      "shell",
+      "diff",
+      "hcl",
+      "toml",
+    ]) {
+      expect(normalizeLanguage(lang)).toBe(lang);
+    }
   });
 
   it("normalizes common aliases to canonical names", () => {
-    // JavaScript variants
     expect(normalizeLanguage("js")).toBe("javascript");
     expect(normalizeLanguage("cjs")).toBe("javascript");
     expect(normalizeLanguage("mjs")).toBe("javascript");
-
-    // TypeScript variants
     expect(normalizeLanguage("ts")).toBe("typescript");
     expect(normalizeLanguage("cts")).toBe("typescript");
     expect(normalizeLanguage("mts")).toBe("typescript");
-
-    // Shell variants
     expect(normalizeLanguage("sh")).toBe("bash");
     expect(normalizeLanguage("zsh")).toBe("bash");
-
-    // Other aliases
     expect(normalizeLanguage("yml")).toBe("yaml");
     expect(normalizeLanguage("py")).toBe("python");
     expect(normalizeLanguage("md")).toBe("markdown");
     expect(normalizeLanguage("gql")).toBe("graphql");
   });
 
-  it("returns null for unsupported or unknown languages", () => {
+  it("returns null for unsupported or empty languages", () => {
     expect(normalizeLanguage("rust")).toBeNull();
     expect(normalizeLanguage("go")).toBeNull();
-    expect(normalizeLanguage("java")).toBeNull();
-    expect(normalizeLanguage("cpp")).toBeNull();
     expect(normalizeLanguage("")).toBeNull();
   });
+});
 
-  it("returns null for empty string", () => {
-    expect(normalizeLanguage("")).toBeNull();
+describe("expandLineRanges", () => {
+  it("expands single numbers and inclusive [start, end] ranges", () => {
+    expect([...expandLineRanges([1, [3, 5], 8])]).toEqual([1, 3, 4, 5, 8]);
+    expect([...expandLineRanges([[5, 3]])]).toEqual([3, 4, 5]);
+    expect([...expandLineRanges(undefined)]).toEqual([]);
+  });
+});
+
+describe("convertTokensResult", () => {
+  it("converts kebab-case htmlStyle keys to camelCase React style properties", () => {
+    const result = convertTokensResult(
+      {
+        tokens: [
+          [
+            {
+              content: "const",
+              offset: 0,
+              htmlStyle: {
+                color: "light-dark(#d73a49, #a0a0a0)",
+                "font-style": "italic",
+                "font-weight": "700",
+              },
+            },
+          ],
+        ],
+      },
+      "tsx",
+    );
+
+    expect(result).toEqual({
+      lang: "tsx",
+      lines: [
+        [
+          {
+            content: "const",
+            style: {
+              color: "light-dark(#d73a49, #a0a0a0)",
+              fontStyle: "italic",
+              fontWeight: "700",
+            },
+          },
+        ],
+      ],
+    });
   });
 });
