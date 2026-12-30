@@ -375,7 +375,7 @@ describe("kumo/no-list-child-spacing", () => {
 
   it("allows unmargined direct children, nested margins, and non-Kumo items", () => {
     const valid = `
-      import { DropdownMenu, Select } from "@cloudflare/kumo";
+      import { Combobox, DropdownMenu } from "@cloudflare/kumo";
       import { Item } from "./custom-menu";
       export const A = () => (
         <>
@@ -383,10 +383,14 @@ describe("kumo/no-list-child-spacing", () => {
             <svg className="size-4" />
             <span>Edit</span>
           </DropdownMenu.Item>
-          <Select.Option value="a">
+          <DropdownMenu.Item>
             <p className="m-0">Zero reset is fine</p>
             <div><span className="ml-2">Nested is fine</span></div>
-          </Select.Option>
+          </DropdownMenu.Item>
+          <Combobox.Item value="a">
+            <svg className="mr-2" />
+            Needed: this row has no gap between its children
+          </Combobox.Item>
           <Item><span className="mr-2">Non-Kumo</span></Item>
         </>
       );
@@ -396,19 +400,16 @@ describe("kumo/no-list-child-spacing", () => {
 
   it("flags margin utilities on direct children of Kumo list row components", () => {
     const invalid = `
-      import { DropdownMenu, Select, Combobox, CommandPalette } from "@cloudflare/kumo";
+      import { DropdownMenu, CommandPalette } from "@cloudflare/kumo";
       export const A = ({ show }: { show: boolean }) => (
         <>
           <DropdownMenu.Item>
             <svg className="size-4 mr-2" />
             Edit
           </DropdownMenu.Item>
-          <Select.Option value="a">
+          <DropdownMenu.LinkItem href="/a">
             {show && <span className="ms-1.5">Tag</span>}
-          </Select.Option>
-          <Combobox.Item value="b">
-            <span className="ml-4">Shortcut</span>
-          </Combobox.Item>
+          </DropdownMenu.LinkItem>
           <CommandPalette.Item value="c">
             <span className="sm:me-2">Action</span>
           </CommandPalette.Item>
@@ -418,8 +419,7 @@ describe("kumo/no-list-child-spacing", () => {
     const reports = runOxlintRule(rule, invalid);
     expect(reports.map((r) => `${r.data?.parent}:${r.data?.margin}`)).toEqual([
       "DropdownMenu.Item:mr-2",
-      "Select.Option:ms-1.5",
-      "Combobox.Item:ml-4",
+      "DropdownMenu.LinkItem:ms-1.5",
       "CommandPalette.Item:sm:me-2",
     ]);
   });

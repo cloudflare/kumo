@@ -54,7 +54,7 @@ All seven rules are enabled as `"error"` in the preset:
 | `kumo/no-deprecated-props` | Deprecated props on Kumo components (e.g. `Banner.text`, `Select.hideLabel`, `DropdownMenu.Item.href`, `Tooltip.asChild`) | Replacement prop named in the diagnostic message |
 | `kumo/no-onclick-navigation` | A `<Button>` whose `onClick` handler only navigates (`navigate("/...")`, `router.push(...)`, `window.open(...)`, `location.href = ...`) | `<LinkButton href={...}>` or `<Link href={...}>` |
 | `kumo/tooltip-no-interactive-content` | Links, buttons, inputs, or clickable elements inside `<Tooltip content={...}>` or `<Tooltip.Popup>` | `<Popover>` for interactive content |
-| `kumo/no-list-child-spacing` | Non-zero Tailwind margin classes (`mr-2`, `ms-1.5`; `auto` margins are allowed) on direct children of `DropdownMenu.*Item`, `Select.Option`, `Combobox.Item`, `Autocomplete.Item`, or `CommandPalette.Item` | Rely on the row's built-in `gap` spacing |
+| `kumo/no-list-child-spacing` | Non-zero Tailwind margin classes (`mr-2`, `ms-1.5`; `auto` margins are allowed) on direct children of `DropdownMenu` rows (`Item`, `LinkItem`, `SubTrigger`, `CheckboxItem`, `RadioItem`) or `CommandPalette.Item` | Rely on the row's built-in `gap` spacing |
 
 ## Customizing rules
 

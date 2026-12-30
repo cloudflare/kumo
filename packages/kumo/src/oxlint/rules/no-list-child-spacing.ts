@@ -8,6 +8,8 @@ const RULE_NAME = "no-list-child-spacing";
  * Kumo list row components that already space their direct children with `gap-*`.
  * Adding margin utilities on their direct children double-spaces or breaks alignment.
  * `auto` margins are allowed: they push a shortcut or check mark to the row end.
+ * `Select.Option`, `Combobox.Item` and `Autocomplete.Item` are not listed: they
+ * wrap their children in an element without `gap`, so margins there are needed.
  */
 const LIST_ROW_COMPONENTS = new Set([
   "DropdownMenu.Item",
@@ -15,9 +17,6 @@ const LIST_ROW_COMPONENTS = new Set([
   "DropdownMenu.SubTrigger",
   "DropdownMenu.CheckboxItem",
   "DropdownMenu.RadioItem",
-  "Select.Option",
-  "Combobox.Item",
-  "Autocomplete.Item",
   "CommandPalette.Item",
 ]);
 
