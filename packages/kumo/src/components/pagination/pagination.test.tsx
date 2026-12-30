@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from "vite-plus/test";
 import { render, screen, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { renderToString } from "react-dom/server";
 import { Pagination } from "./pagination";
 
 function renderPagination(
@@ -36,6 +37,38 @@ function renderPagination(
       <Pagination.Controls controls={controls} pageSelector={pageSelector} />
     </Pagination>,
   );
+}
+
+const noop = () => {};
+
+/** hideOnSinglePage pagination with a page size selector. */
+function WithPageSize({
+  perPage,
+  totalCount,
+  options,
+}: {
+  perPage: number;
+  totalCount: number;
+  options?: number[];
+}) {
+  return (
+    <Pagination
+      hideOnSinglePage
+      page={1}
+      setPage={noop}
+      perPage={perPage}
+      totalCount={totalCount}
+    >
+      <Pagination.Info />
+      <Pagination.PageSize value={perPage} onChange={noop} options={options} />
+      <Pagination.Controls />
+    </Pagination>
+  );
+}
+
+/** Consumes object children itself, as react-i18next's Trans does. */
+function ObjectChildren({ children }: { children: { count: number } }) {
+  return <span>Total: {children.count}</span>;
 }
 
 describe("Pagination", () => {
@@ -360,6 +393,279 @@ describe("Pagination", () => {
 
       expect(screen.getByText("11-20")).toBeTruthy();
       expect(screen.getByText("100")).toBeTruthy();
+    });
+  });
+
+  describe("hideOnSinglePage", () => {
+    it("still renders a single page by default", () => {
+      const { container } = renderPagination({ perPage: 10, totalCount: 5 });
+
+      expect(container.querySelector('[data-slot="pagination"]')).toBeTruthy();
+      expect(screen.getByLabelText("Next page").hasAttribute("disabled")).toBe(
+        true,
+      );
+    });
+
+    it("renders nothing when every item fits on one page", () => {
+      const { container } = render(
+        <Pagination
+          hideOnSinglePage
+          page={1}
+          setPage={noop}
+          perPage={10}
+          totalCount={10}
+        >
+          <Pagination.Info />
+          <Pagination.Controls />
+        </Pagination>,
+      );
+
+      expect(container.firstChild).toBeNull();
+    });
+
+    it("renders nothing for an empty result set", () => {
+      const { container } = render(
+        <Pagination
+          hideOnSinglePage
+          page={1}
+          setPage={noop}
+          perPage={10}
+          totalCount={0}
+        >
+          <Pagination.Controls />
+        </Pagination>,
+      );
+
+      expect(container.firstChild).toBeNull();
+    });
+
+    it("renders when there is more than one page", () => {
+      render(
+        <Pagination
+          hideOnSinglePage
+          page={1}
+          setPage={noop}
+          perPage={10}
+          totalCount={11}
+        >
+          <Pagination.Controls />
+        </Pagination>,
+      );
+
+      expect(screen.getByLabelText("Next page")).toBeTruthy();
+    });
+
+    it("supports the legacy API", () => {
+      const { container, rerender } = render(
+        <Pagination
+          hideOnSinglePage
+          page={1}
+          setPage={noop}
+          perPage={10}
+          totalCount={10}
+        />,
+      );
+      expect(container.firstChild).toBeNull();
+
+      rerender(
+        <Pagination
+          hideOnSinglePage
+          page={1}
+          setPage={noop}
+          perPage={10}
+          totalCount={11}
+        />,
+      );
+      expect(screen.getByLabelText("Next page")).toBeTruthy();
+    });
+
+    it("never hides when the total count is unknown", () => {
+      const { rerender } = render(
+        <Pagination
+          hideOnSinglePage
+          page={1}
+          setPage={noop}
+          perPage={10}
+          hasNextPage={false}
+        >
+          <Pagination.Controls />
+        </Pagination>,
+      );
+      expect(screen.getByLabelText("Next page")).toBeTruthy();
+
+      rerender(<Pagination hideOnSinglePage page={1} setPage={noop} />);
+      expect(screen.getByLabelText("Next page")).toBeTruthy();
+    });
+
+    it("stays visible past the first page so users can go back", () => {
+      render(
+        <Pagination
+          hideOnSinglePage
+          page={2}
+          setPage={noop}
+          perPage={10}
+          totalCount={5}
+        >
+          <Pagination.Controls />
+        </Pagination>,
+      );
+
+      expect(
+        screen.getByLabelText("Previous page").hasAttribute("disabled"),
+      ).toBe(false);
+    });
+
+    describe("with Pagination.PageSize", () => {
+      it("keeps the selector when a larger page size makes everything fit", () => {
+        // 30 rows: two pages at 25 per page, one page at 100.
+        const { container, rerender } = render(
+          <WithPageSize perPage={25} totalCount={30} />,
+        );
+        expect(screen.getByLabelText("Page size")).toBeTruthy();
+
+        rerender(<WithPageSize perPage={100} totalCount={30} />);
+        expect(screen.getByLabelText("Page size")).toBeTruthy();
+        expect(
+          container.querySelector('[data-slot="pagination"]'),
+        ).toBeTruthy();
+      });
+
+      it("hides when everything fits at the smallest default option", () => {
+        const { container } = render(
+          <WithPageSize perPage={100} totalCount={25} />,
+        );
+
+        expect(container.firstChild).toBeNull();
+      });
+
+      it("uses the smallest custom option", () => {
+        const { container, rerender } = render(
+          <WithPageSize perPage={50} totalCount={11} options={[10, 20, 50]} />,
+        );
+        expect(screen.getByLabelText("Page size")).toBeTruthy();
+
+        rerender(
+          <WithPageSize perPage={50} totalCount={10} options={[10, 20, 50]} />,
+        );
+        expect(container.firstChild).toBeNull();
+      });
+
+      it("uses perPage when it is smaller than every option", () => {
+        render(
+          <WithPageSize perPage={5} totalCount={8} options={[10, 20, 50]} />,
+        );
+
+        expect(screen.getByLabelText("Page size")).toBeTruthy();
+      });
+
+      it("ignores an empty options list", () => {
+        const { container } = render(
+          <WithPageSize perPage={10} totalCount={10} options={[]} />,
+        );
+
+        expect(container.firstChild).toBeNull();
+      });
+
+      it("finds a selector nested in wrapper elements and fragments", () => {
+        render(
+          <Pagination
+            hideOnSinglePage
+            page={1}
+            setPage={noop}
+            perPage={100}
+            totalCount={30}
+          >
+            <Pagination.Info>
+              {({ totalCount }) => `${totalCount} results`}
+            </Pagination.Info>
+            <div>
+              <>
+                <Pagination.Controls />
+                <Pagination.PageSize value={100} onChange={noop} />
+              </>
+            </div>
+          </Pagination>,
+        );
+
+        expect(screen.getByLabelText("Page size")).toBeTruthy();
+      });
+    });
+
+    describe("with children that are not React nodes", () => {
+      it("hides without throwing on object children under a wrapper", () => {
+        const { container } = render(
+          <Pagination
+            hideOnSinglePage
+            page={1}
+            setPage={noop}
+            perPage={10}
+            totalCount={3}
+          >
+            <div>
+              <ObjectChildren>{{ count: 3 }}</ObjectChildren>
+            </div>
+            <Pagination.Controls />
+          </Pagination>,
+        );
+
+        expect(container.firstChild).toBeNull();
+      });
+
+      it("still finds a selector next to object children", () => {
+        render(
+          <Pagination
+            hideOnSinglePage
+            page={1}
+            setPage={noop}
+            perPage={100}
+            totalCount={30}
+          >
+            <div>
+              <ObjectChildren>{{ count: 30 }}</ObjectChildren>
+              <Pagination.PageSize value={100} onChange={noop} />
+            </div>
+            <Pagination.Controls />
+          </Pagination>,
+        );
+
+        expect(screen.getByText("Total: 30")).toBeTruthy();
+        expect(screen.getByLabelText("Page size")).toBeTruthy();
+      });
+    });
+
+    describe("server rendering", () => {
+      it("renders no markup when hidden", () => {
+        expect(
+          renderToString(
+            <Pagination
+              hideOnSinglePage
+              page={1}
+              setPage={noop}
+              perPage={10}
+              totalCount={3}
+            >
+              <Pagination.Controls />
+            </Pagination>,
+          ),
+        ).toBe("");
+      });
+
+      it("accounts for Pagination.PageSize options in the first render", () => {
+        const html = renderToString(
+          <Pagination
+            hideOnSinglePage
+            page={1}
+            setPage={noop}
+            perPage={100}
+            totalCount={30}
+          >
+            <Pagination.PageSize value={100} onChange={noop} />
+            <Pagination.Controls />
+          </Pagination>,
+        );
+
+        expect(html).toContain('data-slot="pagination-page-size"');
+      });
     });
   });
 

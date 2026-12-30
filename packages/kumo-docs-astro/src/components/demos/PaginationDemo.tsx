@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Pagination } from "@cloudflare/kumo";
+import { Button, Pagination } from "@cloudflare/kumo";
 
 export function PaginationBasicDemo() {
   const [page, setPage] = useState(1);
@@ -212,6 +212,41 @@ export function PaginationPageSizeRightDemo() {
         />
       </div>
     </Pagination>
+  );
+}
+
+/** Pagination that renders nothing when every result fits on one page. */
+export function PaginationHideOnSinglePageDemo() {
+  const [page, setPage] = useState(1);
+  const [filtered, setFiltered] = useState(false);
+  const totalCount = filtered ? 8 : 100;
+
+  return (
+    <div className="flex w-full flex-col gap-4">
+      <div className="flex items-center gap-3">
+        <Button
+          onClick={() => {
+            setFiltered(!filtered);
+            setPage(1);
+          }}
+        >
+          {filtered ? "Clear filter" : "Filter to 8 results"}
+        </Button>
+        <span className="text-sm text-kumo-subtle">
+          {totalCount} results, 10 per page
+        </span>
+      </div>
+      <Pagination
+        hideOnSinglePage
+        page={page}
+        setPage={setPage}
+        perPage={10}
+        totalCount={totalCount}
+      >
+        <Pagination.Info />
+        <Pagination.Controls />
+      </Pagination>
+    </div>
   );
 }
 
