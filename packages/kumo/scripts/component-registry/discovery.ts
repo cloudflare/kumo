@@ -94,7 +94,11 @@ export const CATEGORY_MAP: Record<string, string> = {
  * Key is the directory name (kebab-case).
  * Note: Component names and props types are now auto-detected from index.ts exports.
  */
-export const COMPONENT_OVERRIDES: Record<string, ComponentOverride> = {};
+export const COMPONENT_OVERRIDES: Record<string, ComponentOverride> = {
+  // Table's root props are inline; without this, a sub-component's exported
+  // *Props type (e.g. TableCopyCellProps) is detected as the root's.
+  table: { propsType: "TableProps" },
+};
 
 // =============================================================================
 // Export Detection
@@ -461,7 +465,7 @@ export async function discoverFromDir(
     const componentName = detected.componentName || baseName;
 
     // Determine props type: detected from index.ts, then from main file, then convention
-    let propsType = detected.propsType;
+    let propsType = override.propsType ?? detected.propsType;
     if (!propsType) {
       propsType = detectPropsTypeFromFile(mainFile, componentName);
     }

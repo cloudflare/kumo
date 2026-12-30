@@ -100,10 +100,11 @@ export function detectSubComponents(filePath: string): SubComponentConfig[] {
 
         // Also check for forwardRef pattern:
         // const Value = forwardRef<HTMLElement, PropsType>(...)
-        // Handles multi-line generics ([\s\S] matches newlines)
+        // Handles multi-line generics ([\s\S] matches newlines), but never runs
+        // on into the next forwardRef declaration
         if (!propsType) {
           const forwardRefPattern = new RegExp(
-            `const\\s+${value}\\s*=\\s*forwardRef<[\\s\\S]*?,\\s*(\\w+)\\s*>\\s*\\(`,
+            `const\\s+${value}\\s*=\\s*forwardRef<(?:(?!\\bforwardRef\\b)[\\s\\S])*?,\\s*(\\w+)\\s*>\\s*\\(`,
           );
           const forwardRefMatch = content.match(forwardRefPattern);
           if (forwardRefMatch) {

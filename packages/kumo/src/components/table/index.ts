@@ -4,4 +4,8 @@ export {
   KUMO_TABLE_VARIANTS,
   type KumoTableLayout,
   type KumoTableRowVariant,
+  type KumoTableStickyColumn,
+  type TableCopyCellProps,
+  type TableEmptyCellProps,
+  type TableSkeletonRowsProps,
 } from "./table";

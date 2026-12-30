@@ -7,9 +7,25 @@
  */
 
 import { describe, it, expect } from "vite-plus/test";
-import { detectComponentExportsFromIndex } from "./discovery.js";
+import {
+  detectComponentExportsFromIndex,
+  discoverFromDir,
+} from "./discovery.js";
 import { shouldSkipProp } from "./props-filter.js";
 import { getBlockFiles } from "./utils.js";
+
+describe("discoverFromDir", () => {
+  it("does not give the Table root a sub-component's props type", async () => {
+    const configs = await discoverFromDir(
+      join(import.meta.dirname, "../../src/components"),
+      "component",
+    );
+
+    expect(configs.find((c) => c.name === "Table")?.propsType).toBe(
+      "TableProps",
+    );
+  });
+});
 
 // =============================================================================
 // Tests for string transformation utilities
@@ -862,6 +878,34 @@ export const Table = Object.assign(Root, {
       expect(result[0].name).toBe("Cell");
       expect(result[0].valueName).toBe("TableCell");
       expect(result[0].propsType).toBe("CellProps");
+    } finally {
+      cleanup();
+    }
+  });
+
+  it("does not borrow a later forwardRef's props type for inline-typed props", () => {
+    const { filePath, cleanup } = writeTempFile(`
+const Row = forwardRef<
+  HTMLTableRowElement,
+  React.HTMLAttributes<HTMLTableRowElement> & { variant?: string }
+>((props, ref) => <tr ref={ref} {...props} />);
+
+const CopyCell = forwardRef<HTMLTableCellElement, CopyCellProps>(
+  (props, ref) => <td ref={ref} {...props} />,
+);
+
+export const Table = Object.assign(Root, {
+  Row: Row,
+  CopyCell: CopyCell,
+});
+`);
+
+    try {
+      const result = detectSubComponents(filePath);
+      expect(result.map((sub) => sub.propsType)).toEqual([
+        null,
+        "CopyCellProps",
+      ]);
     } finally {
       cleanup();
     }
