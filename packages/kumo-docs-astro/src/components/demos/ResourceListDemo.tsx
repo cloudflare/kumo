@@ -77,7 +77,7 @@ export function ResourceListWithUsageDemo() {
       description="Create and manage API keys for your applications"
       usage={
         <Surface className="p-4">
-          <h3 className="mb-2 font-semibold">Quick Start</h3>
+          <h2 className="mb-2 font-semibold">Quick Start</h2>
           <p className="mb-3 text-sm text-kumo-subtle">
             Generate an API key to authenticate your requests
           </p>
@@ -104,7 +104,7 @@ export function ResourceListCompleteDemo() {
       icon={<DatabaseIcon size={32} className="text-kumo-subtle" />}
       usage={
         <Surface className="p-4">
-          <h3 className="mb-2 font-semibold">Usage Example</h3>
+          <h2 className="mb-2 font-semibold">Usage Example</h2>
           <Code
             className="overflow-x-auto"
             lang="ts"
@@ -118,7 +118,7 @@ await KV.put('key', 'value');`}
       }
       additionalContent={
         <Surface className="p-4">
-          <h3 className="mb-2 font-semibold">Learn More</h3>
+          <h2 className="mb-2 font-semibold">Learn More</h2>
           <p className="text-sm text-kumo-subtle">
             Check out our documentation to learn more about KV storage.
           </p>
@@ -127,11 +127,11 @@ await KV.put('key', 'value');`}
     >
       <div className="space-y-4">
         <Surface className="p-6">
-          <h4 className="mb-2 truncate font-semibold">production-kv</h4>
+          <h2 className="mb-2 truncate font-semibold">production-kv</h2>
           <p className="text-sm text-kumo-subtle">Created 2 days ago</p>
         </Surface>
         <Surface className="p-6">
-          <h4 className="mb-2 truncate font-semibold">staging-kv</h4>
+          <h2 className="mb-2 truncate font-semibold">staging-kv</h2>
           <p className="text-sm text-kumo-subtle">Created 1 week ago</p>
         </Surface>
       </div>
