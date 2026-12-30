@@ -116,21 +116,34 @@ function Current({
   );
 }
 
-function Separator() {
+interface BreadcrumbsSeparatorProps {
+  /** Custom separator content. Defaults to a chevron when omitted. */
+  children?: ReactNode;
+}
+
+function Separator({ children }: BreadcrumbsSeparatorProps) {
   return (
     <span
-      className="flex shrink-0 items-center text-kumo-inactive rtl:[&_svg]:rotate-180"
+      className="flex shrink-0 items-center text-kumo-inactive"
       aria-hidden="true"
     >
-      <svg width="24" height="24" fill="none" viewBox="0 0 24 24">
-        <path
-          stroke="currentColor"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth="1.5"
-          d="M10.75 8.75L14.25 12L10.75 15.25"
-        />
-      </svg>
+      {children ?? (
+        <svg
+          className="rtl:rotate-180"
+          width="24"
+          height="24"
+          fill="none"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.5"
+            d="M10.75 8.75L14.25 12L10.75 15.25"
+          />
+        </svg>
+      )}
     </span>
   );
 }
@@ -253,11 +266,25 @@ function getMobileBreadcrumbChildren(children: ReactNode[]): ReactNode[] {
   }
 
   const [parentItem, currentItem] = breadcrumbItems.slice(-2);
+  const parentSeparator = children[children.indexOf(parentItem) - 1];
+  const currentSeparator = children[children.indexOf(currentItem) - 1];
   const trailingItems: ReactNode[] = [
     <MobileEllipsis key="kumo-breadcrumb-mobile-ellipsis" />,
-    <Separator key="kumo-breadcrumb-mobile-separator-leading" />,
+    isComponentElement(parentSeparator, Separator) ? (
+      cloneElement(parentSeparator, {
+        key: "kumo-breadcrumb-mobile-separator-leading",
+      })
+    ) : (
+      <Separator key="kumo-breadcrumb-mobile-separator-leading" />
+    ),
     cloneElement(parentItem, { key: "kumo-breadcrumb-mobile-parent" }),
-    <Separator key="kumo-breadcrumb-mobile-separator-trailing" />,
+    isComponentElement(currentSeparator, Separator) ? (
+      cloneElement(currentSeparator, {
+        key: "kumo-breadcrumb-mobile-separator-trailing",
+      })
+    ) : (
+      <Separator key="kumo-breadcrumb-mobile-separator-trailing" />
+    ),
     cloneElement(currentItem, { key: "kumo-breadcrumb-mobile-current" }),
   ];
 
