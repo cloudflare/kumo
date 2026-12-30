@@ -7,7 +7,12 @@ sourceFile: "components/tabs"
 
 import ComponentExample from "~/components/docs/ComponentExample.astro";
 import ComponentSection from "~/components/docs/ComponentSection.astro";
+import ComponentGuidance from "~/components/docs/ComponentGuidance.astro";
+import ComponentAnatomy from "~/components/docs/ComponentAnatomy.astro";
+import ComponentAccessibility from "~/components/docs/ComponentAccessibility.astro";
 import PropsTable from "~/components/docs/PropsTable.astro";
+import { TabsPlayground } from "~/components/docs/ComponentPlaygrounds";
+import { getRegistryVariantControls } from "~/lib/component-registry";
 import {
   TabsDefaultDemo,
   TabsSegmentedDemo,
@@ -19,12 +24,83 @@ import {
   TabsDynamicCountDemo,
 } from "~/components/demos/TabsDemo";
 
-{/* Hero Demo */}
+export const tabsVariantControls = getRegistryVariantControls("Tabs", [
+  "variant",
+  "size",
+]);
+
+{/* Playground */}
 
 <ComponentSection>
-  <ComponentExample demo="TabsDefaultDemo">
-    <TabsDefaultDemo client:visible />
-  </ComponentExample>
+  <TabsPlayground variantControls={tabsVariantControls} client:load />
+</ComponentSection>
+
+{/* Use for / Not for */}
+
+<ComponentSection>
+
+## Use for / Not for
+
+<ComponentGuidance
+  useFor={[
+    "Switching between peer views of the same resource or section where exactly one view is visible at a time.",
+    "Compact view-mode or filter switches inside toolbars using variant=\"segmented\" and size=\"sm\".",
+  ]}
+  notFor={[
+    {
+      text: "Collapsible detail sections where multiple or zero items may be open",
+      alternative: { label: "Collapsible", href: "/components/collapsible" },
+    },
+    {
+      text: "Form selections submitted with a form",
+      alternative: { label: "Radio", href: "/components/radio" },
+    },
+    {
+      text: "Primary site or multi-level application navigation",
+      alternative: { label: "Breadcrumbs", href: "/components/breadcrumbs" },
+    },
+  ]}
+/>
+
+</ComponentSection>
+
+{/* Anatomy */}
+
+<ComponentSection>
+
+## Anatomy
+
+<ComponentAnatomy
+  code={`import { Tabs } from "@cloudflare/kumo";
+
+<Tabs
+  variant="segmented"
+  size="base"
+  tabs={[
+    { value: "overview", label: "Overview" },
+    { value: "settings", label: "Settings" },
+  ]}
+  value={value}
+  onValueChange={setValue}
+/>`}
+  parts={[
+    {
+      name: "Tabs",
+      description: "Root tablist container with sliding active indicator and automatic horizontal overflow scroll buttons.",
+      required: true,
+    },
+    {
+      name: "tabs",
+      description: "Array of TabsItem objects ({ value, label, disabled, render }) defining each tab button.",
+      required: true,
+    },
+    {
+      name: "value / onValueChange",
+      description: "Controlled active tab value and change handler (or selectedValue for uncontrolled initial selection).",
+    },
+  ]}
+/>
+
 </ComponentSection>
 
 {/* Installation */}
@@ -143,6 +219,28 @@ export default function Example() {
 <ComponentExample demo="TabsDynamicCountDemo">
   <TabsDynamicCountDemo client:visible />
 </ComponentExample>
+
+</ComponentSection>
+
+{/* Accessibility and keyboard */}
+
+<ComponentSection>
+
+## Accessibility and keyboard
+
+<ComponentAccessibility
+  notes={[
+    "Built on Base UI Tabs with role=\"tablist\" and role=\"tab\" plus roving tabindex so the entire tab list is a single Tab stop.",
+    "Disabled tabs are skipped during arrow-key navigation.",
+    "When segmented tabs overflow horizontally, scroll buttons carry accessible labels (customizable via the labels prop) and mirror automatically in RTL.",
+  ]}
+  keyboard={[
+    { keys: ["Tab", "Shift + Tab"], action: "Move focus into or out of the tab list." },
+    { keys: ["ArrowRight", "ArrowLeft"], action: "Move focus to the next or previous tab (reversed in RTL)." },
+    { keys: ["Home", "End"], action: "Jump to the first or last enabled tab." },
+    { keys: ["Enter", "Space"], action: "Activate the focused tab when using manual activation." },
+  ]}
+/>
 
 </ComponentSection>
 

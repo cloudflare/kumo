@@ -8,8 +8,13 @@ baseUIComponent: "select"
 
 import ComponentExample from "~/components/docs/ComponentExample.astro";
 import ComponentSection from "~/components/docs/ComponentSection.astro";
+import ComponentGuidance from "~/components/docs/ComponentGuidance.astro";
+import ComponentAnatomy from "~/components/docs/ComponentAnatomy.astro";
+import ComponentAccessibility from "~/components/docs/ComponentAccessibility.astro";
 import CodeBlock from "~/components/docs/CodeBlock.astro";
 import PropsTable from "~/components/docs/PropsTable.astro";
+import { SelectPlayground } from "~/components/docs/ComponentPlaygrounds";
+import { getRegistryVariantControls } from "~/lib/component-registry";
 import {
   SelectBasicDemo,
   SelectSizesDemo,
@@ -32,12 +37,87 @@ import {
   SelectDynamicPlacementDemo,
 } from "~/components/demos/SelectDemo";
 
-{/* Hero Demo */}
+export const selectVariantControls = getRegistryVariantControls("Select", [
+  "size",
+]);
+
+{/* Playground */}
 
 <ComponentSection>
-  <ComponentExample demo="SelectBasicDemo">
-    <SelectBasicDemo client:load />
-  </ComponentExample>
+  <SelectPlayground variantControls={selectVariantControls} client:load />
+</ComponentSection>
+
+{/* Use for / Not for */}
+
+<ComponentSection>
+
+## Use for / Not for
+
+<ComponentGuidance
+  useFor={[
+    "Picking one value (or a small set with multiple) from 5–15 known options.",
+    "Form fields where options do not need text search or filtering.",
+  ]}
+  notFor={[
+    {
+      text: "Long lists that need type-to-filter search or async options",
+      alternative: { label: "Combobox", href: "/components/combobox" },
+    },
+    {
+      text: "Action menus that run commands or navigate rather than selecting a value",
+      alternative: { label: "DropdownMenu", href: "/components/dropdown" },
+    },
+    {
+      text: "2–4 mutually exclusive choices that benefit from being visible at once",
+      alternative: { label: "Radio", href: "/components/radio" },
+    },
+  ]}
+/>
+
+</ComponentSection>
+
+{/* Anatomy */}
+
+<ComponentSection>
+
+## Anatomy
+
+<ComponentAnatomy
+  code={`import { Select } from "@cloudflare/kumo";
+
+<Select label="Region" value={value} onValueChange={setValue}>
+  <Select.Group>
+    <Select.GroupLabel>Americas</Select.GroupLabel>
+    <Select.Option value="us-east">US East</Select.Option>
+  </Select.Group>
+  <Select.Separator />
+  <Select.Option value="eu-west">EU West</Select.Option>
+</Select>`}
+  parts={[
+    {
+      name: "Select",
+      description: "Root trigger and popup container. Accepts items map or Select.Option children, plus Field props (label, description, error).",
+      required: true,
+    },
+    {
+      name: "Select.Option",
+      description: "Individual selectable option inside the popup list.",
+    },
+    {
+      name: "Select.Group",
+      description: "Groups related options with role=\"group\".",
+    },
+    {
+      name: "Select.GroupLabel",
+      description: "Accessible heading for a Select.Group.",
+    },
+    {
+      name: "Select.Separator",
+      description: "Visual divider between option groups.",
+    },
+  ]}
+/>
+
 </ComponentSection>
 
 {/* Installation */}
@@ -433,6 +513,29 @@ export default function Example() {
   <ComponentExample demo="SelectLongListDemo">
     <SelectLongListDemo client:load />
   </ComponentExample>
+</ComponentSection>
+
+{/* Accessibility and keyboard */}
+
+<ComponentSection>
+
+## Accessibility and keyboard
+
+<ComponentAccessibility
+  notes={[
+    "Provide a visible label prop for form fields, or aria-label when rendering a compact select without a visible label.",
+    "Built on Base UI Select with full listbox ARIA semantics, type-ahead character matching, and automatic focus restoration to the trigger on close.",
+    "Disabled options are skipped during keyboard navigation.",
+  ]}
+  keyboard={[
+    { keys: ["Enter", "Space", "ArrowDown", "ArrowUp"], action: "Open the popup when the trigger is focused." },
+    { keys: ["ArrowDown", "ArrowUp"], action: "Move focus to the next or previous enabled option." },
+    { keys: ["Home", "End"], action: "Jump to the first or last enabled option." },
+    { keys: ["Enter", "Space"], action: "Select the highlighted option and close the popup." },
+    { keys: ["Escape"], action: "Close the popup without changing the selection." },
+  ]}
+/>
+
 </ComponentSection>
 
 {/* API Reference */}

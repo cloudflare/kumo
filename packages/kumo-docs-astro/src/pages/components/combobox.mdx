@@ -8,8 +8,13 @@ baseUIComponent: "combobox"
 
 import ComponentExample from "~/components/docs/ComponentExample.astro";
 import ComponentSection from "~/components/docs/ComponentSection.astro";
+import ComponentGuidance from "~/components/docs/ComponentGuidance.astro";
+import ComponentAnatomy from "~/components/docs/ComponentAnatomy.astro";
+import ComponentAccessibility from "~/components/docs/ComponentAccessibility.astro";
 import CodeBlock from "~/components/docs/CodeBlock.astro";
 import PropsTable from "~/components/docs/PropsTable.astro";
+import { ComboboxPlayground } from "~/components/docs/ComponentPlaygrounds";
+import { getRegistryVariantControls } from "~/lib/component-registry";
 import {
   ComboboxDemo,
   ComboboxSearchableInsideDemo,
@@ -26,12 +31,101 @@ import {
   ComboboxCreateItemsDemo,
 } from "~/components/demos/ComboboxDemo";
 
-{/* Hero Demo */}
+export const comboboxVariantControls = getRegistryVariantControls("Combobox", [
+  "size",
+]);
+
+{/* Playground */}
 
 <ComponentSection>
-  <ComponentExample demo="ComboboxDemo">
-    <ComboboxDemo client:load />
-  </ComponentExample>
+  <ComboboxPlayground variantControls={comboboxVariantControls} client:load />
+</ComponentSection>
+
+{/* Use for / Not for */}
+
+<ComponentSection>
+
+## Use for / Not for
+
+<ComponentGuidance
+  useFor={[
+    "Selecting one or more values from a long list that benefits from text filtering.",
+    "Multi-select pickers with removable chips (TriggerMultipleWithInput).",
+    "Searchable pickers backed by object collections or server-side search (filter={null}).",
+  ]}
+  notFor={[
+    {
+      text: "Short lists of fewer than ~8 options where typing adds friction",
+      alternative: { label: "Select", href: "/components/select" },
+    },
+    {
+      text: "Free-form text entry where any value is allowed without picking from a list",
+      alternative: { label: "Input", href: "/components/input" },
+    },
+    {
+      text: "Global keyboard navigation or action search",
+      alternative: { label: "CommandPalette", href: "/components/command-palette" },
+    },
+  ]}
+/>
+
+</ComponentSection>
+
+{/* Anatomy */}
+
+<ComponentSection>
+
+## Anatomy
+
+<ComponentAnatomy
+  code={`import { Combobox } from "@cloudflare/kumo";
+
+<Combobox items={items} value={value} onValueChange={setValue}>
+  <Combobox.TriggerInput placeholder="Search..." />
+  <Combobox.Content>
+    <Combobox.Empty />
+    <Combobox.List>
+      {(item) => (
+        <Combobox.Item key={item} value={item}>
+          {item}
+        </Combobox.Item>
+      )}
+    </Combobox.List>
+  </Combobox.Content>
+</Combobox>`}
+  parts={[
+    {
+      name: "Combobox",
+      description: "Root state container managing selection, filtering, and optional Field wrapper (label, description, error).",
+      required: true,
+    },
+    {
+      name: "Combobox.TriggerInput",
+      description: "Inline searchable input trigger for single-select. Alternatives: TriggerValue (button trigger) or TriggerMultipleWithInput (chips).",
+      required: true,
+    },
+    {
+      name: "Combobox.Content",
+      description: "Floating popup container for the option list and optional inner Combobox.Input.",
+      required: true,
+    },
+    {
+      name: "Combobox.List",
+      description: "Scrollable option list accepting a render function over filtered items.",
+      required: true,
+    },
+    {
+      name: "Combobox.Item",
+      description: "Individual selectable option row with active and selected states.",
+      required: true,
+    },
+    {
+      name: "Combobox.Empty",
+      description: "Empty state displayed when no items match the current query.",
+    },
+  ]}
+/>
+
 </ComponentSection>
 
 {/* Installation */}
@@ -347,6 +441,28 @@ function FruitPicker() {
 <Combobox.Content className="max-h-64">  // 256px
 <Combobox.Content className="max-h-96">  // 384px (same as default)
 ```
+
+</ComponentSection>
+
+{/* Accessibility and keyboard */}
+
+<ComponentSection>
+
+## Accessibility and keyboard
+
+<ComponentAccessibility
+  notes={[
+    "Pass label for form fields, or provide aria-label on the trigger when no visible label is rendered.",
+    "Implements the ARIA combobox pattern with aria-expanded, aria-controls, and aria-activedescendant managed by Base UI.",
+    "Disabled Combobox.Item rows are skipped when navigating with arrow keys.",
+  ]}
+  keyboard={[
+    { keys: ["ArrowDown", "ArrowUp"], action: "Open the popup and move highlight between enabled options." },
+    { keys: ["Enter"], action: "Select the highlighted option." },
+    { keys: ["Escape"], action: "Close the popup and restore focus to the trigger." },
+    { keys: ["Backspace"], action: "In multi-select mode with an empty query, remove the last selected chip." },
+  ]}
+/>
 
 </ComponentSection>
 
