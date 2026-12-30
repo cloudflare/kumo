@@ -184,6 +184,10 @@
       "types": "./dist/components/meter.d.ts",
       "import": "./dist/components/meter.js"
     },
+    "./components/otp-input": {
+      "types": "./dist/components/otp-input.d.ts",
+      "import": "./dist/components/otp-input.js"
+    },
     "./components/pagination": {
       "types": "./dist/components/pagination.d.ts",
       "import": "./dist/components/pagination.js"
