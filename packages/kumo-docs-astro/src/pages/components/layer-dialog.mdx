@@ -13,24 +13,21 @@ import {
   LayerDialogActionDemo,
   LayerDialogAlertDemo,
   LayerDialogAlertDescriptionDemo,
-  LayerDialogAlertLinkDemo,
   LayerDialogBackNextDemo,
   LayerDialogBodyActionsDemo,
   LayerDialogCancelDemo,
-  LayerDialogCleanupDemo,
   LayerDialogFormDemo,
   LayerDialogInformationalDemo,
   LayerDialogLinkDemo,
-  LayerDialogMaxHeightDemo,
   LayerDialogNestedDemo,
   LayerDialogOnboardingDemo,
   LayerDialogPendingDemo,
+  LayerDialogPlacementDemo,
   LayerDialogSearchDemo,
   LayerDialogSeparatorDemo,
   LayerDialogSizeDemo,
   LayerDialogSplitActionDemo,
   LayerDialogStepsDemo,
-  LayerDialogTopAlignDemo,
 } from "~/components/demos/LayerDialogDemo";
 
 {/* Hero Demo */}
@@ -90,7 +87,10 @@ export default function Example() {
 
 </ComponentSection>
 
+{/* Composition rules */}
+
 <ComponentSection>
+
 ## Composition rules
 
 The dialog's structure is `LayerDialog.Content`'s props. Whatever you put inside is the body.
@@ -108,6 +108,7 @@ The dialog's structure is `LayerDialog.Content`'s props. Whatever you put inside
 - `title` is required. A dialog also needs a `description`, a body, or both.
 - `secondaryAction` is always on the left and `primaryAction` is always on the right. Both are optional, and leaving out both removes the footer.
 - A dialog has one close control. The header X shows unless a footer action has `type: "close"`, and only one action can have it.
+- On mobile, the dialog is a bottom sheet, and the actions stay visible beneath the scrolling body.
 
 Each action's `type` sets what it does:
 
@@ -124,77 +125,170 @@ To keep every dialog consistent, some things aren't supported:
 - More than two footer actions, or custom footer content.
 - `className`, `style`, or other HTML attributes.
 
-The types catch most invalid combinations. At runtime they warn in development and render a safe fallback.
+The types catch most invalid combinations. At runtime they warn in development, and every button still works as written.
 </ComponentSection>
 
-<ComponentSection>
-## Informational dialog
-Leave out both actions for read-only content. The header X closes the dialog.
-
-The title stays visible while the body scrolls. Once the body scrolls past the top, the description folds away beneath the title to give the content more room, and unfolds again at the top.
-<ComponentExample demo="LayerDialogInformationalDemo"><LayerDialogInformationalDemo client:load /></ComponentExample>
-</ComponentSection>
+{/* Examples */}
 
 <ComponentSection>
-## Primary action
-Use `primaryAction` when the user commits a change. The header X stays, so the dialog doesn't need a separate close button. On mobile, the actions stay visible beneath the scrolling body behind a hairline divider; on desktop, they are in the fixed footer.
-<ComponentExample demo="LayerDialogActionDemo"><LayerDialogActionDemo client:load /></ComponentExample>
-</ComponentSection>
 
-<ComponentSection>
-## Cancel
-Add a `secondaryAction` with `type: "close"` when the workflow has a real cancel outcome. It replaces the header X.
-<ComponentExample demo="LayerDialogCancelDemo"><LayerDialogCancelDemo client:load /></ComponentExample>
-</ComponentSection>
+## Examples
 
-<ComponentSection>
-## Documentation link
+### Read-only
+
+Leave out both actions for content people only read. The header X closes the dialog.
+
+The title stays visible while the body scrolls. Once the body scrolls past the top, the description folds away to make room, and unfolds again at the top.
+
+<ComponentExample demo="LayerDialogInformationalDemo">
+  <LayerDialogInformationalDemo client:load />
+</ComponentExample>
+
+### Cancel and other closing actions
+
+An action with `type: "close"` replaces the header X. Use it on `secondaryAction` when the workflow has a real cancel outcome.
+
+<ComponentExample demo="LayerDialogCancelDemo">
+  <LayerDialogCancelDemo client:load />
+</ComponentExample>
+
+When closing is the way forward, use it on `primaryAction` instead.
+
+<ComponentExample demo="LayerDialogOnboardingDemo">
+  <LayerDialogOnboardingDemo client:load />
+</ComponentExample>
+
+When the main actions are in the body, use only a closing `secondaryAction`, so the footer doesn't compete with them.
+
+<ComponentExample demo="LayerDialogBodyActionsDemo">
+  <LayerDialogBodyActionsDemo client:load />
+</ComponentExample>
+
+### Secondary link
+
 Use a `secondaryAction` with `type: "link"` to point to more information. A link doesn't close the dialog, so the header X stays.
-<ComponentExample demo="LayerDialogLinkDemo"><LayerDialogLinkDemo client:load /></ComponentExample>
-</ComponentSection>
 
-<ComponentSection>
-## Onboarding
-When closing is the way forward, give `primaryAction` `type: "close"`.
-<ComponentExample demo="LayerDialogOnboardingDemo"><LayerDialogOnboardingDemo client:load /></ComponentExample>
-</ComponentSection>
+<ComponentExample demo="LayerDialogLinkDemo">
+  <LayerDialogLinkDemo client:load />
+</ComponentExample>
 
-<ComponentSection>
-## Changing steps
-A dialog can move between steps without closing. Keep the same `LayerDialog.Root`, and choose how to change what's inside by whether the button that closes the dialog changes.
+### Confirmations
 
-### Back and Next
-When neither action closes the dialog, use one `LayerDialog.Content` and change its props. The header X stays throughout.
-<ComponentExample demo="LayerDialogBackNextDemo"><LayerDialogBackNextDemo client:load /></ComponentExample>
+Set `role="alertdialog"` on `LayerDialog.Root` for destructive or critical confirmations. Screen readers announce it as an alert dialog, it's always modal, and it can't be dismissed by a backdrop click or swipe. Escape still cancels, matching the ARIA alert dialog pattern.
 
-### Ending with Done
-When the actions take turns closing the dialog, write one `LayerDialog.Content` per step. Here, **Cancel** closes the first step and **Done** closes the second. The same dialog stays open, so it doesn't animate again.
-<ComponentExample demo="LayerDialogStepsDemo"><LayerDialogStepsDemo client:load /></ComponentExample>
+Always give it a Cancel button with `type: "close"`. Set `variant: "destructive"` on `primaryAction` when the confirmation is irreversible, and keep the default for a critical step that isn't destructive. If confirming takes people to another page, use `type: "link"`.
 
-Giving each action its own condition doesn't work here. TypeScript checks the two props separately, so it reports an error because both could close the dialog at once. If `secondaryAction` never closes the dialog, a condition on `primaryAction` alone is fine.
+<ComponentExample demo="LayerDialogAlertDemo">
+  <LayerDialogAlertDemo client:load />
+</ComponentExample>
 
-### Keeping field values
-With either approach, a field that leaves the screen loses what the user typed. If people can go back, store the values in state outside `LayerDialog.Content`, as the first example does.
-</ComponentSection>
+Leave out the body when the description says everything. Use a more specific label than "Cancel" when it makes the choice clearer.
 
-<ComponentSection>
-## Actions in the body
-When the main actions are in the body, use only a `secondaryAction` with `type: "close"`, so the footer doesn't compete with them.
-<ComponentExample demo="LayerDialogBodyActionsDemo"><LayerDialogBodyActionsDemo client:load /></ComponentExample>
-</ComponentSection>
+<ComponentExample demo="LayerDialogAlertDescriptionDemo">
+  <LayerDialogAlertDescriptionDemo client:load />
+</ComponentExample>
 
-<ComponentSection>
-## Native forms
+### Forms
 
 The footer is outside the body, so put the `<form>` in the body and give it an ID. Then pass that ID as `form` on a `primaryAction` with `type: "submit"`. This keeps built-in validation and supports uncontrolled form fields without React state.
 
-<ComponentExample demo="LayerDialogFormDemo"><LayerDialogFormDemo client:load /></ComponentExample>
+<ComponentExample demo="LayerDialogFormDemo">
+  <LayerDialogFormDemo client:load />
+</ComponentExample>
+
+A field can be the first element in the body. Give a search input without a visible label an `aria-label`.
+
+<ComponentExample demo="LayerDialogSearchDemo">
+  <LayerDialogSearchDemo client:load />
+</ComponentExample>
+
+### Multiple steps
+
+A dialog can move between steps without closing. Keep the same `LayerDialog.Root` for every step.
+
+When neither action closes the dialog, such as **Back** and **Next**, use one `LayerDialog.Content` and change its props. A field that leaves the screen loses what the user typed, so store the values in state outside `LayerDialog.Content` if people can go back.
+
+<ComponentExample demo="LayerDialogBackNextDemo">
+  <LayerDialogBackNextDemo client:load />
+</ComponentExample>
+
+When the actions take turns closing the dialog, write one `LayerDialog.Content` per step. Here, **Cancel** closes the first step and **Done** closes the second. The same dialog stays open, so it doesn't animate again.
+
+<ComponentExample demo="LayerDialogStepsDemo">
+  <LayerDialogStepsDemo client:load />
+</ComponentExample>
+
+Giving each action its own condition doesn't work here. TypeScript checks the two props separately, so it reports an error because both could close the dialog at once. If `secondaryAction` never closes the dialog, a condition on `primaryAction` alone is fine.
+
+### Split action
+
+Pass related actions through `primaryAction`’s `menu`. Each item is `{ label, onClick }` or `{ label, href }`. They open from a caret beside the action. For example, **Save and deploy** can offer **Save as draft** without adding a third button to the footer.
+
+The caret is disabled only when the action and every item in `menu` are disabled.
+
+<ComponentExample demo="LayerDialogSplitActionDemo">
+  <LayerDialogSplitActionDemo client:load />
+</ComponentExample>
+
+### Nested dialogs
+
+Nest one `LayerDialog.Root` with `role="alertdialog"` inside the parent dialog's body when the user must confirm a related action. The nested dialog opens above its parent with its own backdrop, and focus returns to the parent when it closes. No z-index overrides are needed.
+
+<ComponentExample demo="LayerDialogNestedDemo">
+  <LayerDialogNestedDemo client:load />
+</ComponentExample>
+
+### Pending work
+
+`dismissDisabled` blocks every way the user can close the dialog while work is in progress. You can still close it yourself, through `actionsRef.current.close()` or a controlled `open` prop. It doesn't change the actions, so set `loading` or `disabled` on them too.
+
+Put cleanup in `onOpenChange`, not in an action's `onClick`, so it runs for the X, closing actions, Escape, backdrop, and swipe.
+
+<ComponentExample demo="LayerDialogPendingDemo">
+  <LayerDialogPendingDemo client:load />
+</ComponentExample>
+
+### Size and placement
+
+`size` sets the desktop width: `sm` (448px), `base` (576px, the default), `lg` (672px), or `xl` (768px). On mobile, dialogs are always full-width bottom sheets.
+
+<ComponentExample demo="LayerDialogSizeDemo">
+  <LayerDialogSizeDemo client:load />
+</ComponentExample>
+
+Desktop dialogs are centered by default. Use `verticalAlign="top"` when the body changes height while the dialog is open, such as filtered search results, so the title stays in one place.
+
+Height follows the content, and there are no height props. When the content is too tall for the screen, only the body scrolls, and the title and actions stay in place.
+
+<ComponentExample demo="LayerDialogPlacementDemo">
+  <LayerDialogPlacementDemo client:load />
+</ComponentExample>
+
 </ComponentSection>
 
-<ComponentSection>
-## Describing an action
+{/* Accessibility */}
 
-An action's `label` is its accessible name. When a button needs more context, such as which token it revokes or why it's disabled, show that text in the body and point to it with `aria-describedby`. Screen readers announce it after the label.
+<ComponentSection>
+
+## Accessibility
+
+**Focus.** When the dialog opens, focus moves to the popup itself, so screen readers start at the title and a mobile sheet doesn't open the on-screen keyboard. When a dialog exists to collect one value, pass `initialFocus` to focus that field instead. When the dialog closes, focus returns to the trigger. Use `finalFocus` to send it somewhere else.
+
+```tsx
+const nameRef = useRef<HTMLInputElement>(null);
+
+<LayerDialog.Content
+  title="Rename project"
+  initialFocus={nameRef}
+  primaryAction={{ label: "Rename", onClick: rename }}
+>
+  <Input ref={nameRef} label="Name" />
+</LayerDialog.Content>;
+```
+
+Both props take a ref, a boolean, or a function that receives the interaction type (`mouse`, `touch`, `pen`, or `keyboard`) and returns the element to focus.
+
+**Describing an action.** An action's `label` is its accessible name. When a button needs more context, such as which token it revokes or why it's disabled, show that text in the body and point to it with `aria-describedby`. Screen readers announce it after the label.
 
 ```tsx
 const tokenId = useId();
@@ -213,133 +307,21 @@ const tokenId = useId();
   <code id={tokenId}>{token.id}</code>
 </LayerDialog.Content>;
 ```
-</ComponentSection>
 
-<ComponentSection>
-## Search and pickers
-
-A control can be the first element in the body. Here an unlabeled search input sits directly beneath the title frame, so give it an `aria-label`. The body leaves room above its content, so the input's border and focus ring are not clipped by the scroll area.
-
-<ComponentExample demo="LayerDialogSearchDemo"><LayerDialogSearchDemo client:load /></ComponentExample>
-</ComponentSection>
-
-<ComponentSection>
-## Focus
-
-When the dialog opens, focus moves to the popup itself, so screen readers start at the title and a mobile sheet does not open the on-screen keyboard. When a dialog exists to collect one value, pass `initialFocus` to `Content` to focus that field instead. When the dialog closes, focus returns to the trigger; use `finalFocus` to send it somewhere else.
+**Translating the close button.** The header X is named "Close" by default. Translate it for your whole application with `KumoLocaleProvider`, or use `closeLabel` on `LayerDialog.Content` for one dialog.
 
 ```tsx
-const nameRef = useRef<HTMLInputElement>(null);
-
-<LayerDialog.Root>
-  <LayerDialog.Trigger render={<Button>Rename</Button>} />
-  <LayerDialog.Content
-    title="Rename project"
-    initialFocus={nameRef}
-    primaryAction={{ label: "Rename", onClick: rename }}
-  >
-    <Input ref={nameRef} label="Name" />
-  </LayerDialog.Content>
-</LayerDialog.Root>;
-```
-
-Both props accept the same values as Base UI's `Drawer.Popup`: a ref, a boolean, or a function that receives the interaction type (`mouse`, `touch`, `pen`, or `keyboard`) and returns the element to focus.
-</ComponentSection>
-
-<ComponentSection>
-## Dividing body content
-
-Use `LayerDialog.Separator` between sections of the body. The divider extends through the body's horizontal padding to span the full content surface.
-
-<ComponentExample demo="LayerDialogSeparatorDemo"><LayerDialogSeparatorDemo client:load /></ComponentExample>
-</ComponentSection>
-
-<ComponentSection>
-## Multiple primary actions
-
-Pass related actions through `primaryAction`’s `menu`. Each item is `{ label, onClick }` or `{ label, href }`. They open from a caret beside the action. For example, **Save and deploy** can offer **Save as draft** without adding a third button to the footer.
-
-If the action is disabled and every item in `menu` is disabled, the caret is disabled too. While any menu item stays enabled, the caret remains available.
-
-<ComponentExample demo="LayerDialogSplitActionDemo"><LayerDialogSplitActionDemo client:load /></ComponentExample>
-</ComponentSection>
-
-<ComponentSection>
-## Confirmation and destructive actions
-Set `role="alertdialog"` on `LayerDialog.Root` for destructive or critical confirmations. Screen readers announce it as an alert dialog, it's always modal, and it can't be dismissed by a backdrop click or swipe. Escape still cancels, matching the ARIA alert dialog pattern.
-
-Always give it a Cancel button with `type: "close"`, which also replaces the X. Set `variant: "destructive"` on `primaryAction` when the confirmation is irreversible, and keep the default for a critical step that isn't destructive.
-
-<ComponentExample demo="LayerDialogAlertDemo"><LayerDialogAlertDemo client:load /></ComponentExample>
-
-### Without a body
-
-Leave out the body when the description says everything. Use a more specific label than "Cancel" when it makes the choice clearer.
-
-<ComponentExample demo="LayerDialogAlertDescriptionDemo"><LayerDialogAlertDescriptionDemo client:load /></ComponentExample>
-
-### Navigating
-
-<ComponentExample demo="LayerDialogAlertLinkDemo"><LayerDialogAlertLinkDemo client:load /></ComponentExample>
-</ComponentSection>
-
-<ComponentSection>
-## Nested dialogs
-Nest one `LayerDialog.Root` with `role="alertdialog"` inside the parent dialog's body when the user must confirm a related action. Each dialog portals independently; Base UI keeps the nested drawer active above its parent and returns focus to the parent trigger when it closes. The nested drawer renders its own backdrop over the parent, so the parent remains intact but clearly inactive. No z-index overrides are needed.
-<ComponentExample demo="LayerDialogNestedDemo"><LayerDialogNestedDemo client:load /></ComponentExample>
-</ComponentSection>
-
-<ComponentSection>
-## Pending work
-`dismissDisabled` blocks every user-initiated dismissal together while asynchronous work is in flight. Programmatic closes, through `actionsRef.current.close()` or a controlled `open` prop, still work so a successful action can dismiss the dialog. Nothing happens automatically: set `loading` or `disabled` on the action yourself.
-<ComponentExample demo="LayerDialogPendingDemo"><LayerDialogPendingDemo client:load /></ComponentExample>
-</ComponentSection>
-
-<ComponentSection>
-## Cleanup
-Put cleanup in `onOpenChange`, rather than in a dismissal click handler, so it runs for the X, footer close actions, Escape, backdrop, and swipe.
-<ComponentExample demo="LayerDialogCleanupDemo"><LayerDialogCleanupDemo client:load /></ComponentExample>
-</ComponentSection>
-
-<ComponentSection>
-## Localization
-
-The dialog renders one string of its own: the accessible name of the header X, which is "Close" by default. Set it for your whole application with `layerDialog.close` on `KumoLocaleProvider`:
-
-```tsx
-<KumoLocaleProvider
-  translations={{
-    layerDialog: { close: "Schließen" },
-  }}
->
+<KumoLocaleProvider translations={{ layerDialog: { close: "Schließen" } }}>
   <App />
 </KumoLocaleProvider>
 ```
 
-Use `closeLabel` on `LayerDialog.Content` when one dialog needs custom copy. It overrides the provider default. Translate action labels yourself.
-</ComponentSection>
-
-<ComponentSection>
-## Desktop width
-Desktop dialogs use `size="base"` (576px) by default. Use `sm` (448px), `lg` (672px), or `xl` (768px) when the content needs a different width. Mobile dialogs remain full-width at every size.
-<ComponentExample demo="LayerDialogSizeDemo"><LayerDialogSizeDemo client:load /></ComponentExample>
-</ComponentSection>
-
-<ComponentSection>
-## Desktop placement
-Desktop dialogs center by default. Use the narrow `verticalAlign="top"` override only when its content benefits from top alignment; mobile remains a bottom sheet.
-<ComponentExample demo="LayerDialogTopAlignDemo"><LayerDialogTopAlignDemo client:load /></ComponentExample>
-</ComponentSection>
-
-<ComponentSection>
-## Maximum height
-Height is derived from content and capped by the viewport. Following Base UI's inside-scroll pattern, the viewport reserves the vertical breathing room for each placement and the popup fills it, so a top-aligned dialog can never extend past the bottom edge. Past the cap, only the body scrolls while the title and actions stay pinned. Mobile sheets cap at 85% of the viewport instead. There are no height props: consumers control height only through the content they render.
-<ComponentExample demo="LayerDialogMaxHeightDemo"><LayerDialogMaxHeightDemo client:load /></ComponentExample>
 </ComponentSection>
 
 {/* Migration */}
 
 <ComponentSection>
+
 ## Migrating from slot components
 
 `LayerDialog.Title`, `Description`, `Body`, `Actions`, and `Action` are deprecated. Use props on `LayerDialog.Content` instead. Slots and props can't be mixed in one dialog.
@@ -491,7 +473,10 @@ The new props don't use `layerDialog.cancel` from `KumoLocaleProvider`. Pass a t
 
 ### LayerDialog.Separator
 
-<p>A full-width divider between sections of body content.</p>
+<p>A divider between sections of the body. It spans the full width of the dialog.</p>
+<ComponentExample demo="LayerDialogSeparatorDemo">
+  <LayerDialogSeparatorDemo client:load />
+</ComponentExample>
 <PropsTable component="LayerDialog.Separator" />
 
 </ComponentSection>

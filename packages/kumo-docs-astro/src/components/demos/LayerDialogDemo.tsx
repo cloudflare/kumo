@@ -600,28 +600,6 @@ export function LayerDialogAlertDescriptionDemo() {
   );
 }
 
-/** An alert whose primary action navigates. */
-export function LayerDialogAlertLinkDemo() {
-  return (
-    <LayerDialog.Root role="alertdialog">
-      <LayerDialog.Trigger
-        render={(props) => <Button {...props}>Finish domain setup</Button>}
-      />
-      <LayerDialog.Content
-        size="sm"
-        title="Finish domain configuration"
-        description="Your domain needs nameserver verification before traffic can route through Cloudflare."
-        secondaryAction={{ label: "Cancel", type: "close" }}
-        primaryAction={{
-          label: "Go to domains",
-          type: "link",
-          href: "#domains",
-        }}
-      />
-    </LayerDialog.Root>
-  );
-}
-
 export function LayerDialogPendingDemo() {
   const [pending, setPending] = useState(false);
   return (
@@ -646,29 +624,6 @@ export function LayerDialogPendingDemo() {
           Programmatic closes still work, so a successful save can dismiss the
           dialog through <code>actionsRef</code> or a controlled{" "}
           <code>open</code> prop.
-        </Text>
-      </LayerDialog.Content>
-    </LayerDialog.Root>
-  );
-}
-
-export function LayerDialogCleanupDemo() {
-  const [open, setOpen] = useState(false);
-  const [cleanupCount, setCleanupCount] = useState(0);
-  return (
-    <LayerDialog.Root
-      open={open}
-      onOpenChange={(nextOpen) => {
-        if (!nextOpen) setCleanupCount((count) => count + 1);
-        setOpen(nextOpen);
-      }}
-    >
-      <LayerDialog.Trigger
-        render={(props) => <Button {...props}>Open draft</Button>}
-      />
-      <LayerDialog.Content title="Draft settings">
-        <Text variant="secondary">
-          Cleanup has run {cleanupCount} time{cleanupCount === 1 ? "" : "s"}.
         </Text>
       </LayerDialog.Content>
     </LayerDialog.Root>
@@ -721,44 +676,34 @@ export function LayerDialogNestedDemo() {
   );
 }
 
-export function LayerDialogTopAlignDemo() {
-  return (
-    <LayerDialog.Root>
-      <LayerDialog.Trigger
-        render={(props) => <Button {...props}>Open top-aligned dialog</Button>}
-      />
-      <LayerDialog.Content title="Top-aligned dialog" verticalAlign="top">
-        <Text variant="secondary">Mobile dialogs remain bottom sheets.</Text>
-      </LayerDialog.Content>
-    </LayerDialog.Root>
-  );
-}
-
-export function LayerDialogMaxHeightDemo() {
+export function LayerDialogPlacementDemo() {
   const [verticalAlign, setVerticalAlign] =
     useState<KumoLayerDialogVerticalAlign>("center");
+  const [entryCount, setEntryCount] = useState(3);
   const [open, setOpen] = useState(false);
 
-  const openAt = (align: KumoLayerDialogVerticalAlign) => {
+  const openWith = (align: KumoLayerDialogVerticalAlign, entries: number) => {
     setVerticalAlign(align);
+    setEntryCount(entries);
     setOpen(true);
   };
 
   return (
     <>
       <div className="flex flex-wrap gap-2">
-        <Button onClick={() => openAt("center")}>Centered, tall content</Button>
-        <Button onClick={() => openAt("top")}>Top-aligned, tall content</Button>
+        <Button onClick={() => openWith("center", 3)}>Centered</Button>
+        <Button onClick={() => openWith("top", 3)}>Top-aligned</Button>
+        <Button onClick={() => openWith("center", 40)}>Tall content</Button>
       </div>
       <LayerDialog.Root open={open} onOpenChange={setOpen}>
         <LayerDialog.Content
           verticalAlign={verticalAlign}
           title="Audit log"
-          description="The dialog grows with its content until it reaches the viewport cap, then only the body scrolls."
+          description="Recent changes to your account."
           primaryAction={{ label: "Export log" }}
         >
           <ol className="flex flex-col gap-2">
-            {Array.from({ length: 40 }, (_, index) => (
+            {Array.from({ length: entryCount }, (_, index) => (
               <li
                 key={index}
                 className="rounded-lg border border-kumo-line px-3 py-2 text-kumo-subtle"
