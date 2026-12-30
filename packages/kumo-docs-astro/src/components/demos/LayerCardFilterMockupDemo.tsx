@@ -91,7 +91,10 @@ export function LayerCardFilterSubrequestsDemo() {
         </div>
 
         {/* Footer */}
-        <div className="-mx-1 border-t border-kumo-fill pt-2 text-xs text-kumo-subtle">
+        <div
+          role="status"
+          className="-mx-1 border-t border-kumo-fill pt-2 text-xs text-kumo-subtle"
+        >
           Showing {filtered.length} of {ORIGINS.length}
         </div>
       </LayerCard.Primary>

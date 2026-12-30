@@ -150,6 +150,7 @@ const GITHUB_RELEASE_URL = "https://github.com/cloudflare/kumo/releases/tag/%40c
   <div class="space-y-6">
     {versions.map((v: ParsedVersion, i: number) => (
       <article id={`v${v.version}`} class="scroll-mt-24">
+        <h2 class="sr-only not-prose">{v.version}</h2>
         <div class="group relative mb-4 flex flex-wrap items-center gap-3">
           <a
             href={`#v${v.version}`}

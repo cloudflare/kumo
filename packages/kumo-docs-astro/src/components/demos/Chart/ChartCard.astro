@@ -16,6 +16,7 @@ const { title, description, href } = Astro.props;
     <div class="mt-4">
       <a
         href={href}
+        aria-label={`Learn more about ${title}`}
         class="inline-flex items-center justify-center rounded-md border border-kumo-hairline bg-kumo-control px-3 py-1.5 text-sm font-medium text-kumo-default transition-colors hover:bg-kumo-recessed"
       >
         Learn more

@@ -13,6 +13,14 @@ const { level, id, class: className } = Astro.props;
 const slotContent = await Astro.slots.render("default");
 const textContent = slotContent.replace(/<[^>]*>/g, "").trim();
 
+// The rendered slot is HTML, so decode it before it is escaped again in aria-label
+const label = textContent
+  .replace(/&lt;/g, "<")
+  .replace(/&gt;/g, ">")
+  .replace(/&quot;/g, '"')
+  .replace(/&#39;/g, "'")
+  .replace(/&amp;/g, "&");
+
 // Generate slug from text content or use provided id
 const slug =
   id ||
@@ -40,7 +48,7 @@ const baseStyles = levelStyles[level];
   <a
     href={`#${slug}`}
     class="no-underline hover:underline"
-    aria-label={`Link to section: ${textContent}`}
+    aria-label={`Link to section: ${label}`}
   >
     <span
       class="absolute -left-6 top-1/2 -translate-y-1/2 opacity-0 transition-opacity group-hover:opacity-100"
