@@ -144,6 +144,8 @@ const packEntries = {
   // Shiki-powered code highlighting (separate entry to avoid bundle bloat)
   code: resolve(__dirname, "src/code/index.ts"),
   "code/server": resolve(__dirname, "src/code/server.tsx"),
+  // Consumer Oxlint preset and JS plugin
+  oxlint: resolve(__dirname, "src/oxlint/index.ts"),
   // AI schemas for runtime validation (compiled to avoid consumers type-checking raw .ts)
   "ai/schemas": resolve(__dirname, "ai/schemas.ts"),
   // Theme generator utilities for consumers extending the theme
@@ -233,6 +235,7 @@ export default defineConfig({
             "./registry/component-registry.json":
               "./ai/component-registry.json",
             "./registry/component-registry.md": "./ai/component-registry.md",
+            "./oxlint/preset.json": "./dist/oxlint.preset.json",
             "./styles/tailwind": "./dist/styles/kumo.css",
             "./styles/standalone": "./dist/styles/kumo-standalone.css",
             "./styles": "./dist/styles/kumo.css",
@@ -252,6 +255,8 @@ export default defineConfig({
             case id === "react-dom":
             case id.startsWith("react-dom/"):
             case id === "@phosphor-icons/react":
+            // Node built-ins used by Node-only entrypoints (e.g. oxlint preset)
+            case id.startsWith("node:"):
             // CJS-only; bundling leaves require("react") calls that break
             // importing the published ESM directly in Node.
             case id === "use-sync-external-store":
@@ -286,7 +291,9 @@ export default defineConfig({
         banner: (chunk) => {
           if (
             chunk.name === "code/server" ||
-            chunk.fileName?.includes("code/server")
+            chunk.fileName?.includes("code/server") ||
+            chunk.name === "oxlint" ||
+            chunk.fileName?.includes("oxlint")
           ) {
             return "";
           }
@@ -333,7 +340,7 @@ export default defineConfig({
       attw: {
         profile: "esm-only",
         level: "error",
-        excludeEntrypoints: [/styles/, /component-registry/],
+        excludeEntrypoints: [/styles/, /component-registry/, /preset\.json/],
       },
       publint: true,
     },
