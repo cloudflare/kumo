@@ -184,6 +184,10 @@
       "types": "./dist/components/meter.d.ts",
       "import": "./dist/components/meter.js"
     },
+    "./components/number-input": {
+      "types": "./dist/components/number-input.d.ts",
+      "import": "./dist/components/number-input.js"
+    },
     "./components/pagination": {
       "types": "./dist/components/pagination.d.ts",
       "import": "./dist/components/pagination.js"
