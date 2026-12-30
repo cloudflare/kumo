@@ -404,10 +404,16 @@ export interface TableCopyCellProps extends Omit<
   sticky?: KumoTableStickyColumn;
   /** Render the displayed value in a monospace font (useful for IDs and keys). @default false */
   mono?: boolean;
-  /** Truncate the displayed value with an ellipsis when it overflows the cell. @default false */
+  /**
+   * Truncate the displayed value with an ellipsis when it overflows the cell.
+   * Needs a bounded column, e.g. `<Table layout="fixed">`; under the default
+   * auto layout the column widens to fit the value instead.
+   * @default false
+   */
   truncate?: boolean;
   /**
-   * Hide the copy button until the cell is hovered or focused.
+   * Hide the copy button until the cell is hovered or focused. It stays visible
+   * on devices without a fine pointer, such as touch screens.
    * Uses opacity rather than `visibility: hidden` so the button stays keyboard-focusable.
    * @default true
    */
@@ -491,7 +497,7 @@ const TableCopyCell = forwardRef<HTMLTableCellElement, TableCopyCellProps>(
               "shrink-0 text-kumo-subtle hover:text-kumo-default",
               revealOnHover &&
                 !copied &&
-                "opacity-0 transition-opacity group-hover/copy:opacity-100 focus-visible:opacity-100 motion-reduce:transition-none",
+                "transition-opacity group-hover/copy:opacity-100 focus-visible:opacity-100 motion-reduce:transition-none pointer-fine:opacity-0",
               copied && "opacity-100",
             )}
           />
@@ -523,7 +529,7 @@ const TableEmptyCell = forwardRef<HTMLTableCellElement, TableEmptyCellProps>(
         {...props}
         className={cn("text-kumo-subtle", className)}
       >
-        {children !== undefined ? (
+        {children != null && children !== false ? (
           children
         ) : (
           <>

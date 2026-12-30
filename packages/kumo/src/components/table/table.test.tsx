@@ -141,16 +141,20 @@ describe("Table.EmptyCell", () => {
         <Table.Body>
           <Table.Row>
             <Table.EmptyCell />
+            <Table.EmptyCell>{null}</Table.EmptyCell>
+            <Table.EmptyCell>{false}</Table.EmptyCell>
             <Table.EmptyCell>N/A</Table.EmptyCell>
           </Table.Row>
         </Table.Body>
       </Table>,
     );
 
-    expect(screen.getByText("No value").classList.contains("sr-only")).toBe(
-      true,
+    const labels = screen.getAllByText("No value");
+    expect(labels).toHaveLength(3);
+    expect(labels[0].classList.contains("sr-only")).toBe(true);
+    expect(screen.getAllByText("—")[0].getAttribute("aria-hidden")).toBe(
+      "true",
     );
-    expect(screen.getByText("—").getAttribute("aria-hidden")).toBe("true");
     expect(screen.getByText("N/A")).toBeTruthy();
   });
 });

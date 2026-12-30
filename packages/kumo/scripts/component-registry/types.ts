@@ -108,6 +108,8 @@ export interface ComponentOverride {
   description?: string;
   /** Override category */
   category?: string;
+  /** Override the root component's detected props type */
+  propsType?: string;
 }
 
 export interface DetectedExports {
