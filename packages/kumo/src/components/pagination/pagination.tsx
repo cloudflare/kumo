@@ -1,5 +1,4 @@
 import {
-  Children,
   createContext,
   isValidElement,
   useContext,
@@ -228,33 +227,34 @@ PaginationPageSize.displayName = "Pagination.PageSize";
 
 /**
  * Collects the page sizes offered by every `Pagination.PageSize` element in
- * `children`, looking through fragments and wrapper elements.
+ * `node`, looking through arrays, fragments and wrapper elements.
  *
  * The root reads them from the element tree while it renders, instead of having
  * `Pagination.PageSize` register itself in an effect, so that `hideOnSinglePage`
  * gives the same answer on the server and on the first client render (no
  * hydration mismatch, no flash of controls). A `Pagination.PageSize` rendered
  * inside another component's body can't be seen this way.
+ *
+ * The walk is by hand rather than with `Children.forEach`, which throws on
+ * plain objects: a nested component may take any value as `children` (a render
+ * function, or an object as react-i18next's `Trans` does) and consume it
+ * itself. Anything that is not an array or an element is ignored.
  */
-function collectPageSizeOptions(
-  children: ReactNode,
-  sizes: number[] = [],
-): number[] {
-  Children.forEach(children, (child) => {
-    if (!isValidElement<{ children?: unknown; options?: number[] }>(child)) {
-      return;
+function collectPageSizeOptions(node: unknown, sizes: number[] = []): number[] {
+  if (Array.isArray(node)) {
+    for (const child of node) {
+      collectPageSizeOptions(child, sizes);
     }
-    if (child.type === PaginationPageSize) {
-      sizes.push(...(child.props.options ?? DEFAULT_PAGE_SIZE_OPTIONS));
-      return;
-    }
-    const nested = child.props.children;
-    // Render props (such as Pagination.Info children) are not elements to walk.
-    if (nested != null && typeof nested !== "function") {
-      collectPageSizeOptions(nested as ReactNode, sizes);
-    }
-  });
-  return sizes;
+    return sizes;
+  }
+  if (!isValidElement<{ children?: unknown; options?: number[] }>(node)) {
+    return sizes;
+  }
+  if (node.type === PaginationPageSize) {
+    sizes.push(...(node.props.options ?? DEFAULT_PAGE_SIZE_OPTIONS));
+    return sizes;
+  }
+  return collectPageSizeOptions(node.props.children, sizes);
 }
 
 /**

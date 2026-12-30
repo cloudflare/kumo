@@ -66,6 +66,11 @@ function WithPageSize({
   );
 }
 
+/** Consumes object children itself, as react-i18next's Trans does. */
+function ObjectChildren({ children }: { children: { count: number } }) {
+  return <span>Total: {children.count}</span>;
+}
+
 describe("Pagination", () => {
   describe("Controls", () => {
     it("renders navigation buttons", () => {
@@ -582,6 +587,48 @@ describe("Pagination", () => {
           </Pagination>,
         );
 
+        expect(screen.getByLabelText("Page size")).toBeTruthy();
+      });
+    });
+
+    describe("with children that are not React nodes", () => {
+      it("hides without throwing on object children under a wrapper", () => {
+        const { container } = render(
+          <Pagination
+            hideOnSinglePage
+            page={1}
+            setPage={noop}
+            perPage={10}
+            totalCount={3}
+          >
+            <div>
+              <ObjectChildren>{{ count: 3 }}</ObjectChildren>
+            </div>
+            <Pagination.Controls />
+          </Pagination>,
+        );
+
+        expect(container.firstChild).toBeNull();
+      });
+
+      it("still finds a selector next to object children", () => {
+        render(
+          <Pagination
+            hideOnSinglePage
+            page={1}
+            setPage={noop}
+            perPage={100}
+            totalCount={30}
+          >
+            <div>
+              <ObjectChildren>{{ count: 30 }}</ObjectChildren>
+              <Pagination.PageSize value={100} onChange={noop} />
+            </div>
+            <Pagination.Controls />
+          </Pagination>,
+        );
+
+        expect(screen.getByText("Total: 30")).toBeTruthy();
         expect(screen.getByLabelText("Page size")).toBeTruthy();
       });
     });
