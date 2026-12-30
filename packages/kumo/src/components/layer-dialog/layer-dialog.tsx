@@ -104,6 +104,13 @@ const BodySlotsContext = createContext<BodySlots>({
 type RootProps = ComponentPropsWithoutRef<typeof DrawerBase.Root>;
 
 export type LayerDialogRootProps = RootProps & {
+  /**
+   * Use `"alertdialog"` for destructive or critical confirmations. It
+   * announces the dialog as an alert, keeps it modal, and blocks backdrop and
+   * swipe dismissal. Give it a `secondaryAction` with `type: "close"`.
+   * @default "dialog"
+   */
+  role?: "dialog" | "alertdialog";
   /** Prevent every user-initiated dismissal while dialog work is pending. */
   dismissDisabled?: boolean;
 };
@@ -124,15 +131,16 @@ const USER_DISMISSAL_REASONS: ReadonlySet<string> = new Set([
   "trigger-press",
 ]);
 
-function LayerDialogRootImpl({
-  alert,
+function LayerDialogRoot({
   children,
   dismissDisabled = false,
   onOpenChange,
   disablePointerDismissal,
   modal,
+  role = "dialog",
   ...props
-}: LayerDialogRootProps & { alert: boolean }) {
+}: LayerDialogRootProps) {
+  const isAlert = role === "alertdialog";
   const isDesktop = useMediaQuery("(min-width: 640px)", {
     defaultMatches: false,
   });
@@ -158,13 +166,13 @@ function LayerDialogRootImpl({
   const rootProps = {
     ...props,
     disablePointerDismissal:
-      alert || dismissDisabled || disablePointerDismissal,
-    modal: alert ? true : modal,
+      isAlert || dismissDisabled || disablePointerDismissal,
+    modal: isAlert ? true : modal,
     onOpenChange: handleOpenChange,
   };
 
   return (
-    <AlertContext.Provider value={alert}>
+    <AlertContext.Provider value={isAlert}>
       <DesktopContext.Provider value={isDesktop}>
         <DismissDisabledContext.Provider value={dismissDisabled}>
           <DrawerBase.Root {...rootProps}>{children}</DrawerBase.Root>
@@ -174,18 +182,11 @@ function LayerDialogRootImpl({
   );
 }
 
-function LayerDialogRoot(props: LayerDialogRootProps) {
-  return <LayerDialogRootImpl {...props} alert={false} />;
-}
-
 LayerDialogRoot.displayName = "LayerDialog.Root";
 
-/**
- * A confirmation dialog that requires the user to choose an explicit action.
- * Takes `LayerDialog.AlertContent`.
- */
-function LayerDialogAlert(props: LayerDialogRootProps) {
-  return <LayerDialogRootImpl {...props} alert />;
+/** @deprecated Use `LayerDialog.Root` with `role="alertdialog"` instead. */
+function LayerDialogAlert(props: Omit<LayerDialogRootProps, "role">) {
+  return <LayerDialogRoot {...props} role="alertdialog" />;
 }
 
 LayerDialogAlert.displayName = "LayerDialog.Alert";
@@ -339,14 +340,10 @@ export interface LayerDialogPrimaryCloseAction {
   menuLabel?: never;
 }
 
-/** Primary footer actions allowed inside `LayerDialog.AlertContent`. */
-export type LayerDialogAlertPrimaryAction =
-  | LayerDialogPrimaryButtonAction
-  | LayerDialogPrimaryLinkAction;
-
 /** The primary footer action. Always on the right. */
 export type LayerDialogPrimaryAction =
-  | LayerDialogAlertPrimaryAction
+  | LayerDialogPrimaryButtonAction
+  | LayerDialogPrimaryLinkAction
   | LayerDialogPrimaryCloseAction;
 
 /** Secondary action that runs a handler. Always ghost (secondary on mobile). */
@@ -406,22 +403,6 @@ export type LayerDialogSecondaryAction =
   | LayerDialogSecondaryCloseAction;
 
 /**
- * `LayerDialog.AlertContent` secondary action: overrides the default "Cancel"
- * label only. Always closes the dialog.
- */
-export interface LayerDialogAlertSecondaryAction {
-  label: string;
-  type?: never;
-  href?: never;
-  target?: never;
-  routerOptions?: never;
-  onClick?: never;
-  "aria-describedby"?: never;
-  disabled?: never;
-  loading?: never;
-}
-
-/**
  * Every supported footer on `LayerDialog.Content`. The layout is fixed:
  *
  *   [ secondaryAction? ]  ---------------  [ primaryAction? ]
@@ -433,7 +414,9 @@ export interface LayerDialogAlertSecondaryAction {
 type FooterShape =
   | {
       /** The primary action on the right. */
-      primaryAction?: LayerDialogAlertPrimaryAction;
+      primaryAction?:
+        | LayerDialogPrimaryButtonAction
+        | LayerDialogPrimaryLinkAction;
       /** Optional secondary ghost action on the left. */
       secondaryAction?: LayerDialogSecondaryAction;
     }
@@ -483,28 +466,7 @@ type SlotShape = {
 export type LayerDialogContentProps = LayerDialogContentBaseProps &
   (PropsShape | SlotShape);
 
-/**
- * `LayerDialog.AlertContent` props: no header X, a non-closing `primaryAction`
- * is required, and `secondaryAction` is always a close button defaulting to
- * "Cancel" (optionally customized via `{ label }`).
- */
-export type LayerDialogAlertContentProps = Omit<
-  LayerDialogContentBaseProps,
-  "closeLabel"
-> & {
-  /** The dialog title. Plain text only. */
-  title: string;
-} & BodyShape & {
-    /** The action that confirms the decision. Required. */
-    primaryAction: LayerDialogAlertPrimaryAction;
-    /**
-     * Customizes the close button label. Always closes the dialog.
-     * @default { label: "Cancel" }
-     */
-    secondaryAction?: LayerDialogAlertSecondaryAction;
-  };
-
-/** Reports a misused prop in development. Production renders a fallback. */
+/** Reports misused props in development. */
 function warnInDev(message: string) {
   if (process.env.NODE_ENV !== "production") {
     console.warn(`[kumo] ${message}`);
@@ -551,7 +513,7 @@ interface ResolvedSlots {
 }
 
 /** Build the slots from Content props. */
-function resolvePropSlots(props: PropsShape, isAlert: boolean): ResolvedSlots {
+function resolvePropSlots(props: PropsShape): ResolvedSlots {
   const { title, description, children, primaryAction, secondaryAction } =
     props;
 
@@ -572,15 +534,14 @@ function resolvePropSlots(props: PropsShape, isAlert: boolean): ResolvedSlots {
     );
   }
 
-  if (isAlert && !primaryAction) {
+  if (primaryAction?.type === "close" && secondaryAction?.type === "close") {
     warnInDev(
-      "LayerDialog.Alert requires a primaryAction on LayerDialog.AlertContent.",
+      "LayerDialog.Content can't have two close actions in the footer. If they take turns closing the dialog, render one LayerDialog.Content per step inside the same LayerDialog.Root.",
     );
   }
 
-  // An alert always has a footer, so it always has a way out.
   const hasFooter =
-    isAlert || primaryAction !== undefined || secondaryAction !== undefined;
+    primaryAction !== undefined || secondaryAction !== undefined;
 
   return {
     title: <LayerDialogTitle>{title}</LayerDialogTitle>,
@@ -636,9 +597,7 @@ function resolveChildSlots(
   };
 }
 
-function LayerDialogContentImpl(
-  props: LayerDialogContentProps & { fromAlertContent?: boolean },
-) {
+function LayerDialogContent(props: LayerDialogContentProps) {
   const {
     closeLabel,
     container: containerProp,
@@ -654,21 +613,8 @@ function LayerDialogContentImpl(
   const dismissDisabled = useContext(DismissDisabledContext);
   const isAlert = useContext(AlertContext);
   const isPropsApi = props.title !== undefined;
-  if (isPropsApi && isAlert && !props.fromAlertContent) {
-    // The types can't see which root is around the content, and each root
-    // handles the footer differently, so a mismatch leaves buttons that don't
-    // do what they say.
-    throw new Error(
-      "LayerDialog.Alert takes LayerDialog.AlertContent. Replace LayerDialog.Content with LayerDialog.AlertContent.",
-    );
-  }
-  if (props.fromAlertContent && !isAlert) {
-    throw new Error(
-      "LayerDialog.Root takes LayerDialog.Content. Replace LayerDialog.AlertContent with LayerDialog.Content, or LayerDialog.Root with LayerDialog.Alert.",
-    );
-  }
   const slots = isPropsApi
-    ? resolvePropSlots(props, isAlert)
+    ? resolvePropSlots(props)
     : resolveChildSlots(props.children, isAlert);
 
   const sizeConfig = resolveVariant(
@@ -691,9 +637,7 @@ function LayerDialogContentImpl(
     title: slots.title,
     description: slots.description,
     actions: slots.actions,
-    showCloseButton: isPropsApi
-      ? !isAlert && !hasFooterClose
-      : slots.actions === null,
+    showCloseButton: isPropsApi ? !hasFooterClose : slots.actions === null,
     closeLabel: closeLabel ?? layerDialog.close,
     hasBody: slots.hasBody,
   };
@@ -753,22 +697,7 @@ function LayerDialogContentImpl(
   );
 }
 
-function LayerDialogContent(props: LayerDialogContentProps) {
-  return <LayerDialogContentImpl {...props} />;
-}
-
 LayerDialogContent.displayName = "LayerDialog.Content";
-
-/**
- * The content of a `LayerDialog.Alert`, as props: `primaryAction` is required
- * and never closes the dialog, and `secondaryAction` always closes it ("Cancel"
- * by default).
- */
-function LayerDialogAlertContent(props: LayerDialogAlertContentProps) {
-  return <LayerDialogContentImpl {...props} fromAlertContent />;
-}
-
-LayerDialogAlertContent.displayName = "LayerDialog.AlertContent";
 
 /** @deprecated Use the `title` prop of `LayerDialog.Content` instead. */
 export interface LayerDialogTitleProps {
@@ -1329,21 +1258,6 @@ function LayerDialogSecondaryActionButton({
   );
 }
 
-function hasDisallowedAlertSecondaryProps(
-  action: LayerDialogSecondaryAction,
-): boolean {
-  return (
-    action.type !== undefined ||
-    action.href !== undefined ||
-    action.target !== undefined ||
-    action.routerOptions !== undefined ||
-    action.onClick !== undefined ||
-    action["aria-describedby"] !== undefined ||
-    action.disabled !== undefined ||
-    action.loading !== undefined
-  );
-}
-
 function LayerDialogFooter({
   primaryAction,
   secondaryAction,
@@ -1351,42 +1265,7 @@ function LayerDialogFooter({
   primaryAction?: LayerDialogPrimaryAction;
   secondaryAction?: LayerDialogSecondaryAction;
 }) {
-  const isAlert = useContext(AlertContext);
   const isDesktop = useContext(DesktopContext);
-  const { layerDialog } = useKumoLocale();
-
-  let shownPrimary: LayerDialogPrimaryAction | undefined = primaryAction;
-  let shownSecondary: LayerDialogSecondaryAction | undefined = secondaryAction;
-
-  if (isAlert) {
-    if (primaryAction?.type === "close") {
-      warnInDev(
-        'LayerDialog.AlertContent primaryAction cannot have type "close".',
-      );
-      shownPrimary = {
-        label: primaryAction.label,
-        onClick: primaryAction.onClick,
-        type: "button",
-      };
-    }
-    if (secondaryAction && hasDisallowedAlertSecondaryProps(secondaryAction)) {
-      warnInDev(
-        "LayerDialog.AlertContent secondaryAction only accepts a label and always closes the dialog.",
-      );
-    }
-    shownSecondary = {
-      label: secondaryAction?.label || layerDialog.cancel,
-      type: "close",
-    };
-  } else if (
-    primaryAction?.type === "close" &&
-    secondaryAction?.type === "close"
-  ) {
-    warnInDev(
-      "LayerDialog.Content can't have two close actions in the footer. If they take turns closing the dialog, render one LayerDialog.Content per step inside the same LayerDialog.Root.",
-    );
-    shownSecondary = undefined;
-  }
 
   return (
     <div
@@ -1395,12 +1274,12 @@ function LayerDialogFooter({
         isDesktop && "shrink-0 pt-1.75",
       )}
     >
-      {shownSecondary && (
-        <LayerDialogSecondaryActionButton action={shownSecondary} />
+      {secondaryAction && (
+        <LayerDialogSecondaryActionButton action={secondaryAction} />
       )}
-      {shownPrimary && (
+      {primaryAction && (
         <div className="ml-auto">
-          <LayerDialogPrimaryActionButton action={shownPrimary} />
+          <LayerDialogPrimaryActionButton action={primaryAction} />
         </div>
       )}
     </div>
@@ -1409,32 +1288,10 @@ function LayerDialogFooter({
 
 const LayerDialog = Object.assign(LayerDialogRoot, {
   Root: LayerDialogRoot,
-  /**
-   * A dialog for destructive or critical confirmations. Takes
-   * `LayerDialog.AlertContent`, never `LayerDialog.Content`.
-   *
-   * @example
-   * <LayerDialog.Alert open={open} onOpenChange={setOpen}>
-   *   <LayerDialog.AlertContent
-   *     title="Delete Worker"
-   *     description={`This permanently deletes ${name}.`}
-   *     primaryAction={{ label: "Delete Worker", variant: "destructive", onClick: remove }}
-   *   />
-   * </LayerDialog.Alert>
-   */
+  /** @deprecated Use `LayerDialog.Root` with `role="alertdialog"` instead. */
   Alert: LayerDialogAlert,
   Trigger: LayerDialogTrigger,
-  /**
-   * The content of a `LayerDialog.Root`. Inside a `LayerDialog.Alert`, use
-   * `LayerDialog.AlertContent` instead: `Content` throws there.
-   */
   Content: LayerDialogContent,
-  /**
-   * The content of a `LayerDialog.Alert`. Requires a `primaryAction` and adds
-   * a button that closes the alert, labeled "Cancel" by default. Throws inside
-   * a `LayerDialog.Root`.
-   */
-  AlertContent: LayerDialogAlertContent,
   Separator: LayerDialogSeparator,
   /** @deprecated Use the `title` prop of `LayerDialog.Content` instead. */
   Title: LayerDialogTitle,
@@ -1454,7 +1311,6 @@ export {
   LayerDialogAlert,
   LayerDialogTrigger,
   LayerDialogContent,
-  LayerDialogAlertContent,
   LayerDialogTitle,
   LayerDialogDescription,
   LayerDialogBody,

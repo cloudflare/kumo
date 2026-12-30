@@ -315,7 +315,7 @@ type AlertDialogRootProps = BaseAlertDialogRootProps & {
 export type DialogRootProps = StandardDialogRootProps | AlertDialogRootProps;
 
 /**
- * @deprecated Use `LayerDialog.Root` instead (or `LayerDialog.Alert` for `role="alertdialog"`). `Dialog` will be removed in a future major release.
+ * @deprecated Use `LayerDialog.Root` instead, with the same `role`. `Dialog` will be removed in a future major release.
  */
 function DialogRoot(props: DialogRootProps) {
   if (props.role === "alertdialog") {

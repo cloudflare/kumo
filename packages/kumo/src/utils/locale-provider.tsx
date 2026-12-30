@@ -22,6 +22,7 @@ export interface KumoTranslations {
   };
   layerDialog: {
     close: string;
+    /** @deprecated Only used by the deprecated `LayerDialog.Actions`. Pass a `label` instead. */
     cancel: string;
   };
 }

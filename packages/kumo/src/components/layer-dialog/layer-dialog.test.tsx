@@ -20,6 +20,7 @@ import {
   KUMO_LAYER_DIALOG_DEFAULT_VARIANTS,
   KUMO_LAYER_DIALOG_VARIANTS,
   LayerDialog,
+  type LayerDialogSecondaryAction,
 } from "./layer-dialog";
 
 function mockMatchMedia(desktop: boolean) {
@@ -693,6 +694,40 @@ describe("LayerDialog dismissal", () => {
     await waitFor(() => expect(queryByRole("alertdialog")).toBeNull());
   });
 
+  it.each(["dialog", "alertdialog"] as const)(
+    "handles backdrop, swipe, and Escape dismissal for role %s",
+    (role) => {
+      const restore = mockMatchMedia(false);
+      const onOpenChange = vi.fn();
+      const { getByRole, unmount } = render(
+        <LayerDialog.Root role={role} open onOpenChange={onOpenChange}>
+          <LayerDialog.Content title="Delete Worker" description="Sure?" />
+        </LayerDialog.Root>,
+      );
+      const isAlert = role === "alertdialog";
+      const popup = getByRole(role);
+
+      expect(
+        popup.parentElement?.hasAttribute("data-base-ui-swipe-ignore"),
+      ).toBe(isAlert);
+
+      const backdrop = document.querySelector("[data-layer-dialog-backdrop]")!;
+      fireEvent.pointerDown(backdrop);
+      fireEvent.mouseDown(backdrop);
+      fireEvent.click(backdrop);
+      expect(onOpenChange).toHaveBeenCalledTimes(isAlert ? 0 : 1);
+
+      onOpenChange.mockClear();
+      fireEvent.keyDown(popup, { key: "Escape" });
+      expect(onOpenChange).toHaveBeenCalledWith(
+        false,
+        expect.objectContaining({ reason: "escape-key" }),
+      );
+      unmount();
+      restore();
+    },
+  );
+
   it("blocks user dismissal but not programmatic closes while dismissDisabled", () => {
     const actionsRef = { current: null as null | { close: () => void } };
     const onOpenChange = vi.fn();
@@ -1216,62 +1251,33 @@ describe("LayerDialog.Content props", () => {
     restore();
   });
 
-  it("hides the header X in AlertContent, allows description without body, and defaults secondaryAction to Cancel", () => {
-    const { getByRole, queryByRole, restore } = renderOpen(
-      <LayerDialog.Alert open>
-        <LayerDialog.AlertContent
-          title="Promote build?"
-          description="Traffic switches immediately."
-          primaryAction={{ label: "Promote" }}
-        />
-      </LayerDialog.Alert>,
-    );
-
-    const dialog = getByRole("alertdialog");
-    expect(dialog.getAttribute("aria-describedby")).toBeTruthy();
-    expect(queryByRole("button", { name: "Close" })).toBeNull();
-    expect(getByRole("button", { name: "Cancel" })).toBeTruthy();
-    restore();
-  });
-
-  it("allows AlertContent to customize the close label via secondaryAction and closes on click", () => {
+  it("takes the same Content in an alertdialog Root, with its actions as written", () => {
     const onOpenChange = vi.fn();
-    const { getByRole, queryByRole, restore } = renderOpen(
-      <LayerDialog.Alert open onOpenChange={onOpenChange}>
-        <LayerDialog.AlertContent
-          title="Delete billing-api?"
-          description="This cannot be undone."
-          secondaryAction={{ label: "Keep editing" }}
+    const archive = vi.fn();
+    const alert = (secondaryAction: LayerDialogSecondaryAction) => (
+      <LayerDialog.Root role="alertdialog" open onOpenChange={onOpenChange}>
+        <LayerDialog.Content
+          title="Delete Worker"
+          description="This can't be undone."
+          secondaryAction={secondaryAction}
           primaryAction={{ label: "Delete", variant: "destructive" }}
         />
-      </LayerDialog.Alert>,
+      </LayerDialog.Root>
+    );
+    const { getByRole, queryByRole, rerender, restore } = renderOpen(
+      alert({ label: "Archive instead", onClick: archive }),
     );
 
+    expect(getByRole("alertdialog", { name: "Delete Worker" })).toBeTruthy();
+    expect(getByRole("button", { name: "Close" })).toBeTruthy();
+    fireEvent.click(getByRole("button", { name: "Archive instead" }));
+    expect(archive).toHaveBeenCalledOnce();
+    expect(onOpenChange).not.toHaveBeenCalled();
+
+    rerender(alert({ label: "Cancel", type: "close" }));
     expect(queryByRole("button", { name: "Close" })).toBeNull();
-    expect(queryByRole("button", { name: "Cancel" })).toBeNull();
-    fireEvent.click(getByRole("button", { name: "Keep editing" }));
+    fireEvent.click(getByRole("button", { name: "Cancel" }));
     expect(onOpenChange).toHaveBeenCalledWith(false, expect.anything());
-    restore();
-  });
-
-  it("renders a navigating primaryAction as a link in AlertContent", () => {
-    const { getByRole, restore } = renderOpen(
-      <LayerDialog.Alert open>
-        <LayerDialog.AlertContent
-          title="Finish setup"
-          description="Verify your nameservers."
-          primaryAction={{
-            label: "Go to domains",
-            type: "link",
-            href: "/domains",
-          }}
-        />
-      </LayerDialog.Alert>,
-    );
-
-    expect(
-      getByRole("link", { name: "Go to domains" }).getAttribute("href"),
-    ).toBe("/domains");
     restore();
   });
 
@@ -1467,7 +1473,7 @@ describe("LayerDialog.Content props", () => {
       restore();
     });
 
-    it("warns and drops the duplicate secondary close when both slots have type close", () => {
+    it("warns when both slots have type close, and still renders both", () => {
       const { getByRole, queryByRole, messages, restore } = renderWarning(
         <LayerDialog.Root open>
           {/* @ts-expect-error: both slots cannot have type "close" */}
@@ -1481,7 +1487,7 @@ describe("LayerDialog.Content props", () => {
         </LayerDialog.Root>,
       );
       expect(getByRole("button", { name: "Got it" })).toBeTruthy();
-      expect(queryByRole("button", { name: "Dismiss" })).toBeNull();
+      expect(getByRole("button", { name: "Dismiss" })).toBeTruthy();
       expect(queryByRole("button", { name: "Close" })).toBeNull();
       expect(messages.join("\n")).toContain("two close actions");
       restore();
@@ -1502,140 +1508,6 @@ describe("LayerDialog.Content props", () => {
           />
         </LayerDialog.Root>,
       );
-      expect(messages).toEqual([]);
-      restore();
-    });
-
-    it("requires primaryAction in AlertContent, and keeps Cancel when it's missing", () => {
-      const { getByRole, messages, restore } = renderWarning(
-        <LayerDialog.Alert open>
-          {/* @ts-expect-error: AlertContent requires primaryAction */}
-          <LayerDialog.AlertContent
-            title="Heads up"
-            description="Something happened."
-          />
-        </LayerDialog.Alert>,
-      );
-      expect(getByRole("button", { name: "Cancel" })).toBeTruthy();
-      expect(messages.join("\n")).toContain(
-        "LayerDialog.Alert requires a primaryAction",
-      );
-      restore();
-    });
-
-    it("rules out type close on AlertContent primaryAction and keeps Cancel as the only close control", () => {
-      const onOpenChange = vi.fn();
-      const { getByRole, queryByRole, messages, restore } = renderWarning(
-        <LayerDialog.Alert open onOpenChange={onOpenChange}>
-          <LayerDialog.AlertContent
-            title="Heads up"
-            description="Something happened."
-            // @ts-expect-error: AlertContent primaryAction cannot have type "close"
-            primaryAction={{ label: "Got it", type: "close" }}
-          />
-        </LayerDialog.Alert>,
-      );
-      expect(messages.join("\n")).toContain('cannot have type "close"');
-      expect(queryByRole("button", { name: "Close" })).toBeNull();
-      fireEvent.click(getByRole("button", { name: "Got it" }));
-      expect(onOpenChange).not.toHaveBeenCalled();
-      fireEvent.click(getByRole("button", { name: "Cancel" }));
-      expect(onOpenChange).toHaveBeenCalledWith(false, expect.anything());
-      restore();
-    });
-
-    it("restricts AlertContent secondaryAction to label only, and keeps it closing at runtime", () => {
-      const onOpenChange = vi.fn();
-      const onSecondary = vi.fn();
-      const { getByRole, messages, restore } = renderWarning(
-        <LayerDialog.Alert open onOpenChange={onOpenChange}>
-          <LayerDialog.AlertContent
-            title="Delete Worker"
-            description="This cannot be undone."
-            secondaryAction={{
-              label: "Keep editing",
-              // @ts-expect-error: AlertContent secondaryAction cannot set type
-              type: "button",
-              // @ts-expect-error: AlertContent secondaryAction cannot set onClick
-              onClick: onSecondary,
-              // @ts-expect-error: AlertContent secondaryAction cannot set aria-describedby
-              "aria-describedby": "notice",
-            }}
-            primaryAction={{ label: "Delete", variant: "destructive" }}
-          />
-        </LayerDialog.Alert>,
-      );
-      expect(messages.join("\n")).toContain("only accepts a label");
-      fireEvent.click(getByRole("button", { name: "Keep editing" }));
-      expect(onSecondary).not.toHaveBeenCalled();
-      expect(onOpenChange).toHaveBeenCalledWith(false, expect.anything());
-      restore();
-    });
-
-    it("rules out closeLabel on AlertContent", () => {
-      const { restore } = renderWarning(
-        <LayerDialog.Alert open>
-          <LayerDialog.AlertContent
-            title="Delete Worker"
-            description="This cannot be undone."
-            // @ts-expect-error: AlertContent has no header X
-            closeLabel="Dismiss"
-            primaryAction={{ label: "Delete", variant: "destructive" }}
-          />
-        </LayerDialog.Alert>,
-      );
-      restore();
-    });
-
-    it("throws for props-based Content inside an Alert, even while it's closed", () => {
-      const error = vi.spyOn(console, "error").mockImplementation(() => {});
-      expect(() =>
-        render(
-          <LayerDialog.Alert>
-            <LayerDialog.Content
-              title="Delete Worker"
-              description="This cannot be undone."
-              secondaryAction={{ label: "Archive instead", onClick: vi.fn() }}
-              primaryAction={{ label: "Delete" }}
-            />
-          </LayerDialog.Alert>,
-        ),
-      ).toThrow("Replace LayerDialog.Content with LayerDialog.AlertContent");
-      error.mockRestore();
-    });
-
-    it("throws for AlertContent inside a Root", () => {
-      const error = vi.spyOn(console, "error").mockImplementation(() => {});
-      expect(() =>
-        render(
-          <LayerDialog.Root>
-            <LayerDialog.AlertContent
-              title="Delete Worker"
-              description="This cannot be undone."
-              primaryAction={{ label: "Delete" }}
-            />
-          </LayerDialog.Root>,
-        ),
-      ).toThrow("LayerDialog.Root takes LayerDialog.Content");
-      error.mockRestore();
-    });
-
-    it("allows props-based Content in a Root nested in an Alert", () => {
-      const { getByRole, messages, restore } = renderWarning(
-        <LayerDialog.Alert open>
-          <LayerDialog.AlertContent
-            title="Delete Worker"
-            primaryAction={{ label: "Delete" }}
-          >
-            <LayerDialog.Root open>
-              <LayerDialog.Content title="What gets deleted">
-                Everything.
-              </LayerDialog.Content>
-            </LayerDialog.Root>
-          </LayerDialog.AlertContent>
-        </LayerDialog.Alert>,
-      );
-      expect(getByRole("dialog", { name: "What gets deleted" })).toBeTruthy();
       expect(messages).toEqual([]);
       restore();
     });

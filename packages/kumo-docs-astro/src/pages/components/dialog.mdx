@@ -243,10 +243,9 @@ export default function Example() {
 | Dialog                                | LayerDialog                                      |
 | ------------------------------------- | ------------------------------------------------ |
 | `Dialog.Root`                         | `LayerDialog.Root`                               |
-| `Dialog.Root role="alertdialog"`      | `LayerDialog.Alert`                              |
+| `Dialog.Root role="alertdialog"`      | `LayerDialog.Root role="alertdialog"`            |
 | `Dialog.Trigger`                      | `LayerDialog.Trigger`                            |
 | `Dialog` (the popup)                  | `LayerDialog.Content`                            |
-| `Dialog` in an alert dialog           | `LayerDialog.AlertContent`                       |
 | `Dialog.Title`                        | `title` on `LayerDialog.Content`                 |
 | `Dialog.Description`                  | `description` on `LayerDialog.Content`           |
 | Content placed between header/footer  | children of `LayerDialog.Content`                |

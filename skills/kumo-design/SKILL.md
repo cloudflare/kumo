@@ -9,7 +9,7 @@ Apply these rules when designing, implementing, or reviewing Cloudflare product 
 
 For code snippets, use `CodeHighlighted` from `@cloudflare/kumo/code` inside a `ShikiProvider`. Avoid the deprecated `Code` and `CodeBlock` exports.
 
-For dialogs, use `LayerDialog.Root` with `LayerDialog.Content`. For confirmations, use `LayerDialog.Alert` with `LayerDialog.AlertContent`. Avoid the deprecated `Dialog` export.
+For dialogs, use `LayerDialog.Root` with `LayerDialog.Content`. For confirmations, add `role="alertdialog"` to `LayerDialog.Root`. Avoid the deprecated `Dialog` export.
 
 ## Rules
 
@@ -310,15 +310,32 @@ Conditionally rendering `LayerDialog.Root` disables its open/close animation. Ke
 )}
 ```
 
-### `dialog-alert-content` Use AlertContent for confirmation dialogs
+### `dialog-alert-role` Use the alertdialog role for confirmation dialogs
 
-For destructive or critical confirmations, use `LayerDialog.Alert` with `LayerDialog.AlertContent`. `LayerDialog.Content` is only for `LayerDialog.Root`. Mixing them up throws an error.
+For destructive or critical confirmations, set `role="alertdialog"` on `LayerDialog.Root` and give `LayerDialog.Content` a Cancel button. The role announces the dialog as an alert, and blocks backdrop and swipe dismissal.
 
 **Good**
 
 ```tsx
-<LayerDialog.Alert open={open} onOpenChange={setOpen}>
-  <LayerDialog.AlertContent
+<LayerDialog.Root role="alertdialog" open={open} onOpenChange={setOpen}>
+  <LayerDialog.Content
+    title="Delete Worker"
+    description="This can't be undone."
+    secondaryAction={{ label: "Cancel", type: "close" }}
+    primaryAction={{
+      label: "Delete Worker",
+      variant: "destructive",
+      onClick: remove,
+    }}
+  />
+</LayerDialog.Root>
+```
+
+**Avoid**
+
+```tsx
+<LayerDialog.Root open={open} onOpenChange={setOpen}>
+  <LayerDialog.Content
     title="Delete Worker"
     description="This can't be undone."
     primaryAction={{
@@ -327,18 +344,7 @@ For destructive or critical confirmations, use `LayerDialog.Alert` with `LayerDi
       onClick: remove,
     }}
   />
-</LayerDialog.Alert>
-```
-
-**Avoid**
-
-```tsx
-<LayerDialog.Alert open={open} onOpenChange={setOpen}>
-  <LayerDialog.Content
-    title="Delete Worker"
-    description="This can't be undone."
-  />
-</LayerDialog.Alert>
+</LayerDialog.Root>
 ```
 
 ### `dialog-steps` Keep one dialog open between steps

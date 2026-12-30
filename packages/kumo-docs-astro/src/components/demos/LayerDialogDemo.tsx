@@ -421,7 +421,7 @@ export function LayerDialogSplitActionDemo() {
         </LayerDialog.Content>
       </LayerDialog.Root>
 
-      <LayerDialog.Alert>
+      <LayerDialog.Root role="alertdialog">
         <LayerDialog.Trigger
           render={(props) => (
             <Button {...props} variant="secondary">
@@ -429,9 +429,10 @@ export function LayerDialogSplitActionDemo() {
             </Button>
           )}
         />
-        <LayerDialog.AlertContent
+        <LayerDialog.Content
           title="Delete deployment"
           description="This permanently removes the deployment and cannot be undone."
+          secondaryAction={{ label: "Cancel", type: "close" }}
           primaryAction={{
             label: "Delete deployment",
             variant: "destructive",
@@ -445,8 +446,8 @@ export function LayerDialogSplitActionDemo() {
             The destructive split button keeps every part of the action,
             including the menu trigger, visually consistent.
           </Text>
-        </LayerDialog.AlertContent>
-      </LayerDialog.Alert>
+        </LayerDialog.Content>
+      </LayerDialog.Root>
 
       <LayerDialog.Root>
         <LayerDialog.Trigger
@@ -529,7 +530,8 @@ export function LayerDialogAlertDemo() {
   const [confirmation, setConfirmation] = useState("");
 
   return (
-    <LayerDialog.Alert
+    <LayerDialog.Root
+      role="alertdialog"
       onOpenChange={(open) => {
         if (open) setConfirmation("");
       }}
@@ -541,9 +543,10 @@ export function LayerDialogAlertDemo() {
           </Button>
         )}
       />
-      <LayerDialog.AlertContent
+      <LayerDialog.Content
         title="Delete Worker"
         description={`Deleting ${workerName} is permanent.`}
+        secondaryAction={{ label: "Cancel", type: "close" }}
         primaryAction={{
           label: "Delete Worker",
           variant: "destructive",
@@ -572,8 +575,8 @@ export function LayerDialogAlertDemo() {
             value={confirmation}
           />
         </div>
-      </LayerDialog.AlertContent>
-    </LayerDialog.Alert>
+      </LayerDialog.Content>
+    </LayerDialog.Root>
   );
 }
 
@@ -582,39 +585,40 @@ export function LayerDialogAlertDescriptionDemo() {
   const [open, setOpen] = useState(false);
 
   return (
-    <LayerDialog.Alert open={open} onOpenChange={setOpen}>
+    <LayerDialog.Root role="alertdialog" open={open} onOpenChange={setOpen}>
       <LayerDialog.Trigger
         render={(props) => <Button {...props}>Promote build</Button>}
       />
-      <LayerDialog.AlertContent
+      <LayerDialog.Content
         size="sm"
         title="Promote build to production?"
         description="Traffic switches to this build immediately. You can roll back at any time."
-        secondaryAction={{ label: "Keep current build" }}
+        secondaryAction={{ label: "Keep current build", type: "close" }}
         primaryAction={{ label: "Promote", onClick: () => setOpen(false) }}
       />
-    </LayerDialog.Alert>
+    </LayerDialog.Root>
   );
 }
 
 /** An alert whose primary action navigates. */
 export function LayerDialogAlertLinkDemo() {
   return (
-    <LayerDialog.Alert>
+    <LayerDialog.Root role="alertdialog">
       <LayerDialog.Trigger
         render={(props) => <Button {...props}>Finish domain setup</Button>}
       />
-      <LayerDialog.AlertContent
+      <LayerDialog.Content
         size="sm"
         title="Finish domain configuration"
         description="Your domain needs nameserver verification before traffic can route through Cloudflare."
+        secondaryAction={{ label: "Cancel", type: "close" }}
         primaryAction={{
           label: "Go to domains",
           type: "link",
           href: "#domains",
         }}
       />
-    </LayerDialog.Alert>
+    </LayerDialog.Root>
   );
 }
 
@@ -687,7 +691,7 @@ export function LayerDialogNestedDemo() {
             Opening a second dialog from this body should keep the first dialog
             beneath it and restore focus when it closes.
           </Text>
-          <LayerDialog.Alert>
+          <LayerDialog.Root role="alertdialog">
             <LayerDialog.Trigger
               render={(props) => (
                 <Button variant="secondary-destructive" {...props}>
@@ -695,10 +699,11 @@ export function LayerDialogNestedDemo() {
                 </Button>
               )}
             />
-            <LayerDialog.AlertContent
+            <LayerDialog.Content
               size="sm"
               title="Discard unsaved changes?"
               description="Your deployment edits will be permanently lost."
+              secondaryAction={{ label: "Cancel", type: "close" }}
               primaryAction={{
                 label: "Discard changes",
                 variant: "destructive",
@@ -708,8 +713,8 @@ export function LayerDialogNestedDemo() {
                 This nested alert is independently portaled and should dismiss
                 back to the edit dialog.
               </Text>
-            </LayerDialog.AlertContent>
-          </LayerDialog.Alert>
+            </LayerDialog.Content>
+          </LayerDialog.Root>
         </div>
       </LayerDialog.Content>
     </LayerDialog.Root>

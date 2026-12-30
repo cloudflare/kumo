@@ -108,7 +108,6 @@ The dialog's structure is `LayerDialog.Content`'s props. Whatever you put inside
 - `title` is required. A dialog also needs a `description`, a body, or both.
 - `secondaryAction` is always on the left and `primaryAction` is always on the right. Both are optional, and leaving out both removes the footer.
 - A dialog has one close control. The header X shows unless a footer action has `type: "close"`, and only one action can have it.
-- `LayerDialog.Root` takes `LayerDialog.Content`, and `LayerDialog.Alert` takes `LayerDialog.AlertContent`. Mixing them up throws an error.
 
 Each action's `type` sets what it does:
 
@@ -200,9 +199,10 @@ An action's `label` is its accessible name. When a button needs more context, su
 ```tsx
 const tokenId = useId();
 
-<LayerDialog.AlertContent
+<LayerDialog.Content
   title="Revoke token?"
   description="Anyone using this token will lose access immediately."
+  secondaryAction={{ label: "Cancel", type: "close" }}
   primaryAction={{
     label: "Revoke token",
     variant: "destructive",
@@ -211,7 +211,7 @@ const tokenId = useId();
   }}
 >
   <code id={tokenId}>{token.id}</code>
-</LayerDialog.AlertContent>;
+</LayerDialog.Content>;
 ```
 </ComponentSection>
 
@@ -266,39 +266,15 @@ If the action is disabled and every item in `menu` is disabled, the caret is dis
 
 <ComponentSection>
 ## Confirmation and destructive actions
-Use `LayerDialog.Alert` with `LayerDialog.AlertContent` for destructive or critical confirmations. It follows Base UI's alert dialog: it supplies `role="alertdialog"`, has no X, is always modal, and blocks backdrop and swipe dismissal. Escape still cancels, matching the ARIA alert dialog pattern.
+Set `role="alertdialog"` on `LayerDialog.Root` for destructive or critical confirmations. Screen readers announce it as an alert dialog, it's always modal, and it can't be dismissed by a backdrop click or swipe. Escape still cancels, matching the ARIA alert dialog pattern.
 
-`primaryAction` is required and can't have `type: "close"`. Set `variant: "destructive"` when the confirmation is irreversible, and keep the default for a critical step that isn't destructive.
+Always give it a Cancel button with `type: "close"`, which also replaces the X. Set `variant: "destructive"` on `primaryAction` when the confirmation is irreversible, and keep the default for a critical step that isn't destructive.
 
 <ComponentExample demo="LayerDialogAlertDemo"><LayerDialogAlertDemo client:load /></ComponentExample>
 
-### Always use AlertContent
-
-```tsx
-// Do
-<LayerDialog.Alert>
-  <LayerDialog.AlertContent
-    title="Delete Worker"
-    description="This can't be undone."
-    primaryAction={{
-      label: "Delete Worker",
-      variant: "destructive",
-      onClick: remove,
-    }}
-  />
-</LayerDialog.Alert>
-
-// Don't: this throws an error
-<LayerDialog.Alert>
-  <LayerDialog.Content title="Delete Worker" description="This can't be undone." />
-</LayerDialog.Alert>
-```
-
-TypeScript can't check which component you put inside an alert, so this fails when it renders. `LayerDialog.Content` allows footers that don't work in an alert, such as a left button that doesn't close it.
-
 ### Without a body
 
-Leave out the body when the description says everything. The left button always closes the alert and says "Cancel" by default. Use `secondaryAction={{ label }}` for more specific wording.
+Leave out the body when the description says everything. Use a more specific label than "Cancel" when it makes the choice clearer.
 
 <ComponentExample demo="LayerDialogAlertDescriptionDemo"><LayerDialogAlertDescriptionDemo client:load /></ComponentExample>
 
@@ -309,7 +285,7 @@ Leave out the body when the description says everything. The left button always 
 
 <ComponentSection>
 ## Nested dialogs
-Nest one `LayerDialog.Root` or `LayerDialog.Alert` inside the parent dialog's body when the user must confirm a related action. Each dialog portals independently; Base UI keeps the nested drawer active above its parent and returns focus to the parent trigger when it closes. The nested drawer renders its own backdrop over the parent, so the parent remains intact but clearly inactive. No z-index overrides are needed.
+Nest one `LayerDialog.Root` with `role="alertdialog"` inside the parent dialog's body when the user must confirm a related action. Each dialog portals independently; Base UI keeps the nested drawer active above its parent and returns focus to the parent trigger when it closes. The nested drawer renders its own backdrop over the parent, so the parent remains intact but clearly inactive. No z-index overrides are needed.
 <ComponentExample demo="LayerDialogNestedDemo"><LayerDialogNestedDemo client:load /></ComponentExample>
 </ComponentSection>
 
@@ -328,22 +304,19 @@ Put cleanup in `onOpenChange`, rather than in a dismissal click handler, so it r
 <ComponentSection>
 ## Localization
 
-The dialog renders two strings of its own. Configure their application-wide defaults with `KumoLocaleProvider`:
-
-- `layerDialog.close` is the accessible name of the header X. Default: "Close".
-- `layerDialog.cancel` is the default close button in `LayerDialog.AlertContent`. Default: "Cancel".
+The dialog renders one string of its own: the accessible name of the header X, which is "Close" by default. Set it for your whole application with `layerDialog.close` on `KumoLocaleProvider`:
 
 ```tsx
 <KumoLocaleProvider
   translations={{
-    layerDialog: { close: "Schließen", cancel: "Abbrechen" },
+    layerDialog: { close: "Schließen" },
   }}
 >
   <App />
 </KumoLocaleProvider>
 ```
 
-Use `closeLabel` on `LayerDialog.Content` or `secondaryAction` on `LayerDialog.AlertContent` when one dialog needs custom copy; explicit props override provider defaults.
+Use `closeLabel` on `LayerDialog.Content` when one dialog needs custom copy. It overrides the provider default. Translate action labels yourself.
 </ComponentSection>
 
 <ComponentSection>
@@ -369,7 +342,9 @@ Height is derived from content and capped by the viewport. Following Base UI's i
 <ComponentSection>
 ## Migrating from slot components
 
-`LayerDialog.Title`, `Description`, `Body`, `Actions`, and `Action` are deprecated. Use props on `LayerDialog.Content` instead. The two APIs can't be mixed in one dialog.
+`LayerDialog.Title`, `Description`, `Body`, `Actions`, and `Action` are deprecated. Use props on `LayerDialog.Content` instead. Slots and props can't be mixed in one dialog.
+
+`LayerDialog.Alert` is deprecated too. Use `role="alertdialog"` on `LayerDialog.Root` instead.
 
 | Deprecated | Replacement |
 |---|---|
@@ -379,8 +354,10 @@ Height is derived from content and capped by the viewport. Following Base UI's i
 | `<LayerDialog.Action>` | `primaryAction` |
 | `<LayerDialog.Actions>` | Leave out `secondaryAction`. The header X replaces the **Close** button. |
 | `<LayerDialog.Actions dismissLabel="Cancel">` | `secondaryAction={{ label: "Cancel", type: "close" }}` |
-| `LayerDialog.Content` in a `LayerDialog.Alert` | `LayerDialog.AlertContent` |
-| `dismissLabel` in a `LayerDialog.Alert` | `secondaryAction={{ label: "Keep editing" }}` |
+| `<LayerDialog.Alert>` | `<LayerDialog.Root role="alertdialog">` |
+| `<LayerDialog.Actions>` in an alert | `secondaryAction={{ label: "Cancel", type: "close" }}`. Without it, the alert shows an X. |
+
+The new props don't use `layerDialog.cancel` from `KumoLocaleProvider`. Pass a translated `label` instead.
 
 ```tsx
 // Before (deprecated)
@@ -430,6 +407,15 @@ Height is derived from content and capped by the viewport. Following Base UI's i
     </thead>
     <tbody class="divide-y divide-kumo-hairline">
       <tr>
+        <td class="px-4 py-2 font-mono text-xs">role</td>
+        <td class="px-4 py-2 font-mono text-xs">"dialog" | "alertdialog"</td>
+        <td class="px-4 py-2 font-mono text-xs">"dialog"</td>
+        <td class="px-4 py-2 text-kumo-subtle">
+          Use `"alertdialog"` for confirmations. Forces `modal`, and blocks backdrop and swipe
+          dismissal.
+        </td>
+      </tr>
+      <tr>
         <td class="px-4 py-2 font-mono text-xs">dismissDisabled</td>
         <td class="px-4 py-2 font-mono text-xs">boolean</td>
         <td class="px-4 py-2 font-mono text-xs">false</td>
@@ -441,13 +427,6 @@ Height is derived from content and capped by the viewport. Following Base UI's i
     </tbody>
   </table>
 </div>
-
-### LayerDialog.Alert
-
-<p>
-  Same props as `LayerDialog.Root`. Forces `modal`, blocks pointer dismissal,
-  renders `role="alertdialog"`, and takes `LayerDialog.AlertContent`.
-</p>
 
 ### LayerDialog.Trigger
 
@@ -473,27 +452,6 @@ Height is derived from content and capped by the viewport. Following Base UI's i
     initialFocus: { type: "Drawer.Popup[\"initialFocus\"]", description: "Element to focus when the dialog opens. Defaults to the popup." },
     finalFocus: { type: "Drawer.Popup[\"finalFocus\"]", description: "Element to focus when the dialog closes. Defaults to the trigger." },
     container: { type: "PortalContainer", default: "document.body", description: "Portal container. Overrides KumoPortalProvider." },
-  }}
-/>
-
-### LayerDialog.AlertContent
-
-<p>
-  The content of a `LayerDialog.Alert`. Same props as `LayerDialog.Content`,
-  except for `closeLabel` and these two.
-</p>
-<PropsTable
-  documentedProps={{
-    primaryAction: {
-      type: "LayerDialogAlertPrimaryAction",
-      required: true,
-      description: 'The action that confirms the decision. Can\'t have type "close".',
-    },
-    secondaryAction: {
-      type: "{ label: string }",
-      default: '{ label: "Cancel" }',
-      description: "Label of the button that closes the alert.",
-    },
   }}
 />
 

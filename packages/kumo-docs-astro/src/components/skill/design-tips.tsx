@@ -611,17 +611,36 @@ export const designTips = [
     ],
   },
   {
-    id: "dialog-alert-content",
-    title: "Use AlertContent for confirmation dialogs",
+    id: "dialog-alert-role",
+    title: "Use the alertdialog role for confirmation dialogs",
     description:
-      "For destructive or critical confirmations, use `LayerDialog.Alert` with `LayerDialog.AlertContent`. `LayerDialog.Content` is only for `LayerDialog.Root`. Mixing them up throws an error.",
+      'For destructive or critical confirmations, set `role="alertdialog"` on `LayerDialog.Root` and give `LayerDialog.Content` a Cancel button. The role announces the dialog as an alert, and blocks backdrop and swipe dismissal.',
     examples: [
       {
         variant: "good",
         jsx: (
           <CodeExample
-            code={`<LayerDialog.Alert open={open} onOpenChange={setOpen}>
-  <LayerDialog.AlertContent
+            code={`<LayerDialog.Root role="alertdialog" open={open} onOpenChange={setOpen}>
+  <LayerDialog.Content
+    title="Delete Worker"
+    description="This can't be undone."
+    secondaryAction={{ label: "Cancel", type: "close" }}
+    primaryAction={{
+      label: "Delete Worker",
+      variant: "destructive",
+      onClick: remove,
+    }}
+  />
+</LayerDialog.Root>`}
+          />
+        ),
+      },
+      {
+        variant: "bad",
+        jsx: (
+          <CodeExample
+            code={`<LayerDialog.Root open={open} onOpenChange={setOpen}>
+  <LayerDialog.Content
     title="Delete Worker"
     description="This can't be undone."
     primaryAction={{
@@ -630,20 +649,7 @@ export const designTips = [
       onClick: remove,
     }}
   />
-</LayerDialog.Alert>`}
-          />
-        ),
-      },
-      {
-        variant: "bad",
-        jsx: (
-          <CodeExample
-            code={`<LayerDialog.Alert open={open} onOpenChange={setOpen}>
-  <LayerDialog.Content
-    title="Delete Worker"
-    description="This can't be undone."
-  />
-</LayerDialog.Alert>`}
+</LayerDialog.Root>`}
           />
         ),
       },

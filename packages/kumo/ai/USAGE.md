@@ -33,7 +33,7 @@ import { Button, Input, LayerDialog } from "@cloudflare/kumo";
 2. **No `dark:` variant** — light/dark mode is handled automatically via CSS `light-dark()`. Never add `dark:` prefixes.
 3. **Merge classes with `cn()`** — import from `@cloudflare/kumo` and use it to combine class names.
 4. **Compound components** — many components use a dot-notation API: `<LayerDialog.Root>`, `<LayerDialog.Trigger>`, etc.
-5. **Confirmation dialogs** — use `LayerDialog.Alert` with `LayerDialog.AlertContent`. `LayerDialog.Content` is only for `LayerDialog.Root`. Mixing them up throws an error.
+5. **Confirmation dialogs** — set `role="alertdialog"` on `LayerDialog.Root`, and give `LayerDialog.Content` a Cancel button: `secondaryAction={{ label: "Cancel", type: "close" }}`. Don't use the deprecated `LayerDialog.Alert`.
 6. **Dialog steps** — keep one `LayerDialog.Root` open. If neither footer action closes the dialog (Back and Next), use one `LayerDialog.Content` and change its props. If they take turns closing it (Cancel and Save, then Done), render one `LayerDialog.Content` per step: `{done ? <LayerDialog.Content … /> : <LayerDialog.Content … />}`. Store field values outside `LayerDialog.Content` if people can go back.
 
 ## Component Quick Reference
@@ -58,7 +58,7 @@ import { Button, Input, LayerDialog } from "@cloudflare/kumo";
 | `Input`            | Input      | Text input field                      | `size`: xs, sm, base, lg; `variant`: default, error; `label`, `error`                                                          |
 | `Label`            | Other      | Form label with optional tooltip      | `children`, `tooltip`, `required`                                                                                              |
 | `LayerCard`        | Display    | Card with header and collapsible body | `title`, `tag`, `actions`, `icon`                                                                                              |
-| `LayerDialog`      | Overlay    | Modal dialog, bottom sheet on phones  | `.Root` + `.Content`, or `.Alert` + `.AlertContent`; `title`, `description`, `primaryAction`, `secondaryAction`                |
+| `LayerDialog`      | Overlay    | Modal dialog, bottom sheet on phones  | `.Root` (`role="alertdialog"` to confirm) + `.Content`; `title`, `description`, `primaryAction`, `secondaryAction`             |
 | `Link`             | Other      | Styled anchor/router link             | `variant`: inline, current, plain; `href`, `target`, `newTabIcon`                                                              |
 | `Loader`           | Feedback   | Animated loading spinner              | `size`: number (default 16)                                                                                                    |
 | `Meter`            | Display    | Progress/usage meter bar              | `value`, `max`, `label`, `size`                                                                                                |
@@ -191,15 +191,16 @@ Many components use a compound/dot-notation API via `Object.assign`:
   </LayerDialog.Content>
 </LayerDialog.Root>
 
-// Confirmation: Alert takes AlertContent, which adds the Cancel button
-<LayerDialog.Alert>
+// Confirmation: set the role, and always include a Cancel button
+<LayerDialog.Root role="alertdialog">
   <LayerDialog.Trigger render={(p) => <Button {...p}>Delete</Button>} />
-  <LayerDialog.AlertContent
+  <LayerDialog.Content
     title="Delete Worker"
     description="This can't be undone."
+    secondaryAction={{ label: "Cancel", type: "close" }}
     primaryAction={{ label: "Delete Worker", variant: "destructive", onClick: remove }}
   />
-</LayerDialog.Alert>
+</LayerDialog.Root>
 ```
 
 ### Loading States

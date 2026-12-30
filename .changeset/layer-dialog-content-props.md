@@ -16,12 +16,14 @@
 
 - Each action is a `button`, `submit`, `link`, or `close` action, set by `type`. `secondaryAction` is on the left and `primaryAction` is on the right.
 - The header X shows unless a footer action has `type: "close"`.
-- `LayerDialog.Alert` takes the new `LayerDialog.AlertContent`. It has no X, requires a `primaryAction` that doesn't close the dialog, and always has a closing `secondaryAction`, labeled "Cancel" by default. Using `LayerDialog.Content` with these props inside an alert, or `LayerDialog.AlertContent` outside one, throws an error.
+- `LayerDialog.Root` takes `role="alertdialog"` for destructive or critical confirmations. It announces the dialog as an alert, keeps it modal, and blocks backdrop and swipe dismissal.
 - Long titles and descriptions wrap instead of overflowing.
 
-Deprecate `LayerDialog.Title`, `Description`, `Body`, `Actions`, and `Action`. They keep working for now:
+Deprecate `LayerDialog.Title`, `Description`, `Body`, `Actions`, `Action`, and `Alert`. They keep working for now:
 
 - `LayerDialog.Title` and `LayerDialog.Description` → the `title` and `description` props
 - `LayerDialog.Body` → children of `LayerDialog.Content`
 - `LayerDialog.Action` → `primaryAction`
-- `LayerDialog.Actions dismissLabel="Cancel"` → `secondaryAction={{ label: "Cancel", type: "close" }}`, or `secondaryAction={{ label: "Keep editing" }}` on `LayerDialog.AlertContent`
+- `LayerDialog.Alert` → `LayerDialog.Root` with `role="alertdialog"`
+- `LayerDialog.Actions dismissLabel="Cancel"` → `secondaryAction={{ label: "Cancel", type: "close" }}`, which alerts should always have
+- `layerDialog.cancel` on `KumoLocaleProvider` → a translated `label` on the action
