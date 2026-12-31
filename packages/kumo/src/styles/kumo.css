@@ -51,7 +51,9 @@
     [role="switch"]
   ):where([data-kumo-component], [data-kumo-part]):where(:not(:disabled)):where(
     :not([disabled])
-  ):where(:not([aria-disabled="true"])):where(:not([data-disabled])) {
+  ):where(:not([aria-disabled="true"])):where(:not([data-disabled])):where(
+    :not([data-readonly])
+  ) {
   cursor: pointer;
 }
 

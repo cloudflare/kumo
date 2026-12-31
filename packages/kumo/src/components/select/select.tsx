@@ -39,7 +39,16 @@ export const KUMO_SELECT_STYLING = {
   },
   stateTokens: {
     focus: { ring: "color-active" },
-    disabled: { opacity: 0.5 },
+    disabled: {
+      background: "bg-kumo-recessed",
+      text: "text-kumo-subtle",
+      icon: "text-kumo-subtle",
+    },
+    readOnly: {
+      background: "bg-kumo-recessed",
+      text: "text-kumo-default",
+      icon: "hidden",
+    },
   },
   icons: {
     caret: { name: "ph-caret-up-down", size: 20 },
@@ -98,7 +107,13 @@ export function selectVariants({
 }: KumoSelectVariantsProps = {}) {
   return cn(
     buttonVariants({ size }),
-    "bg-kumo-control disabled:bg-kumo-control/50 data-[state=open]:bg-kumo-control",
+    "bg-kumo-control data-[state=open]:bg-kumo-control",
+    // Disabled: recess the surface and mute the text instead of fading the
+    // whole control, so the current value stays legible.
+    "disabled:bg-kumo-recessed disabled:!text-kumo-subtle",
+    // Read-only: the value is real data the user can't change. Same recessed
+    // surface, full-strength text, no hover affordance.
+    "data-readonly:cursor-default data-readonly:bg-kumo-recessed data-readonly:not-disabled:hover:bg-kumo-recessed",
     "justify-between font-normal",
     "focus:opacity-100 focus:ring-kumo-focus/50 focus-visible:ring-inset *:in-focus:opacity-100",
   );
@@ -327,8 +342,18 @@ export interface SelectProps extends SelectPositionerProps {
   placeholder?: string;
   /** When `true`, shows a skeleton loader in place of the selected value. */
   loading?: boolean;
-  /** Whether the select is disabled. */
+  /**
+   * Whether the select is disabled. The trigger is not focusable and the
+   * value is not submitted with a form. Use for options that are unavailable
+   * in the current context.
+   */
   disabled?: boolean;
+  /**
+   * Whether the value can be viewed but not changed. The trigger stays
+   * focusable and the value is submitted with a form, but the popup never
+   * opens. Use when the user lacks permission to edit.
+   */
+  readOnly?: boolean;
   /** Whether the select is required. When `false`, shows "(optional)" text. */
   required?: boolean;
   /** Tooltip content displayed next to the label via an info icon. */
@@ -499,7 +524,10 @@ export function Select<T, Multiple extends boolean | undefined = false>({
       render={render}
       className={cn(
         selectVariants({ size }),
-        props.disabled && "cursor-not-allowed opacity-50",
+        props.disabled && "cursor-not-allowed",
+        // Loading also disables the trigger; keep the normal surface behind
+        // the skeleton rather than the recessed disabled look.
+        loading && !props.disabled && "disabled:bg-kumo-control",
         error &&
           "!ring-kumo-danger focus:ring-[1.5px] focus:ring-kumo-danger/50",
         className,
@@ -521,6 +549,7 @@ export function Select<T, Multiple extends boolean | undefined = false>({
         className={cn(
           "flex shrink-0 items-center",
           triggerIconStyles[size].className,
+          "in-data-readonly:hidden",
         )}
       >
         <CaretUpDownIcon
@@ -534,6 +563,9 @@ export function Select<T, Multiple extends boolean | undefined = false>({
   const selectControl = (
     <SelectBase.Root
       {...baseProps}
+      // Base UI lets a read-only popup open for browsing. Kumo keeps it
+      // closed: a list of options you can't pick reads as broken.
+      {...(props.readOnly && { open: false })}
       items={normalizedItems}
       disabled={loading || props.disabled}
       required={required}
