@@ -272,7 +272,10 @@ export function SidebarBasicDemo() {
             </Sidebar.Group>
           </Sidebar.Content>
         </Sidebar>
-        <DemoMain />
+        <DemoMain>
+          <MobileToggleButton />
+          Main content area
+        </DemoMain>
       </Sidebar.Provider>
     </DemoContainer>
   );
@@ -283,16 +286,26 @@ export function SidebarBasicDemo() {
 // ---------------------------------------------------------------------------
 
 function ToggleButton() {
-  const { toggleSidebar, state } = useSidebar();
+  const { toggleSidebar, state, isMobile, openMobile } = useSidebar();
+  const expanded = isMobile ? openMobile : state === "expanded";
+  const mobileLabel = openMobile ? "Close sidebar" : "Open sidebar";
+  const desktopLabel = state === "expanded" ? "Collapse" : "Expand";
+
   return (
     <button
       type="button"
+      aria-expanded={expanded}
       onClick={toggleSidebar}
       className="cursor-pointer rounded-lg border border-kumo-line bg-kumo-base px-3 py-1.5 text-base text-kumo-default transition-colors hover:bg-kumo-tint"
     >
-      {state === "expanded" ? "Collapse" : "Expand"}
+      {isMobile ? mobileLabel : desktopLabel}
     </button>
   );
+}
+
+function MobileToggleButton() {
+  const { isMobile } = useSidebar();
+  return isMobile ? <ToggleButton /> : null;
 }
 
 /** Interactive demo showing expand/collapse toggle with tooltips in collapsed state. */
@@ -376,6 +389,7 @@ export function SidebarLoadingDemo() {
           </DemoSidebarFooter>
         </Sidebar>
         <DemoMain>
+          <MobileToggleButton />
           <button
             type="button"
             onClick={() => setLoading((l) => !l)}
@@ -432,6 +446,7 @@ export function SidebarResizableDemo() {
           <Sidebar.ResizeHandle />
         </Sidebar>
         <DemoMain>
+          <MobileToggleButton />
           <p>Drag the sidebar edge to resize</p>
         </DemoMain>
       </Sidebar.Provider>
@@ -453,7 +468,10 @@ export function SidebarRightDemo() {
         side="right"
         className="h-full min-h-0!"
       >
-        <DemoMain />
+        <DemoMain>
+          <MobileToggleButton />
+          Main content area
+        </DemoMain>
         <Sidebar>
           <Sidebar.Content>
             <Sidebar.Group>
@@ -533,6 +551,7 @@ export function SidebarPeekingDemo() {
           </DemoSidebarFooter>
         </Sidebar>
         <DemoMain>
+          <MobileToggleButton />
           <PeekStateIndicator />
         </DemoMain>
       </Sidebar.Provider>
@@ -626,6 +645,7 @@ export function SidebarAutoScrollDemo() {
           </DemoSidebarFooter>
         </Sidebar>
         <DemoMain>
+          <MobileToggleButton />
           <p>Open Workers near the bottom of the list</p>
         </DemoMain>
       </Sidebar.Provider>
@@ -693,6 +713,7 @@ export function SidebarTransitionCompleteDemo() {
           </DemoSidebarFooter>
         </Sidebar>
         <DemoMain>
+          <MobileToggleButton />
           <p aria-live="polite">{completion}</p>
           <p>
             Toggle the sidebar or open Compute to see the completion callback.
@@ -780,6 +801,7 @@ export function SidebarSlidingViewsDemo() {
           </Sidebar.SlidingViews>
         </Sidebar>
         <DemoMain>
+          <MobileToggleButton />
           <div className="flex flex-col items-center gap-2">
             <p className="font-medium text-kumo-default">
               Active: {surface === "account" ? "Account" : "Zone"} surface
@@ -958,7 +980,10 @@ export function SidebarFullDemo() {
             <Sidebar.Trigger />
           </DemoSidebarFooter>
         </Sidebar>
-        <DemoMain />
+        <DemoMain>
+          <MobileToggleButton />
+          Main content area
+        </DemoMain>
       </Sidebar.Provider>
     </DemoContainer>
   );
@@ -1057,6 +1082,7 @@ export function SidebarScrollToItemDemo() {
           </DemoSidebarFooter>
         </Sidebar>
         <DemoMain>
+          <MobileToggleButton />
           <ScrollToItemControls />
         </DemoMain>
       </Sidebar.Provider>
@@ -1067,19 +1093,6 @@ export function SidebarScrollToItemDemo() {
 // ---------------------------------------------------------------------------
 // 10. Mobile — navigation drawer with Escape to close
 // ---------------------------------------------------------------------------
-
-function MobileToggleButton() {
-  const { toggleSidebar, openMobile } = useSidebar();
-  return (
-    <button
-      type="button"
-      onClick={toggleSidebar}
-      className="cursor-pointer rounded-lg border border-kumo-line bg-kumo-base px-3 py-1.5 text-base text-kumo-default transition-colors hover:bg-kumo-tint"
-    >
-      {openMobile ? "Close sidebar" : "Open sidebar"}
-    </button>
-  );
-}
 
 /** Mobile sidebar demo. Uses a high `mobileBreakpoint` to force mobile mode at any viewport width. */
 export function SidebarMobileDemo() {
