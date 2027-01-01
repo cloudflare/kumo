@@ -31,6 +31,7 @@ const staticPages: NavItem[] = [
   { label: "Components vs Blocks", href: "/components-vs-blocks" },
   { label: "Contributing", href: "/contributing" },
   { label: "Colors", href: "/colors" },
+  { label: "Theming", href: "/theming" },
   { label: "Accessibility", href: "/accessibility" },
   { label: "Figma Resources", href: "/figma" },
   { label: "CLI", href: "/cli" },

@@ -1,0 +1,38 @@
+---
+/**
+ * ThemeVariablesCss - Every Kumo theme variable as one copyable CSS block,
+ * generated from Kumo's theme config and stylesheet.
+ */
+
+import {
+  kumoThemeVariables,
+  type ThemeVariable,
+} from "virtual:kumo-theme-variables";
+import CodeBlock from "./CodeBlock.astro";
+
+const sections: Array<[string, ThemeVariable[]]> = [
+  ["Text colors", kumoThemeVariables.textColors],
+  ["Colors", kumoThemeVariables.colors],
+  ["Font sizes and line heights", kumoThemeVariables.typography],
+  ["Palette additions", kumoThemeVariables.palette],
+  ["Easing, transitions and animations", kumoThemeVariables.motion],
+];
+
+const formatValue = ({ light, dark }: ThemeVariable) =>
+  light === dark ? light : `light-dark(${light}, ${dark})`;
+
+const code = [
+  "@theme {",
+  sections
+    .map(([title, variables]) =>
+      [
+        `  /* ${title} */`,
+        ...variables.map((v) => `  ${v.name}: ${formatValue(v)};`),
+      ].join("\n"),
+    )
+    .join("\n\n"),
+  "}",
+].join("\n");
+---
+
+<CodeBlock code={code} lang="css" />
