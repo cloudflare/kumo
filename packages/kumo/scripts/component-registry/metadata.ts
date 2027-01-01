@@ -500,6 +500,12 @@ export const ADDITIONAL_COMPONENT_PROPS: Record<
     },
   },
   "DropdownMenu.Content": {
+    align: {
+      type: '"start" | "center" | "end"',
+      description:
+        "How to align the menu against the trigger. Override to `start` or `center` when needed.",
+      default: '"end"',
+    },
     sideOffset: {
       type: "number",
       description: "Distance in pixels from the trigger.",

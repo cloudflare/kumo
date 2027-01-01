@@ -28,6 +28,8 @@ const EXPORT_NAME_OVERRIDES: Record<string, string> = {
   "csp-provider": "CSPProvider", // All caps CSP
   drawer: "Drawer", // Stable in base-ui 1.4.0
   "otp-field": "OTPField", // Stable component with all caps OTP
+  listbox: "ListboxPreview", // Preview in base-ui 1.10.0
+  "password-field": "PasswordFieldPreview", // Preview in base-ui 1.10.0
 };
 
 // Exports excluded by generate-primitives.ts

@@ -51,24 +51,15 @@ Blocks are compositions of components that solve common patterns, but aren't agn
 
 ### How to Use
 
-Install via CLI, then import from your project:
+Install a block from your project root.
 
 ```bash
-
-# Initialize config (first time only)
-
-npx @cloudflare/kumo init
-
-# List available blocks
-
-npx @cloudflare/kumo blocks
-
-# Install a block to your project
-
 npx @cloudflare/kumo add PageHeader
 ```
 
-After installation, import from your local path:
+The default directory is `src/components/kumo`. To choose another directory, run `npx @cloudflare/kumo init` before adding a block. The CLI saves your choice in `kumo.json`. Use `npx @cloudflare/kumo blocks` to list available blocks.
+
+Import the block from your local path in `src/App.tsx`.
 
 ```tsx
 // Path depends on your kumo.json blocksDir setting

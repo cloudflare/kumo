@@ -24,6 +24,7 @@ import {
 import { dirname, join, basename } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as ts from "typescript";
+import { extractDemoSnippet } from "../src/lib/extract-demo-snippet";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const demosDir = join(__dirname, "../src/components/demos");
@@ -172,6 +173,8 @@ function parseDemoFile(filePath: string): ComponentDemos | null {
 
   const componentName = componentMatch[1];
   const demos: ExtractedDemo[] = [];
+  // Prefer complete apps over JSX fragments when a demo needs surrounding state.
+  const standalone: ExtractedDemo[] = [];
 
   // Find all exported function declarations
   ts.forEachChild(sourceFile, (node) => {
@@ -189,6 +192,15 @@ function parseDemoFile(filePath: string): ComponentDemos | null {
         return;
       }
 
+      if (
+        ts.getJSDocTags(node).some((tag) => tag.tagName.text === "standalone")
+      ) {
+        standalone.push({
+          name: funcName,
+          code: extractDemoSnippet(content, funcName),
+        });
+        return;
+      }
       const jsx = extractReturnJSX(node.body, sourceFile);
       if (jsx) {
         demos.push({
@@ -229,7 +241,7 @@ function parseDemoFile(filePath: string): ComponentDemos | null {
     }
   });
 
-  if (demos.length === 0) {
+  if (!standalone.length && demos.length === 0) {
     console.warn(`No demos found in ${fileName}`);
     return null;
   }
@@ -237,7 +249,7 @@ function parseDemoFile(filePath: string): ComponentDemos | null {
   return {
     componentName,
     sourceFile: basename(filePath),
-    demos,
+    demos: standalone.length ? standalone : demos,
   };
 }
 

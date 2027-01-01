@@ -83,6 +83,28 @@ describe("Checkbox.Group", () => {
     );
     expect(label?.className).not.toContain("flex-row-reverse");
   });
+
+  it.each(["card", "default"] as const)(
+    "keeps a composable legend outside the %s items",
+    (appearance) => {
+      const { container } = render(
+        <Checkbox.Group appearance={appearance}>
+          <Checkbox.Legend>Notification preferences</Checkbox.Legend>
+          <Checkbox.Item label="Email" value="email" />
+          <Checkbox.Item label="SMS" value="sms" />
+        </Checkbox.Group>,
+      );
+
+      const legend = screen.getByText("Notification preferences");
+      const items = container.querySelector('[data-kumo-part="items"]');
+
+      expect(
+        screen.getByRole("group", { name: "Notification preferences" }),
+      ).toBeTruthy();
+      expect(items?.contains(legend)).toBe(false);
+      expect(items?.contains(screen.getByText("Email"))).toBe(true);
+    },
+  );
 });
 
 describe("Checkbox", () => {
@@ -104,5 +126,21 @@ describe("Checkbox", () => {
     expect(
       screen.getByRole("button", { name: "Mais informações" }),
     ).toBeTruthy();
+  });
+});
+
+describe("Checkbox", () => {
+  it("marks the form input required", () => {
+    const { container } = render(
+      <form>
+        <Checkbox label="Accept terms" name="terms" required />
+      </form>,
+    );
+
+    const input = container.querySelector<HTMLInputElement>(
+      'input[type="checkbox"]',
+    );
+    expect(input?.required).toBe(true);
+    expect(container.querySelector("form")?.checkValidity()).toBe(false);
   });
 });

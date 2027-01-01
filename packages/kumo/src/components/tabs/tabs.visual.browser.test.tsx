@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vite-plus/test";
 import { userEvent } from "vite-plus/test/browser";
+import { useState } from "react";
 import { render } from "vitest-browser-react";
 import { Tabs } from "./tabs";
 
@@ -140,5 +141,52 @@ describe("Tabs overflow direction", () => {
       root.getBoundingClientRect().right,
     );
     expect(pointsLeft(end)).toBe(false);
+  });
+});
+
+function ResizableTabs() {
+  const [width, setWidth] = useState(900);
+  return (
+    <>
+      <div style={{ width }}>
+        <Tabs tabs={tabs} selectedValue="overview" />
+      </div>
+      <button type="button" onClick={() => setWidth(320)}>
+        narrow
+      </button>
+      <button type="button" onClick={() => setWidth(900)}>
+        wide
+      </button>
+    </>
+  );
+}
+
+describe("Tabs indicator", () => {
+  test("stays on the active tab when the list starts and stops overflowing after mount", async () => {
+    const screen = await render(<ResizableTabs />);
+    const list = screen.getByRole("tablist").element() as HTMLElement;
+    const offset = () => {
+      const indicator = list
+        .querySelector('[data-kumo-part="indicator"]')!
+        .getBoundingClientRect();
+      const tab = list
+        .querySelector('[aria-selected="true"]')!
+        .getBoundingClientRect();
+      return [
+        Math.round(indicator.left - tab.left),
+        Math.round(indicator.top - tab.top),
+      ];
+    };
+
+    expect(list.hasAttribute("data-overflowing")).toBe(false);
+    await expect.poll(offset).toEqual([0, 0]);
+
+    await userEvent.click(screen.getByRole("button", { name: "narrow" }));
+    await expect.poll(() => list.hasAttribute("data-overflowing")).toBe(true);
+    await expect.poll(offset).toEqual([0, 0]);
+
+    await userEvent.click(screen.getByRole("button", { name: "wide" }));
+    await expect.poll(() => list.hasAttribute("data-overflowing")).toBe(false);
+    await expect.poll(offset).toEqual([0, 0]);
   });
 });

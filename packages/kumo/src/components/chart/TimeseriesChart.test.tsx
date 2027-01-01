@@ -449,4 +449,56 @@ describe("TimeseriesChart", () => {
 
     await waitFor(() => expect(mockChart.setOption).toHaveBeenCalled());
   });
+
+  it("reactivates brush-to-zoom after toggling isDarkMode", async () => {
+    const lightChart = createMockChart();
+    const darkChart = createMockChart();
+    const mockEcharts = {
+      init: vi
+        .fn()
+        .mockReturnValueOnce(lightChart)
+        .mockReturnValueOnce(darkChart),
+    };
+    const onTimeRangeChange = vi.fn();
+
+    const { rerender } = render(
+      <TimeseriesChart
+        echarts={mockEcharts as any}
+        data={[{ name: "Requests", color: "#4290F0", data: [[1, 10]] }]}
+        onTimeRangeChange={onTimeRangeChange}
+        isDarkMode={false}
+      />,
+    );
+
+    await waitFor(() =>
+      expect(lightChart.dispatchAction).toHaveBeenCalledWith({
+        type: "takeGlobalCursor",
+        key: "brush",
+        brushOption: {
+          brushType: "lineX",
+          brushMode: "single",
+        },
+      }),
+    );
+
+    rerender(
+      <TimeseriesChart
+        echarts={mockEcharts as any}
+        data={[{ name: "Requests", color: "#4290F0", data: [[1, 10]] }]}
+        onTimeRangeChange={onTimeRangeChange}
+        isDarkMode={true}
+      />,
+    );
+
+    await waitFor(() =>
+      expect(darkChart.dispatchAction).toHaveBeenCalledWith({
+        type: "takeGlobalCursor",
+        key: "brush",
+        brushOption: {
+          brushType: "lineX",
+          brushMode: "single",
+        },
+      }),
+    );
+  });
 });

@@ -302,4 +302,141 @@ describe("Combobox Playwright Interactions", () => {
       await expect.element(getByRole("listbox")).toBeVisible();
     });
   });
+
+  describe("TriggerMultipleWithInput", () => {
+    const longFruits = [
+      "Apple",
+      "Apricot",
+      "Avocado",
+      "Blackberry",
+      "Blueberry",
+      "Cantaloupe",
+      "Dragon Fruit",
+      "Elderberry",
+    ];
+
+    test("anchors popover below the full-width container and keeps alignment as chips wrap", async () => {
+      const { getByPlaceholder, getByRole } = await render(
+        <div className="p-8">
+          <Combobox items={longFruits} multiple>
+            <Combobox.TriggerMultipleWithInput
+              className="w-[260px]"
+              placeholder="Add fruits..."
+              renderItem={(item: string) => (
+                <Combobox.Chip key={item}>{item}</Combobox.Chip>
+              )}
+            />
+            <Combobox.Content>
+              <Combobox.List>
+                {(item: string) => (
+                  <Combobox.Item key={item} value={item}>
+                    {item}
+                  </Combobox.Item>
+                )}
+              </Combobox.List>
+            </Combobox.Content>
+          </Combobox>
+        </div>,
+      );
+
+      const container = getByRole("group").element();
+      const input = getByPlaceholder("Add fruits...");
+
+      await input.click();
+      const listbox = getByRole("listbox");
+      await expect.element(listbox).toBeVisible();
+
+      // Popup wraps the listbox
+      const popup = listbox.element().parentElement!;
+
+      const initialContainerRect = container.getBoundingClientRect();
+      const initialPopupRect = popup.getBoundingClientRect();
+
+      expect(
+        Math.abs(initialPopupRect.left - initialContainerRect.left),
+      ).toBeLessThanOrEqual(2);
+      expect(initialPopupRect.top).toBeGreaterThanOrEqual(
+        initialContainerRect.bottom,
+      );
+      expect(
+        Math.abs(initialPopupRect.width - initialContainerRect.width),
+      ).toBeLessThanOrEqual(2);
+
+      // Select enough items to force chips to wrap across multiple lines
+      for (const fruit of [
+        "Apple",
+        "Blackberry",
+        "Cantaloupe",
+        "Dragon Fruit",
+        "Elderberry",
+      ]) {
+        await getByRole("option", { name: fruit }).click();
+      }
+
+      const wrappedContainerRect = container.getBoundingClientRect();
+      const wrappedPopupRect = popup.getBoundingClientRect();
+
+      // Container grew vertically due to wrapping chips
+      expect(wrappedContainerRect.height).toBeGreaterThan(
+        initialContainerRect.height,
+      );
+
+      // Popover remains anchored below and full-width of the container (not the inner input)
+      expect(
+        Math.abs(wrappedPopupRect.left - wrappedContainerRect.left),
+      ).toBeLessThanOrEqual(2);
+      expect(wrappedPopupRect.top).toBeGreaterThanOrEqual(
+        wrappedContainerRect.bottom,
+      );
+      expect(
+        Math.abs(wrappedPopupRect.width - wrappedContainerRect.width),
+      ).toBeLessThanOrEqual(2);
+    });
+
+    test("suppresses inner input outline and preserves keyboard filtering, selection, and backspace", async () => {
+      const { getByPlaceholder, getByRole, getByText } = await render(
+        <div className="p-8">
+          <Combobox items={longFruits} multiple>
+            <Combobox.TriggerMultipleWithInput
+              className="w-[320px]"
+              placeholder="Add fruits..."
+              renderItem={(item: string) => (
+                <Combobox.Chip key={item}>{item}</Combobox.Chip>
+              )}
+            />
+            <Combobox.Content>
+              <Combobox.List>
+                {(item: string) => (
+                  <Combobox.Item key={item} value={item}>
+                    {item}
+                  </Combobox.Item>
+                )}
+              </Combobox.List>
+            </Combobox.Content>
+          </Combobox>
+        </div>,
+      );
+
+      const input = getByPlaceholder("Add fruits...");
+      await input.click();
+      await expect.element(input).toHaveFocus();
+
+      expect(getComputedStyle(input.element()).outlineStyle).toBe("none");
+
+      // Type to filter and select via keyboard
+      await userEvent.keyboard("Blue");
+      await expect
+        .element(getByRole("option", { name: "Blueberry" }))
+        .toBeVisible();
+      await userEvent.keyboard("{ArrowDown}{Enter}");
+
+      // Chip is rendered and input remains focused
+      await expect.element(getByText("Blueberry")).toBeVisible();
+      await expect.element(input).toHaveFocus();
+
+      // Backspace on empty input removes the last chip
+      await userEvent.keyboard("{Backspace}");
+      await expect.element(getByText("Blueberry")).not.toBeInTheDocument();
+    });
+  });
 });

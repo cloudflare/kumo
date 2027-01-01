@@ -125,7 +125,9 @@ describe("ClipboardText", () => {
       />,
     );
     const button = screen.getByRole("button", { name: "Copy to clipboard" });
-    const liveRegion = container.querySelector('[aria-live="polite"]');
+    // Target ClipboardText's own sr-only live region. The inline Toast.Viewport
+    // is also aria-live="polite" and precedes it in the DOM.
+    const liveRegion = container.querySelector('.sr-only[aria-live="polite"]');
 
     await clickCopyButton(button);
 

@@ -85,7 +85,7 @@ describe("ButtonGroup", () => {
     const className = screen.getByRole("group").className;
     expect(className).toContain("rounded-s-none");
     expect(className).toContain("rounded-e-none");
-    expect(className).toContain("-ms-px");
+    expect(className).not.toContain("-ms-px");
     expect(className).not.toContain("!ring-kumo-line");
   });
 

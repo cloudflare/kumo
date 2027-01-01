@@ -1,0 +1,60 @@
+---
+layout: ~/layouts/MdxDocLayout.astro
+title: "Field"
+description: "Wrap a form control with a label, helper text, and a validation message."
+sourceFile: "components/field"
+baseUIComponent: "field"
+---
+
+import ComponentExample from "~/components/docs/ComponentExample.astro";
+import ComponentSection from "~/components/docs/ComponentSection.astro";
+import PropsTable from "~/components/docs/PropsTable.astro";
+import { FieldSwitchDemo } from "~/components/demos/FieldDemo";
+
+<ComponentSection>
+  <ComponentExample demo="FieldSwitchDemo">
+    <FieldSwitchDemo client:visible />
+  </ComponentExample>
+</ComponentSection>
+
+<ComponentSection>
+
+## Installation
+
+### Barrel
+
+```tsx
+import { Field } from "@cloudflare/kumo";
+```
+
+### Granular
+
+```tsx
+import { Field } from "@cloudflare/kumo/components/field";
+```
+
+</ComponentSection>
+
+<ComponentSection>
+
+## Usage
+
+Use a control's built-in `label` and `description` props when they meet your needs. For example, [Input](/components/input) already wraps itself in Field when you pass a label.
+
+Use Field directly when you need to compose the label and helper text yourself, as in the [Switch](/components/switch) demo above. Pass the label to Field, not to the child Switch, so it renders without a second wrapper. Field puts the label before a switch or checkbox by default. Use `controlFirst` to place the control before the label.
+
+### Validation
+
+Pass `error={{ message: "This value is already in use.", match: true }}` to show an error unconditionally, or use a browser `ValidityState` key such as `valueMissing` to show it when that validation condition matches. Field omits the description whenever you pass an error object, even when the error message itself is not shown.
+
+Set `required={false}` to show “(optional)” after the label. To make a field required for form validation, set `required` on the control itself.
+
+</ComponentSection>
+
+<ComponentSection>
+
+## API Reference
+
+<PropsTable component="Field" />
+
+</ComponentSection>

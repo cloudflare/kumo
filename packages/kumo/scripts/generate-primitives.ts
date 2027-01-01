@@ -34,6 +34,15 @@ const EXCLUDED_EXPORTS = new Set([
   "./use-render", // Internal hook
 ]);
 
+// Primary export names that don't follow PascalCase of the subpath.
+// Keep in sync with EXPORT_NAME_OVERRIDES in tests/imports/primitives.test.ts.
+const EXPORT_NAME_OVERRIDES: Record<string, string> = {
+  "csp-provider": "CSPProvider",
+  "otp-field": "OTPField",
+  listbox: "ListboxPreview", // Preview in base-ui 1.10.0
+  "password-field": "PasswordFieldPreview", // Preview in base-ui 1.10.0
+};
+
 const COMPATIBILITY_EXPORTS: Record<string, string[]> = {
   "otp-field": [
     'export { OTPField, OTPField as OTPFieldPreview } from "@base-ui/react/otp-field";',
@@ -127,7 +136,7 @@ async function generateIndividualPrimitives(subpaths: string[]) {
       " *",
       " * @example",
       " * ```tsx",
-      ` * import { ${toPascalCase(primitiveName)} } from '@cloudflare/kumo/primitives/${primitiveName}';`,
+      ` * import { ${EXPORT_NAME_OVERRIDES[primitiveName] ?? toPascalCase(primitiveName)} } from '@cloudflare/kumo/primitives/${primitiveName}';`,
       " * ```",
       " */",
       "",
@@ -146,7 +155,7 @@ async function updatePackageJsonExports(subpaths: string[]) {
   // Find the "./primitives" export and add granular exports after it
   const primitiveExports: Record<string, any> = {
     "./primitives": {
-      types: "./dist/src/primitives/index.d.ts",
+      types: "./dist/primitives.d.ts",
       import: "./dist/primitives.js",
     },
   };
@@ -155,7 +164,7 @@ async function updatePackageJsonExports(subpaths: string[]) {
   for (const subpath of subpaths) {
     const primitiveName = subpath.replace("./", "");
     primitiveExports[`./primitives/${primitiveName}`] = {
-      types: `./dist/src/primitives/${primitiveName}.d.ts`,
+      types: `./dist/primitives/${primitiveName}.d.ts`,
       import: `./dist/primitives/${primitiveName}.js`,
     };
   }

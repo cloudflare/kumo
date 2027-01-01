@@ -91,17 +91,12 @@ export type CloudflareLogoColor =
 
 export interface CloudflareLogoProps extends React.SVGAttributes<SVGSVGElement> {
   /**
-   * Logo variant
-   * - `glyph`: Cloud icon only
-   * - `full`: Cloud icon with "CLOUDFLARE" wordmark below
+   * Show the cloud icon alone or with the Cloudflare wordmark below it.
    * @default "full"
    */
   variant?: CloudflareLogoVariant;
   /**
-   * Color scheme
-   * - `color`: Brand colors (orange/yellow cloud, dark gray wordmark)
-   * - `black`: Solid black
-   * - `white`: Solid white (for dark backgrounds)
+   * Color scheme: brand colors, solid black, or solid white for dark backgrounds.
    * @default "color"
    */
   color?: CloudflareLogoColor;

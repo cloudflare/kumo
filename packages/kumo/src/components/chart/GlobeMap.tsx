@@ -392,11 +392,13 @@ export const GlobeMap = forwardRef<HTMLDivElement, GlobeMapProps>(
             Use the arrow keys to rotate the globe.
           </span>
         ) : null}
+        {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- draggable globe: focusable, keyboard + pointer rotation */}
         <svg
           ref={svgRef}
           role="group"
           aria-label={ariaLabel}
           aria-describedby={draggable ? instructionsId : undefined}
+          // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- arrow keys rotate the globe, so it must be focusable
           tabIndex={draggable ? 0 : undefined}
           viewBox={`0 0 ${GLOBE_VIEWBOX_SIZE} ${GLOBE_VIEWBOX_SIZE}`}
           className={cn(

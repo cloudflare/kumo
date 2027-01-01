@@ -7,6 +7,10 @@ description: Cloudflare product design guidance. Use when designing, implementin
 
 Apply these rules when designing, implementing, or reviewing Cloudflare product interfaces. Follow recommended examples and avoid patterns marked as examples to avoid.
 
+For code snippets, use `CodeHighlighted` from `@cloudflare/kumo/code` inside a `ShikiProvider`. Avoid the deprecated `Code` and `CodeBlock` exports.
+
+For dialogs, use `LayerDialog`. Avoid the deprecated `Dialog` export.
+
 ## Rules
 
 ### `content-text-size` Use 14px for content text
@@ -42,9 +46,7 @@ Never capitalize or uppercase headings. Product names must be title-cased.
 ```
 
 ```tsx
-<Text as="h2" DANGEROUS_className="uppercase">
-  Recent requests
-</Text>
+<Text as="h2" DANGEROUS_className="uppercase">Recent requests</Text>
 ```
 
 ### `font-tracking` Never change the font's tracking
@@ -70,7 +72,7 @@ Use `font-semibold` for headings and `font-medium` for bold inline text.
 **Good**
 
 ```tsx
-<Text as="h3" variant="heading3">Account settings</Text>
+<Text as="h3" variant="heading">Account settings</Text>
 <Text as="strong" bold>required</Text>
 ```
 
@@ -90,7 +92,7 @@ Related text should have smaller spacing around it than the content it belongs t
 ```tsx
 <div className="grid gap-6">
   <div className="grid gap-1.5">
-    <Text as="h3">Web Analytics</Text>
+    <Text as="h3" variant="heading">Web Analytics</Text>
     <Text>Measure site traffic without changing your code.</Text>
   </div>
   <Button>Configure</Button>
@@ -101,7 +103,7 @@ Related text should have smaller spacing around it than the content it belongs t
 
 ```tsx
 <div className="grid gap-4">
-  <Text as="h3">Web Analytics</Text>
+  <Text as="h3" variant="heading">Web Analytics</Text>
   <Text>Measure site traffic without changing your code.</Text>
   <Button>Configure</Button>
 </div>
@@ -136,9 +138,7 @@ Color changes on hover must be immediate. Transitions on fast interactions make 
 **Avoid**
 
 ```tsx
-<button className="transition-colors duration-300 hover:bg-kumo-tint">
-  ...
-</button>
+<button className="transition-colors duration-300 hover:bg-kumo-tint">...</button>
 ```
 
 ### `shadow-borders` Never use borders with drop shadows
@@ -185,9 +185,7 @@ Inline icons must be optically the same size as and be center-aligned with text.
 
 ```tsx
 <div className="flex items-start gap-2">
-  <span className="h-lh flex items-center">
-    <Icon />
-  </span>
+  <span className="h-lh flex items-center"><Icon /></span>
   <Text>Text that may wrap onto multiple lines</Text>
 </div>
 ```
@@ -196,9 +194,7 @@ Inline icons must be optically the same size as and be center-aligned with text.
 
 ```tsx
 <div className="flex items-start gap-2">
-  <span className="flex items-center">
-    <Icon />
-  </span>
+  <span className="flex items-center"><Icon /></span>
   <Text>Text that may wrap onto multiple lines</Text>
 </div>
 ```
@@ -218,8 +214,8 @@ Monospaced text should have a slightly smaller font size (~0.9em) when mixed wit
 
 ```tsx
 <Text size="lg">
-  Edit <span className="font-mono text-[0.9em]">wrangler.toml</span> to
-  continue.
+  Edit <span className="font-mono text-[0.9em]">wrangler.toml</span>{" "}
+  to continue.
 </Text>
 ```
 
@@ -292,24 +288,24 @@ Conditionally rendering dialogs disables their open/close animation. Use the `op
 **Good**
 
 ```tsx
-<Dialog.Root open={open} onOpenChange={setOpen}>
-  <Dialog>
-    <Dialog.Title>Edit Worker</Dialog.Title>
-    <Dialog.Description>Update this Worker's settings.</Dialog.Description>
-  </Dialog>
-</Dialog.Root>
+<LayerDialog.Root open={open} onOpenChange={setOpen}>
+  <LayerDialog.Content>
+    <LayerDialog.Title>Edit Worker</LayerDialog.Title>
+    <LayerDialog.Description>Update this Worker's settings.</LayerDialog.Description>
+    <LayerDialog.Body>{/* form fields */}</LayerDialog.Body>
+  </LayerDialog.Content>
+</LayerDialog.Root>
 ```
 
 **Avoid**
 
 ```tsx
-{
-  open && (
-    <Dialog.Root open>
-      <Dialog>
-        <Dialog.Title>Edit Worker</Dialog.Title>
-      </Dialog>
-    </Dialog.Root>
-  );
-}
+{open && (
+  <LayerDialog.Root open>
+    <LayerDialog.Content>
+      <LayerDialog.Title>Edit Worker</LayerDialog.Title>
+      <LayerDialog.Body>{/* form fields */}</LayerDialog.Body>
+    </LayerDialog.Content>
+  </LayerDialog.Root>
+)}
 ```

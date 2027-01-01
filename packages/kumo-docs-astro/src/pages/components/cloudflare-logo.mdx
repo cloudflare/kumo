@@ -7,6 +7,7 @@ sourceFile: "components/cloudflare-logo"
 
 import ComponentExample from "~/components/docs/ComponentExample.astro";
 import ComponentSection from "~/components/docs/ComponentSection.astro";
+import PropsTable from "~/components/docs/PropsTable.astro";
 import {
   CloudflareLogoBasicDemo,
   CloudflareLogoGlyphDemo,
@@ -187,40 +188,10 @@ await navigator.clipboard.writeText(
 ## API Reference
 
   <p>
-    CloudflareLogo extends <code>SVGSVGElement</code> and accepts all standard SVG attributes.
+    CloudflareLogo accepts standard SVG attributes. Use <code>className</code> to set the width
+    (for example, <code>w-36</code>); the height adjusts automatically.
   </p>
-  <div class="overflow-x-auto">
-    <table class="w-full text-left text-sm">
-      <thead>
-        <tr class="border-b border-kumo-hairline">
-          <th class="py-3 pr-4 font-medium">Prop</th>
-          <th class="py-3 pr-4 font-medium">Type</th>
-          <th class="py-3 pr-4 font-medium">Default</th>
-          <th class="py-3 font-medium">Description</th>
-        </tr>
-      </thead>
-      <tbody class="text-kumo-subtle">
-        <tr class="border-b border-kumo-hairline">
-          <td class="py-3 pr-4 font-mono text-kumo-default">variant</td>
-          <td class="py-3 pr-4 font-mono">"glyph" | "full"</td>
-          <td class="py-3 pr-4 font-mono">"full"</td>
-          <td class="py-3">Logo variant. <code>glyph</code> shows just the cloud icon, <code>full</code> includes the wordmark.</td>
-        </tr>
-        <tr class="border-b border-kumo-hairline">
-          <td class="py-3 pr-4 font-mono text-kumo-default">color</td>
-          <td class="py-3 pr-4 font-mono">"color" | "black" | "white"</td>
-          <td class="py-3 pr-4 font-mono">"color"</td>
-          <td class="py-3">Color scheme. <code>color</code> uses brand colors, <code>black</code> and <code>white</code> are solid.</td>
-        </tr>
-        <tr>
-          <td class="py-3 pr-4 font-mono text-kumo-default">className</td>
-          <td class="py-3 pr-4 font-mono">string</td>
-          <td class="py-3 pr-4 font-mono">-</td>
-          <td class="py-3">CSS classes for sizing (e.g., <code>w-36</code>). Height adjusts automatically.</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
+  <PropsTable component="CloudflareLogo" />
 
 ### PoweredByCloudflare
 

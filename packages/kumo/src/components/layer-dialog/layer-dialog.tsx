@@ -209,7 +209,21 @@ export interface LayerDialogContentProps {
    * @default "Close"
    */
   closeLabel?: string;
+  /**
+   * Element to focus when the dialog opens. Defaults to the popup itself, so
+   * a mobile sheet does not open the on-screen keyboard. Pass a ref to focus
+   * a field instead. Accepts the same values as Base UI's `Drawer.Popup`.
+   */
+  initialFocus?: PopupProps["initialFocus"];
+  /**
+   * Element to focus when the dialog closes. Defaults to the trigger, or the
+   * element that had focus before the dialog opened. Accepts the same values
+   * as Base UI's `Drawer.Popup`.
+   */
+  finalFocus?: PopupProps["finalFocus"];
 }
+
+type PopupProps = ComponentPropsWithoutRef<typeof DrawerBase.Popup>;
 
 type SlotType =
   | typeof LayerDialogTitle
@@ -228,6 +242,8 @@ function LayerDialogContent({
   children,
   closeLabel,
   container: containerProp,
+  finalFocus,
+  initialFocus,
   size = KUMO_LAYER_DIALOG_DEFAULT_VARIANTS.size,
   verticalAlign = KUMO_LAYER_DIALOG_DEFAULT_VARIANTS.verticalAlign,
 }: LayerDialogContentProps) {
@@ -309,15 +325,20 @@ function LayerDialogContent({
           }
         >
           <DrawerBase.Popup
+            initialFocus={initialFocus}
+            finalFocus={finalFocus}
             render={isAlert ? <div role="alertdialog" /> : <div />}
             className={cn(
               "fixed inset-x-0 bottom-0 flex max-h-[85dvh] min-h-0 w-full max-w-none [transform:translate3d(0,var(--drawer-swipe-movement-y,0px),0)] transform-gpu overflow-visible transition-[transform,opacity] duration-[450ms] ease-[cubic-bezier(0.32,0.72,0,1)] will-change-transform outline-none data-[ending-style]:[transform:translate3d(0,100%,0)] data-[ending-style]:duration-[calc(var(--drawer-swipe-strength)*400ms)] data-[starting-style]:[transform:translate3d(0,100%,0)] data-[swiping]:duration-0 data-[swiping]:select-none motion-reduce:transition-none sm:static sm:max-h-full sm:[transform:translate3d(0,0,0)] sm:duration-200 sm:data-[ending-style]:[transform:translate3d(0,8px,0)] sm:data-[ending-style]:opacity-0 sm:data-[ending-style]:duration-200 sm:data-[starting-style]:[transform:translate3d(0,8px,0)] sm:data-[starting-style]:opacity-0",
               sizeConfig.classes,
             )}
           >
-            <LayerCard className="flex max-h-[85dvh] min-h-0 w-full flex-col overflow-hidden rounded-none bg-kumo-elevated p-1.5 shadow-[0_20px_25px_-5px_rgb(0_0_0/0.03),0_8px_10px_-6px_rgb(0_0_0/0.03)] max-sm:border-t max-sm:border-kumo-hairline max-sm:shadow-xs max-sm:ring-0 sm:max-h-full sm:rounded-xl">
+            <LayerCard className="flex max-h-[85dvh] min-h-0 w-full flex-col overflow-hidden rounded-none bg-kumo-elevated p-1.5 shadow-[0_20px_25px_-5px_rgb(0_0_0/0.03),0_8px_10px_-6px_rgb(0_0_0/0.03)] max-sm:border-t max-sm:border-kumo-hairline max-sm:pb-[calc(0.375rem+env(safe-area-inset-bottom,0px))] max-sm:shadow-xs max-sm:ring-0 sm:max-h-full sm:rounded-xl">
               {!isDesktop && !isAlert && (
-                <div aria-hidden className="flex justify-center pt-1.5 pb-3">
+                <div
+                  aria-hidden
+                  className="flex shrink-0 justify-center pt-1.5 pb-3"
+                >
                   <div className="h-1 w-10 rounded-full bg-kumo-fill" />
                 </div>
               )}
@@ -347,7 +368,7 @@ function LayerDialogTitle({ children }: LayerDialogTitleProps) {
       {...props}
       as="h2"
       variant="heading"
-      DANGEROUS_className="font-medium"
+      DANGEROUS_className="font-medium text-pretty"
     >
       {children}
     </Text>
@@ -518,15 +539,16 @@ function LayerDialogIconClose({
   disabled: boolean;
   label: string;
 }) {
+  const isDesktop = useContext(DesktopContext);
   const close = (closeProps: ComponentPropsWithoutRef<"button">) => (
     <Button
       {...closeProps}
       aria-label={label}
-      className="-mt-1.5 -mr-1.5 rounded-lg"
+      className={isDesktop ? "-mt-1.5 -mr-1.5 rounded-lg" : "-my-2 -mr-2"}
       disabled={disabled}
-      icon={<X size={15} />}
+      icon={<X size={isDesktop ? 15 : 18} />}
       shape="square"
-      size="sm"
+      size={isDesktop ? "sm" : "lg"}
       variant="ghost"
     />
   );
@@ -589,6 +611,19 @@ function LayerDialogAction({
 
   if (!menu?.length) return button;
 
+  // Disable the trigger only when the whole split button is unavailable:
+  // the primary action is loading, or it is disabled and nothing in the menu
+  // can be chosen. A lone disabled caret next to an enabled primary looks
+  // broken.
+  const menuDisabled =
+    loading ||
+    (props.disabled === true &&
+      menu.every(
+        (item) =>
+          isValidElement<{ disabled?: boolean }>(item) &&
+          item.props.disabled === true,
+      ));
+
   return (
     <ButtonGroup aria-label={menuLabel}>
       {button}
@@ -597,6 +632,7 @@ function LayerDialogAction({
           render={
             <Button
               aria-label={menuLabel}
+              disabled={menuDisabled}
               icon={<CaretDownIcon />}
               shape="square"
               variant={variant}

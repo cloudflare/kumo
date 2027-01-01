@@ -1,4 +1,5 @@
 import { type FC, useState, useRef, useEffect, useCallback } from "react";
+import { cn } from "@cloudflare/kumo";
 import { kumoRegistryJson } from "virtual:kumo-registry";
 
 // Types for the registry
@@ -59,9 +60,9 @@ interface TerminalLine {
 const HELP_TEXT = `Kumo CLI - Component registry and blocks distribution
 
 BLOCKS:
-  kumo init            Initialize kumo.json configuration file
+  kumo init            Choose a custom blocks directory (optional)
   kumo blocks          List all available blocks for CLI installation
-  kumo add <block>     Install a block to your project
+  kumo add <block>     Install a block (default directory: src/components/kumo)
 
 COMPONENT REGISTRY:
   kumo ls              List all Kumo components with categories
@@ -73,7 +74,6 @@ GENERAL:
   clear                Clear terminal
 
 Examples:
-  kumo init
   kumo blocks
   kumo add PageHeader
   kumo ls
@@ -476,19 +476,10 @@ function executeCommand(
 
       output.push(`Successfully installed ${block.name}!`);
       output.push("");
-      output.push("You can now import it in your project:");
-
-      // Calculate import path (simplified for demo)
-      const mainFile = block.files.find(
-        (f) =>
-          f.endsWith(".tsx") && !f.includes(".stories") && !f.includes(".test"),
+      output.push("From src/App.tsx use");
+      output.push(
+        `  import { ${block.name} } from "./components/kumo/${block.importPath}";`,
       );
-      if (mainFile) {
-        const importPath = mainFile.replace(/\.tsx$/, "").replace(/\//g, "/");
-        output.push(
-          `  import { ${block.name} } from "src/components/kumo/${importPath}";`,
-        );
-      }
 
       return { output, isError: false };
     }
@@ -526,7 +517,7 @@ export const CLITerminal: FC = () => {
   const [historyIndex, setHistoryIndex] = useState(-1);
   const [commandHistory, setCommandHistory] = useState<string[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
-  const terminalRef = useRef<HTMLDivElement>(null);
+  const terminalRef = useRef<HTMLLabelElement>(null);
 
   const registry = kumoRegistryJson as unknown as ComponentRegistry;
 
@@ -536,11 +527,6 @@ export const CLITerminal: FC = () => {
       terminalRef.current.scrollTop = terminalRef.current.scrollHeight;
     }
   }, [lines]);
-
-  // Focus input on click
-  const handleTerminalClick = useCallback(() => {
-    inputRef.current?.focus({ preventScroll: true });
-  }, []);
 
   const handleSubmit = useCallback(() => {
     if (!currentInput.trim() && !currentInput) {
@@ -642,11 +628,9 @@ export const CLITerminal: FC = () => {
         </div>
       </div>
 
-      <div
+      <label
         ref={terminalRef}
-        onClick={handleTerminalClick}
-        onKeyDown={undefined}
-        className="relative h-[500px] w-full max-w-[800px] cursor-text overflow-x-auto overflow-y-auto overscroll-contain rounded-lg bg-black p-4 font-mono text-sm text-white"
+        className="relative block h-[500px] w-full max-w-[800px] cursor-text overflow-x-auto overflow-y-auto overscroll-contain rounded-lg bg-black p-4 font-mono text-sm text-white"
       >
         {/* Output lines */}
         {lines.map((line, i) => {
@@ -655,9 +639,12 @@ export const CLITerminal: FC = () => {
           const isFirstOutputAfterInput =
             line.type !== "input" && prevLine?.type === "input";
           return (
-            <div
+            <span
               key={i}
-              className={`whitespace-pre-wrap ${isFirstOutputAfterInput ? "mt-1" : ""}`}
+              className={cn(
+                "block whitespace-pre-wrap",
+                isFirstOutputAfterInput && "mt-1",
+              )}
             >
               {line.type === "input" ? (
                 <span className="text-kumo-success">
@@ -670,12 +657,12 @@ export const CLITerminal: FC = () => {
                   {line.content}
                 </span>
               )}
-            </div>
+            </span>
           );
         })}
 
         {/* Current input line */}
-        <div className="flex items-center">
+        <span className="flex items-center">
           <span className="text-kumo-success">$</span>
           <span className="mx-1 text-kumo-success">{currentInput}</span>
           <span className="ml-0.5 inline-block h-4 w-2 animate-pulse bg-white" />
@@ -688,8 +675,8 @@ export const CLITerminal: FC = () => {
             className="absolute opacity-0"
             aria-label="Terminal input"
           />
-        </div>
-      </div>
+        </span>
+      </label>
 
       <p className="text-xs text-kumo-subtle">
         Tip: Use arrow keys for command history, Ctrl+L to clear

@@ -1,4 +1,5 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
+import { createRef } from "react";
 import { describe, expect, it } from "vite-plus/test";
 import {
   Combobox,
@@ -120,6 +121,28 @@ describe("Combobox", () => {
   });
 
   // Variants export
+
+  it("focuses the initialFocus target when content opens", async () => {
+    const searchRef = createRef<HTMLButtonElement>();
+    render(
+      <Combobox items={fruits} defaultOpen>
+        <Combobox.TriggerValue aria-label="Fruit" />
+        <Combobox.Content initialFocus={searchRef}>
+          <button type="button">First</button>
+          <button ref={searchRef} type="button">
+            Target
+          </button>
+          <Combobox.List>
+            {(item: string) => (
+              <Combobox.Item value={item}>{item}</Combobox.Item>
+            )}
+          </Combobox.List>
+        </Combobox.Content>
+      </Combobox>,
+    );
+
+    await waitFor(() => expect(document.activeElement).toBe(searchRef.current));
+  });
 
   it("exports KUMO_COMBOBOX_VARIANTS with size and inputSide axes", () => {
     expect(KUMO_COMBOBOX_VARIANTS.size.xs).toBeDefined();
@@ -365,6 +388,49 @@ describe("Combobox", () => {
       );
 
       expect(screen.getByRole("combobox", { name: "Fruits" })).toBeTruthy();
+    });
+
+    it("applies focus-within styling to the TriggerMultipleWithInput container and suppresses inner input outline", () => {
+      const { rerender } = render(
+        <Combobox items={fruits} multiple>
+          <Combobox.TriggerMultipleWithInput
+            aria-label="Fruits"
+            placeholder="Add fruits"
+            renderItem={(item: string) => (
+              <Combobox.Chip key={item}>{item}</Combobox.Chip>
+            )}
+          />
+        </Combobox>,
+      );
+
+      const container = screen.getByRole("group");
+      const input = screen.getByRole("combobox", { name: "Fruits" });
+
+      expect(container.className).toContain("focus-within:ring-kumo-focus/50");
+      expect(container.className).toContain("focus-within:ring-[1.5px]");
+      expect(input.className).toContain("outline-none");
+
+      rerender(
+        <Combobox items={fruits} multiple error="Required">
+          <Combobox.TriggerMultipleWithInput
+            aria-label="Fruits"
+            inputSide="top"
+            placeholder="Add fruits"
+            renderItem={(item: string) => (
+              <Combobox.Chip key={item}>{item}</Combobox.Chip>
+            )}
+          />
+        </Combobox>,
+      );
+
+      const errorContainer = screen.getByRole("group");
+      const topInput = screen.getByRole("combobox", { name: "Fruits" });
+
+      expect(errorContainer.className).toContain("ring-kumo-danger");
+      expect(errorContainer.className).toContain(
+        "focus-within:ring-kumo-danger/50",
+      );
+      expect(topInput.className).toContain("outline-none");
     });
   });
 });

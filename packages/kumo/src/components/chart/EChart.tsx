@@ -327,9 +327,8 @@ export const Chart = forwardRef<echarts.ECharts, ChartProps>(function Chart(
 
   // Resize handling
   useEffect(() => {
-    const chart = chartRef.current;
     const el = elRef.current;
-    if (!chart || !el) return;
+    if (!el) return;
 
     // Flag to skip the very first trigger
     let isInitial = true;
@@ -339,7 +338,7 @@ export const Chart = forwardRef<echarts.ECharts, ChartProps>(function Chart(
         isInitial = false;
         return; // Skip the first resize to let the animation play
       }
-      chart.resize();
+      chartRef.current?.resize();
     });
 
     ro.observe(el);

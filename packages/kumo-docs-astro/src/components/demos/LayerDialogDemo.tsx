@@ -276,6 +276,44 @@ export function LayerDialogSplitActionDemo() {
           </LayerDialog.Actions>
         </LayerDialog.Content>
       </LayerDialog.Alert>
+
+      <LayerDialog.Root>
+        <LayerDialog.Trigger
+          render={(props) => (
+            <Button {...props} variant="secondary">
+              Publish locked deployment
+            </Button>
+          )}
+        />
+        <LayerDialog.Content>
+          <LayerDialog.Title>Publish deployment</LayerDialog.Title>
+          <LayerDialog.Description>
+            This deployment is locked while a review is in progress.
+          </LayerDialog.Description>
+          <LayerDialog.Body>
+            <Text variant="secondary">
+              When the action and every menu item are disabled, the menu trigger
+              is disabled too, so the whole split button reads as unavailable.
+            </Text>
+          </LayerDialog.Body>
+          <LayerDialog.Actions>
+            <LayerDialog.Action
+              disabled
+              menu={[
+                <DropdownMenu.Item key="draft" disabled>
+                  Save as draft
+                </DropdownMenu.Item>,
+                <DropdownMenu.Item key="schedule" disabled>
+                  Schedule publish
+                </DropdownMenu.Item>,
+              ]}
+              menuLabel="Publish options"
+            >
+              Publish now
+            </LayerDialog.Action>
+          </LayerDialog.Actions>
+        </LayerDialog.Content>
+      </LayerDialog.Root>
     </div>
   );
 }
