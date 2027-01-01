@@ -1,5 +1,6 @@
 import { cn } from "../../utils/cn";
 import { resolveVariant } from "../../utils/resolve-variant";
+import { usePreventIOSInputZoom } from "../../utils/use-prevent-ios-input-zoom";
 import {
   forwardRef,
   type ComponentPropsWithoutRef,
@@ -152,6 +153,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>((props, ref) => {
     passwordManagerIgnore = false,
     ...inputProps
   } = props;
+
+  usePreventIOSInputZoom();
 
   // Deprecation warning for variant="error"
   if (process.env.NODE_ENV !== "production" && variantProp === "error") {

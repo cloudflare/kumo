@@ -5,6 +5,7 @@ import {
 } from "@phosphor-icons/react";
 import { useCallback, useState } from "react";
 import { cn } from "../../utils/cn";
+import { usePreventIOSInputZoom } from "../../utils/use-prevent-ios-input-zoom";
 
 /** DateRangePicker size and variant definitions mapping names to their Tailwind classes. */
 export const KUMO_DATE_RANGE_PICKER_VARIANTS = {
@@ -595,6 +596,7 @@ function DateRangeMonthHeader({
   updateCurrentMonth?: (dateString: string) => void;
 }) {
   const sizeConfig = getSizeConfig(size);
+  usePreventIOSInputZoom();
 
   return (
     <div>

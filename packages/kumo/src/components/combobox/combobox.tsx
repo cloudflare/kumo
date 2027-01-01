@@ -14,6 +14,7 @@ import {
 } from "../input/input";
 import { cn } from "../../utils/cn";
 import { resolveVariant } from "../../utils/resolve-variant";
+import { usePreventIOSInputZoom } from "../../utils/use-prevent-ios-input-zoom";
 import { Field, type FieldErrorMatch } from "../field/field";
 import {
   usePortalContainer,
@@ -402,6 +403,7 @@ function TriggerInput({
 }) {
   const { size, hasError } = useContext(ComboboxContext);
   const iconStyles = triggerInputIconStyles[size];
+  usePreventIOSInputZoom();
 
   return (
     <div
@@ -496,6 +498,7 @@ function Empty(props: ComboboxBase.Empty.Props) {
 }
 
 function Input(props: ComboboxBase.Input.Props) {
+  usePreventIOSInputZoom();
   return (
     <ComboboxBase.Input
       {...props}
@@ -607,6 +610,7 @@ function TriggerMultipleWithInput<ValueType>({
   value?: ValueType[];
 }) {
   const { size, hasError } = useContext(ComboboxContext);
+  usePreventIOSInputZoom();
   // Determine which value to use for rendering chips
   const chipsToRender = controlledValue;
   const renderTriggerInput = (inputClassName: string) => (
