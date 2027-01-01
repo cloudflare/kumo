@@ -44,6 +44,23 @@ export function FlowBasicDemo() {
   );
 }
 
+/** Flow.Node used standalone, outside of a Flow, with custom connectors */
+export function FlowStandaloneNodeDemo() {
+  return (
+    <div className="flex items-center gap-2">
+      <Flow.Node>Free</Flow.Node>
+      <span aria-hidden="true" className="text-kumo-success">
+        &rarr;
+      </span>
+      <Flow.Node>Pro</Flow.Node>
+      <span aria-hidden="true" className="text-kumo-danger">
+        &larr;
+      </span>
+      <Flow.Node>Business</Flow.Node>
+    </div>
+  );
+}
+
 /** Vertical flow diagram with sequential nodes */
 export function FlowVerticalDemo() {
   return (

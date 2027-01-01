@@ -479,6 +479,14 @@ export function useFlowStateContext(): FlowStateContextValue {
   return context;
 }
 
+/**
+ * Returns the FlowDiagram state context, or null when rendered outside a
+ * `<Flow>` (e.g. a standalone `Flow.Node`).
+ */
+export function useOptionalFlowStateContext(): FlowStateContextValue | null {
+  return useContext(FlowStateContext);
+}
+
 export const useNodeGroup = () => useDescendants<NodeData>();
 
 export const useNode = (props: NodeData, id?: string) =>

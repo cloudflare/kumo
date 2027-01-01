@@ -21,6 +21,7 @@ import {
   FlowDisabledDemo,
   FlowParallelAlignEndDemo,
   FlowParallelNestedListDemo,
+  FlowStandaloneNodeDemo,
 } from "~/components/demos/FlowDemo";
 
 {/* Hero Demo */}
@@ -217,6 +218,18 @@ export default function Example() {
   <ComponentExample demo="FlowParallelNestedListDemo">
     <FlowParallelNestedListDemo client:visible />
   </ComponentExample>
+
+### Standalone Nodes
+
+  <p>
+    `Flow.Node` can also be rendered outside of `Flow` to reuse the node
+    styling on its own. Standalone nodes render in normal document flow, without
+    connectors or automatic layout, so you can compose your own connectors
+    around them.
+  </p>
+  <ComponentExample demo="FlowStandaloneNodeDemo">
+    <FlowStandaloneNodeDemo client:visible />
+  </ComponentExample>
 </ComponentSection>
 
 {/* Components */}
@@ -253,6 +266,7 @@ export default function Example() {
 <p>
   A single node in the flow diagram. Renders as a styled card with automatic
   connector points. Use the `render` prop to customize the element.
+  Outside of `Flow` it renders standalone, without connectors.
 </p>
 <div class="overflow-x-auto">
   <table class="w-full">

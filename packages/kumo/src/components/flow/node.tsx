@@ -5,13 +5,21 @@ import {
   isValidElement,
   useCallback,
   useContext,
+  useId,
   useLayoutEffect,
   useMemo,
   useRef,
   type ReactElement,
   type ReactNode,
 } from "react";
-import { useFlowStateContext, useNode, type NodeData } from "./diagram";
+import {
+  useFlowStateContext,
+  useNode,
+  useOptionalFlowStateContext,
+  type NodeData,
+} from "./diagram";
+import { cn } from "../../utils/cn";
+import { useOptionalDescendantsContext } from "./use-children";
 
 type AnchorType = "start" | "end" | "both";
 
@@ -42,6 +50,12 @@ function mergeRefs<T>(
  * ```tsx
  * <Flow.Node render={<div className="custom-node">Custom content</div>} />
  * ```
+ *
+ * @example Standalone - outside `<Flow>` the node renders in normal document
+ * flow with its default styling, without connectors or layout registration
+ * ```tsx
+ * <Flow.Node>Tier 1</Flow.Node>
+ * ```
  */
 export type FlowNodeProps = {
   /**
@@ -61,8 +75,78 @@ export type FlowNodeProps = {
   disabled?: boolean;
 };
 
+const FLOW_NODE_BASE_CLASSES =
+  "cursor-default rounded-md bg-kumo-base px-3 py-2 shadow ring ring-kumo-line";
+
 export const FlowNode = forwardRef<HTMLElement, FlowNodeProps>(
-  function FlowNode({ id: idProp, render, children, disabled = false }, ref) {
+  function FlowNode(props, ref) {
+    const flowState = useOptionalFlowStateContext();
+    const descendants = useOptionalDescendantsContext();
+
+    // Without a <Flow> ancestor there is nothing to register with or draw
+    // connectors for, so render just the node presentation.
+    if (!flowState || !descendants) {
+      return <StandaloneFlowNode {...props} ref={ref} />;
+    }
+
+    return <ConnectedFlowNode {...props} ref={ref} />;
+  },
+);
+
+FlowNode.displayName = "Flow.Node";
+
+// Anchors inside a standalone node have no connectors to position, so
+// registration is a no-op. This keeps Flow.Anchor usable in node content
+// that is shared between standalone and in-Flow nodes.
+const standaloneAnchorContext: FlowNodeAnchorContextType = {
+  registerAnchor: () => undefined,
+};
+
+const StandaloneFlowNode = forwardRef<HTMLElement, FlowNodeProps>(
+  function StandaloneFlowNode({ id: idProp, render, children }, ref) {
+    const generatedId = useId();
+    const id = idProp ?? generatedId;
+
+    let element: ReactElement;
+    if (render && isValidElement(render)) {
+      const renderProps = render.props as {
+        children?: ReactNode;
+        style?: React.CSSProperties;
+        "data-testid"?: string;
+      };
+      element = cloneElement(render, {
+        ref,
+        "data-node-id": id,
+        "data-testid": renderProps["data-testid"] ?? id,
+        style: { cursor: "default", ...renderProps.style },
+        children: renderProps.children ?? children,
+      } as React.HTMLAttributes<HTMLElement> & { ref: React.Ref<HTMLElement> });
+    } else {
+      element = (
+        <div
+          ref={ref as React.Ref<HTMLDivElement>}
+          className={FLOW_NODE_BASE_CLASSES}
+          data-node-id={id}
+          data-testid={id}
+        >
+          {children}
+        </div>
+      );
+    }
+
+    return (
+      <FlowNodeAnchorContext.Provider value={standaloneAnchorContext}>
+        {element}
+      </FlowNodeAnchorContext.Provider>
+    );
+  },
+);
+
+const ConnectedFlowNode = forwardRef<HTMLElement, FlowNodeProps>(
+  function ConnectedFlowNode(
+    { id: idProp, render, children, disabled = false },
+    ref,
+  ) {
     const nodeRef = useRef<HTMLElement>(null);
 
     const nodeProps = useMemo((): NodeData => ({ kind: "node" }), []);
@@ -176,7 +260,7 @@ export const FlowNode = forwardRef<HTMLElement, FlowNodeProps>(
       element = (
         <li
           ref={mergedRef}
-          className="absolute cursor-default rounded-md bg-kumo-base px-3 py-2 shadow ring ring-kumo-line"
+          className={cn("absolute", FLOW_NODE_BASE_CLASSES)}
           style={positionStyle}
           data-node-index={index}
           data-node-id={id}
@@ -195,8 +279,6 @@ export const FlowNode = forwardRef<HTMLElement, FlowNodeProps>(
     );
   },
 );
-
-FlowNode.displayName = "Flow.Node";
 
 // =============================================================================
 // FlowAnchor
