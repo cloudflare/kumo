@@ -133,6 +133,23 @@ describe("Autocomplete", () => {
     });
   });
 
+  // Form validation
+
+  it("blocks form submission while a required field is empty", () => {
+    const { container } = render(
+      <form>
+        <Autocomplete label="Country" name="country" required items={countries}>
+          <Autocomplete.InputGroup />
+        </Autocomplete>
+      </form>,
+    );
+
+    expect(screen.getByRole("combobox").getAttribute("aria-required")).toBe(
+      "true",
+    );
+    expect(container.querySelector("form")?.checkValidity()).toBe(false);
+  });
+
   // Error states
 
   describe("error styling", () => {
