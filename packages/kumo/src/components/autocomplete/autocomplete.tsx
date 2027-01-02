@@ -117,7 +117,9 @@ function Root<ItemValue>({
   };
   const control = (
     <AutocompleteContext.Provider value={{ hasError: Boolean(error) }}>
-      <AutocompleteBase.Root {...rootProps}>{children}</AutocompleteBase.Root>
+      <AutocompleteBase.Root {...rootProps} required={required}>
+        {children}
+      </AutocompleteBase.Root>
     </AutocompleteContext.Provider>
   );
 
